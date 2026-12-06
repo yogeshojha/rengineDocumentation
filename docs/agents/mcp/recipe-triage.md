@@ -1,6 +1,6 @@
 ---
 title: Triage a target
-description: Have your agent find the findings on a target that need your attention, explain one of them, and record your decision. Use this recipe when a scan has finished and you want help working through its results.
+description: Five MCP calls check what a scan covered, list the findings to review, explain one finding and save a review decision. The calls send no traffic to the target.
 layout: pane
 sources:
   - mcp/tools/resolve_target.py
@@ -14,34 +14,35 @@ sources:
   - mcp/server.py
   - mcp/dimensions.py
   - shared/definitions/asset_query.py
+  - shared/definitions/evidence.py
   - shared/definitions/notes.py
   - shared/models/vulnerability.py
   - frontend/src/lib/config/vulnerabilities.ts
   - channels/commands.py
-revised: 2026-10-03
+revised: 2026-11-09
 ---
 
-In five calls, your agent checks what was scanned, picks out the findings worth a look, explains one in detail, and records the decision you make. It only reads from and writes to the reNgine database, so it sends no traffic to the target. This is what the agent needs:
+The recipe reviews the findings of a finished scan. Every call reads or writes the reNgine database. The key needs `read` for the first four calls and `write` for the last one, see [Control what an agent can do](capabilities.md).
 
 | Item | Value |
 |---|---|
 | Capabilities | `read` for steps 1 to 4. `write` for step 5. |
 | Tools | `resolve_target`, `surface_brief`, `query_assets`, `explain_finding`, `record_triage` |
 | Traffic | None. Every call reads or writes the reNgine database. |
-| Remote control | `/target` and `/vulns` cover steps 1 and 3 |
+| Remote control | `/target` does step 1 and `/vulns` does step 3 |
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
 ## Triage the findings of one target
 
-1. **Check what was scanned.** Call [`resolve_target`](../../reference/mcp-tools.md#resolve_target) with the target value. `data.surface` lists six dimensions with `covered`, `count` and `scan_id`. `data.risk` holds `total`, `actionable`, `kev`, `suppressed` and `by_severity`. `covered: false` means the dimension was not scanned, which is not the same as finding nothing. The next steps need `vulnerabilities` covered. <span class="rn-ref" data-tab="MCP" data-mark="resolve">Shown in the pane</span>
-2. **Find where to look first.** Call [`surface_brief`](../../reference/mcp-tools.md#surface_brief) with `dimension: "vulnerabilities"`. It returns up to 60 leads: ready-made queries, each counted against the most recent scan that covered the dimension. Leads that match nothing are left out unless `include_empty` is true. <span class="rn-ref" data-tab="MCP" data-mark="brief">Shown in the pane</span>
-3. **List the findings.** Call [`query_assets`](../../reference/mcp-tools.md#query_assets) with `dimension: "vulnerabilities"` and a lead from step 2, or a query from the table below. Each row carries `fingerprint`, `template_id`, `template_name`, `severity`, `host`, `cve_ids`, `is_kev`, `state` and other columns. `total` equals the rows `open_in_rengine` opens, so you can check the number in the interface. A call returns up to 40 rows, and `offset` pages through the rest. <span class="rn-ref" data-tab="MCP" data-mark="query">Shown in the pane</span>
-4. **Explain one finding.** Call [`explain_finding`](../../reference/mcp-tools.md#explain_finding) with the target and a `fingerprint`, `template_id`, `template_name` or CVE from step 3. The result holds what the check tests for, impact, remediation, CVE, CWE, CVSS, EPSS and KEV signals, up to 25 locations, the evidence and the current review state with its reason. Findings a reviewer has set aside are included, so your agent also sees earlier decisions. <span class="rn-ref" data-tab="MCP" data-mark="explain">Shown in the pane</span>
-5. **Record your decision.** If the key holds `write`, call [`record_triage`](../../reference/mcp-tools.md#record_triage) with the `fingerprint`, a `state` and a `reason`. The decision is keyed to the fingerprint and applies to every later scan of the target, so the same finding does not come back for review. The reason is saved as a note on the finding. <span class="rn-ref" data-tab="MCP" data-mark="triage">Shown in the pane</span>
+1. **Check what was scanned.** Call [`resolve_target`](../../reference/mcp-tools.md#resolve_target) with the target value. `data.surface` lists six dimensions with `covered`, `count` and `scan_id`. `data.risk` has `total`, `actionable`, `kev`, `suppressed` and `by_severity`. `covered: false` means no scan checked that dimension, which is different from a count of 0. The next steps need `vulnerabilities` to be covered. <span class="rn-ref" data-tab="MCP" data-mark="resolve">Shown in the pane</span>
+2. **Get the leads.** Call [`surface_brief`](../../reference/mcp-tools.md#surface_brief) with `dimension: "vulnerabilities"`. It returns up to 60 leads. A lead is a ready-made query with the number of rows it matches in the most recent scan that covered the dimension. reNgine leaves out leads that match nothing unless `include_empty` is true. <span class="rn-ref" data-tab="MCP" data-mark="brief">Shown in the pane</span>
+3. **List the findings.** Call [`query_assets`](../../reference/mcp-tools.md#query_assets) with `dimension: "vulnerabilities"` and a lead from step 2, or a query from the table below. Each row has `fingerprint`, `template_id`, `template_name`, `severity`, `host`, `cve_ids`, `is_kev`, `state` and other columns. `total` is the number of rows that `open_in_rengine` opens. A call returns up to 40 rows. Use `offset` to get the next rows. <span class="rn-ref" data-tab="MCP" data-mark="query">Shown in the pane</span>
+4. **Explain one finding.** Call [`explain_finding`](../../reference/mcp-tools.md#explain_finding) with the target and a `fingerprint`, `template_id`, `template_name` or CVE from step 3. The result has what the check tests for, the impact and the remediation. It also has the CVE, CWE, CVSS, EPSS and KEV signals, up to 25 locations, the evidence, and the current review state with its reason. The result includes findings that a reviewer has set aside. <span class="rn-ref" data-tab="MCP" data-mark="explain">Shown in the pane</span>
+5. **Record the decision.** If the key has `write`, call [`record_triage`](../../reference/mcp-tools.md#record_triage) with the `fingerprint`, a `state` and a `reason`. reNgine saves the decision for that fingerprint and applies it to every later scan of the target. reNgine saves the reason as a note on the finding. <span class="rn-ref" data-tab="MCP" data-mark="triage">Shown in the pane</span>
 
-Ask your agent to give each count with its `open_in_rengine` link. The rows and the explanation hold text written by the scanned systems, flagged `untrusted_content`, which your agent should treat as data.
+Ask the agent to give each count with its `open_in_rengine` link. The rows and the explanation include text that the scanned systems wrote. reNgine flags this text as `untrusted_content`, and the agent should treat it as data.
 
 </div>
 <div class="rn-pane" markdown>
@@ -139,7 +140,7 @@ Ask your agent to give each count with its `open_in_rengine` link. The rows and 
   "summary": "Marked 1 observation as confirmed on example.com",
   "data": { "state": "confirmed", "observations_updated": 1, … },
   "caveats": ["This decision applies to every later scan of this target.",
-              "Recorded by agent token 'triage-bot' via MCP."]
+              "Recorded by triage-bot."]
 }
 ```
 ///
@@ -168,41 +169,41 @@ explain_finding or record_triage.
 
 ## Queries for findings
 
-Use these queries in step 3 to narrow the findings down:
-
 | Query | Matches |
 |---|---|
-| `is:kev`{ .rn-q } | Listed in CISA KEV |
-| `is:open`{ .rn-q } | Not reviewed |
-| `severity:[critical,high] and is:open`{ .rn-q } | Critical or high findings not reviewed |
-| `is:exploitable`{ .rn-q } | Known exploited, or at or above an EPSS score of 0.5 |
-| `is:corroborated`{ .rn-q } | A second signal at the same location names the same CVE or weakness class |
-| `is:new`{ .rn-q } | Not reported by an earlier scan of this target |
+| `is:kev`{ .rn-q } | Findings listed in CISA KEV |
+| `is:open`{ .rn-q } | Findings nobody has reviewed |
+| `severity:[critical,high] and is:open`{ .rn-q } | Critical or high findings nobody has reviewed |
+| `is:exploitable`{ .rn-q } | Findings that are known to be exploited, or that have an EPSS score of 0.5 or higher |
+| `is:cross-checked`{ .rn-q } | Findings where a second signal at the same location names the same CVE or weakness class |
+| `is:new`{ .rn-q } | Findings that no earlier scan of this target reported |
 
-For every field and flag, your agent can call `describe_query_language` with `dimension: "vulnerabilities"`. You can read the same list in [Vulnerabilities fields](../../reference/query/vulnerabilities.md).
+`describe_query_language` with `dimension: "vulnerabilities"` returns every field and flag. The same list is in [Vulnerabilities fields](../../reference/query/vulnerabilities.md).
 
 ## Review states
 
-These are the decisions `record_triage` can record, with the label each one carries in the interface:
+The table lists the decisions that `record_triage` can save, with the label the interface shows for each one.
 
 | `state` | Interface label | `reason` |
 |---|---|---|
-| `open` | **Open** | Refused with `A reason is saved with confirmed, false_positive or accepted.` |
+| `open` | **Open** | reNgine refuses a reason with `A reason is saved with confirmed, false_positive or accepted.` |
 | `confirmed` | **Confirmed** | Saved as a note, up to 20,000 characters |
 | `false_positive` | **False positive** | Saved as a note |
 | `accepted` | **Risk accepted** | Saved as a note |
 
-`record_triage` stores one decision per target and fingerprint, and it applies to every later scan of the target that reports the fingerprint. An unknown fingerprint returns the tool error `No finding with fingerprint '<value>' on <target>. Take the value from query_assets.`
+`record_triage` saves one decision for each target and fingerprint. The decision applies to every later scan of the target that reports the same fingerprint. If the fingerprint is unknown, the tool returns the error `No finding with fingerprint '<value>' on <target>. Take the value from query_assets.`
 
 ## Related tools
 
-These tools also help with triage:
-
 | Tool | Use |
 |---|---|
-| [`group_assets`](../../reference/mcp-tools.md#group_assets) | Counts per group key, for example `dimension: "vulnerabilities"` and `group_by: "severity"`. Each group carries the query that isolates it. |
-| [`cve_exposure`](../../reference/mcp-tools.md#cve_exposure) | Every asset in the project that carries one CVE, on the evidence ladder Inferred, Observed, Corroborated, Proven |
-| [`scan_coverage`](../../reference/mcp-tools.md#scan_coverage) | Checks selected and loaded, hosts scanned, requests sent and errors of the vulnerability scan |
-| [`focused_rescan`](../../reference/mcp-tools.md#focused_rescan) | Runs the vulnerability scan again on chosen web assets, with the `launch` capability. See [Plan and launch a scan](recipe-launch.md). |
+| [`group_assets`](../../reference/mcp-tools.md#group_assets) | Counts the rows for each group key, for example `dimension: "vulnerabilities"` and `group_by: "severity"`. Each group comes with the query that selects it. |
+| [`cve_exposure`](../../reference/mcp-tools.md#cve_exposure) | Lists every asset in the project that has one CVE, with its evidence level: Inferred, Observed, Cross-checked or Proven |
+| [`scan_coverage`](../../reference/mcp-tools.md#scan_coverage) | Shows the checks selected and loaded, the hosts scanned, the requests sent and the errors of the vulnerability scan |
+| [`focused_rescan`](../../reference/mcp-tools.md#focused_rescan) | Runs the vulnerability scan again on chosen web assets. Needs the `launch` capability. See [Plan and launch a scan](recipe-launch.md). |
 
-To triage in the interface instead, see [Findings](../../pentesters/findings.md).
+## Where to go next
+
+- [Findings and triage](../../pentesters/findings.md): the same decisions in the interface, where the agent's reasons are saved as notes.
+- [Track what changed](recipe-changes.md): the tools that report what is new since the last review.
+- [Control reNgine from Telegram](../../pentesters/telegram.md): run `/target` and `/vulns` from a chat.

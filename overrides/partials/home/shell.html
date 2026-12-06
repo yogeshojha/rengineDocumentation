@@ -76,13 +76,7 @@
         {{ sub("assets:services", "Services", active) }}
         {{ sub("assets:ips", "IP addresses", active) }}
       </div>
-      {{ item("findings", "Findings", "shield", active, branch=true) }}
-      <div class="rn-app__subs rn-app__subs--findings">
-        {{ sub("findings:vulns", "Findings", active) }}
-        {{ sub("findings:software", "Software", active) }}
-        {{ sub("findings:secrets", "Secrets", active) }}
-        {{ sub("findings:cves", "CVEs", active) }}
-      </div>
+      {{ item("findings", "Vulnerabilities", "shield", active) }}
       {{ item("exposures", "Exposures", "scaneye", active) }}
       <div class="rn-app__group">Operations</div>
       {{ item("scans", "Scans", "radar", active, badge=scans, live=true) }}

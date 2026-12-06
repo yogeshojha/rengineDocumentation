@@ -1,0 +1,222 @@
+<style>
+.n-trust-levels { aspect-ratio: 16 / 10; height: auto; }
+.n-trust-levels svg.i { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; width: 1em; height: 1em; }
+.n-trust-levels svg.i10 { width: .625em; height: .625em; }
+.n-trust-levels svg.i12 { width: .75em; height: .75em; }
+.n-trust-levels svg.i14 { width: .875em; height: .875em; }
+.n-trust-levels .t11 { font-size: .6875em; }
+.n-trust-levels .t12 { font-size: .75em; }
+.n-trust-levels .t13 { font-size: .8125em; }
+.n-trust-levels .t14 { font-size: .875em; }
+.n-trust-levels .mono { font-family: var(--md-code-font-family); }
+.n-trust-levels .m { color: var(--x-m); }
+.n-trust-levels .f { color: var(--x-f); }
+.n-trust-levels .fg { color: var(--x-fg); }
+.n-trust-levels .a { color: var(--x-a); }
+.n-trust-levels .ok { color: var(--x-ok); }
+.n-trust-levels .grow { flex: 1; min-width: 0; }
+.n-trust-levels__pg { height: 100%; overflow: hidden; display: flex; flex-direction: column; color: var(--x-fg); line-height: 1.4; }
+.n-trust-levels__back { display: flex; align-items: center; gap: .375em; height: 1.25em; margin: 1.5em 1.5em 0; color: var(--x-m); }
+.n-trust-levels__back svg.i { width: .875em; height: .875em; }
+.n-trust-levels__head { display: flex; align-items: flex-start; gap: .75em; margin: 1.5em 1.5em 0; }
+.n-trust-levels__ticon { width: 2.5em; height: 2.5em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); color: var(--x-m); }
+.n-trust-levels__ticon svg.i { width: 1.25em; height: 1.25em; stroke-width: 1.8; }
+.n-trust-levels__hmain { flex: 1; min-width: 0; display: grid; gap: .375em; }
+.n-trust-levels__h1 { display: flex; align-items: center; gap: .625em; height: 2em; }
+.n-trust-levels__h1 b { font: 700 1.5em var(--md-code-font-family); letter-spacing: -.02em; color: var(--x-fg); }
+.n-trust-levels__kind { display: inline-flex; align-items: center; height: 1.8182em; padding: 0 .7273em; border: 1px solid var(--x-line); border-radius: 999px; color: var(--x-m); font-size: .6875em; font-weight: 500; }
+.n-trust-levels__sub { display: flex; align-items: center; gap: .5em; height: 1.25em; color: var(--x-m); white-space: nowrap; }
+.n-trust-levels__done { display: inline-flex; align-items: center; gap: .25em; height: 1.25em; padding: 0 .5em; border: 1px solid color-mix(in srgb, var(--x-ok) 30%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--x-ok) 10%, transparent); color: var(--x-ok); }
+.n-trust-levels__done span { font-size: .75em; font-weight: 500; }
+.n-trust-levels__tags { display: flex; gap: .375em; margin-top: .125em; }
+.n-trust-levels__tagbtn { display: inline-flex; align-items: center; gap: .375em; height: 1.5em; padding: 0 .625em; border: 1px solid var(--x-line); border-radius: .375em; background: var(--x-card); color: var(--x-fg); }
+.n-trust-levels__tagbtn span { font-size: .75em; font-weight: 500; }
+.n-trust-levels__acts { display: flex; gap: .5em; flex: none; }
+.n-trust-levels__btn { display: inline-flex; align-items: center; gap: .375em; height: 2em; padding: 0 .625em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); color: var(--x-fg); white-space: nowrap; }
+.n-trust-levels__btn > span { font-size: .875em; font-weight: 500; }
+.n-trust-levels__btn--p { background: var(--x-a); border-color: var(--x-a); color: var(--x-afg); }
+.n-trust-levels__btn--off { color: var(--x-m); }
+.n-trust-levels__btn--off svg { opacity: .6; }
+.n-trust-levels__btn--sq { width: 2em; padding: 0; justify-content: center; }
+.n-trust-levels__ptabs { display: flex; align-items: stretch; gap: .375em; height: 2.5em; margin-top: 1.5em; padding: 0 1.75em 0 1.75em; border-bottom: 1px solid var(--x-line); white-space: nowrap; flex: none; }
+.n-trust-levels__ptab { display: inline-flex; align-items: center; gap: .5em; padding: 0 .75em; color: var(--x-m); }
+.n-trust-levels__ptab > span { font-size: .875em; font-weight: 500; }
+.n-trust-levels__ptab > small { font-size: .6875em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-trust-levels__ptab.is-on { color: var(--x-fg); box-shadow: inset 0 -2px var(--x-a); }
+.n-trust-levels__ptab--cut { -webkit-mask-image: linear-gradient(90deg, black 40%, transparent); mask-image: linear-gradient(90deg, black 40%, transparent); max-width: 3.75em; overflow: hidden; padding-right: 0; }
+.n-trust-levels__pright { margin-left: auto; display: flex; align-items: center; gap: .875em; padding-left: .75em; border-left: 1px solid var(--x-line); margin-block: .625em; color: var(--x-m); }
+.n-trust-levels__pright b { font-size: .75em; font-weight: 500; color: var(--x-fg); padding: 0 .5em; }
+.n-trust-levels__pright span { font-size: .75em; }
+.n-trust-levels__body { flex: 1; min-height: 0; padding: 2.0625em 1.5em 0; overflow: hidden; }
+.n-trust-levels__card { border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); overflow: hidden; }
+.n-trust-levels__qb { display: flex; align-items: center; gap: .875em; height: 3.5em; padding: 0 1em; border-bottom: 1px solid var(--x-line); color: var(--x-m); white-space: nowrap; }
+.n-trust-levels__qbi { width: 2em; height: 2em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-input); border-radius: .5em; background: var(--x-bg); color: var(--x-m); }
+.n-trust-levels__qbp { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .875em; color: var(--x-m); }
+.n-trust-levels__qbp i { font-style: normal; font-family: var(--md-code-font-family); }
+.n-trust-levels__kbd { display: inline-grid; place-items: center; min-width: 1.6667em; height: 1.6667em; padding: 0 .3333em; border-radius: .3333em; background: var(--x-mute); color: var(--x-m); font-size: .75em; font-weight: 500; font-style: normal; box-sizing: border-box; }
+.n-trust-levels__qbl { display: inline-flex; align-items: center; gap: .375em; padding-left: .875em; border-left: 1px solid var(--x-line); color: var(--x-a); }
+.n-trust-levels__qbl span { font-size: .875em; font-weight: 500; }
+.n-trust-levels__qbs { display: inline-flex; align-items: center; gap: .375em; padding: 0 .375em; color: var(--x-m); }
+.n-trust-levels__qbs span { font-size: .875em; font-weight: 500; }
+.n-trust-levels__stabs { display: flex; align-items: stretch; height: 2.5em; padding: 0 .75em; border-bottom: 1px solid var(--x-line); white-space: nowrap; }
+.n-trust-levels__stab { display: inline-flex; align-items: center; gap: .375em; padding: 0 .75em; margin-right: .375em; color: var(--x-m); }
+.n-trust-levels__stab > span { font-size: .875em; font-weight: 500; }
+.n-trust-levels__stab > small { font-size: .6875em; font-variant-numeric: tabular-nums; }
+.n-trust-levels__stab.is-on { color: var(--x-fg); box-shadow: inset 0 -2px var(--x-a); }
+.n-trust-levels__seg { margin-left: auto; align-self: center; display: inline-flex; border: 1px solid var(--x-line); border-radius: .375em; overflow: hidden; }
+.n-trust-levels__seg span { display: inline-flex; align-items: center; height: 2.1667em; padding: 0 .6667em; font-size: .75em; font-weight: 500; color: var(--x-fg); border-left: 1px solid var(--x-line); }
+.n-trust-levels__seg span:first-child { border-left: 0; }
+.n-trust-levels__seg span.is-on { background: var(--x-mute); }
+.n-trust-levels__cov { display: flex; align-items: center; gap: .5em; height: 2.5em; padding: 0 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 10%, transparent); color: var(--x-warn); white-space: nowrap; }
+.n-trust-levels__cov > .t { font-size: .75em; }
+.n-trust-levels__what { display: inline-flex; align-items: center; gap: .375em; height: 1.5em; padding: 0 .375em; margin-left: .25em; border-radius: .375em; color: var(--x-m); }
+.n-trust-levels__what span { font-size: .75em; }
+.n-trust-levels__what.is-lit { background: var(--x-mute); color: var(--x-fg); }
+.n-trust-levels__fil { display: flex; align-items: center; gap: .5em; height: 3.0625em; padding: 0 .75em; border-bottom: 1px solid var(--x-line); white-space: nowrap; overflow: hidden; }
+.n-trust-levels__sug { display: inline-flex; align-items: center; gap: .5em; height: 1.75em; padding: 0 .625em; border: 1px dashed var(--x-line); border-radius: .375em; color: var(--x-m); }
+.n-trust-levels__sug span { font: .75em var(--md-code-font-family); }
+.n-trust-levels__sug small { font: .6875em var(--md-code-font-family); color: var(--x-f); }
+.n-trust-levels__th { display: flex; align-items: center; gap: .75em; height: 2em; padding: 0 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 20%, transparent); color: var(--x-m); }
+.n-trust-levels__th span { font-size: .6875em; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; white-space: nowrap; }
+.n-trust-levels__cb { width: 1em; height: 1em; flex: none; box-sizing: border-box; border: 1px solid var(--x-input); border-radius: .25em; background: var(--x-bg); }
+.n-trust-levels .c-sel { width: 1.25em; flex: none; display: flex; align-items: center; }
+.n-trust-levels .c-sev { width: 4.5em; flex: none; }
+.n-trust-levels .c-find { flex: 1; min-width: 0; }
+.n-trust-levels .c-asset { width: 15.5em; flex: none; min-width: 0; }
+.n-trust-levels .c-rel { width: 10.625em; flex: none; min-width: 0; }
+.n-trust-levels .c-evi { width: 6.5em; flex: none; }
+.n-trust-levels .c-rev { width: 6.5em; flex: none; }
+.n-trust-levels .c-seen { width: 3.75em; flex: none; text-align: right; }
+.n-trust-levels .c-act { width: 3.75em; flex: none; }
+.n-trust-levels__tr { position: relative; display: flex; align-items: center; gap: .75em; padding: .75em 1em; border-bottom: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); }
+.n-trust-levels__tr.is-sel { background: color-mix(in srgb, var(--x-a) 5%, transparent); box-shadow: inset 2px 0 0 var(--x-a); }
+.n-trust-levels__tr .c-sel { height: 1.5em; }
+.n-trust-levels__tr .c-sel .n-trust-levels__cb { opacity: 0; }
+.n-trust-levels__tr .c-sev { display: flex; flex-direction: column; align-items: stretch; gap: .25em; }
+.n-trust-levels__sev { display: flex; align-items: center; justify-content: center; height: 2.1818em; border-radius: .5455em; font-size: .6875em; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; }
+.n-trust-levels__sev--crit { background: var(--x-crit-w); color: var(--x-crit); }
+.n-trust-levels__sev--high { background: var(--x-high-w); color: var(--x-high); }
+.n-trust-levels__sev--med { background: var(--x-med-w); color: var(--x-med); }
+.n-trust-levels__sev--low { background: var(--x-low-w); color: var(--x-low); }
+.n-trust-levels__cvss { text-align: center; font: .6875em var(--md-code-font-family); color: var(--x-m); line-height: 1.45; }
+.n-trust-levels__tr .c-find { display: flex; flex-direction: column; gap: .125em; }
+.n-trust-levels__title { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; min-width: 0; }
+.n-trust-levels__title > b { font-size: .875em; line-height: 1.714; font-weight: 500; color: var(--x-fg); min-width: 0; }
+.n-trust-levels__kev { display: inline-flex; align-items: center; gap: .125em; height: 1em; padding: 0 .25em; border-radius: .25em; background: color-mix(in srgb, var(--x-crit) 10%, transparent); color: var(--x-crit); }
+.n-trust-levels__kev span { font-size: .6875em; font-weight: 600; line-height: 1; }
+.n-trust-levels__proven { display: inline-flex; align-items: center; height: 1.4545em; padding: 0 .3636em; border-radius: .3636em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--x-fg) 40%, transparent); color: var(--x-fg); font-size: .6875em; font-weight: 600; }
+.n-trust-levels__xc { display: inline-flex; align-items: center; gap: .25em; height: 1.25em; padding: 0 .25em; border-radius: 999px; background: var(--x-mute); color: var(--x-fg); }
+.n-trust-levels__xc span { font-size: .6875em; }
+.n-trust-levels__loc { display: flex; align-items: center; gap: .375em; min-width: 0; height: 1.25em; white-space: nowrap; }
+.n-trust-levels__loc span { font: .6875em var(--md-code-font-family); }
+.n-trust-levels__loc .p { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: color-mix(in srgb, var(--x-fg) 80%, transparent); }
+.n-trust-levels__note { font-size: .6875em; color: var(--x-m); line-height: 1.45; }
+.n-trust-levels__tr .c-asset, .n-trust-levels__tr .c-rel { display: flex; flex-direction: column; gap: .125em; }
+.n-trust-levels__host { display: flex; align-items: center; gap: .375em; height: 1.5em; min-width: 0; white-space: nowrap; }
+.n-trust-levels__host span { font: .75em var(--md-code-font-family); }
+.n-trust-levels__host .h { color: var(--x-fg); overflow: hidden; text-overflow: ellipsis; }
+.n-trust-levels__atitle { font-size: .6875em; color: var(--x-m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.45; }
+.n-trust-levels__relmain { display: flex; align-items: center; gap: .375em; height: 1.5em; color: var(--x-m); white-space: nowrap; }
+.n-trust-levels__relmain > span { font-size: .75em; }
+.n-trust-levels__dots { display: inline-flex; gap: .125em; }
+.n-trust-levels__dots i { width: .375em; height: .375em; border-radius: 50%; background: currentColor; }
+.n-trust-levels__ev { display: inline-flex; align-items: center; gap: .375em; height: 1.25em; color: var(--x-fg); white-space: nowrap; }
+.n-trust-levels__ev > span { font-size: .75em; }
+.n-trust-levels__bars { display: inline-flex; align-items: flex-end; gap: 1px; }
+.n-trust-levels__bars i { width: .125em; border-radius: 1px; background: var(--x-line); }
+.n-trust-levels__bars i.on { background: var(--x-fg); }
+.n-trust-levels__bars i:nth-child(1) { height: .25em; }
+.n-trust-levels__bars i:nth-child(2) { height: .375em; }
+.n-trust-levels__bars i:nth-child(3) { height: .5em; }
+.n-trust-levels__bars i:nth-child(4) { height: .625em; }
+.n-trust-levels__tr .c-evi { display: flex; align-items: center; height: 1.5em; }
+.n-trust-levels__state { display: inline-flex; align-items: center; gap: .375em; height: 1.5em; padding: 0 .375em; color: var(--x-m); }
+.n-trust-levels__state i { width: .5em; height: .5em; box-sizing: border-box; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--x-m) 60%, transparent); }
+.n-trust-levels__state.is-conf { color: var(--x-fg); }
+.n-trust-levels__state.is-conf i { border: 0; background: var(--x-crit); }
+.n-trust-levels__state span { font-size: .75em; }
+.n-trust-levels__tr .c-seen { font-size: .75em; color: var(--x-m); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.n-trust-levels__tr .c-act { display: flex; justify-content: flex-end; gap: .125em; color: var(--x-fg); }
+.n-trust-levels__tr .c-act span { width: 1.75em; height: 1.75em; display: grid; place-items: center; }
+@container (max-width: 75em) { .n-trust-levels .c-asset, .n-trust-levels .c-rev, .n-trust-levels__ptab:nth-child(-n+3), .n-trust-levels__stab:nth-child(n+5), .n-trust-levels__btn--off { display: none; } .n-trust-levels__seg { flex: none; }  }
+
+.n-trust-levels.rn-app .rn-app__main, .n-trust-levels.rn-app .rn-app__inset { overflow: visible; }
+.n-trust-levels.rn-app .rn-app__inset { position: static; }
+.n-trust-levels.rn-app .rn-app__main { clip-path: none; }
+.n-trust-levels.rn-app::after { content: ""; position: absolute; inset: 0; z-index: 4; background: rgb(0 0 0 / .5); }
+.n-trust-levels__sheet { position: absolute; top: 0; right: 0; bottom: 0; z-index: 5; width: 56em; display: flex; flex-direction: column; background: var(--x-bg); border-left: 1px solid var(--x-line); box-shadow: -.5em 0 1.5em -.5em rgb(0 0 0 / .25); color: var(--x-fg); line-height: 1.4; overflow: hidden; }
+.n-trust-levels__shead { position: relative; display: grid; gap: .375em; padding: .625em 1.25em .875em; border-bottom: 1px solid var(--x-line); }
+.n-trust-levels__stop { display: flex; align-items: center; gap: .5em; height: 1.75em; padding-right: 1.75em; }
+.n-trust-levels__chip { display: inline-flex; align-items: center; gap: .25em; height: 1.5em; padding: 0 .5em; border-radius: .375em; }
+.n-trust-levels__chip span { font-size: .6875em; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; }
+.n-trust-levels__chip--crit { background: var(--x-crit-w); color: var(--x-crit); }
+.n-trust-levels__chip--kev { background: color-mix(in srgb, var(--x-crit) 10%, transparent); color: var(--x-crit); }
+.n-trust-levels__chip--kev span { letter-spacing: 0; }
+.n-trust-levels__pos { margin-left: auto; display: flex; align-items: center; gap: .125em; color: var(--x-fg); }
+.n-trust-levels__pos > span:first-child { font-size: .75em; color: var(--x-m); margin-right: .25em; font-variant-numeric: tabular-nums; }
+.n-trust-levels__pos .b { width: 1.75em; height: 1.75em; display: grid; place-items: center; }
+.n-trust-levels__pos .b.off { color: var(--x-f); }
+.n-trust-levels__x { position: absolute; top: 1em; right: 1em; color: var(--x-m); display: grid; }
+.n-trust-levels__stitle { font-size: 1.125em; line-height: 1.375; font-weight: 600; color: var(--x-fg); }
+.n-trust-levels__smeta { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; color: var(--x-m); }
+.n-trust-levels__smeta span { font-size: .75em; }
+.n-trust-levels__smeta .h { color: color-mix(in srgb, var(--x-fg) 90%, transparent); }
+.n-trust-levels__smeta .d { color: var(--x-f); }
+.n-trust-levels__sbar { display: flex; align-items: center; gap: .5em; padding: .5em 1.25em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 20%, transparent); white-space: nowrap; }
+.n-trust-levels__tg { display: inline-flex; border: 1px solid var(--x-line); border-radius: .5em; overflow: hidden; background: var(--x-bg); }
+.n-trust-levels__tg > span { display: inline-flex; align-items: center; gap: .375em; height: 1.875em; padding: 0 .625em; border-left: 1px solid var(--x-line); color: var(--x-fg); }
+.n-trust-levels__tg > span:first-child { border-left: 0; }
+.n-trust-levels__tg > span.is-on { background: var(--x-mute); }
+.n-trust-levels__tg > span > span { font-size: .75em; font-weight: 500; }
+.n-trust-levels__tg .n-trust-levels__kbd { background: color-mix(in srgb, var(--x-mute) 100%, transparent); }
+.n-trust-levels__tg > span.is-on .n-trust-levels__kbd { background: var(--x-bg); }
+.n-trust-levels__sacts { margin-left: auto; display: flex; align-items: center; gap: .25em; }
+.n-trust-levels__ghost { display: inline-flex; align-items: center; gap: .375em; height: 2em; padding: 0 .5em; color: var(--x-fg); }
+.n-trust-levels__ghost span { font-size: .75em; font-weight: 500; }
+.n-trust-levels__split { display: inline-flex; height: 2em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-bg); color: var(--x-fg); overflow: hidden; }
+.n-trust-levels__split > span { display: inline-flex; align-items: center; gap: .375em; padding: 0 .625em; }
+.n-trust-levels__split > span > span { font-size: .75em; font-weight: 500; }
+.n-trust-levels__split > span + span { width: 1.5em; padding: 0; justify-content: center; border-left: 1px solid var(--x-line); }
+.n-trust-levels__more { width: 2em; height: 2em; box-sizing: border-box; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-bg); color: var(--x-fg); }
+.n-trust-levels__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--x-line); border-bottom: 1px solid var(--x-line); }
+.n-trust-levels__tile { display: flex; flex-direction: column; align-items: flex-start; gap: .25em; padding: .75em 1.25em; background: var(--x-bg); }
+.n-trust-levels__tile > small { font-size: .6875em; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); line-height: 1.45; }
+.n-trust-levels__tile .v { display: flex; align-items: baseline; gap: .3125em; height: 1.5em; }
+.n-trust-levels__tile .v b { font: 600 1.25em var(--md-code-font-family); line-height: 1.2; color: var(--x-fg); }
+.n-trust-levels__tile .v b.hot { color: var(--x-crit); }
+.n-trust-levels__tile .v span { font-size: .75em; color: var(--x-m); }
+.n-trust-levels__tile .n-trust-levels__ev { height: 1.5em; }
+.n-trust-levels__tabs { display: flex; align-items: stretch; height: 2.25em; padding: 0 .5em; border-bottom: 1px solid var(--x-line); white-space: nowrap; }
+.n-trust-levels__tab { display: inline-flex; align-items: center; gap: .375em; padding: 0 .75em; color: var(--x-m); }
+.n-trust-levels__tab > span { font-size: .75em; font-weight: 500; }
+.n-trust-levels__tab.is-on { color: var(--x-fg); box-shadow: inset 0 -2px var(--x-a); }
+.n-trust-levels__tab.is-ask { color: var(--x-a); }
+.n-trust-levels__sbody { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1.5em; padding: 1.25em; }
+.n-trust-levels__starters { display: flex; align-items: center; gap: .375em; color: var(--x-a); }
+.n-trust-levels__starter { display: inline-flex; align-items: center; height: 2.3333em; padding: 0 1em; box-sizing: border-box; border: 1px solid var(--x-line); border-radius: 999px; background: var(--x-bg); color: var(--x-fg); font-size: .75em; }
+.n-trust-levels__sec { display: flex; flex-direction: column; gap: .5em; }
+.n-trust-levels__sech { display: flex; align-items: center; gap: .375em; color: var(--x-m); }
+.n-trust-levels__sech span { font-size: .6875em; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; }
+.md-typeset .n-trust-levels__p { margin: 0; font-size: .875em; line-height: 1.625; color: var(--x-fg); }
+.md-typeset .n-trust-levels__p.m { color: var(--x-m); }
+.n-trust-levels__peer { align-self: flex-start; display: inline-flex; align-items: center; gap: .375em; height: 1.5em; padding: 0 .5em; border: 1px solid var(--x-line); border-radius: .375em; background: var(--x-bg); color: var(--x-fg); white-space: nowrap; }
+.n-trust-levels__peer i { width: .5em; height: .5em; border-radius: 50%; background: var(--x-crit); }
+.n-trust-levels__peer span { font-size: .75em; }
+.n-trust-levels__asset { display: flex; flex-direction: column; gap: .75em; padding-top: 1.5em; border-top: 1px solid var(--x-line); }
+.n-trust-levels__arow { display: flex; align-items: flex-start; gap: 1em; }
+.n-trust-levels__aname { display: flex; align-items: center; gap: .5em; }
+.n-trust-levels__aname .s { font: 600 .875em var(--md-code-font-family); color: var(--x-ok); }
+.n-trust-levels__aname .h { font: 500 1em var(--md-code-font-family); color: var(--x-fg); }
+.n-trust-levels__aname svg { color: var(--x-m); margin-left: .375em; }
+.n-trust-levels__shot { width: 10em; aspect-ratio: 16 / 9; flex: none; box-sizing: border-box; border: 1px solid var(--x-line); border-radius: .375em; background: var(--x-card); overflow: hidden; display: grid; align-content: start; gap: .3125em; padding: 0 0 0 .375em; }
+.n-trust-levels__shot i { height: .25em; border-radius: .125em; background: var(--x-mute); }
+.n-trust-levels__atiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--x-line); border-radius: .375em; background: var(--x-line); overflow: hidden; }
+.n-trust-levels__atiles > span { display: flex; flex-direction: column; gap: .25em; padding: .625em 1em; background: var(--x-card); min-width: 0; }
+.n-trust-levels__atiles b { font: 600 1.25em var(--md-code-font-family); line-height: 1.2; color: var(--x-fg); }
+.n-trust-levels__atiles small { font-size: .6875em; color: var(--x-m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@container (max-width: 75em) { .n-trust-levels__sheet { width: 42em; } .n-trust-levels__sbar { flex-wrap: wrap; } }
+.n-trust-levels__shot i:first-child { height: .5em; margin-left: -.375em; border-radius: 0; background: color-mix(in srgb, var(--x-ok) 55%, var(--x-mute)); margin-bottom: .1875em; }
+</style>
+{% call shell.app(active="scans", crumbs=["Scans", "example.com", "Scan · Nov 8, 2026"], cls="n-trust-levels") %}
+<div class="n-trust-levels__pg"><div class="n-trust-levels__back"><svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg><span class="t13">example.com</span></div><div class="n-trust-levels__head"><span class="n-trust-levels__ticon"><svg class="i"><use href="#rni-globe"/></svg></span><div class="n-trust-levels__hmain"><div class="n-trust-levels__h1"><b>example.com</b><span class="n-trust-levels__kind">Domain</span></div><div class="n-trust-levels__sub"><span class="n-trust-levels__done"><svg class="i i12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span>Completed</span></span><span class="t14">2d ago · took 41m 12s</span><span class="t14 f">·</span><span class="t14">Default</span><span class="t14 f">·</span><span class="t14">engine defaults</span><span class="t14 f">·</span><span class="t14">Source IP</span><span class="t14 mono fg">198.51.100.24</span></div><div class="n-trust-levels__tags"><span class="n-trust-levels__tagbtn"><svg class="i i12"><use href="#rni-plus"/></svg><span>Add tag</span></span></div></div><div class="n-trust-levels__acts"><span class="n-trust-levels__btn n-trust-levels__btn--off"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M11 18H8a2 2 0 0 1-2-2V9"/></svg><span>Compare</span></span><span class="n-trust-levels__btn"><svg class="i"><use href="#rni-file"/></svg><span>Report</span></span><span class="n-trust-levels__btn n-trust-levels__btn--p"><svg class="i" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg><span>Rescan</span></span><span class="n-trust-levels__btn n-trust-levels__btn--sq"><svg class="i"><use href="#rni-more"/></svg></span></div></div><div class="n-trust-levels__ptabs"><span class="n-trust-levels__ptab"><span>Overview</span></span><span class="n-trust-levels__ptab"><span>Exposures</span><small>13</small></span><span class="n-trust-levels__ptab"><span>Web assets</span><small>148</small></span><span class="n-trust-levels__ptab"><span>Endpoints</span><small>2,310</small></span><span class="n-trust-levels__ptab"><span>Services</span><small>96</small></span><span class="n-trust-levels__ptab"><span>IP addresses</span><small>41</small></span><span class="n-trust-levels__ptab is-on"><span>Vulnerabilities</span><small>37</small></span><span class="n-trust-levels__ptab n-trust-levels__ptab--cut"><span>Software</span></span><span class="n-trust-levels__pright"><b>New</b><svg class="i"><use href="#rni-more"/></svg><span>Across all targets</span><svg class="i i12" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></svg></span></div><div class="n-trust-levels__body"><div class="n-trust-levels__card"><div class="n-trust-levels__qb"><span class="n-trust-levels__qbi"><svg class="i"><use href="#rni-search"/></svg></span><span class="n-trust-levels__qbp">Search, or filter with <i>severity:critical and not is:cdn</i></span><i class="n-trust-levels__kbd">/</i><span class="n-trust-levels__qbl"><span>17 queries</span></span><span class="n-trust-levels__qbs"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg><span>Syntax</span><i class="n-trust-levels__kbd">?</i></span></div><div class="n-trust-levels__stabs"><span class="n-trust-levels__stab is-on"><span>Active</span><small>36</small></span><span class="n-trust-levels__stab"><span>Open</span><small>36</small></span><span class="n-trust-levels__stab"><span>Confirmed</span></span><span class="n-trust-levels__stab"><span>False positive</span><small>1</small></span><span class="n-trust-levels__stab"><span>Risk accepted</span></span><span class="n-trust-levels__stab"><span>All</span><small>37</small></span><span class="n-trust-levels__seg"><span>Checks</span><span class="is-on">Findings</span><span>Timeline</span></span></div><div class="n-trust-levels__cov"><svg class="i i14" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span class="t">5,221 checks · 112 targets · 8 covered by an equivalent web asset · 74,318 requests</span><span class="n-trust-levels__what"><svg class="i i12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>What ran</span></span></div><div class="n-trust-levels__fil"><span class="n-trust-levels__btn"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg><span>Filter</span></span><span class="n-trust-levels__sug"><svg class="i i12"><use href="#rni-plus"/></svg><span>is:kev</span><small>6</small></span><span class="n-trust-levels__sug"><svg class="i i12"><use href="#rni-plus"/></svg><span>severity:critical</span><small>5</small></span><span class="n-trust-levels__sug"><svg class="i i12"><use href="#rni-plus"/></svg><span>is:cross-checked</span><small>3</small></span><span class="n-trust-levels__sug"><svg class="i i12"><use href="#rni-plus"/></svg><span>is:exploitable and not is:suppressed</span><small>9</small></span><span class="grow"></span><span class="n-trust-levels__btn"><svg class="i" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg><span>Risk</span><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span><span class="n-trust-levels__btn"><svg class="i" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span>View</span></span><span class="n-trust-levels__btn n-trust-levels__btn--sq"><svg class="i"><use href="#rni-more"/></svg></span></div><div class="n-trust-levels__th"><span class="c-sel"><i class="n-trust-levels__cb"></i></span><span class="c-sev">Severity</span><span class="c-find">Finding</span><span class="c-asset">Web asset</span><span class="c-rev">Review</span><span class="c-seen">Seen</span><span class="c-act"></span></div><div class="n-trust-levels__tr is-sel"><span class="c-sel"><i class="n-trust-levels__cb"></i></span><span class="c-sev"><span class="n-trust-levels__sev n-trust-levels__sev--crit">Critical</span><span class="n-trust-levels__cvss">9.8</span></span><span class="c-find"><span class="n-trust-levels__title"><b>Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</b><span class="n-trust-levels__kev"><svg class="i i10" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>KEV</span></span><span class="n-trust-levels__xc"><svg class="i i10" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg><span>cross-checked</span></span></span><span class="n-trust-levels__loc"><span class="m">CVE-2021-42013</span><span class="f">·</span><span class="p">/cgi-bin/.%%32%65/.%%32%65/.%%32%65/etc/passwd</span></span><span class="n-trust-levels__note">3 on this web asset</span></span><span class="c-asset"><span class="n-trust-levels__host"><span class="ok">200</span><span class="h">shop.example.com</span></span><span class="n-trust-levels__atitle">Example Shop</span></span><span class="c-rev"><span class="n-trust-levels__state"><i></i><span>Open</span></span></span><span class="c-seen">2d ago</span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div><div class="n-trust-levels__tr"><span class="c-sel"><i class="n-trust-levels__cb"></i></span><span class="c-sev"><span class="n-trust-levels__sev n-trust-levels__sev--crit">Critical</span><span class="n-trust-levels__cvss">10.0</span></span><span class="c-find"><span class="n-trust-levels__title"><b>Apache Log4j2 Remote Code Injection</b><span class="n-trust-levels__kev"><svg class="i i10" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>KEV</span></span><span class="n-trust-levels__proven">Proven</span></span><span class="n-trust-levels__loc"><span class="m">CVE-2021-44228</span><span class="f">·</span><span class="p">/api/login</span></span></span><span class="c-asset"><span class="n-trust-levels__host"><span class="ok">200</span><span class="h">ci.example.com</span></span><span class="n-trust-levels__atitle">Sign in · Example CI</span></span><span class="c-rev"><span class="n-trust-levels__state"><i></i><span>Open</span></span></span><span class="c-seen">2d ago</span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div><div class="n-trust-levels__tr"><span class="c-sel"><i class="n-trust-levels__cb"></i></span><span class="c-sev"><span class="n-trust-levels__sev n-trust-levels__sev--med">Medium</span><span class="n-trust-levels__cvss">5.3</span></span><span class="c-find"><span class="n-trust-levels__title"><b>Git Configuration - Detect</b></span><span class="n-trust-levels__loc"><span class="m">git-config</span><span class="f">·</span><span class="p">/.git/config</span></span><span class="n-trust-levels__note">2 on this web asset</span></span><span class="c-asset"><span class="n-trust-levels__host"><span class="ok">200</span><span class="h">api.example.com</span></span><span class="n-trust-levels__atitle">Example API</span></span><span class="c-rev"><span class="n-trust-levels__state"><i></i><span>Open</span></span></span><span class="c-seen">2d ago</span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div><div class="n-trust-levels__tr"><span class="c-sel"><i class="n-trust-levels__cb"></i></span><span class="c-sev"><span class="n-trust-levels__sev n-trust-levels__sev--high">High</span><span class="n-trust-levels__cvss">7.7</span></span><span class="c-find"><span class="n-trust-levels__title"><b>nginx 1.18.0 version inference</b></span><span class="n-trust-levels__loc"><span class="m">CVE-2021-23017</span><span class="f">·</span><span class="p">/</span></span></span><span class="c-asset"><span class="n-trust-levels__host"><span class="ok">200</span><span class="h">blog.example.com</span></span><span class="n-trust-levels__atitle">Example Blog</span></span><span class="c-rev"><span class="n-trust-levels__state"><i></i><span>Open</span></span></span><span class="c-seen">2d ago</span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div></div></div></div><div class="n-trust-levels__sheet"><div class="n-trust-levels__shead"><span class="n-trust-levels__x"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span><div class="n-trust-levels__stop"><span class="n-trust-levels__chip n-trust-levels__chip--crit"><span>Critical</span></span><span class="n-trust-levels__chip n-trust-levels__chip--kev"><svg class="i i12" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>KEV</span></span><span class="n-trust-levels__pos"><span>1 / 36</span><span class="b off"><svg class="i" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></span><span class="b"><svg class="i"><use href="#rni-down"/></svg></span></span></div><div class="n-trust-levels__stitle">Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</div><div class="n-trust-levels__smeta"><span class="mono">CVE-2021-42013</span><span class="d">·</span><span class="mono h">shop.example.com</span><span class="d">·</span><span>CVSS <span class="mono h" style="font-size:1em">9.8</span></span><span class="d">·</span><span>Seen 2d ago</span></div></div><div class="n-trust-levels__sbar"><span class="n-trust-levels__tg"><span class="is-on"><span>Open</span><i class="n-trust-levels__kbd">o</i></span><span><span>Confirmed</span><i class="n-trust-levels__kbd">c</i></span><span><span>False positive</span><i class="n-trust-levels__kbd">f</i></span><span><span>Risk accepted</span><i class="n-trust-levels__kbd">a</i></span></span><span class="n-trust-levels__sacts"><span class="n-trust-levels__ghost"><svg class="i i14"><use href="#rni-note"/></svg><span>Add note</span></span><span class="n-trust-levels__split"><span><svg class="i i12" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span>Repeater</span></span><span><svg class="i i12"><use href="#rni-down"/></svg></span></span><span class="n-trust-levels__more"><svg class="i"><use href="#rni-more"/></svg></span></span></div><div class="n-trust-levels__tiles"><div class="n-trust-levels__tile"><small>Evidence</small><span class="n-trust-levels__ev"><span class="n-trust-levels__bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span>Cross-checked</span></span></div><div class="n-trust-levels__tile"><small>Exploitation</small><span class="v"><b class="hot">100</b><span class="mono">/ 100</span></span></div><div class="n-trust-levels__tile"><small>EPSS</small><span class="v"><b class="hot">94%</b></span></div><div class="n-trust-levels__tile"><small>Reach</small><span class="v"><b>1</b><span>web asset</span></span></div></div><div class="n-trust-levels__tabs"><span class="n-trust-levels__tab is-on"><span>Overview</span><i class="n-trust-levels__kbd">1</i></span><span class="n-trust-levels__tab is-ask"><svg class="i i14"><use href="#rni-sparkles"/></svg><span>Ask</span><i class="n-trust-levels__kbd">2</i></span><span class="n-trust-levels__tab"><svg class="i i14"><use href="#rni-search"/></svg><span>Investigate</span><i class="n-trust-levels__kbd">3</i></span><span class="n-trust-levels__tab"><span>Evidence</span><i class="n-trust-levels__kbd">4</i></span><span class="n-trust-levels__tab"><span>Same check</span><i class="n-trust-levels__kbd">5</i></span><span class="n-trust-levels__tab"><span>Intel</span><i class="n-trust-levels__kbd">6</i></span></div><div class="n-trust-levels__sbody"><div class="n-trust-levels__starters"><svg class="i i14"><use href="#rni-sparkles"/></svg><span class="n-trust-levels__starter">Does CVE-2021-42013 apply here?</span><span class="n-trust-levels__starter">How do I verify it?</span><span class="n-trust-levels__starter">How do I fix it?</span></div><div class="n-trust-levels__sec"><div class="n-trust-levels__sech"><svg class="i i14" viewBox="0 0 24 24"><path d="M21 5H3M15 12H3M17 19H3"/></svg><span>Description</span></div><p class="n-trust-levels__p">A flaw was found in a change made to path normalization in Apache HTTP Server 2.4.49 and 2.4.50. An attacker could use a path traversal attack to map URLs to files outside the expected document root. If files outside of the document root are not protected by "require all denied" these requests can succeed. Additionally, this flaw could leak the source of interpreted files like CGI scripts. In certain configurations, for instance if mod_cgi is enabled, this flaw can lead to remote code execution. This issue only affects Apache 2.4.49 and 2.4.50 and not earlier versions.</p><p class="n-trust-levels__p m">Successful exploitation of this vulnerability could allow an attacker to execute arbitrary code and gain unauthorized access to sensitive information.</p></div><div class="n-trust-levels__sec"><div class="n-trust-levels__sech"><svg class="i i14" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Remediation</span></div><p class="n-trust-levels__p">Upgrade to Apache HTTP Server 2.4.51 or later.</p></div><div class="n-trust-levels__sec"><div class="n-trust-levels__sech"><svg class="i i14" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg><span>Cross-checked by</span></div><span class="n-trust-levels__peer"><i></i><span>Apache HTTP Server 2.4.49 version inference</span><span class="m">· Names the same CVE</span></span></div><div class="n-trust-levels__asset"><div class="n-trust-levels__sech"><svg class="i i14"><use href="#rni-globe"/></svg><span>Web asset</span></div><div class="n-trust-levels__arow"><div class="grow" style="display:grid;gap:.25em"><div class="n-trust-levels__aname"><span class="s">200</span><span class="h">shop.example.com:443</span><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></div><span class="t14 m">Example Shop</span></div><div class="n-trust-levels__shot"><i></i><i style="width:45%"></i><i style="width:80%"></i><i style="width:30%"></i><i style="width:70%"></i><i style="width:40%"></i></div></div><div class="n-trust-levels__atiles"><span><b>3</b><small>open on this web asset</small></span><span><b>2</b><small>open ports on 203.0.113.20</small></span><span><b>4</b><small>names on 203.0.113.20</small></span><span><b>16</b><small>endpoints</small></span><span><b>2</b><small>inferred CVEs</small></span></div></div></div></div>
+{% endcall %}

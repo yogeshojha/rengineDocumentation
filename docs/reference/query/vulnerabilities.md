@@ -1,6 +1,6 @@
 ---
 title: Vulnerabilities
-description: "Everything you can search, group and sort in the vulnerabilities dimension, with example queries. Keep this page open while you write a query on findings."
+description: "The Vulnerabilities dimension holds findings. This page lists every field and flag used to search, group and sort them, with example queries."
 sources:
   - shared/definitions/asset_query.py
   - tools/nuclei/parser.py
@@ -14,14 +14,14 @@ layout: reference
 nav_order: 4
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_query.py` writes it from `data/query-schema.json`, `data/openapi.json` and `data/mcp-dimensions.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_query.py` and it reads `data/query-schema.json`, `data/openapi.json` and `data/mcp-dimensions.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-Each row in the Vulnerabilities dimension is one finding: one check that fired at one location in one scan (a vulnerabilities row, unique per scan and fingerprint). You search these rows in the query bar of the table, in the HTTP API with `POST /api/v1/vulnerabilities/search` and from an MCP client with the tool `query_assets`. For the syntax that works in every dimension, see [Query language](index.md).
+A dimension is one type of result in reNgine. Each row in the Vulnerabilities dimension is one finding: one check that fired at one location in one scan (a vulnerabilities row, unique per scan and fingerprint). The rows can be searched in the query bar of the table, in the HTTP API with `POST /api/v1/vulnerabilities/search` and from an MCP client with the `query_assets` tool. [Query language](index.md) has the query rules that apply to every dimension.
 
 ## About this dimension
 
-The basics: what a row is, which stages fill the dimension, and where you search it.
+This table shows what a row is, which stages add rows, and where the dimension is searched.
 
 | Property | Value |
 |---|---|
@@ -35,11 +35,11 @@ The basics: what a row is, which stages fill the dimension, and where you search
 | Search API | `POST /api/v1/vulnerabilities/search` |
 | Query bar placeholder | `severity:critical and not is:cdn`{ .rn-q } |
 
-Coverage tells you whether an empty table means that nothing was found or that nothing was looked for. A dimension is covered for a target when a covering stage succeeded in a run, or when a run wrote rows to it. Without coverage, the dimension reads **Not scanned**, which is not the same as zero rows.
+Coverage records whether reNgine looked for this type of result on a target. A dimension is covered for a target when a covering stage succeeded in a run, or when a run added rows to it. When a dimension is not covered, reNgine shows **Not scanned**, which is different from zero rows.
 
 ## Fields
 
-Fields are the properties you search on, written `field:value`. An alias works the same as the field name. Select a field to see its operators, its values and an example.
+A field is a searchable property of a row, written as `field:value`. An alias is another name for a field and works the same way. Each field links to its operators, its values and an example.
 
 | Field | Aliases | Type | Group | Description |
 |---|---|---|---|---|
@@ -70,13 +70,14 @@ Fields are the properties you search on, written `field:value`. An alias works t
 | [`country`](#f-country) |  | enum | Asset | Two-letter country of the address. |
 | [`state`](#f-state) |  | enum | Review | Review decision recorded for this finding. |
 | [`ticket`](#f-ticket) |  | enum | Review | Tracker status of the issue filed for this finding. |
+| [`verification`](#f-verification) |  | enum | Review | Verdict an investigation reached for this finding. |
 | [`evidence`](#f-evidence) |  | enum | Finding | How the finding was established: observed, cross-checked or proven. |
 | [`seen`](#f-seen) | `discovered`, `age` | date | Review | When the finding was recorded. |
 | [`is`](#f-is) | `has` | flag | Flags | Property of the finding. |
 
 ## Flags
 
-Flags are yes-or-no properties of a row. Write them with `is:` or `has:`, for example `is:new`{ .rn-q }.
+A flag is a yes-or-no property of a row. It is written with `is:` or `has:`, for example `is:new`{ .rn-q }.
 
 | Flag | Description |
 |---|---|
@@ -98,10 +99,11 @@ Flags are yes-or-no properties of a row. Write them with `is:` or `has:`, for ex
 | [`is:open`](#is-open) | Not reviewed |
 | [`is:suppressed`](#is-suppressed) | Reviewed and set aside as a false positive or accepted risk |
 | [`is:ticketed`](#is-ticketed) | Linked to an issue |
+| [`is:verified`](#is-verified) | Reproduced or confirmed by an investigation |
 
 ## Group keys
 
-Group the rows by one of these keys to count how many rows share each value. Use the **Group by** menu of the table, or the `groups` search operation of the HTTP API.
+Rows can be grouped by one of these keys. reNgine then counts the rows that have each value. Grouping is in the **Group by** menu of the table and in the `groups` search operation of the HTTP API.
 
 | Key | Label | Groups |
 |---|---|---|
@@ -114,13 +116,14 @@ Group the rows by one of these keys to count how many rows share each value. Use
 | `scanner` | Scanner | Findings from the same tool |
 | `type` | Protocol | Findings on the same protocol |
 | `host` | Web asset | Everything found on one hostname |
+| `ip` | Address | Findings on the same address |
 | `location` | Location | Every check that fired at the same place |
 | `port` | Port | Findings on the same port |
 | `target` | Target | Rows belonging to the same target |
 
 ## Sort
 
-The keys you can sort by, and the order you get when you do not choose one.
+This table lists the sort keys and the default order.
 
 | Property | Value |
 |---|---|
@@ -131,7 +134,7 @@ The keys you can sort by, and the order you get when you do not choose one.
 
 ## Columns
 
-The table always starts with its leading columns. An export of this dimension writes the export columns.
+The table always starts with its leading columns. An export of this dimension has the export columns.
 
 | Set | Columns |
 |---|---|
@@ -142,7 +145,7 @@ The table always starts with its leading columns. An export of this dimension wr
 
 ## Examples
 
-Start from one of these queries and adjust it to your target.
+These queries are examples for this dimension.
 
 ### Priority
 
@@ -152,7 +155,7 @@ Start from one of these queries and adjust it to your target.
 | `severity:critical`{ .rn-q } | Findings rated critical |
 | `is:cross-checked`{ .rn-q } | Findings a second check confirms at the same location |
 | `is:cross-checked and severity:[critical,high]`{ .rn-q } | Severe findings that more than one check agrees on |
-| `evidence:proven`{ .rn-q } | Findings the asset answered with an out-of-band callback |
+| `evidence:proven`{ .rn-q } | Findings proven by an out-of-band callback |
 | `is:exploitable and not is:suppressed`{ .rn-q } | Exploited or likely to be, and not suppressed |
 | `severity:[critical,high] and not is:cdn`{ .rn-q } | Severe findings on origin infrastructure |
 | `cvss>=9`{ .rn-q } | Findings scored 9.0 or above |
@@ -201,7 +204,7 @@ Start from one of these queries and adjust it to your target.
 
 ## Field reference
 
-Each field in detail: its type, the operators it accepts, its values and an example.
+This section lists the type, the operators, the values and an example of each field.
 
 ### target { #f-target }
 
@@ -734,6 +737,25 @@ Example
 Matching
 :   '-' and spaces are read as '_'. Matches findings held by a filed tracker issue in that category.
 
+### verification { #f-verification }
+
+Verdict an investigation reached for this finding.
+
+Type
+:   `enum`
+
+Group
+:   Review
+
+Operators
+:   `:` `=` `!=`
+
+Values
+:   `pending`, `reproduced`, `confirmed`, `not_reproduced`, `false_positive`, `needs_person`
+
+Example
+:   `verification:reproduced`{ .rn-q }
+
 ### evidence { #f-evidence }
 
 How the finding was established: observed, cross-checked or proven.
@@ -795,14 +817,14 @@ Operators
 :   `:`
 
 Values
-:   [`new`](#is-new), [`kev`](#is-kev), [`ransomware`](#is-ransomware), [`overdue`](#is-overdue), [`weaponised`](#is-weaponised), [`untestable`](#is-untestable), [`cve`](#is-cve), [`exploitable`](#is-exploitable), [`cross-checked`](#is-cross-checked), [`proven`](#is-proven), [`recorded`](#is-recorded), [`extracted`](#is-extracted), [`web`](#is-web), [`cdn`](#is-cdn), [`triaged`](#is-triaged), [`open`](#is-open), [`suppressed`](#is-suppressed), [`ticketed`](#is-ticketed)
+:   [`new`](#is-new), [`kev`](#is-kev), [`ransomware`](#is-ransomware), [`overdue`](#is-overdue), [`weaponised`](#is-weaponised), [`untestable`](#is-untestable), [`cve`](#is-cve), [`exploitable`](#is-exploitable), [`cross-checked`](#is-cross-checked), [`proven`](#is-proven), [`recorded`](#is-recorded), [`extracted`](#is-extracted), [`web`](#is-web), [`cdn`](#is-cdn), [`triaged`](#is-triaged), [`open`](#is-open), [`suppressed`](#is-suppressed), [`ticketed`](#is-ticketed), [`verified`](#is-verified)
 
 Example
 :   `is:kev`{ .rn-q }
 
 ## Flag reference
 
-Each flag in detail, with the rule a row must meet to match it.
+This section describes each flag and the rule a row must meet to match it.
 
 ### is:new { #is-new }
 
@@ -980,4 +1002,11 @@ Written as
 
 Matches when
 :   Held by a tracker issue in a ticketed state.
+
+### is:verified { #is-verified }
+
+Reproduced or confirmed by an investigation.
+
+Written as
+:   `is:verified`, `has:verified`
 

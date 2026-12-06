@@ -1,6 +1,6 @@
 ---
 title: HTTP API paths
-description: "All 379 paths and 444 operations of the reNgine HTTP API, in 58 tags, with the access each operation requires. Use it to find the operation you want to call and check who may call it."
+description: The reNgine HTTP API has 481 operations on 413 paths in 63 tags. This page lists each operation and the access it needs.
 sources:
   - api/app/main.py
   - api/app/api/v1/
@@ -10,31 +10,43 @@ generated: scripts/gen_api.py
 layout: reference
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_api.py` writes it from `data/openapi.json` and `data/route-access.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_api.py` and it reads `data/openapi.json` and `data/route-access.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-Every path is relative to the address you open the interface on. The **Access** column tells you what an operation checks before it runs: a signed-in user, an administrator, a connector token, an MCP token, or nothing. To call the API from a script, see [Authentication](../developers/api/authentication.md). For error responses and limits, see [Errors, limits and counts](../developers/api/errors.md).
+Scripts and other programs call reNgine over the HTTP API. An operation is one method on one path, such as `GET /api/v1/scans/{id}`. Every path is relative to the address of the reNgine interface.
 
-This is how the operations divide by access.
+The **Access** column shows what reNgine checks before it runs an operation. It can be a signed-in user, an administrator, a connector token, an MCP token, or nothing. [Authentication](../developers/api/authentication.md) describes how a script signs in. [Errors, limits and counts](../developers/api/errors.md) describes error responses and limits.
+
+This table counts the operations for each kind of access.
 
 | Access | Operations |
 |---|---|
-| Signed-in user | 338 |
-| Administrator | 93 |
+| Signed-in user | 373 |
+| Administrator | 95 |
 | Connector token | 7 |
 | None | 6 |
 
 ## Tags
 
-Each tag below lists its operations, with a summary and the access each one requires. Where a path has its own page, the path links to it. Jump to a tag:
+A tag is a group of operations for the same part of reNgine. Each tag section lists its operations with a summary and the access each one needs. A path that has its own page links to that page. The API has these tags.
 
-[About](#tag-about), [activity](#tag-activity), [ai](#tag-ai), [api-keys](#tag-api-keys), [ask](#tag-ask), [authentication](#tag-authentication), [bounty programs](#tag-bounty-programs), [bounty reports](#tag-bounty-reports), [connectors](#tag-connectors), [cves](#tag-cves), [dashboard](#tag-dashboard), [Datasets](#tag-datasets), [domain-posture](#tag-domain-posture), [endpoints](#tag-endpoints), [events](#tag-events), [exports](#tag-exports), [Health](#tag-health), [http-assets](#tag-http-assets), [instance-settings](#tag-instance-settings), [interest](#tag-interest), [ips](#tag-ips), [issue-trackers](#tag-issue-trackers), [lookalikes](#tag-lookalikes), [mcp](#tag-mcp), [media](#tag-media), [notes](#tag-notes), [notification-channels](#tag-notification-channels), [notifications](#tag-notifications), [onboarding](#tag-onboarding), [organizations](#tag-organizations), [out-of-band testing](#tag-out-of-band-testing), [ports](#tag-ports), [projects](#tag-projects), [proxies](#tag-proxies), [remote-control](#tag-remote-control), [reports](#tag-reports), [scan-contexts](#tag-scan-contexts), [scan-engines](#tag-scan-engines), [scans](#tag-scans), [schedules](#tag-schedules), [secrets](#tag-secrets), [software](#tag-software), [subdomains](#tag-subdomains), [surface](#tag-surface), [tags](#tag-tags), [targets](#tag-targets), [threat intelligence](#tag-threat-intelligence), [toolbox](#tag-toolbox), [tools/whois](#tag-tools-whois), [tripwires](#tag-tripwires), [two-factor](#tag-two-factor), [untagged](#tag-untagged), [users](#tag-users), [viewdns](#tag-viewdns), [vulnerabilities](#tag-vulnerabilities), [vulnerability templates](#tag-vulnerability-templates), [whats-new](#tag-whats-new), [wordlists](#tag-wordlists)
+[About](#tag-about), [access-keys](#tag-access-keys), [activity](#tag-activity), [ai](#tag-ai), [api-keys](#tag-api-keys), [ask](#tag-ask), [authentication](#tag-authentication), [bounty programs](#tag-bounty-programs), [bounty reports](#tag-bounty-reports), [cloud-storage](#tag-cloud-storage), [connectors](#tag-connectors), [cves](#tag-cves), [dashboard](#tag-dashboard), [Datasets](#tag-datasets), [domain-posture](#tag-domain-posture), [endpoints](#tag-endpoints), [events](#tag-events), [exports](#tag-exports), [Health](#tag-health), [http-assets](#tag-http-assets), [instance-settings](#tag-instance-settings), [interest](#tag-interest), [investigate](#tag-investigate), [ips](#tag-ips), [issue-trackers](#tag-issue-trackers), [lookalikes](#tag-lookalikes), [mcp](#tag-mcp), [media](#tag-media), [notes](#tag-notes), [notification-channels](#tag-notification-channels), [notifications](#tag-notifications), [onboarding](#tag-onboarding), [organizations](#tag-organizations), [out-of-band testing](#tag-out-of-band-testing), [ports](#tag-ports), [projects](#tag-projects), [proxies](#tag-proxies), [reference](#tag-reference), [remote-control](#tag-remote-control), [reports](#tag-reports), [scan-contexts](#tag-scan-contexts), [scan-engines](#tag-scan-engines), [scan-tags](#tag-scan-tags), [scans](#tag-scans), [schedules](#tag-schedules), [secrets](#tag-secrets), [software](#tag-software), [subdomains](#tag-subdomains), [surface](#tag-surface), [tags](#tag-tags), [targets](#tag-targets), [threat intelligence](#tag-threat-intelligence), [toolbox](#tag-toolbox), [tools/whois](#tag-tools-whois), [tripwires](#tag-tripwires), [two-factor](#tag-two-factor), [untagged](#tag-untagged), [users](#tag-users), [viewdns](#tag-viewdns), [vulnerabilities](#tag-vulnerabilities), [vulnerability templates](#tag-vulnerability-templates), [whats-new](#tag-whats-new), [wordlists](#tag-wordlists)
 
 ## About { #tag-about }
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
 | `GET` | `/api/v1/about` | Read About | Signed-in user |
+
+## access-keys { #tag-access-keys }
+
+| Method | Path | Summary | Access |
+|---|---|---|---|
+| `GET` | `/api/v1/access-keys` | List Own Keys | Signed-in user |
+| `POST` | `/api/v1/access-keys` | Create Key | Signed-in user |
+| `DELETE` | `/api/v1/access-keys/{key_id}` | Revoke Own Key | Signed-in user |
+| `GET` | `/api/v1/users/{user_id}/access-keys` | List User Keys | Administrator |
+| `DELETE` | `/api/v1/users/{user_id}/access-keys/{key_id}` | Revoke User Key | Administrator |
 
 ## activity { #tag-activity }
 
@@ -76,8 +88,20 @@ Each tag below lists its operations, with a summary and the access each one requ
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
+| `GET` | `/api/v1/ask/brief/software` | Brief Software | Signed-in user |
 | `GET` | `/api/v1/ask/brief/web-asset` | Brief Asset | Signed-in user |
 | `GET` | `/api/v1/ask/brief/{vulnerability_id}` | Brief | Signed-in user |
+| `GET` | `/api/v1/ask/estate/scans` | Estate Scans | Signed-in user |
+| `GET` | `/api/v1/ask/estate/starters` | Estate Starters | Signed-in user |
+| `GET` | `/api/v1/ask/estate/status` | Estate Status | Signed-in user |
+| `GET` | `/api/v1/ask/estate/threads` | Estate Threads | Signed-in user |
+| `POST` | `/api/v1/ask/estate/threads` | Create Estate Thread | Signed-in user |
+| `GET` | `/api/v1/ask/estate/threads/{thread_id}` | Get Estate Thread | Signed-in user |
+| `DELETE` | `/api/v1/ask/estate/threads/{thread_id}` | Delete Estate Thread | Signed-in user |
+| `GET` | `/api/v1/ask/estate/threads/{thread_id}/blocks` | Estate Blocks | Signed-in user |
+| `GET` | `/api/v1/ask/estate/threads/{thread_id}/blocks/{block_id}` | Estate Block Page | Signed-in user |
+| `PUT` | `/api/v1/ask/estate/threads/{thread_id}/blocks/{block_id}/query` | Edit Estate Block | Signed-in user |
+| `POST` | `/api/v1/ask/estate/threads/{thread_id}/messages` | Ask Estate | Signed-in user |
 | `GET` | `/api/v1/ask/threads` | List Threads | Signed-in user |
 | `POST` | `/api/v1/ask/threads` | Create Thread | Signed-in user |
 | `DELETE` | `/api/v1/ask/threads` | Delete Threads | Signed-in user |
@@ -102,7 +126,7 @@ Each tag below lists its operations, with a summary and the access each one requ
 |---|---|---|---|
 | `GET` | `/api/v1/bounty-programs` | List Programs | Signed-in user |
 | `GET` | `/api/v1/bounty-programs/events` | List Events | Signed-in user |
-| `POST` | `/api/v1/bounty-programs/events/seen` | Mark Events Seen | Signed-in user |
+| `POST` | `/api/v1/bounty-programs/events/seen` | Mark Events Seen | Administrator |
 | `GET` | `/api/v1/bounty-programs/settings` | Read Settings | Signed-in user |
 | `PUT` | `/api/v1/bounty-programs/settings` | Write Settings | Administrator |
 | `GET` | `/api/v1/bounty-programs/status` | Get Status | Signed-in user |
@@ -134,7 +158,15 @@ Each tag below lists its operations, with a summary and the access each one requ
 | `GET` | `/api/v1/bounty-reports/{platform}/counts` | Counts | Signed-in user |
 | `GET` | `/api/v1/bounty-reports/{platform}/programs` | Programs | Signed-in user |
 | `GET` | `/api/v1/bounty-reports/{platform}/summary` | Summary | Signed-in user |
-| `POST` | `/api/v1/bounty-reports/{platform}/sync` | Sync | Administrator |
+| `POST` | `/api/v1/bounty-reports/{platform}/sync` | Sync | Signed-in user |
+
+## cloud-storage { #tag-cloud-storage }
+
+| Method | Path | Summary | Access |
+|---|---|---|---|
+| `GET` | `/api/v1/cloud-storage` | Scan Cloud Storage | Signed-in user |
+| `GET` | `/api/v1/cloud-storage/target/{target_id}` | Target Cloud Storage | Signed-in user |
+| `PATCH` | `/api/v1/cloud-storage/triage` | Triage Cloud Storage | Signed-in user |
 
 ## connectors { #tag-connectors }
 
@@ -201,20 +233,21 @@ Each tag below lists its operations, with a summary and the access each one requ
 | Method | Path | Summary | Access |
 |---|---|---|---|
 | `GET` | `/api/v1/endpoints/coverage` | Endpoint Coverage | Signed-in user |
-| `GET` | `/api/v1/endpoints/facets` | Endpoint Facets | Signed-in user |
-| `POST` | `/api/v1/endpoints/gone` | Endpoint Gone | Signed-in user |
+| `GET` | `/api/v1/endpoints/facets` | Facet values and counts for endpoints | Signed-in user |
+| `POST` | `/api/v1/endpoints/gone` | Endpoints absent from a scan that earlier runs found | Signed-in user |
 | `GET` | `/api/v1/endpoints/host` | Endpoint Host Brief | Signed-in user |
-| `POST` | [`/api/v1/endpoints/search`](../developers/api/search-endpoints.md) | Search Endpoints | Signed-in user |
-| `POST` | `/api/v1/endpoints/search/groups` | Endpoint Groups | Signed-in user |
+| `POST` | [`/api/v1/endpoints/search`](../developers/api/search-endpoints.md) | Search endpoints | Signed-in user |
+| `POST` | `/api/v1/endpoints/search/counts` | Endpoint counts for several queries | Signed-in user |
+| `POST` | `/api/v1/endpoints/search/groups` | Endpoints grouped by a field | Signed-in user |
 | `POST` | `/api/v1/endpoints/search/leads` | Endpoint Leads | Signed-in user |
 | `POST` | `/api/v1/endpoints/search/tabs` | Endpoint Tabs | Signed-in user |
 | `GET` | `/api/v1/endpoints/structure` | Endpoint Structure | Signed-in user |
-| `GET` | `/api/v1/endpoints/summary` | Endpoint Summary | Signed-in user |
-| `POST` | `/api/v1/endpoints/tree` | Endpoint Tree | Signed-in user |
+| `GET` | `/api/v1/endpoints/summary` | Endpoint counts by class and source | Signed-in user |
+| `POST` | `/api/v1/endpoints/tree` | Endpoints as a directory tree | Signed-in user |
 | `POST` | `/api/v1/endpoints/tree/hosts` | Endpoint Tree Hosts | Signed-in user |
 | `POST` | `/api/v1/endpoints/tree/leaves` | Endpoint Tree Leaves | Signed-in user |
 | `POST` | `/api/v1/endpoints/verify` | Endpoint Verify Branch | Signed-in user |
-| `GET` | `/api/v1/endpoints/{endpoint_id}` | Get Endpoint | Signed-in user |
+| `GET` | `/api/v1/endpoints/{endpoint_id}` | One endpoint with its response | Signed-in user |
 
 ## events { #tag-events }
 
@@ -226,11 +259,11 @@ Each tag below lists its operations, with a summary and the access each one requ
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/exports` | List Exports | Signed-in user |
-| `POST` | [`/api/v1/exports`](../developers/api/export.md) | Create Export | Signed-in user |
-| `GET` | `/api/v1/exports/{export_id}` | Get Export | Signed-in user |
+| `GET` | `/api/v1/exports` | Exports of a project | Signed-in user |
+| `POST` | [`/api/v1/exports`](../developers/api/export.md) | Start an export | Signed-in user |
+| `GET` | `/api/v1/exports/{export_id}` | One export and its status | Signed-in user |
 | `DELETE` | `/api/v1/exports/{export_id}` | Delete Export | Signed-in user |
-| `GET` | `/api/v1/exports/{export_id}/download` | Download Export | Signed-in user |
+| `GET` | `/api/v1/exports/{export_id}/download` | Download an export file | Signed-in user |
 | `POST` | `/api/v1/exports/{export_id}/rerun` | Rerun Export | Signed-in user |
 
 ## Health { #tag-health }
@@ -244,7 +277,7 @@ Each tag below lists its operations, with a summary and the access each one requ
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/http-assets/{asset_id}` | Get Http Asset | Signed-in user |
+| `GET` | `/api/v1/http-assets/{asset_id}` | One web asset response with its headers and body | Signed-in user |
 
 ## instance-settings { #tag-instance-settings }
 
@@ -272,14 +305,24 @@ Each tag below lists its operations, with a summary and the access each one requ
 | `POST` | `/api/v1/interest/scan/{scan_id}/judge` | Judge Scan | Signed-in user |
 | `POST` | `/api/v1/interest/scan/{scan_id}/suggestions` | Rule Suggestions | Signed-in user |
 
+## investigate { #tag-investigate }
+
+| Method | Path | Summary | Access |
+|---|---|---|---|
+| `POST` | `/api/v1/investigate/approve` | Approve | Signed-in user |
+| `GET` | `/api/v1/investigate/brief` | Brief | Signed-in user |
+| `POST` | `/api/v1/investigate/decline` | Decline | Signed-in user |
+| `POST` | `/api/v1/investigate/run` | Run | Signed-in user |
+
 ## ips { #tag-ips }
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/ips/facets` | Ip Facets | Signed-in user |
-| `POST` | [`/api/v1/ips/search`](../developers/api/search-ips.md) | Ip Search | Signed-in user |
-| `POST` | `/api/v1/ips/search/groups` | Ip Search Groups | Signed-in user |
-| `POST` | `/api/v1/ips/search/leads` | Ip Search Leads | Signed-in user |
+| `GET` | `/api/v1/ips/facets` | Facet values and counts for IP addresses | Signed-in user |
+| `POST` | [`/api/v1/ips/search`](../developers/api/search-ips.md) | Search IP addresses | Signed-in user |
+| `POST` | `/api/v1/ips/search/counts` | IP address counts for several queries | Signed-in user |
+| `POST` | `/api/v1/ips/search/groups` | IP addresses grouped by a field | Signed-in user |
+| `POST` | `/api/v1/ips/search/leads` | Suggested IP address queries with counts | Signed-in user |
 | `POST` | `/api/v1/ips/search/tabs` | Ip Search Tabs | Signed-in user |
 
 ## issue-trackers { #tag-issue-trackers }
@@ -336,13 +379,13 @@ Each tag below lists its operations, with a summary and the access each one requ
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/notes` | List Notes | Signed-in user |
-| `POST` | `/api/v1/notes` | Create Note | Signed-in user |
+| `GET` | `/api/v1/notes` | Notes of a project | Signed-in user |
+| `POST` | `/api/v1/notes` | Add a note | Signed-in user |
 | `GET` | `/api/v1/notes/facets` | Note Facets | Signed-in user |
-| `GET` | `/api/v1/notes/tags` | List Note Tags | Signed-in user |
-| `GET` | `/api/v1/notes/{note_id}` | Get Note | Signed-in user |
-| `PATCH` | `/api/v1/notes/{note_id}` | Update Note | Signed-in user |
-| `DELETE` | `/api/v1/notes/{note_id}` | Delete Note | Signed-in user |
+| `GET` | `/api/v1/notes/tags` | Note tags and their counts | Signed-in user |
+| `GET` | `/api/v1/notes/{note_id}` | One note | Signed-in user |
+| `PATCH` | `/api/v1/notes/{note_id}` | Edit a note | Signed-in user |
+| `DELETE` | `/api/v1/notes/{note_id}` | Delete a note | Signed-in user |
 
 ## notification-channels { #tag-notification-channels }
 
@@ -380,7 +423,7 @@ Each tag below lists its operations, with a summary and the access each one requ
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/organizations` | List Organizations | Signed-in user |
+| `GET` | `/api/v1/organizations` | Organizations of a project | Signed-in user |
 | `POST` | `/api/v1/organizations` | Create Organization | Signed-in user |
 | `PATCH` | `/api/v1/organizations/{organization_id}` | Update Organization | Signed-in user |
 | `DELETE` | `/api/v1/organizations/{organization_id}` | Delete Organization | Signed-in user |
@@ -399,20 +442,22 @@ Each tag below lists its operations, with a summary and the access each one requ
 | Method | Path | Summary | Access |
 |---|---|---|---|
 | `GET` | `/api/v1/ports/ai` | Service Ai | Signed-in user |
-| `GET` | `/api/v1/ports/exposure` | Scan Exposure | Signed-in user |
-| `GET` | `/api/v1/ports/facets` | Service Facets | Signed-in user |
-| `GET` | `/api/v1/ports/origins` | Origin Exposure | Signed-in user |
-| `POST` | [`/api/v1/ports/search`](../developers/api/search-services.md) | Search Services | Signed-in user |
-| `POST` | `/api/v1/ports/search/groups` | Service Groups | Signed-in user |
+| `GET` | `/api/v1/ports/exposure` | Exposed services by class | Signed-in user |
+| `GET` | `/api/v1/ports/facets` | Facet values and counts for services | Signed-in user |
+| `GET` | `/api/v1/ports/origins` | Origin addresses reachable behind a CDN | Signed-in user |
+| `POST` | [`/api/v1/ports/search`](../developers/api/search-services.md) | Search services | Signed-in user |
+| `POST` | `/api/v1/ports/search/counts` | Service counts for several queries | Signed-in user |
+| `POST` | `/api/v1/ports/search/groups` | Services grouped by a field | Signed-in user |
 | `POST` | `/api/v1/ports/search/leads` | Service Leads | Signed-in user |
 | `POST` | `/api/v1/ports/search/tabs` | Service Tabs | Signed-in user |
+| `POST` | `/api/v1/ports/timeline` | Services across recent runs | Signed-in user |
 
 ## projects { #tag-projects }
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/projects` | List Projects | Signed-in user |
-| `POST` | `/api/v1/projects` | Create Project | Administrator |
+| `GET` | `/api/v1/projects` | Projects this account opens | Signed-in user |
+| `POST` | `/api/v1/projects` | Create a project | Signed-in user |
 
 ## proxies { #tag-proxies }
 
@@ -424,6 +469,12 @@ Each tag below lists its operations, with a summary and the access each one requ
 | `DELETE` | `/api/v1/proxies/{id}` | Delete Proxy | Administrator |
 | `POST` | `/api/v1/proxies/{id}/set-default` | Set Default Proxy | Administrator |
 | `POST` | `/api/v1/proxies/{id}/test` | Test Proxy | Administrator |
+
+## reference { #tag-reference }
+
+| Method | Path | Summary | Access |
+|---|---|---|---|
+| `GET` | `/api/v1/reference` | Api Reference | Signed-in user |
 
 ## remote-control { #tag-remote-control }
 
@@ -494,33 +545,40 @@ Each tag below lists its operations, with a summary and the access each one requ
 | `POST` | `/api/v1/engines/{id}/duplicate` | Duplicate Engine | Signed-in user |
 | `GET` | `/api/v1/engines/{id}/export` | Export Engine | Signed-in user |
 
+## scan-tags { #tag-scan-tags }
+
+| Method | Path | Summary | Access |
+|---|---|---|---|
+| `GET` | `/api/v1/scan-tags` | List Scan Tags | Signed-in user |
+| `POST` | `/api/v1/scan-tags/assign` | Assign Scan Tags | Signed-in user |
+
 ## scans { #tag-scans }
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/scans` | List Scans | Signed-in user |
-| `POST` | [`/api/v1/scans/batch`](../developers/api/start-scan.md) | Create Scans | Signed-in user |
+| `GET` | `/api/v1/scans` | Scans of a project | Signed-in user |
+| `POST` | [`/api/v1/scans/batch`](../developers/api/start-scan.md) | Start scans | Signed-in user |
 | `POST` | `/api/v1/scans/cancel-all` | Cancel All Scans | Signed-in user |
-| `GET` | [`/api/v1/scans/compare`](../developers/api/compare-runs.md) | Compare Scans | Signed-in user |
-| `GET` | `/api/v1/scans/compare/diff` | Compare Scan Diff | Signed-in user |
-| `GET` | `/api/v1/scans/compare/rows` | Compare Scan Rows | Signed-in user |
+| `GET` | [`/api/v1/scans/compare`](../developers/api/compare-runs.md) | Compare two runs of a target | Signed-in user |
+| `GET` | `/api/v1/scans/compare/diff` | Two runs compared as a text diff | Signed-in user |
+| `GET` | `/api/v1/scans/compare/rows` | Changed rows of one dimension between two runs | Signed-in user |
 | `GET` | `/api/v1/scans/daily` | Daily Runs | Signed-in user |
-| `GET` | `/api/v1/scans/latest` | Latest Runs | Signed-in user |
+| `GET` | `/api/v1/scans/latest` | Latest scan of each target | Signed-in user |
 | `POST` | `/api/v1/scans/preview` | Preview Scan | Signed-in user |
 | `POST` | `/api/v1/scans/rescan` | Rescan Assets | Signed-in user |
 | `POST` | `/api/v1/scans/rescan/preview` | Rescan Preview | Signed-in user |
 | `GET` | `/api/v1/scans/rescan/schema` | Rescan Vocabulary | Signed-in user |
-| `GET` | `/api/v1/scans/stats` | Scan Stats | Signed-in user |
+| `GET` | `/api/v1/scans/stats` | Scan counts by status | Signed-in user |
 | `GET` | `/api/v1/scans/trends` | Finding Trends | Signed-in user |
-| `GET` | [`/api/v1/scans/{id}`](../developers/api/get-scan.md) | Get Scan | Signed-in user |
-| `DELETE` | `/api/v1/scans/{id}` | Delete Scan | Signed-in user |
-| `GET` | `/api/v1/scans/{id}/activities` | List Scan Activities | Signed-in user |
-| `POST` | `/api/v1/scans/{id}/cancel` | Cancel Scan | Signed-in user |
+| `GET` | [`/api/v1/scans/{id}`](../developers/api/get-scan.md) | One scan | Signed-in user |
+| `DELETE` | `/api/v1/scans/{id}` | Delete a scan and its results | Signed-in user |
+| `GET` | `/api/v1/scans/{id}/activities` | Stages of a scan and their status | Signed-in user |
+| `POST` | `/api/v1/scans/{id}/cancel` | Cancel a scan | Signed-in user |
 | `GET` | `/api/v1/scans/{id}/commands` | List Scan Commands | Signed-in user |
 | `GET` | `/api/v1/scans/{id}/commands/{command_id}` | Get Scan Command | Signed-in user |
-| `GET` | `/api/v1/scans/{id}/comparable` | Comparable Runs | Signed-in user |
-| `POST` | `/api/v1/scans/{id}/pause` | Pause Scan | Signed-in user |
-| `POST` | `/api/v1/scans/{id}/resume` | Resume Scan | Signed-in user |
+| `GET` | `/api/v1/scans/{id}/comparable` | Runs a scan can be compared with | Signed-in user |
+| `POST` | `/api/v1/scans/{id}/pause` | Pause a scan | Signed-in user |
+| `POST` | `/api/v1/scans/{id}/resume` | Resume a paused scan | Signed-in user |
 | `GET` | `/api/v1/scans/{scan_id}/rechecks` | Scan Rechecks | Signed-in user |
 
 ## schedules { #tag-schedules }
@@ -552,8 +610,8 @@ Each tag below lists its operations, with a summary and the access each one requ
 |---|---|---|---|
 | `GET` | `/api/v1/software/coverage` | Software Coverage | Signed-in user |
 | `GET` | `/api/v1/software/facets` | Software Facets | Signed-in user |
-| `POST` | [`/api/v1/software/search`](../developers/api/search-software.md) | Search Software | Signed-in user |
-| `POST` | `/api/v1/software/search/counts` | Software Search Counts | Signed-in user |
+| `POST` | [`/api/v1/software/search`](../developers/api/search-software.md) | Search software CVEs inferred from versions | Signed-in user |
+| `POST` | `/api/v1/software/search/counts` | Software CVE counts for several queries | Signed-in user |
 
 ## subdomains { #tag-subdomains }
 
@@ -561,18 +619,20 @@ Each tag below lists its operations, with a summary and the access each one requ
 |---|---|---|---|
 | `GET` | `/api/v1/subdomains/correlation` | Subdomain Correlation | Signed-in user |
 | `GET` | `/api/v1/subdomains/correlation-graph` | Subdomain Correlation Graph | Signed-in user |
-| `GET` | `/api/v1/subdomains/facets` | Subdomain Facets | Signed-in user |
+| `GET` | `/api/v1/subdomains/facets` | Facet values and counts for web assets | Signed-in user |
 | `GET` | `/api/v1/subdomains/hosting` | Subdomain Hosting | Signed-in user |
-| `GET` | `/api/v1/subdomains/hygiene` | Subdomain Hygiene | Signed-in user |
+| `GET` | `/api/v1/subdomains/hygiene` | Web hygiene check results | Signed-in user |
 | `GET` | `/api/v1/subdomains/insights` | Subdomain Insights | Signed-in user |
-| `GET` | `/api/v1/subdomains/posture` | Subdomain Posture | Signed-in user |
-| `POST` | [`/api/v1/subdomains/search`](../developers/api/search-web-assets.md) | Search Subdomains | Signed-in user |
-| `POST` | `/api/v1/subdomains/search/counts` | Subdomain Search Counts | Signed-in user |
-| `POST` | `/api/v1/subdomains/search/groups` | Subdomain Search Groups | Signed-in user |
+| `GET` | `/api/v1/subdomains/posture` | Domain posture check results | Signed-in user |
+| `POST` | [`/api/v1/subdomains/search`](../developers/api/search-web-assets.md) | Search web assets | Signed-in user |
+| `POST` | `/api/v1/subdomains/search/counts` | Web asset counts for several queries | Signed-in user |
+| `POST` | `/api/v1/subdomains/search/groups` | Web assets grouped by a field | Signed-in user |
 | `POST` | `/api/v1/subdomains/search/leads` | Subdomain Search Leads | Signed-in user |
 | `POST` | `/api/v1/subdomains/search/renders` | Subdomain Search Renders | Signed-in user |
 | `POST` | `/api/v1/subdomains/search/tabs` | Subdomain Search Tabs | Signed-in user |
-| `GET` | `/api/v1/subdomains/tech` | Subdomain Tech | Signed-in user |
+| `GET` | `/api/v1/subdomains/tech` | Technologies and their web asset counts | Signed-in user |
+| `POST` | `/api/v1/subdomains/timeline` | Web assets across recent runs | Signed-in user |
+| `POST` | `/api/v1/subdomains/timeline/renders` | Subdomain Render Timeline | Signed-in user |
 
 ## surface { #tag-surface }
 
@@ -586,7 +646,7 @@ Each tag below lists its operations, with a summary and the access each one requ
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/tags` | List Tags | Signed-in user |
+| `GET` | `/api/v1/tags` | Tags of a project | Signed-in user |
 | `POST` | `/api/v1/tags` | Create Tag | Signed-in user |
 | `PATCH` | `/api/v1/tags/{tag_id}` | Update Tag | Signed-in user |
 | `DELETE` | `/api/v1/tags/{tag_id}` | Delete Tag | Signed-in user |
@@ -595,9 +655,9 @@ Each tag below lists its operations, with a summary and the access each one requ
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/targets` | List Targets | Signed-in user |
-| `POST` | [`/api/v1/targets`](../developers/api/create-target.md) | Create Target | Signed-in user |
-| `POST` | `/api/v1/targets/bulk` | Bulk Create Targets | Signed-in user |
+| `GET` | `/api/v1/targets` | Targets of a project | Signed-in user |
+| `POST` | [`/api/v1/targets`](../developers/api/create-target.md) | Add a target | Signed-in user |
+| `POST` | `/api/v1/targets/bulk` | Add targets | Signed-in user |
 | `GET` | `/api/v1/targets/counts` | Get Target Counts | Signed-in user |
 | `POST` | `/api/v1/targets/enrich/bulk` | Bulk Enrich Targets | Signed-in user |
 | `GET` | `/api/v1/targets/estate` | Get Project Estate | Signed-in user |
@@ -608,16 +668,16 @@ Each tag below lists its operations, with a summary and the access each one requ
 | `POST` | `/api/v1/targets/organizations/bulk` | Bulk Add Organizations | Signed-in user |
 | `GET` | `/api/v1/targets/search` | Search Targets By Value | Signed-in user |
 | `GET` | `/api/v1/targets/stats` | Get Target Stats | Signed-in user |
-| `POST` | `/api/v1/targets/tags/bulk` | Bulk Add Tags | Signed-in user |
+| `POST` | `/api/v1/targets/tags/bulk` | Add tags to targets | Signed-in user |
 | `POST` | `/api/v1/targets/validate` | Validate Target Endpoint | Signed-in user |
 | `POST` | `/api/v1/targets/validate/batch` | Validate Target Batch | Signed-in user |
-| `GET` | `/api/v1/targets/{target_id}` | Get Target | Signed-in user |
-| `PATCH` | `/api/v1/targets/{target_id}` | Update Target | Signed-in user |
-| `DELETE` | `/api/v1/targets/{target_id}` | Delete Target | Signed-in user |
+| `GET` | `/api/v1/targets/{target_id}` | One target | Signed-in user |
+| `PATCH` | `/api/v1/targets/{target_id}` | Update a target | Signed-in user |
+| `DELETE` | `/api/v1/targets/{target_id}` | Remove a target and its scans | Signed-in user |
 | `POST` | `/api/v1/targets/{target_id}/assets` | Search Target Assets | Signed-in user |
 | `GET` | `/api/v1/targets/{target_id}/bgp` | Get Target Bgp | Signed-in user |
 | `POST` | `/api/v1/targets/{target_id}/bgp/refresh` | Refresh Target Bgp | Signed-in user |
-| `GET` | `/api/v1/targets/{target_id}/detail` | Get Target Detail | Signed-in user |
+| `GET` | `/api/v1/targets/{target_id}/detail` | One target with its WHOIS, DNS and BGP records | Signed-in user |
 | `GET` | `/api/v1/targets/{target_id}/dns` | Get Target Dns | Signed-in user |
 | `POST` | `/api/v1/targets/{target_id}/dns/refresh` | Refresh Target Dns | Signed-in user |
 | `GET` | `/api/v1/targets/{target_id}/estate` | Get Target Estate | Signed-in user |
@@ -628,7 +688,7 @@ Each tag below lists its operations, with a summary and the access each one requ
 | `GET` | `/api/v1/targets/{target_id}/seeds` | List Target Seeds | Signed-in user |
 | `PUT` | `/api/v1/targets/{target_id}/seeds` | Write Target Seeds | Signed-in user |
 | `DELETE` | `/api/v1/targets/{target_id}/seeds/{seed_id}` | Delete Target Seed | Signed-in user |
-| `GET` | `/api/v1/targets/{target_id}/summary` | Get Target Summary | Signed-in user |
+| `GET` | `/api/v1/targets/{target_id}/summary` | Counts and coverage of a target by dimension | Signed-in user |
 | `POST` | `/api/v1/targets/{target_id}/whois/refresh` | Refresh Target Whois | Signed-in user |
 
 ## threat intelligence { #tag-threat-intelligence }
@@ -673,6 +733,7 @@ Each tag below lists its operations, with a summary and the access each one requ
 | `POST` | `/api/v1/tripwires` | Create Tripwire | Signed-in user |
 | `POST` | `/api/v1/tripwires/backtest` | Backtest Tripwire | Signed-in user |
 | `GET` | `/api/v1/tripwires/catalog` | Tripwire Catalog | Signed-in user |
+| `POST` | `/api/v1/tripwires/daily/preview` | Preview Daily Tripwire | Signed-in user |
 | `POST` | `/api/v1/tripwires/preview` | Preview Tripwire | Signed-in user |
 | `GET` | `/api/v1/tripwires/runs/{run_id}` | Get Run | Signed-in user |
 | `PATCH` | `/api/v1/tripwires/{tripwire_id}` | Update Tripwire | Signed-in user |
@@ -704,6 +765,7 @@ Each tag below lists its operations, with a summary and the access each one requ
 | `POST` | `/api/v1/users` | Create User | Administrator |
 | `PATCH` | `/api/v1/users/{user_id}` | Update User | Administrator |
 | `DELETE` | `/api/v1/users/{user_id}` | Delete User | Administrator |
+| `PUT` | `/api/v1/users/{user_id}/projects` | Set User Projects | Administrator |
 | `GET` | `/api/v1/users/{user_id}/summary` | Get User Summary | Signed-in user |
 
 ## viewdns { #tag-viewdns }
@@ -719,17 +781,19 @@ Each tag below lists its operations, with a summary and the access each one requ
 
 | Method | Path | Summary | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/vulnerabilities/coverage` | Vulnerability Coverage | Signed-in user |
-| `GET` | `/api/v1/vulnerabilities/facets` | Vulnerability Facets | Signed-in user |
-| `GET` | `/api/v1/vulnerabilities/overview` | Vulnerability Overview | Signed-in user |
-| `POST` | [`/api/v1/vulnerabilities/search`](../developers/api/search-vulnerabilities.md) | Search Vulnerabilities | Signed-in user |
-| `POST` | `/api/v1/vulnerabilities/search/groups` | Vulnerability Groups | Signed-in user |
-| `POST` | `/api/v1/vulnerabilities/search/issues` | Search Issues | Signed-in user |
+| `GET` | `/api/v1/vulnerabilities/coverage` | Vulnerability scan coverage by tier | Signed-in user |
+| `GET` | `/api/v1/vulnerabilities/facets` | Facet values and counts for findings | Signed-in user |
+| `GET` | `/api/v1/vulnerabilities/overview` | Finding counts by severity | Signed-in user |
+| `POST` | [`/api/v1/vulnerabilities/search`](../developers/api/search-vulnerabilities.md) | Search findings | Signed-in user |
+| `POST` | `/api/v1/vulnerabilities/search/counts` | Finding counts for several queries | Signed-in user |
+| `POST` | `/api/v1/vulnerabilities/search/groups` | Findings grouped by a field | Signed-in user |
+| `POST` | `/api/v1/vulnerabilities/search/issues` | Findings grouped into issues by check | Signed-in user |
 | `POST` | `/api/v1/vulnerabilities/search/leads` | Vulnerability Leads | Signed-in user |
 | `POST` | `/api/v1/vulnerabilities/search/tabs` | Vulnerability Tabs | Signed-in user |
-| `POST` | `/api/v1/vulnerabilities/triage/bulk` | Triage Many | Signed-in user |
-| `PATCH` | `/api/v1/vulnerabilities/triage/{fingerprint}` | Triage Vulnerability | Signed-in user |
-| `GET` | `/api/v1/vulnerabilities/{vulnerability_id}` | Get Vulnerability | Signed-in user |
+| `POST` | `/api/v1/vulnerabilities/timeline` | Finding Timeline | Signed-in user |
+| `POST` | `/api/v1/vulnerabilities/triage/bulk` | Set the triage state of several findings | Signed-in user |
+| `PATCH` | `/api/v1/vulnerabilities/triage/{fingerprint}` | Set the triage state of a finding | Signed-in user |
+| `GET` | `/api/v1/vulnerabilities/{vulnerability_id}` | One finding with its request and response | Signed-in user |
 
 ## vulnerability templates { #tag-vulnerability-templates }
 

@@ -70,8 +70,8 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
     label = dim["label"]
     has_groups = API[dim["id"]] + "/groups" in api_paths
     verbs = "search, group and sort" if has_groups else "search and sort"
-    desc = (f"Everything you can {verbs} in the {label.lower()} dimension, with example queries. "
-            f"Keep this page open while you write a query on {dim['noun_plural']}.")
+    desc = (f"The {label} dimension holds {dim['noun_plural']}. "
+            f"This page lists every field and flag used to {verbs} them, with example queries.")
     out = front_matter(f"{label}", desc, srcs or ["shared/definitions/asset_query.py"], SCRIPT,
                        layout="reference", nav_order=list(PAGES).index(dim["id"]))
     out += gen_line([DATA, "openapi.json", "mcp-dimensions.json"], SCRIPT)
@@ -81,13 +81,14 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
 
     where = ["in the query bar of the table", f"in the HTTP API with `POST {API[dim['id']]}`"]
     if dim["id"] in mcp_dims:
-        where.append("from an MCP client with the tool `query_assets`")
-    out += (f"Each row in the {label} dimension is {dim['row'][0].lower() + dim['row'][1:]} "
-            f"You search these rows {join_words(where)}. "
-            "For the syntax that works in every dimension, see [Query language](index.md).\n\n")
+        where.append("from an MCP client with the `query_assets` tool")
+    out += (f"A dimension is one type of result in reNgine. "
+            f"Each row in the {label} dimension is {dim['row'][0].lower() + dim['row'][1:]} "
+            f"The rows can be searched {join_words(where)}. "
+            "[Query language](index.md) has the query rules that apply to every dimension.\n\n")
 
     out += "## About this dimension\n\n"
-    out += "The basics: what a row is, which stages fill the dimension, and where you search it.\n\n"
+    out += "This table shows what a row is, which stages add rows, and where the dimension is searched.\n\n"
     rows = [
         ["One row is", sentence(dim["row"])],
         ["Singular and plural", f"{dim['noun']}, {dim['noun_plural']}"],
@@ -100,13 +101,14 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
         ["Query bar placeholder", chip(dim["ui_placeholder_hint"])],
     ]
     out += table(["Property", "Value"], rows)
-    out += ("Coverage tells you whether an empty table means that nothing was found or that nothing was looked for. "
-            "A dimension is covered for a target when a covering stage succeeded in a run, or when a run wrote rows to it. "
-            "Without coverage, the dimension reads **Not scanned**, which is not the same as zero rows.\n\n")
+    out += ("Coverage records whether reNgine looked for this type of result on a target. "
+            "A dimension is covered for a target when a covering stage succeeded in a run, or when a run added rows to it. "
+            "When a dimension is not covered, reNgine shows **Not scanned**, which is different from zero rows.\n\n")
 
     out += "## Fields\n\n"
-    out += ("Fields are the properties you search on, written `field:value`. An alias works the same as the field name. "
-            "Select a field to see its operators, its values and an example.\n\n")
+    out += ("A field is a searchable property of a row, written as `field:value`. "
+            "An alias is another name for a field and works the same way. "
+            "Each field links to its operators, its values and an example.\n\n")
     rows = []
     for f in dim["fields"]:
         name = f"[{code(f['name'])}](#{field_id(f['name'])})"
@@ -115,7 +117,7 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
 
     out += "## Flags\n\n"
     first = dim["flags"][0]["name"] if dim["flags"] else ""
-    out += (f"Flags are yes-or-no properties of a row. Write them with {join_words([code(p) for p in prefixes], 'or')}"
+    out += (f"A flag is a yes-or-no property of a row. It is written with {join_words([code(p) for p in prefixes], 'or')}"
             + (f", for example {chip('is:' + first)}" if first else "") + ".\n\n")
     rows = [[f"[{code('is:' + fl['name'])}](#{flag_id(fl['name'])})", fl["description"]] for fl in dim["flags"]]
     out += table(["Flag", "Description"], rows)
@@ -123,17 +125,17 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
     if dim.get("group_by"):
         out += "## Group keys\n\n"
         if has_groups:
-            out += ("Group the rows by one of these keys to count how many rows share each value. "
-                    "Use the **Group by** menu of the table, or the `groups` search operation of the HTTP API.\n\n")
+            out += ("Rows can be grouped by one of these keys. reNgine then counts the rows that have each value. "
+                    "Grouping is in the **Group by** menu of the table and in the `groups` search operation of the HTTP API.\n\n")
         else:
-            out += (f"These group keys are defined for {dim['noun_plural']}. "
-                    "The table of this dimension has no group menu, and the HTTP API has no `groups` operation for it.\n\n")
+            out += (f"reNgine defines these group keys for {dim['noun_plural']}. "
+                    "The table for this dimension has no group menu, and the HTTP API has no `groups` operation for it.\n\n")
         out += table(["Key", "Label", "Groups"], [[code(g["key"]), g["label"], g["description"]] for g in dim["group_by"]])
 
     sort = dim.get("sort") or {}
     if sort:
         out += "## Sort\n\n"
-        out += "The keys you can sort by, and the order you get when you do not choose one.\n\n"
+        out += "This table lists the sort keys and the default order.\n\n"
         api, ui = sort.get("api_default", {}), sort.get("ui_default", {})
         out += table(["Property", "Value"], [
             ["Sort keys", ", ".join(code(k) for k in sort.get("keys", []))],
@@ -145,8 +147,8 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
     out += "## Columns\n\n"
     ui = dim.get("ui_columns") or {}
     out += ("The table always starts with its leading columns. "
-            + ("You choose which optional columns to show. " if ui.get("optional") else "")
-            + "An export of this dimension writes the export columns.\n\n")
+            + ("The optional columns can be shown or hidden. " if ui.get("optional") else "")
+            + "An export of this dimension has the export columns.\n\n")
     out += table(["Set", "Columns"], [
         ["Leading columns", ", ".join(f"**{c}**" for c in ui.get("lead", []))],
         ["Optional columns", ", ".join(f"**{c}**" for c in ui.get("optional", []))],
@@ -156,7 +158,7 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
 
     if dim.get("examples"):
         out += "## Examples\n\n"
-        out += "Start from one of these queries and adjust it to your target.\n\n"
+        out += "These queries are examples for this dimension.\n\n"
         groups: dict[str, list] = {}
         for ex in dim["examples"]:
             groups.setdefault(ex.get("group") or "Other", []).append(ex)
@@ -167,7 +169,7 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
             out += table(["Query", "Finds"], [[chip(ex["query"]), ex["description"]] for ex in groups[group]])
 
     out += "## Field reference\n\n"
-    out += "Each field in detail: its type, the operators it accepts, its values and an example.\n\n"
+    out += "This section lists the type, the operators, the values and an example of each field.\n\n"
     for f in dim["fields"]:
         out += f"### {f['name']} {{ #{field_id(f['name'])} }}\n\n"
         out += sentence(f["description"]) + "\n\n"
@@ -193,7 +195,7 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
             out += f"{k}\n:   {v}\n\n"
 
     out += "## Flag reference\n\n"
-    out += "Each flag in detail, with the rule a row must meet to match it.\n\n"
+    out += "This section describes each flag and the rule a row must meet to match it.\n\n"
     for fl in dim["flags"]:
         out += f"### is:{fl['name']} {{ #{flag_id(fl['name'])} }}\n\n"
         out += f"{sentence(fl['description'])}\n\n"
@@ -208,17 +210,19 @@ def grammar_page(schema: dict) -> str:
     srcs = list(g["source"].values())
     out = front_matter(
         "Query language",
-        "How to write a reNgine query: fields and operators, connectors, lists, ranges, regular expressions, dates and free text. "
-        "Come here when a query does not find what you expect, or when you need an exact limit or error message.",
+        "This page describes the reNgine query language. It has the rules for fields, operators, connectors, lists, ranges, "
+        "regular expressions, dates and free text. It also lists the limits and the error messages.",
         srcs, SCRIPT, layout="reference")
     out += gen_line([DATA], SCRIPT)
-    out += ("You write queries in three places: the query bar of every result table, "
-            "the `q` field of the search operations of the HTTP API, and the `query` argument of the MCP tool `query_assets`. "
-            "The grammar is the same in all three. For a guided introduction, see [Query the attack surface](../../pentesters/query.md).\n\n")
+    out += ("A query is a line of text that selects results, such as `tech:nginx is:live`. "
+            "reNgine accepts a query in three places.\n\n"
+            "- The query bar of every result table.\n"
+            "- The `q` field of the search operations of the HTTP API.\n"
+            "- The `query` argument of the MCP tool `query_assets`.\n\n"
+            "The rules are the same in all three. [Query the attack surface](../../pentesters/query.md) is the step-by-step introduction.\n\n")
 
     out += "## Dimensions\n\n"
-    out += ("A dimension is one of the seven result types, and each has its own fields and flags. "
-            "Open a dimension to see what you can search in it.\n\n")
+    out += ("A dimension is one of the seven types of result. Each dimension has its own fields and flags, listed on its page.\n\n")
     rows = []
     for dim in schema["dimensions"]:
         rows.append([f"[{dim['label']}]({PAGES[dim['id']]}.md)", sentence(dim["row"]), len(dim["fields"]), len(dim["flags"]), code("POST " + API[dim["id"]])])
@@ -226,52 +230,54 @@ def grammar_page(schema: dict) -> str:
 
     out += "## Terms\n\n"
     out += ("A query is a list of terms. A term is `field<operator>value`, a flag such as `is:live`, or a bare word. "
-            "When you put two terms side by side, a row must match both. These examples show the common shapes of a query.\n\n")
+            "A bare word is a word on its own, with no field name. "
+            "A row must match both of two terms that are next to each other. This table has examples of common queries.\n\n")
     out += table(["Query", "Matches"], [
         [code("status:200") + "{ .rn-q }", "Rows whose status equals 200"],
         [code("tech:nginx is:live") + "{ .rn-q }", "Live rows whose technology contains nginx"],
-        [code("is:live and (status:403 or status:401)") + "{ .rn-q }", "Live rows answering 403 or 401"],
+        [code("is:live and (status:403 or status:401)") + "{ .rn-q }", "Live rows that answer 403 or 401"],
         [code('title:"sign in"') + "{ .rn-q }", "Rows whose title contains the phrase sign in"],
         [code("tech:[nginx,apache]") + "{ .rn-q }", "Rows whose technology contains either value"],
-        [code("status:200..399") + "{ .rn-q }", "Rows with a status in the inclusive range"],
+        [code("status:200..399") + "{ .rn-q }", "Rows with a status from 200 to 399, both included"],
         [code("not is:cdn") + "{ .rn-q }", "Rows that are not served through a CDN"],
         [code("jenkins") + "{ .rn-q }", "Rows where any free-text field contains jenkins"],
     ])
 
     out += "## Operators\n\n"
-    out += "The operator decides how reNgine compares a field with your value.\n\n"
+    out += "The operator sets how reNgine compares a field with the value.\n\n"
     out += table(["Operator", "Meaning"], [[code(o["symbol"]), o["description"]] for o in g["operators"]])
     out += "### Operators by type\n\n"
-    out += ("Not every operator works on every field. Find the type of a field on its dimension page, "
-            "then check here which operators it accepts and how they match.\n\n")
+    out += ("The operators that a field accepts depend on its type. Each dimension page gives the type of its fields. "
+            "This table lists the operators of each type and how they match.\n\n")
     out += table(["Type", "Operators", "Matching"], [
         [code(t), " ".join(code(o) for o in ops),
          sentence(no_semicolons(g["match_semantics"].get(t, "")).rstrip(".")).replace("See grammar.dates.", "See [Dates](#dates).")]
         for t, ops in g["operators_by_type"].items()])
-    out += ("Text fields compare without regard to case. `!=` also matches rows that have no value. "
-            "A field that holds a list of values matches when any element matches, so `:` finds a substring in any element.\n\n")
+    out += ("Text fields ignore upper and lower case. `!=` also matches rows that have no value. "
+            "Some fields hold a list of values. Such a field matches when any value in the list matches, "
+            "so `:` finds the text inside any of the values.\n\n")
 
     out += "## Connectors\n\n"
-    out += "Connectors combine terms. Use them to require both terms, to accept either term, to exclude rows, or to group parts of a query.\n\n"
+    out += "Connectors combine terms. They require both terms, accept either term, exclude rows, or group parts of a query.\n\n"
     def symbols(text: str) -> str:
         text = re.sub(r"(?<=\s)([-!])(?=\s)", lambda m: code(m.group(1)), text)
         return re.sub(r"\b(is:live and \(status:403 or status:401\)|tech:\[nginx,apache\]|status:200\.\.399)", lambda m: code(m.group(1)) + "{ .rn-q }", text)
 
     out += table(["Syntax", "Meaning"], [[code(c["symbol"]), symbols(c["description"])] for c in g["connectors"]])
-    out += "These spellings mean the same, so write whichever you prefer.\n\n"
+    out += "These words and symbols mean the same thing.\n\n"
     out += table(["Word", "Same as"], [[code(k), code(v)] for k, v in g["connector_words"].items()])
     def prec(p: str) -> str:
         head, _, rest = p.partition(" (")
         words = " or ".join(code(w.strip()) for w in head.split(" / "))
         return words + (f" ({rest}" if rest else "")
 
-    out += ("When a query mixes connectors, reNgine applies them in this order, tightest first: "
-            + ", then ".join(prec(p) for p in g["precedence"]) + ". Use parentheses to group terms another way.\n\n")
+    out += ("When a query mixes connectors, reNgine applies them in this order: "
+            + ", then ".join(prec(p) for p in g["precedence"]) + ". Parentheses group terms another way.\n\n")
     out += ("To exclude rows, write " + join_words([code(n.split(" (")[0]) for n in g["negation"]], "or")
-            + ". `!=` and `!~` are operators, not negation.\n\n")
+            + ". `!=` and `!~` are operators. reNgine does not read the `!` in them as `not`.\n\n")
 
     out += "## Values\n\n"
-    out += "How to write the value part of a term.\n\n"
+    out += "This table has the rules for the value in a term.\n\n"
     out += table(["Topic", "Rule"], [
         ["Quoting", g["quoting"]],
         ["Lists", sentence(no_semicolons(g["lists"]).rstrip("."))],
@@ -279,7 +285,7 @@ def grammar_page(schema: dict) -> str:
         ["Wildcards", g["wildcards"]],
         ["Status classes", "Status fields also accept " + ", ".join(code(v) for v in g["status_classes"]["values"]) + "."],
         ["Presence words", "True: " + ", ".join(code(w) for w in g["presence_words"]["true"]) + ". False: " + ", ".join(code(w) for w in g["presence_words"]["false"]) + "."],
-        ["Case", "Field names, connectors, flags and values are case-insensitive. `=` on a list-valued field compares one element exactly."],
+        ["Case", "Field names, connectors, flags and values ignore upper and lower case. On a field that holds a list, `=` matches when one value in the list is exactly equal."],
     ])
 
     out += "### Units\n\n"
@@ -292,41 +298,41 @@ def grammar_page(schema: dict) -> str:
 
     d = g["dates"]
     out += "### Dates\n\n"
-    out += ("Date fields take a relative age, an absolute date or a word. "
+    out += ("A date field accepts a relative age, an absolute date or a word. "
             "For example, " + code("discovered:<7d") + "{ .rn-q } finds web assets recorded in the last 7 days.\n\n")
     out += table(["Form", "Meaning"], [
         ["Relative age", "A number and a unit: " + ", ".join(code(u) for u in d["relative_units_seconds"]) + f". {sentence(no_semicolons(d['past_fields']))}"],
-        ["Future-facing", sentence(d["future_fields"])],
+        ["Future dates", sentence(d["future_fields"])],
         ["Absolute", ", ".join(code(f) for f in d["absolute_formats"][:3]) + f" and ISO 8601. {sentence(d['absolute'])}"],
-        ["Words", ", ".join(code(w) for w in d["words"]) + ", both the current instant"],
+        ["Words", ", ".join(code(w) for w in d["words"]) + ". Both mean the current moment."],
         ["Time zone", sentence(d["timezone"])],
     ])
 
     r = g["regex"]
     out += "### Regular expressions\n\n"
-    out += (f"Use `~` and `!~` when a substring is not precise enough. They take a PostgreSQL regular expression, "
-            f"match it without regard to case, and work on string fields only. A pattern can be up to {r['max_length']} characters, "
-            "and reNgine checks that it is valid before it runs. Put quotes around a pattern that contains whitespace, `(` or `)`.\n\n")
+    out += (f"`~` and `!~` match a field against a PostgreSQL regular expression "
+            f"and ignore upper and lower case. They work on string fields only. A pattern can be up to {r['max_length']} characters. "
+            "reNgine checks that the pattern is valid before it runs the query. Put quotes around a pattern that contains whitespace, `(` or `)`.\n\n")
 
     ft = g["free_text"]
     out += "## Free text\n\n"
-    out += ("When you do not know which field holds a value, type the value on its own. "
-            "reNgine matches a bare word or a quoted phrase with `:` against every free-text field of the dimension, "
-            "and a row matches when any of those fields does. Each dimension page lists its free-text fields. "
+    out += ("Free text is a search without a field name. "
+            "reNgine looks for the bare word or the quoted phrase in every free-text field of the dimension, the same way `:` does. "
+            "A row matches when any of those fields matches. Each dimension page lists its free-text fields. "
             f"A query can hold up to {ft['max_terms']} free-text words. "
-            "If you write `name:value` and `name` is not a field, reNgine reads it as one free-text word, "
-            "and the query bar shows **\"name\" is not a field, searched as text**.\n\n")
+            "When `name` in `name:value` is not a field, reNgine reads the term as one free-text word. "
+            "The query bar then shows **\"name\" is not a field, searched as text**.\n\n")
 
     lim = g["limits"]
     out += "## Limits\n\n"
-    out += "Every query runs within these limits. Check them when a query is refused or a count stops at the cap.\n\n"
+    out += "Every query must stay within these limits.\n\n"
     out += table(["Limit", "Value"], [
         ["Query length", f"{lim['max_query_length']:,} characters"],
         ["Terms and connectors", f"{lim['max_query_nodes']} parts"],
         ["Free-text words", str(lim["max_free_terms"])],
         ["Regular expression length", f"{lim['max_regex_length']} characters"],
         ["Largest number", f"{lim['max_number']:,}"],
-        ["Count cap", f"{lim['count_cap']:,} rows. A count at the cap is reported with `total_capped: true`."],
+        ["Count cap", f"{lim['count_cap']:,} rows. When a count reaches the cap, reNgine reports `total_capped: true`."],
         ["Groups returned", str(lim["max_groups"])],
         ["Statement timeout", lim["statement_timeout"]],
         ["Queries in one count request", str(lim["count_request_max_queries"])],
@@ -334,11 +340,12 @@ def grammar_page(schema: dict) -> str:
 
     e = g["errors"]
     out += "## Errors\n\n"
-    out += ("When reNgine cannot read a query, it tells you what is wrong and where. "
-            "Over the HTTP API you get HTTP 200 with an `error` object and no rows. "
-            "The object holds `message`, `hint`, and the `start` and `end` offsets of the problem in the query, with `end` exclusive. "
+    out += ("When reNgine cannot read a query, it reports what is wrong and where. "
+            "The HTTP API returns HTTP 200 with an `error` object and no rows. "
+            "The object has `message`, `hint`, `start` and `end`. `start` and `end` are the positions of the problem in the query. "
+            "`end` is exclusive, so it points to the first character after the problem. "
             "In the interface, the query bar underlines that part of the query. "
-            "Look up a message below to see the hint that comes with it.\n\n")
+            "This table lists each message and its hint.\n\n")
     rows = []
     for msg in e["parser_messages"]:
         m, _, h = msg.partition(" / ")
@@ -346,7 +353,7 @@ def grammar_page(schema: dict) -> str:
     out += table(["Message", "Hint"], rows)
     out += "### Database errors\n\n"
     out += ("A query can be valid and still fail in the database, for example when the search times out. "
-            "You then see one of these messages.\n\n")
+            "reNgine then returns one of these messages.\n\n")
     out += table(["SQLSTATE", "Message", "Hint"], [[code(k), v[0], v[1] or ""] for k, v in e["database_messages"].items()])
     return out
 

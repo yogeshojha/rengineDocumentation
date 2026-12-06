@@ -1,0 +1,44 @@
+<style>
+/* two rows of the Exposures list (interest-row.svelte, signal-chip.svelte) */
+.n-det-exposures { aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center; overflow: hidden; background: var(--x-card); color: var(--x-fg); line-height: 1.5; }
+.n-det-exposures svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-det-exposures__z { font-size: 1.12em; min-width: 0; }
+.n-det-exposures__row { display: flex; align-items: flex-start; gap: .75em; padding: .75em 1em; }
+.n-det-exposures__row + .n-det-exposures__row { border-top: 1px solid var(--x-line); }
+.n-det-exposures__rank { flex: none; display: flex; align-items: center; gap: .5em; height: 1.25em; }
+.n-det-exposures__rank i { width: .125em; height: 1em; border-radius: 999px; background: var(--x-crit); }
+.n-det-exposures__rank i.is-high { background: var(--x-warn); }
+.n-det-exposures__rank b { width: 1.667em; text-align: right; font-size: .75em; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--x-m); }
+.n-det-exposures__main { flex: 1; min-width: 0; display: grid; gap: .375em; }
+.n-det-exposures__l1 { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .625em; }
+.n-det-exposures__host { font: 500 .75em/1.333 var(--md-code-font-family); color: var(--x-fg); }
+.n-det-exposures__l1 small { font-size: .6875em; color: var(--x-m); }
+.n-det-exposures__l1 small.is-ok { color: var(--x-ok); font-variant-numeric: tabular-nums; }
+.n-det-exposures__why { font-size: .75em; line-height: 1.333; color: color-mix(in srgb, var(--x-fg) 80%, transparent); }
+.n-det-exposures__why.is-title { color: var(--x-m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-det-exposures__chips { display: flex; flex-wrap: wrap; align-items: center; gap: .25em; }
+.n-det-exposures__chip { display: inline-flex; align-items: center; gap: .36em; padding: 1px .55em; border: 1px solid color-mix(in srgb, var(--x-a) 30%, transparent); border-radius: .36em; background: color-mix(in srgb, var(--x-a) 7%, transparent); color: var(--x-a); font-size: .6875em; line-height: 1.5; font-weight: 500; white-space: nowrap; }
+.n-det-exposures__chip svg { width: .91em; height: .91em; }
+.n-det-exposures__chip.is-ai { border-color: color-mix(in srgb, var(--x-info) 40%, transparent); background: color-mix(in srgb, var(--x-info) 10%, transparent); color: var(--x-info); }
+.n-det-exposures__chip.is-rest { border-color: var(--x-line); background: none; color: var(--x-m); font-weight: 400; }
+</style>
+<div class="rn-x n-det-exposures">
+  <div class="n-det-exposures__z">
+    <div class="n-det-exposures__row">
+      <span class="n-det-exposures__rank"><i></i><b>1</b></span>
+      <div class="n-det-exposures__main">
+        <span class="n-det-exposures__l1"><span class="n-det-exposures__host">ci.example.com</span><small>example.com</small><small class="is-ok">200</small></span>
+        <span class="n-det-exposures__why is-title">Dashboard [Jenkins]</span>
+        <span class="n-det-exposures__chips"><span class="n-det-exposures__chip"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>Administrative interface</span><span class="n-det-exposures__chip"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>Developer tooling</span></span>
+      </div>
+    </div>
+    <div class="n-det-exposures__row">
+      <span class="n-det-exposures__rank"><i class="is-high"></i><b>2</b></span>
+      <div class="n-det-exposures__main">
+        <span class="n-det-exposures__l1"><span class="n-det-exposures__host">old.example.com</span><small>example.com</small><small class="is-ok">200</small></span>
+        <span class="n-det-exposures__why">A directory listing in the response.</span>
+        <span class="n-det-exposures__chips"><span class="n-det-exposures__chip"><svg viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>Exposed content</span><span class="n-det-exposures__chip is-ai"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>Legacy</span><span class="n-det-exposures__chip is-rest">+2</span></span>
+      </div>
+    </div>
+  </div>
+</div>

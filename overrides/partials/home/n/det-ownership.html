@@ -1,0 +1,40 @@
+<style>
+/* one row of the findings table (finding-row.svelte) over the Description of its sheet (vulnerability-detail-sheet.svelte) */
+.n-det-ownership { aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; background: var(--x-bg); color: var(--x-fg); line-height: 1.5; }
+.n-det-ownership svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-det-ownership__z { font-size: .95em; min-width: 0; }
+.n-det-ownership__row { display: flex; align-items: center; gap: .75em; padding: .75em 1em; background: var(--x-card); border-bottom: 1px solid var(--x-line); }
+.n-det-ownership__sev { width: 6.55em; flex: none; display: inline-flex; align-items: center; justify-content: center; height: 2.18em; border-radius: .55em; font-size: .6875em; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; background: var(--x-high-w); color: var(--x-high); }
+.n-det-ownership__f { flex: 1; min-width: 0; display: grid; gap: .125em; }
+.n-det-ownership__t { font-size: .875em; line-height: 1.714; font-weight: 500; color: var(--x-fg); }
+.n-det-ownership__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .18em .55em; font: .6875em/1.5 var(--md-code-font-family); color: var(--x-m); min-width: 0; }
+.n-det-ownership__meta i { font-style: normal; opacity: .5; }
+.n-det-ownership__meta b { font-weight: 400; color: color-mix(in srgb, var(--x-fg) 80%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.n-det-ownership__sub { font-size: .6875em; color: var(--x-m); }
+.n-det-ownership__act { width: 3.75em; flex: none; display: flex; justify-content: flex-end; gap: .125em; color: var(--x-fg); }
+.n-det-ownership__act span { width: 1.75em; height: 1.75em; display: grid; place-items: center; }
+.n-det-ownership__desc { display: grid; gap: .5em; padding: .9em 1.25em 0; }
+.n-det-ownership__head { display: flex; align-items: center; gap: .55em; font-size: .6875em; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); }
+.n-det-ownership__head svg { width: 1.27em; height: 1.27em; }
+.md-typeset .n-det-ownership__p { margin: 0; font-size: .875em; line-height: 1.625; white-space: pre-line; color: var(--x-fg); }
+</style>
+<div class="rn-x n-det-ownership">
+  <div class="n-det-ownership__z">
+    <div class="n-det-ownership__row">
+      <span class="n-det-ownership__sev">High</span>
+      <div class="n-det-ownership__f">
+        <span class="n-det-ownership__t">Third-party content on hostname</span>
+        <span class="n-det-ownership__meta"><span>rengine-foreign-site</span><i>·</i><b>promo.example.com/</b></span>
+      </div>
+      <span class="n-det-ownership__act"><span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span></span>
+    </div>
+    <div class="n-det-ownership__desc">
+      <div class="n-det-ownership__head"><svg viewBox="0 0 24 24"><path d="M21 5H3"/><path d="M15 12H3"/><path d="M17 19H3"/></svg>Description</div>
+      <p class="n-det-ownership__p">Resolves to: 198.51.100.24 (Fastly)
+Content: Spring sale (othershop.example)
+Certificate: othershop.example
+Links to othershop.example: 14
+References to example.com: none</p>
+    </div>
+  </div>
+</div>

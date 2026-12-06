@@ -1,6 +1,6 @@
 ---
 title: Installer flags
-description: "Every option of `install.sh`, the script that installs reNgine. Use it when you install without the guided questions, for example from a provisioning script. It covers 17 flags and the one environment variable the installer reads."
+description: "`install.sh` is the script that installs reNgine. This page lists its 19 flags and the one environment variable the installer reads."
 sources:
   - install.sh
   - README.md
@@ -9,10 +9,10 @@ generated: scripts/gen_ops.py
 layout: reference
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_ops.py` writes it from `data/repo.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_ops.py` and it reads `data/repo.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-Run the installer without flags and it asks you for each setting. Give it a reachability flag and it runs without asking, which suits automated installs. For a walkthrough, see [Install reNgine](../pentesters/install.md).
+Without flags, the installer asks for each setting. With a reachability flag, it runs without asking, for example from a provisioning script. [Install reNgine](../pentesters/install.md) is the step-by-step guide.
 
 Run `install.sh --help` to print this summary:
 
@@ -26,8 +26,12 @@ Reachability, one of
   --ip [address]        server address, self-signed certificate
   --local               this machine only, no TLS
 
+Own certificate, with --domain or --ip naming the host
+  --tls-cert <file>     PEM certificate followed by its chain
+  --tls-key <file>      PEM private key without a passphrase
+
 Options
-  --ui-port <port>      published UI port, fixed at 443 with --domain
+  --ui-port <port>      published UI port, fixed at 443 for Let's Encrypt
   --api-port <port>     publish the API over plain HTTP on 127.0.0.1
   --no-api-port         stop publishing the API port
   --admin-user <name>   first administrator, default rengine
@@ -52,7 +56,7 @@ The installer checks the host first. It stops if the host has less than 4 GB of 
 
 ## Reachability
 
-Reachability decides how people reach your instance: on a public domain, on the address of the server, or only from the machine itself. Pick one of these flags.
+Reachability is where the reNgine instance is served. It can be a public domain, the address of the server, or only the server itself. The installer takes one of these flags.
 
 | Flag | What it does |
 |---|---|
@@ -60,13 +64,22 @@ Reachability decides how people reach your instance: on a public domain, on the 
 | `--ip [address]` | Server address, self-signed certificate. |
 | `--local` | This machine only, no TLS. |
 
-## Options
+## Own certificate
 
-These set the ports, the first administrator, the install directory, the release and the other details of an install.
+Pass the two flags together, with `--domain` or `--ip` for the host. See [Own certificate](../pentesters/install.md#own-certificate).
 
 | Flag | What it does |
 |---|---|
-| `--ui-port <port>` | Published UI port, fixed at `443` with `--domain`. |
+| `--tls-cert <file>` | PEM certificate followed by its chain. |
+| `--tls-key <file>` | PEM private key without a passphrase. |
+
+## Options
+
+These flags set the ports, the first administrator, the install directory, the release and the other details of an install.
+
+| Flag | What it does |
+|---|---|
+| `--ui-port <port>` | Published UI port, fixed at `443` for Let's Encrypt. |
 | `--api-port <port>` | Publish the API over plain HTTP on `127.0.0.1`. |
 | `--no-api-port` | Stop publishing the API port. |
 | `--admin-user <name>` | First administrator, default rengine. |

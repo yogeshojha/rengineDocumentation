@@ -1,0 +1,145 @@
+<style>
+.n-join-replay { aspect-ratio: 16 / 10; height: auto; }
+.n-join-replay svg.i { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; width: 1em; height: 1em; }
+.n-join-replay svg.i10 { width: .625em; height: .625em; }
+.n-join-replay svg.i12 { width: .75em; height: .75em; }
+.n-join-replay svg.i14 { width: .875em; height: .875em; }
+.n-join-replay .t11 { font-size: .6875em; }
+.n-join-replay .t12 { font-size: .75em; }
+.n-join-replay .t13 { font-size: .8125em; }
+.n-join-replay .t14 { font-size: .875em; }
+.n-join-replay .mono { font-family: var(--md-code-font-family); }
+.n-join-replay .m { color: var(--x-m); }
+.n-join-replay .f { color: var(--x-f); }
+.n-join-replay .fg { color: var(--x-fg); }
+.n-join-replay .a { color: var(--x-a); }
+.n-join-replay .ok { color: var(--x-ok); }
+.n-join-replay .grow { flex: 1; min-width: 0; }
+.n-join-replay__pg { height: 100%; overflow: hidden; display: flex; flex-direction: column; color: var(--x-fg); line-height: 1.4; }
+.n-join-replay__back { display: flex; align-items: center; gap: .375em; height: 1.25em; margin: 1.5em 1.5em 0; color: var(--x-m); }
+.n-join-replay__back svg.i { width: .875em; height: .875em; }
+.n-join-replay__head { display: flex; align-items: flex-start; gap: .75em; margin: 1.5em 1.5em 0; }
+.n-join-replay__ticon { width: 2.5em; height: 2.5em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); color: var(--x-m); }
+.n-join-replay__ticon svg.i { width: 1.25em; height: 1.25em; stroke-width: 1.8; }
+.n-join-replay__hmain { flex: 1; min-width: 0; display: grid; gap: .375em; }
+.n-join-replay__h1 { display: flex; align-items: center; gap: .625em; height: 2em; }
+.n-join-replay__h1 b { font: 700 1.5em var(--md-code-font-family); letter-spacing: -.02em; color: var(--x-fg); }
+.n-join-replay__kind { display: inline-flex; align-items: center; height: 1.8182em; padding: 0 .7273em; border: 1px solid var(--x-line); border-radius: 999px; color: var(--x-m); font-size: .6875em; font-weight: 500; }
+.n-join-replay__sub { display: flex; align-items: center; gap: .5em; height: 1.25em; color: var(--x-m); white-space: nowrap; }
+.n-join-replay__done { display: inline-flex; align-items: center; gap: .25em; height: 1.25em; padding: 0 .5em; border: 1px solid color-mix(in srgb, var(--x-ok) 30%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--x-ok) 10%, transparent); color: var(--x-ok); }
+.n-join-replay__done span { font-size: .75em; font-weight: 500; }
+.n-join-replay__tags { display: flex; gap: .375em; margin-top: .125em; }
+.n-join-replay__tagbtn { display: inline-flex; align-items: center; gap: .375em; height: 1.5em; padding: 0 .625em; border: 1px solid var(--x-line); border-radius: .375em; background: var(--x-card); color: var(--x-fg); }
+.n-join-replay__tagbtn span { font-size: .75em; font-weight: 500; }
+.n-join-replay__acts { display: flex; gap: .5em; flex: none; }
+.n-join-replay__btn { display: inline-flex; align-items: center; gap: .375em; height: 2em; padding: 0 .625em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); color: var(--x-fg); white-space: nowrap; }
+.n-join-replay__btn > span { font-size: .875em; font-weight: 500; }
+.n-join-replay__btn--p { background: var(--x-a); border-color: var(--x-a); color: var(--x-afg); }
+.n-join-replay__btn--off { color: var(--x-m); }
+.n-join-replay__btn--off svg { opacity: .6; }
+.n-join-replay__btn--sq { width: 2em; padding: 0; justify-content: center; }
+.n-join-replay__ptabs { display: flex; align-items: stretch; gap: .375em; height: 2.5em; margin-top: 1.5em; padding: 0 1.75em 0 1.75em; border-bottom: 1px solid var(--x-line); white-space: nowrap; flex: none; }
+.n-join-replay__ptab { display: inline-flex; align-items: center; gap: .5em; padding: 0 .75em; color: var(--x-m); }
+.n-join-replay__ptab > span { font-size: .875em; font-weight: 500; }
+.n-join-replay__ptab > small { font-size: .6875em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-join-replay__ptab.is-on { color: var(--x-fg); box-shadow: inset 0 -2px var(--x-a); }
+.n-join-replay__ptab--cut { -webkit-mask-image: linear-gradient(90deg, black 40%, transparent); mask-image: linear-gradient(90deg, black 40%, transparent); max-width: 3.75em; overflow: hidden; padding-right: 0; }
+.n-join-replay__pright { margin-left: auto; display: flex; align-items: center; gap: .875em; padding-left: .75em; border-left: 1px solid var(--x-line); margin-block: .625em; color: var(--x-m); }
+.n-join-replay__pright b { font-size: .75em; font-weight: 500; color: var(--x-fg); padding: 0 .5em; }
+.n-join-replay__pright span { font-size: .75em; }
+.n-join-replay__body { flex: 1; min-height: 0; padding: 2.0625em 1.5em 0; overflow: hidden; }
+.n-join-replay__card { border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); overflow: hidden; }
+.n-join-replay__qb { display: flex; align-items: center; gap: .875em; height: 3.5em; padding: 0 1em; border-bottom: 1px solid var(--x-line); color: var(--x-m); white-space: nowrap; }
+.n-join-replay__qbi { width: 2em; height: 2em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-input); border-radius: .5em; background: var(--x-bg); color: var(--x-m); }
+.n-join-replay__qbp { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .875em; color: var(--x-m); }
+.n-join-replay__qbp i { font-style: normal; font-family: var(--md-code-font-family); }
+.n-join-replay__kbd { display: inline-grid; place-items: center; min-width: 1.6667em; height: 1.6667em; padding: 0 .3333em; border-radius: .3333em; background: var(--x-mute); color: var(--x-m); font-size: .75em; font-weight: 500; font-style: normal; box-sizing: border-box; }
+.n-join-replay__qbl { display: inline-flex; align-items: center; gap: .375em; padding-left: .875em; border-left: 1px solid var(--x-line); color: var(--x-a); }
+.n-join-replay__qbl span { font-size: .875em; font-weight: 500; }
+.n-join-replay__qbs { display: inline-flex; align-items: center; gap: .375em; padding: 0 .375em; color: var(--x-m); }
+.n-join-replay__qbs span { font-size: .875em; font-weight: 500; }
+.n-join-replay__stabs { display: flex; align-items: stretch; height: 2.5em; padding: 0 .75em; border-bottom: 1px solid var(--x-line); white-space: nowrap; }
+.n-join-replay__stab { display: inline-flex; align-items: center; gap: .375em; padding: 0 .75em; margin-right: .375em; color: var(--x-m); }
+.n-join-replay__stab > span { font-size: .875em; font-weight: 500; }
+.n-join-replay__stab > small { font-size: .6875em; font-variant-numeric: tabular-nums; }
+.n-join-replay__stab.is-on { color: var(--x-fg); box-shadow: inset 0 -2px var(--x-a); }
+.n-join-replay__seg { margin-left: auto; align-self: center; display: inline-flex; border: 1px solid var(--x-line); border-radius: .375em; overflow: hidden; }
+.n-join-replay__seg span { display: inline-flex; align-items: center; height: 2.1667em; padding: 0 .6667em; font-size: .75em; font-weight: 500; color: var(--x-fg); border-left: 1px solid var(--x-line); }
+.n-join-replay__seg span:first-child { border-left: 0; }
+.n-join-replay__seg span.is-on { background: var(--x-mute); }
+.n-join-replay__cov { display: flex; align-items: center; gap: .5em; height: 2.5em; padding: 0 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 10%, transparent); color: var(--x-warn); white-space: nowrap; }
+.n-join-replay__cov > .t { font-size: .75em; }
+.n-join-replay__what { display: inline-flex; align-items: center; gap: .375em; height: 1.5em; padding: 0 .375em; margin-left: .25em; border-radius: .375em; color: var(--x-m); }
+.n-join-replay__what span { font-size: .75em; }
+.n-join-replay__what.is-lit { background: var(--x-mute); color: var(--x-fg); }
+.n-join-replay__fil { display: flex; align-items: center; gap: .5em; height: 3.0625em; padding: 0 .75em; border-bottom: 1px solid var(--x-line); white-space: nowrap; overflow: hidden; }
+.n-join-replay__sug { display: inline-flex; align-items: center; gap: .5em; height: 1.75em; padding: 0 .625em; border: 1px dashed var(--x-line); border-radius: .375em; color: var(--x-m); }
+.n-join-replay__sug span { font: .75em var(--md-code-font-family); }
+.n-join-replay__sug small { font: .6875em var(--md-code-font-family); color: var(--x-f); }
+.n-join-replay__th { display: flex; align-items: center; gap: .75em; height: 2em; padding: 0 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 20%, transparent); color: var(--x-m); }
+.n-join-replay__th span { font-size: .6875em; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; white-space: nowrap; }
+.n-join-replay__cb { width: 1em; height: 1em; flex: none; box-sizing: border-box; border: 1px solid var(--x-input); border-radius: .25em; background: var(--x-bg); }
+.n-join-replay .c-sel { width: 1.25em; flex: none; display: flex; align-items: center; }
+.n-join-replay .c-sev { width: 4.5em; flex: none; }
+.n-join-replay .c-find { flex: 1; min-width: 0; }
+.n-join-replay .c-asset { width: 15.5em; flex: none; min-width: 0; }
+.n-join-replay .c-rel { width: 10.625em; flex: none; min-width: 0; }
+.n-join-replay .c-evi { width: 6.5em; flex: none; }
+.n-join-replay .c-rev { width: 6.5em; flex: none; }
+.n-join-replay .c-seen { width: 3.75em; flex: none; text-align: right; }
+.n-join-replay .c-act { width: 3.75em; flex: none; }
+.n-join-replay__tr { position: relative; display: flex; align-items: center; gap: .75em; padding: .75em 1em; border-bottom: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); }
+.n-join-replay__tr.is-sel { background: color-mix(in srgb, var(--x-a) 5%, transparent); box-shadow: inset 2px 0 0 var(--x-a); }
+.n-join-replay__tr .c-sel { height: 1.5em; }
+.n-join-replay__tr .c-sel .n-join-replay__cb { opacity: 0; }
+.n-join-replay__tr .c-sev { display: flex; flex-direction: column; align-items: stretch; gap: .25em; }
+.n-join-replay__sev { display: flex; align-items: center; justify-content: center; height: 2.1818em; border-radius: .5455em; font-size: .6875em; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; }
+.n-join-replay__sev--crit { background: var(--x-crit-w); color: var(--x-crit); }
+.n-join-replay__sev--high { background: var(--x-high-w); color: var(--x-high); }
+.n-join-replay__sev--med { background: var(--x-med-w); color: var(--x-med); }
+.n-join-replay__sev--low { background: var(--x-low-w); color: var(--x-low); }
+.n-join-replay__cvss { text-align: center; font: .6875em var(--md-code-font-family); color: var(--x-m); line-height: 1.45; }
+.n-join-replay__tr .c-find { display: flex; flex-direction: column; gap: .125em; }
+.n-join-replay__title { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; min-width: 0; }
+.n-join-replay__title > b { font-size: .875em; line-height: 1.714; font-weight: 500; color: var(--x-fg); min-width: 0; }
+.n-join-replay__kev { display: inline-flex; align-items: center; gap: .125em; height: 1em; padding: 0 .25em; border-radius: .25em; background: color-mix(in srgb, var(--x-crit) 10%, transparent); color: var(--x-crit); }
+.n-join-replay__kev span { font-size: .6875em; font-weight: 600; line-height: 1; }
+.n-join-replay__proven { display: inline-flex; align-items: center; height: 1.4545em; padding: 0 .3636em; border-radius: .3636em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--x-fg) 40%, transparent); color: var(--x-fg); font-size: .6875em; font-weight: 600; }
+.n-join-replay__xc { display: inline-flex; align-items: center; gap: .25em; height: 1.25em; padding: 0 .25em; border-radius: 999px; background: var(--x-mute); color: var(--x-fg); }
+.n-join-replay__xc span { font-size: .6875em; }
+.n-join-replay__loc { display: flex; align-items: center; gap: .375em; min-width: 0; height: 1.25em; white-space: nowrap; }
+.n-join-replay__loc span { font: .6875em var(--md-code-font-family); }
+.n-join-replay__loc .p { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: color-mix(in srgb, var(--x-fg) 80%, transparent); }
+.n-join-replay__note { font-size: .6875em; color: var(--x-m); line-height: 1.45; }
+.n-join-replay__tr .c-asset, .n-join-replay__tr .c-rel { display: flex; flex-direction: column; gap: .125em; }
+.n-join-replay__host { display: flex; align-items: center; gap: .375em; height: 1.5em; min-width: 0; white-space: nowrap; }
+.n-join-replay__host span { font: .75em var(--md-code-font-family); }
+.n-join-replay__host .h { color: var(--x-fg); overflow: hidden; text-overflow: ellipsis; }
+.n-join-replay__atitle { font-size: .6875em; color: var(--x-m); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.45; }
+.n-join-replay__relmain { display: flex; align-items: center; gap: .375em; height: 1.5em; color: var(--x-m); white-space: nowrap; }
+.n-join-replay__relmain > span { font-size: .75em; }
+.n-join-replay__dots { display: inline-flex; gap: .125em; }
+.n-join-replay__dots i { width: .375em; height: .375em; border-radius: 50%; background: currentColor; }
+.n-join-replay__ev { display: inline-flex; align-items: center; gap: .375em; height: 1.25em; color: var(--x-fg); white-space: nowrap; }
+.n-join-replay__ev > span { font-size: .75em; }
+.n-join-replay__bars { display: inline-flex; align-items: flex-end; gap: 1px; }
+.n-join-replay__bars i { width: .125em; border-radius: 1px; background: var(--x-line); }
+.n-join-replay__bars i.on { background: var(--x-fg); }
+.n-join-replay__bars i:nth-child(1) { height: .25em; }
+.n-join-replay__bars i:nth-child(2) { height: .375em; }
+.n-join-replay__bars i:nth-child(3) { height: .5em; }
+.n-join-replay__bars i:nth-child(4) { height: .625em; }
+.n-join-replay__tr .c-evi { display: flex; align-items: center; height: 1.5em; }
+.n-join-replay__state { display: inline-flex; align-items: center; gap: .375em; height: 1.5em; padding: 0 .375em; color: var(--x-m); }
+.n-join-replay__state i { width: .5em; height: .5em; box-sizing: border-box; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--x-m) 60%, transparent); }
+.n-join-replay__state.is-conf { color: var(--x-fg); }
+.n-join-replay__state.is-conf i { border: 0; background: var(--x-crit); }
+.n-join-replay__state span { font-size: .75em; }
+.n-join-replay__tr .c-seen { font-size: .75em; color: var(--x-m); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.n-join-replay__tr .c-act { display: flex; justify-content: flex-end; gap: .125em; color: var(--x-fg); }
+.n-join-replay__tr .c-act span { width: 1.75em; height: 1.75em; display: grid; place-items: center; }
+@container (max-width: 75em) { .n-join-replay .c-asset, .n-join-replay .c-rev, .n-join-replay__ptab:nth-child(-n+3), .n-join-replay__stab:nth-child(n+5), .n-join-replay__btn--off { display: none; } .n-join-replay__seg { flex: none; } .n-join-replay .c-seen { display: none; } }
+</style>
+{% call shell.app(active="scans", crumbs=["Scans", "example.com", "Scan · Nov 8, 2026"], cls="n-join-replay") %}
+<div class="n-join-replay__pg"><div class="n-join-replay__back"><svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg><span class="t13">example.com</span></div><div class="n-join-replay__head"><span class="n-join-replay__ticon"><svg class="i"><use href="#rni-globe"/></svg></span><div class="n-join-replay__hmain"><div class="n-join-replay__h1"><b>example.com</b><span class="n-join-replay__kind">Domain</span></div><div class="n-join-replay__sub"><span class="n-join-replay__done"><svg class="i i12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span>Completed</span></span><span class="t14">2d ago · took 41m 12s</span><span class="t14 f">·</span><span class="t14">Default</span><span class="t14 f">·</span><span class="t14">engine defaults</span><span class="t14 f">·</span><span class="t14">Source IP</span><span class="t14 mono fg">198.51.100.24</span></div><div class="n-join-replay__tags"><span class="n-join-replay__tagbtn"><svg class="i i12"><use href="#rni-plus"/></svg><span>Add tag</span></span></div></div><div class="n-join-replay__acts"><span class="n-join-replay__btn n-join-replay__btn--off"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M11 18H8a2 2 0 0 1-2-2V9"/></svg><span>Compare</span></span><span class="n-join-replay__btn"><svg class="i"><use href="#rni-file"/></svg><span>Report</span></span><span class="n-join-replay__btn n-join-replay__btn--p"><svg class="i" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg><span>Rescan</span></span><span class="n-join-replay__btn n-join-replay__btn--sq"><svg class="i"><use href="#rni-more"/></svg></span></div></div><div class="n-join-replay__ptabs"><span class="n-join-replay__ptab"><span>Overview</span></span><span class="n-join-replay__ptab"><span>Exposures</span><small>13</small></span><span class="n-join-replay__ptab"><span>Web assets</span><small>148</small></span><span class="n-join-replay__ptab"><span>Endpoints</span><small>2,310</small></span><span class="n-join-replay__ptab"><span>Services</span><small>96</small></span><span class="n-join-replay__ptab"><span>IP addresses</span><small>41</small></span><span class="n-join-replay__ptab is-on"><span>Vulnerabilities</span><small>37</small></span><span class="n-join-replay__ptab n-join-replay__ptab--cut"><span>Software</span></span><span class="n-join-replay__pright"><b>New</b><svg class="i"><use href="#rni-more"/></svg><span>Across all targets</span><svg class="i i12" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></svg></span></div><div class="n-join-replay__body"><div class="n-join-replay__card"><div class="n-join-replay__qb"><span class="n-join-replay__qbi"><svg class="i"><use href="#rni-search"/></svg></span><span class="n-join-replay__qbp">Search, or filter with <i>severity:critical and not is:cdn</i></span><i class="n-join-replay__kbd">/</i><span class="n-join-replay__qbl"><span>17 queries</span></span><span class="n-join-replay__qbs"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg><span>Syntax</span><i class="n-join-replay__kbd">?</i></span></div><div class="n-join-replay__stabs"><span class="n-join-replay__stab is-on"><span>Active</span><small>36</small></span><span class="n-join-replay__stab"><span>Open</span><small>36</small></span><span class="n-join-replay__stab"><span>Confirmed</span></span><span class="n-join-replay__stab"><span>False positive</span><small>1</small></span><span class="n-join-replay__stab"><span>Risk accepted</span></span><span class="n-join-replay__stab"><span>All</span><small>37</small></span><span class="n-join-replay__seg"><span>Checks</span><span class="is-on">Findings</span><span>Timeline</span></span></div><div class="n-join-replay__cov"><svg class="i i14" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span class="t">5,221 checks · 112 targets · 8 covered by an equivalent web asset · 74,318 requests</span><span class="n-join-replay__what"><svg class="i i12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>What ran</span></span></div><div class="n-join-replay__fil"><span class="n-join-replay__btn"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg><span>Filter</span></span><span class="n-join-replay__sug"><svg class="i i12"><use href="#rni-plus"/></svg><span>is:kev</span><small>6</small></span><span class="n-join-replay__sug"><svg class="i i12"><use href="#rni-plus"/></svg><span>severity:critical</span><small>5</small></span><span class="n-join-replay__sug"><svg class="i i12"><use href="#rni-plus"/></svg><span>is:cross-checked</span><small>3</small></span><span class="n-join-replay__sug"><svg class="i i12"><use href="#rni-plus"/></svg><span>is:exploitable and not is:suppressed</span><small>9</small></span><span class="grow"></span><span class="n-join-replay__btn"><svg class="i" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg><span>Risk</span><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span><span class="n-join-replay__btn"><svg class="i" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span>View</span></span><span class="n-join-replay__btn n-join-replay__btn--sq"><svg class="i"><use href="#rni-more"/></svg></span></div><div class="n-join-replay__th"><span class="c-sel"><i class="n-join-replay__cb"></i></span><span class="c-sev">Severity</span><span class="c-find">Finding</span><span class="c-asset">Web asset</span><span class="c-rel">Related findings</span><span class="c-rev">Review</span><span class="c-seen">Seen</span><span class="c-act"></span></div><div class="n-join-replay__tr"><span class="c-sel"><i class="n-join-replay__cb"></i></span><span class="c-sev"><span class="n-join-replay__sev n-join-replay__sev--crit">Critical</span><span class="n-join-replay__cvss">9.8</span></span><span class="c-find"><span class="n-join-replay__title"><b>Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</b><span class="n-join-replay__kev"><svg class="i i10" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>KEV</span></span><span class="n-join-replay__xc"><svg class="i i10" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg><span>cross-checked</span></span></span><span class="n-join-replay__loc"><span class="m">CVE-2021-42013</span><span class="f">·</span><span class="p">/cgi-bin/.%%32%65/.%%32%65/.%%32%65/etc/passwd</span></span></span><span class="c-asset"><span class="n-join-replay__host"><span class="ok">200</span><span class="h">shop.example.com</span></span><span class="n-join-replay__atitle">Example Shop</span></span><span class="c-rel"><span class="n-join-replay__relmain"><span class="n-join-replay__dots"><i style="color:var(--x-crit)"></i><i style="color:var(--x-high)"></i><i style="color:var(--x-med)"></i></span><span>3 on this web asset</span></span><span class="n-join-replay__note">Reproduced on 8 equivalent</span></span><span class="c-rev"><span class="n-join-replay__state"><i></i><span>Open</span></span></span><span class="c-seen">2d ago</span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div><div class="n-join-replay__tr"><span class="c-sel"><i class="n-join-replay__cb"></i></span><span class="c-sev"><span class="n-join-replay__sev n-join-replay__sev--crit">Critical</span><span class="n-join-replay__cvss">10.0</span></span><span class="c-find"><span class="n-join-replay__title"><b>Apache Log4j2 Remote Code Injection</b><span class="n-join-replay__kev"><svg class="i i10" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>KEV</span></span><span class="n-join-replay__proven">Proven</span></span><span class="n-join-replay__loc"><span class="m">CVE-2021-44228</span><span class="f">·</span><span class="p">/api/login</span></span></span><span class="c-asset"><span class="n-join-replay__host"><span class="ok">200</span><span class="h">ci.example.com</span></span><span class="n-join-replay__atitle">Sign in · Example CI</span></span><span class="c-rel"><span class="n-join-replay__relmain"><span>Only finding on this web asset</span></span></span><span class="c-rev"><span class="n-join-replay__state"><i></i><span>Open</span></span></span><span class="c-seen">2d ago</span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div><div class="n-join-replay__tr"><span class="c-sel"><i class="n-join-replay__cb"></i></span><span class="c-sev"><span class="n-join-replay__sev n-join-replay__sev--med">Medium</span><span class="n-join-replay__cvss">5.3</span></span><span class="c-find"><span class="n-join-replay__title"><b>Git Configuration - Detect</b></span><span class="n-join-replay__loc"><span class="m">git-config</span><span class="f">·</span><span class="p">/.git/config</span></span></span><span class="c-asset"><span class="n-join-replay__host"><span class="ok">200</span><span class="h">api.example.com</span></span><span class="n-join-replay__atitle">Example API</span></span><span class="c-rel"><span class="n-join-replay__relmain"><span class="n-join-replay__dots"><i style="color:var(--x-med)"></i><i style="color:var(--x-low)"></i></span><span>2 on this web asset</span></span><span class="n-join-replay__note">Same check on 2 more</span></span><span class="c-rev"><span class="n-join-replay__state"><i></i><span>Open</span></span></span><span class="c-seen">2d ago</span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div><div class="n-join-replay__tr"><span class="c-sel"><i class="n-join-replay__cb"></i></span><span class="c-sev"><span class="n-join-replay__sev n-join-replay__sev--high">High</span><span class="n-join-replay__cvss">7.7</span></span><span class="c-find"><span class="n-join-replay__title"><b>nginx 1.18.0 version inference</b></span><span class="n-join-replay__loc"><span class="m">CVE-2021-23017</span><span class="f">·</span><span class="p">/</span></span></span><span class="c-asset"><span class="n-join-replay__host"><span class="ok">200</span><span class="h">blog.example.com</span></span><span class="n-join-replay__atitle">Example Blog</span></span><span class="c-rel"><span class="n-join-replay__relmain"><span>Only finding on this web asset</span></span></span><span class="c-rev"><span class="n-join-replay__state"><i></i><span>Open</span></span></span><span class="c-seen">2d ago</span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div></div></div></div>
+{% endcall %}

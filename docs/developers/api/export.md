@@ -1,6 +1,6 @@
 ---
 title: Export results
-description: Download the results of a run, a target or a whole project as a CSV, JSON or plain text file, for a spreadsheet, a report or another tool. reNgine writes the file in the background and keeps it for 30 days.
+description: POST /api/v1/exports writes the results of a run, a target or a project to a CSV, JSON or plain text file. A worker writes the file in the background. A file has up to 50,000 rows and is kept for 30 days.
 layout: pane
 endpoint: POST /api/v1/exports
 sources:
@@ -14,31 +14,39 @@ sources:
   - shared/services/asset_export/columns.py
   - shared/services/asset_export/writer.py
   - shared/services/surface_query/__init__.py
-revised: 2026-10-03
+  - shared/services/asset_query/parser.py
+  - api/app/core/validation_errors.py
+  - shared/utils/text.py
+  - shared/definitions/access_keys.py
+revised: 2026-11-21
 ---
+
+reNgine selects the rows of an export with the same filter a search uses. The interface makes the same exports, as [Reports and exports](../../pentesters/reports.md#export-table-rows) shows. A Read [access key](authentication.md#access-keys) can create, read and download exports. Rerun and delete need Read and write.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
 ## Export results
 
-Use an export when you need more rows than a search page returns, or a file you can hand to someone. A search filter narrows the file to the rows you care about, such as `is:live`. reNgine writes the file in the background, so you create the export, wait for it, then download it.
+An export takes an optional search filter such as `is:live`, written in the [query language](../../reference/query/index.md).
 
-1. **Create the export.** Send the dimension, the scope and the search filter to `POST /api/v1/exports`. You get 202 with the export in status `queued`. <span class="rn-ref" data-tab="curl" data-mark="create">Shown in the pane</span>
-2. **Wait for it to finish.** Poll `GET /api/v1/exports/{export_id}`. It reports `status`, `progress` from 0 to 100 and the current `step`. <span class="rn-ref" data-tab="curl" data-mark="poll">Shown in the pane</span>
-3. **Download the file.** When `status` is `completed`, `GET /api/v1/exports/{export_id}/download` returns the file, with its name in `Content-Disposition`. <span class="rn-ref" data-tab="curl" data-mark="download">Shown in the pane</span>
+1. Send the dimension, the scope and the search filter to `POST /api/v1/exports`. A dimension is one kind of result, such as web assets. The response is 202, and the export has the status `queued`. <span class="rn-ref" data-tab="curl" data-mark="create">Shown in the pane</span>
+2. Call `GET /api/v1/exports/{export_id}` every few seconds. It returns `status`, `progress` from 0 to 100 and the current `step`. <span class="rn-ref" data-tab="curl" data-mark="poll">Shown in the pane</span>
+3. When `status` is `completed`, `GET /api/v1/exports/{export_id}/download` returns the file. The file name is in `Content-Disposition`. <span class="rn-ref" data-tab="curl" data-mark="download">Shown in the pane</span>
+
+This table lists the fields of the create request:
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
 | `project_id` | query | UUID | Yes | | Project |
 | `dimension` | body | string, at most 32 characters | Yes | | `web_assets`, `endpoints`, `services`, `ips`, `vulnerabilities`, `software` or `secrets`. `bundle` writes every dimension into one ZIP archive. |
 | `scan_id` | body | UUID or null | No | `null` | Export the rows of one run |
-| `target_id` | body | UUID or null | No | `null` | Export the latest covering run of one target. Not read when `scan_id` is set. |
+| `target_id` | body | UUID or null | No | `null` | Export the latest run of one target that covered the dimension. reNgine ignores it when `scan_id` is set. |
 | `export_format` | body | string, at most 16 characters | No | `csv` | `csv`, `json` or `txt` |
-| `filters` | body | object | No | `{}` | The search body of the dimension, such as `{"q": "is:live"}`. Not read for `bundle`. |
+| `filters` | body | object | No | `{}` | The search body of the dimension, such as `{"q": "is:live"}`. reNgine ignores it for `bundle`. |
 | `include_evidence` | body | boolean | No | `false` | For `vulnerabilities`, adds the `curl_command`, `request` and `response` columns |
 
-A field outside this table is refused with 422.
+The API refuses a request with any other field with 422.
 
 </div>
 <div class="rn-pane" markdown>
@@ -144,30 +152,44 @@ print(export["row_count"], "rows", "capped" if export["capped"] else "")
 </div>
 </div>
 
-## Scope
+## Scope { #scope }
 
-The scope decides which run's rows go into the file. reNgine resolves it when the export runs, not when you create it.
+The scope decides which runs the rows come from. reNgine works out the scope when the export runs, not when it is created. A covering run is a run that scanned the dimension. The latest covering run is the same one that [Your attack surface](../../pentesters/attack-surface.md#project-scope) shows on a project page.
 
-| Request | `scope` | Rows |
+| Request has | `scope` | Rows |
 |---|---|---|
-| `scan_id` | `scan` | The run |
+| `scan_id` | `scan` | The rows of that run |
 | `target_id` | `target` | The latest run of the target that covered the dimension |
 | Neither | `project` | The latest covering run of every target in the project |
 
-For a `bundle` with `target_id` or no scope, each dimension takes its own latest covering run.
+For a `bundle` with `target_id` or no scope, reNgine uses the latest covering run of each dimension separately.
 
-## Formats
+## Copy results into your own database { #pull-results-into-your-own-store }
 
-Pick CSV for a spreadsheet, JSON for another program, and plain text when you want a list of values to feed into a tool.
+To keep a copy of the results in another database, export the latest rows of the project once. Each later pull asks only for the rows reNgine recorded since the last pull. The `q` filters below use the [query language](../../reference/query/index.md), so they also work in `POST /api/v1/<dimension>/search`.
+
+This table shows the request for each kind of pull:
+
+| Pull | Request |
+|---|---|
+| The first pull | `POST /api/v1/exports` for each dimension with neither `scan_id` nor `target_id`. It returns the latest covering run of every target. |
+| Changes since the last pull | The same export with `"filters": {"q": "seen:<7d"}`, where `7d` is the time since the last pull. `seen` is when reNgine recorded the row. It works on every dimension. [Dates](../../reference/query/index.md#dates) lists the units. |
+| Only new rows | Add `is:new` to `q`. It keeps the rows that no earlier run of the target recorded. See [New rows](errors.md#new-rows). |
+| The runs to read | `GET /api/v1/scans?project_id=<project>&latest=true&started_from=<date-time>`. It returns the newest run of each target that started at or after that time. |
+| Findings and other events | `GET /api/v1/whats-new?project_id=<project>&since=<date-time>`. It returns the critical and high findings and the other feed events since that time. See [Compare runs and What's new](../../pentesters/compare-runs.md#http-api-and-mcp). |
+
+To match the rows of two pulls, use the identity key of the dimension. [How data is stored](../data-model.md#result-tables) lists the key for each dimension. The `is_new` column of `endpoints`, `services` and `vulnerabilities` has the same flag as `is:new`. A pull of more than 50,000 rows is cut at 50,000. To get every row, split the pull by `target_id` or use a shorter time window.
+
+## File formats { #formats }
 
 | `export_format` | Content | Media type |
 |---|---|---|
-| `csv` | UTF-8 with a byte order mark and a header row. Lists are joined with `; `, booleans are `true` or `false`, objects are written as JSON. A cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with `'`. | `text/csv` |
-| `json` | An array with one object per row, keyed by column | `application/json` |
-| `txt` | One value per line, empty values left out | `text/plain` |
-| `bundle` with any format | A ZIP archive of one file per dimension, named `{dimension}.{csv,json,txt}` | `application/zip` |
+| `csv` | UTF-8 with a byte order mark and a header row. reNgine joins lists with `; `, writes booleans as `true` or `false` and writes objects as JSON. When a cell starts with `=`, `+`, `-`, `@`, a tab or a carriage return, reNgine puts `'` in front of it. | `text/csv` |
+| `json` | An array with one object per row. The keys are the column names. | `application/json` |
+| `txt` | One value per line. Empty values are left out. | `text/plain` |
+| `bundle` with any format | A ZIP archive with one file per dimension, named `{dimension}.{csv,json,txt}` | `application/zip` |
 
-A `txt` file holds one value per row. This table shows which value each dimension writes:
+A `txt` file has one value for each row.
 
 | Dimension | Value |
 |---|---|
@@ -179,11 +201,11 @@ A `txt` file holds one value per row. This table shows which value each dimensio
 | `software` | `cve` |
 | `secrets` | `value` |
 
-reNgine names the file after the dimension label followed by the subject, in lowercase with hyphens, for example `web-assets-example-com.csv` or `all-dimensions-acme.zip`. The subject is the target value for a run or target scope and the project name for a project scope.
+The file name is the dimension label followed by the subject, in lowercase with hyphens, such as `web-assets-example-com.csv` and `all-dimensions-acme.zip`. For a run or target scope, the subject is the target value. For a project scope, the subject is the project name.
 
 ## Columns
 
-CSV and JSON files hold these columns, in this order, so you can rely on them when you read the file in another tool.
+CSV and JSON files have these columns, in this order:
 
 | Dimension | Columns |
 |---|---|
@@ -199,49 +221,47 @@ The query reference page of each dimension lists the same columns. See [Query la
 
 ## Limits
 
-Keep these limits in mind when you plan large exports:
-
 | Limit | Value |
 |---|---|
-| Rows per file | 50,000, in the sort order of the dimension's search |
+| Rows per file | 50,000, in the sort order of the search for that dimension |
 | Exports queued or running per project | 3 |
 | Statement time | 600 seconds |
-| Retention | 30 days after completion |
+| How long the file is kept | 30 days after the export completes |
 | Exports returned by `GET /api/v1/exports` | 100, newest first |
 
-Check `capped` after an export: it is `true` when more than 50,000 rows matched and the file holds only the first 50,000. To get the rest, narrow the filter or the scope and export again. `total_rows` counts the matching rows up to 50,001. In a `bundle`, `row_count` and `total_rows` are the sums over the dimensions and `capped` is `true` when any dimension was capped.
+`capped` is `true` when more than 50,000 rows matched, and the file then has only the first 50,000. A narrower filter or scope returns the rest. `total_rows` counts the matching rows up to 50,001. In a `bundle`, `row_count` and `total_rows` are the totals of all dimensions. `capped` is `true` when any dimension was capped.
 
 ## Statuses
 
-Poll until the status is no longer `queued` or `running`:
+An export is finished when its status is no longer `queued` or `running`.
 
 | `status` | Meaning |
 |---|---|
-| `queued` | Created, waiting for the worker |
-| `running` | Writing. `progress` and `step` report the position, such as `Reading 31 rows` and `Wrote 1000 rows`. |
-| `completed` | The file is ready. `step` reads `Ready`. `expires_at` is 30 days after completion. |
-| `failed` | `error` reads `The export did not finish. Run it again.`, or `The export stopped without finishing. Run it again.` for an export queued or running an hour after creation |
-| `expired` | The file was removed after 30 days. The recipe is kept. |
+| `queued` | The export was created and is waiting for the worker |
+| `running` | reNgine is writing the file. `progress` and `step` show how far it is, such as `Reading 31 rows` and `Wrote 1000 rows`. |
+| `completed` | The file is ready. `step` is `Ready`. `expires_at` is 30 days after completion. |
+| `failed` | `error` has one of three messages. `The export did not finish. Run it again.` is the general one. `The export stopped without finishing. Run it again.` is for an export that is still queued or running an hour after creation. `Export not queued. Check that the redis and worker services are running.` is for a create or rerun that could not send the export to the worker. |
+| `expired` | reNgine removed the file after 30 days. It keeps the settings of the export, and a rerun writes the file again. |
 
-Check your filter before you export: a `filters` object that does not validate against the search body of the dimension, or a `q` that does not parse, fails the export. A failed export also sends the notification **Export failed**.
+reNgine checks the `filters` object when you create the export. The check refuses a filter that the search body of the dimension does not accept, a `q` that does not compile and a filter key or value that holds a NUL byte. If the check fails, the response is 422, as the [Errors](#errors) section shows, and reNgine creates no export. A failed export also sends the notification **Export failed**, through the channels in [Notifications](../../pentesters/notifications.md).
 
 ## Other operations
 
-Use these to list, rerun or delete exports:
+These operations list, rerun and delete exports:
 
-| Operation | Effect |
+| Operation | What it does |
 |---|---|
-| `GET /api/v1/exports` | Exports of the project, newest first. `scan_id` or `target_id` narrows the list. |
-| `GET /api/v1/exports/{export_id}` | One export |
-| `GET /api/v1/exports/{export_id}/download` | The file of a completed export |
-| `POST /api/v1/exports/{export_id}/rerun` | A new export with the same recipe, 202. Runs an expired or failed export again. |
-| `DELETE /api/v1/exports/{export_id}` | Deletes the export and its file, 204 |
+| `GET /api/v1/exports` | Lists the exports of the project, newest first. Add `scan_id` or `target_id` to shorten the list. |
+| `GET /api/v1/exports/{export_id}` | Returns one export |
+| `GET /api/v1/exports/{export_id}/download` | Returns the file of a completed export |
+| `POST /api/v1/exports/{export_id}/rerun` | Creates a new export with the same settings and returns 202. It works on an expired or failed export. |
+| `DELETE /api/v1/exports/{export_id}` | Deletes the export and its file, and returns 204 |
 
-Each takes `project_id` in the query.
+Each operation needs `project_id` in the query.
 
 ## Response
 
-The create, read and rerun operations return an `ExportRead`:
+The create, read and rerun operations return an `ExportRead` object with these fields:
 
 | Field | Type | Description |
 |---|---|---|
@@ -249,35 +269,52 @@ The create, read and rerun operations return an `ExportRead`:
 | `project_id` | UUID | Project |
 | `dimension` | string | Dimension, or `bundle` |
 | `scope` | string | `scan`, `target` or `project` |
-| `scan_id`, `target_id` | UUID or null | Scope of the request |
+| `scan_id`, `target_id` | UUID or null | The scope sent in the request |
 | `subject` | string | Target value or project name |
-| `query` | string | `q` of the filters |
+| `query` | string | The `q` of the filters |
 | `export_format` | string | `csv`, `json` or `txt` |
-| `include_evidence` | boolean | Evidence columns requested |
+| `include_evidence` | boolean | Whether the file has the evidence columns |
 | `status` | string | See [Statuses](#statuses) |
 | `progress` | integer | 0 to 100 |
-| `step` | string | Current step |
-| `error` | string or null | Failure text |
-| `filename` | string or null | File name once completed |
+| `step` | string | The current step |
+| `error` | string or null | The failure message |
+| `filename` | string or null | The file name, once the export is completed |
 | `bytes_written` | integer | File size |
 | `row_count` | integer | Rows written |
 | `total_rows` | integer | Rows that matched, counted up to 50,001 |
-| `capped` | boolean | More than 50,000 rows matched |
-| `created_at`, `completed_at` | date-time | Creation and end |
-| `duration_seconds` | number or null | Running time |
-| `expires_at` | date-time or null | Removal time of the file |
+| `capped` | boolean | `true` when more than 50,000 rows matched |
+| `created_at`, `completed_at` | date-time | When the export was created and when it ended |
+| `duration_seconds` | number or null | How long the export ran |
+| `expires_at` | date-time or null | When reNgine removes the file |
 
 ## Errors
-
-If a call is refused, find its status and `detail` below.
 
 | Status | `detail` | What to do |
 |---|---|---|
 | 400 | `'{dimension}' cannot be exported.` | Send a listed dimension or `bundle`. |
 | 400 | `'{format}' is not an export format.` | Send `csv`, `json` or `txt`. |
-| 404 | `Scan not found` | Send a run of the project. |
-| 404 | `Target not found` | Send a target of the project. |
-| 404 | `Export not found` | Send an export of the project. |
+| 404 | `Scan not found.` | Send a run that belongs to the project. |
+| 404 | `Target not found.` | Send a target that belongs to the project. |
+| 404 | `Export not found.` | Send an export that belongs to the project. |
 | 404 | `The export has no file. Run it again.` | Wait for `completed`, or rerun an expired or failed export. |
 | 409 | `{n} exports are running. Wait for one to finish.` | Wait for an export to complete. |
-| 422 | Validation list | Send the fields above only. |
+| 422 | `msg` `Export filter {field} is not valid.`, `loc` `["body", "filters"]` | Send a `filters` object that the search body of the dimension accepts. `{field}` is the field that was refused, such as `limit` or `statuses.0`. For a `q` that does not compile, `{field}` is `q`. For a NUL byte, it is the key that holds it. |
+| 422 | Validation list | Send only the fields listed above. |
+
+For a refused filter, `detail` is a validation list:
+
+```json
+{
+  "detail": [
+    { "loc": ["body", "filters"], "msg": "Export filter limit is not valid.", "type": "value_error" }
+  ]
+}
+```
+
+A `bundle` export ignores `filters` and never returns this error. [Validation errors](errors.md#validation-errors) explains the format.
+
+## Where to go next
+
+- [Search web assets](search-web-assets.md): returns rows page by page.
+- [Count several queries at once](search-counts.md): counts the rows a filter matches.
+- [Errors, limits and counts](errors.md): the validation list and the export limit in the list of operation limits.

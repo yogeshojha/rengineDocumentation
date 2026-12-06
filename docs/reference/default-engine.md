@@ -1,6 +1,6 @@
 ---
 title: Default scan engine
-description: "The Default engine is the scan engine built into reNgine. Use this page to see what it runs on each type of target, and the YAML behind it."
+description: "The Default engine is the scan engine that comes with reNgine. This page shows what it runs on each type of target, and the YAML behind it."
 sources:
   - shared/definitions/default_engine.py
   - api/app/services/scan_engine/service.py
@@ -10,10 +10,10 @@ generated: scripts/gen_stages.py
 layout: reference
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_stages.py` writes it from `data/stages.json` and `data/default-engine.yaml`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_stages.py` and it reads `data/stages.json` and `data/default-engine.yaml`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-Its name, description and intensity, and how it differs from the catalog defaults.
+A scan engine is a saved list of scan steps and their settings. This table shows the name, description and intensity of the Default engine, and how it differs from the catalog defaults.
 
 | Property | Value |
 |---|---|
@@ -27,39 +27,40 @@ The engine runs every stage that is on by default, plus the vulnerability scan. 
 
 ## Stages per target type
 
-What a run of the Default engine does on each type of target, at Normal intensity. Use it to find out why a stage did not run on your target.
+This table shows what a run of the Default engine does on each type of target, at Normal intensity.
 
 | Stage | Domain | URL | IP address | CIDR range | ASN |
 |---|---|---|---|---|---|
-| [Seed Assets](stages/asset_seed.md) | Off | Off | Off | Off | Off |
-| [Seed Resolution](stages/seed_resolution.md) | Not applicable | Runs | Runs | Runs | Runs |
-| [Subdomain Discovery](stages/subdomain_discovery.md) | Runs | Not applicable | Not applicable | Not applicable | Not applicable |
-| [Target Enrichment](stages/target_enrichment.md) | Runs | Runs | Runs | Runs | Runs |
-| [Host Discovery](stages/host_discovery.md) | Not applicable | Not applicable | Not applicable | Runs | Runs |
-| [Session Check](stages/session_check.md) | Runs | Runs | Runs | Runs | Runs |
-| [Subdomain Takeover](stages/takeover.md) | Runs | Runs | No input | No input | No input |
-| [Zone Transfer](stages/zone_transfer.md) | Runs | Runs | No input | No input | No input |
-| [CDN and Cloud Attribution](stages/cdn_check.md) | Runs | Runs | Runs | Runs | Runs |
-| [Netblock Sweep](stages/netblock_sweep.md) | Runs | Not applicable | Not applicable | Not applicable | Not applicable |
-| [Passive Port Discovery](stages/passive_ports.md) | Runs | Runs | Runs | Runs | Runs |
+| [Seed assets](stages/asset_seed.md) | Off | Off | Off | Off | Off |
+| [Seed resolution](stages/seed_resolution.md) | Not applicable | Runs | Runs | Runs | Runs |
+| [Subdomain discovery](stages/subdomain_discovery.md) | Runs | Not applicable | Not applicable | Not applicable | Not applicable |
+| [Target enrichment](stages/target_enrichment.md) | Runs | Runs | Runs | Runs | Runs |
+| [Host discovery](stages/host_discovery.md) | Not applicable | Not applicable | Not applicable | Runs | Runs |
+| [Session check](stages/session_check.md) | Runs | Runs | Runs | Runs | Runs |
+| [Subdomain takeover](stages/takeover.md) | Runs | Runs | No input | No input | No input |
+| [Zone transfer](stages/zone_transfer.md) | Runs | Runs | No input | No input | No input |
+| [CDN and cloud attribution](stages/cdn_check.md) | Runs | Runs | Runs | Runs | Runs |
+| [Netblock sweep](stages/netblock_sweep.md) | Runs | Not applicable | Not applicable | Not applicable | Not applicable |
+| [Passive port discovery](stages/passive_ports.md) | Runs | Runs | Runs | Runs | Runs |
 | [Reverse DNS](stages/reverse_dns.md) | Runs | Runs | Runs | Runs | Runs |
-| [Port Scan](stages/port_scan.md) | Off | Off | Off | Off | Off |
-| [Virtual Host Discovery](stages/vhost.md) | Off | Off | Off | Off | Off |
-| [HTTP Probe](stages/http_probe.md) | Runs | Runs | Runs | Runs | Runs |
-| [Broken Link Hijacking](stages/broken_links.md) | Runs | Runs | Runs | Runs | Runs |
-| [Content Discovery](stages/content_discovery.md) | Off | Off | Off | Off | Off |
-| [Origin Probe](stages/origin_probe.md) | Runs | Runs | Runs | Runs | Runs |
-| [Service Fingerprint](stages/service_fingerprint.md) | Runs | Runs | Runs | Runs | Runs |
-| [URL Discovery](stages/url_discovery.md) | Runs | Runs | Runs | Runs | Runs |
-| [WAF Detection](stages/waf_detect.md) | Runs | Runs | Runs | Runs | Runs |
-| [AI Detection](stages/ai_detection.md) | Runs | Runs | Runs | Runs | Runs |
+| [Port scan](stages/port_scan.md) | Off | Off | Off | Off | Off |
+| [Virtual host discovery](stages/vhost.md) | Off | Off | Off | Off | Off |
+| [HTTP probe](stages/http_probe.md) | Runs | Runs | Runs | Runs | Runs |
+| [Broken link hijacking](stages/broken_links.md) | Runs | Runs | Runs | Runs | Runs |
+| [Content discovery](stages/content_discovery.md) | Off | Off | Off | Off | Off |
+| [Origin probe](stages/origin_probe.md) | Runs | Runs | Runs | Runs | Runs |
+| [Service fingerprint](stages/service_fingerprint.md) | Runs | Runs | Runs | Runs | Runs |
+| [URL discovery](stages/url_discovery.md) | Runs | Runs | Runs | Runs | Runs |
+| [WAF detection](stages/waf_detect.md) | Runs | Runs | Runs | Runs | Runs |
+| [AI detection](stages/ai_detection.md) | Runs | Runs | Runs | Runs | Runs |
+| [Cloud storage](stages/cloud_storage.md) | Off | Off | Off | Off | Off |
 | [Domain posture](stages/dns_posture.md) | Runs | Runs | Not applicable | Not applicable | Not applicable |
-| [Endpoint Verification](stages/endpoint_probe.md) | Runs | Runs | Runs | Runs | Runs |
-| [IP Enrichment](stages/ip_enrichment.md) | Runs | Runs | Runs | Runs | Runs |
+| [Endpoint verification](stages/endpoint_probe.md) | Runs | Runs | Runs | Runs | Runs |
+| [IP enrichment](stages/ip_enrichment.md) | Runs | Runs | Runs | Runs | Runs |
 | [Lookalike domains](stages/lookalike_domains.md) | Runs | Runs | Not applicable | Not applicable | Not applicable |
-| [Hostname Ownership](stages/name_ownership.md) | Runs | Not applicable | Not applicable | Not applicable | Not applicable |
+| [Hostname ownership](stages/name_ownership.md) | Runs | Not applicable | Not applicable | Not applicable | Not applicable |
 | [Screenshots](stages/screenshot.md) | Runs | Runs | Runs | Runs | Runs |
-| [Vulnerability Scan](stages/vulnerability_scan.md) | Runs | Runs | Runs | Runs | Runs |
+| [Vulnerability scan](stages/vulnerability_scan.md) | Runs | Runs | Runs | Runs | Runs |
 | [Fuzzing](stages/dast_scan.md) | Off | Off | Off | Off | Off |
 | [Response secret mining](stages/secret_mining.md) | Runs | Runs | Runs | Runs | Runs |
 
@@ -67,7 +68,7 @@ What a run of the Default engine does on each type of target, at Normal intensit
 
 ## Engine YAML
 
-The YAML the engine editor exports for the Default engine. Use it as a starting point when you write your own engine.
+This is the YAML that the engine editor exports for the Default engine.
 
 ```yaml
 name: Default
@@ -104,6 +105,30 @@ stages:
     max_sweep: 8192
   reverse_dns:
     enabled: true
+  cloud_storage:
+    enabled: false
+    guess: true
+    words:
+    - backup
+    - backups
+    - assets
+    - static
+    - media
+    - files
+    - uploads
+    - images
+    - data
+    - public
+    - private
+    - dev
+    - staging
+    - prod
+    - test
+    - logs
+    - db
+    - dump
+    - archive
+    - cdn
   subdomain_discovery:
     enabled: true
     passive_tools:

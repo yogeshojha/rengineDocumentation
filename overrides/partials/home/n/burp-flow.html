@@ -1,0 +1,79 @@
+<style>
+/* Burp flow infographic: scanners -> reNgine finding -> four Burp tools. Site tokens only. */
+.md-typeset .rn-bf { --bf-burp: #ff6633; position: relative; display: grid; grid-template-columns: minmax(0, .8fr) 4.5rem minmax(0, 1.15fr) 4.5rem minmax(0, 1.3fr); align-items: stretch; margin: 1.4rem 0 1rem; padding: 1.4rem; border: 1px solid var(--rn-l); border-radius: .9rem; background: var(--rn-g); overflow: hidden; }
+.md-typeset .rn-bf__col { display: flex; flex-direction: column; min-width: 0; }
+.md-typeset .rn-bf__cap { font-size: .58rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--rn-m); margin: 0 0 .5rem; }
+.md-typeset .rn-bf__stack { flex: 1; display: flex; flex-direction: column; }
+.md-typeset .rn-bf__slot { flex: 1; display: flex; align-items: center; min-height: 3.4rem; }
+.md-typeset .rn-bf__chip { display: flex; align-items: center; gap: .55rem; width: 100%; padding: .55rem .7rem; border: 1px solid var(--rn-l); border-radius: .6rem; background: var(--rn-bg, var(--md-default-bg-color)); font-size: .7rem; color: var(--rn-h); }
+.md-typeset .rn-bf__chip code { font-size: .68rem; padding: 0; background: none; color: var(--rn-h); font-weight: 600; }
+.md-typeset .rn-bf__chip small { display: block; font-size: .58rem; color: var(--rn-m); font-weight: 400; }
+.md-typeset .rn-bf__dot { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--rn-a); }
+.md-typeset .rn-bf__wire { position: relative; }
+.md-typeset .rn-bf__wire svg { position: absolute; inset: 1.4rem 0 0; width: 100%; height: calc(100% - 1.4rem); overflow: visible; }
+.md-typeset .rn-bf__wire path { fill: none; stroke: var(--rn-a); stroke-width: 1.5; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; opacity: .75; }
+.md-typeset .rn-bf__wire--out path { stroke: var(--bf-burp); }
+.md-typeset .rn-bf__core { flex: 1; display: flex; align-items: center; }
+.md-typeset .rn-bf__card { width: 100%; border: 1px solid color-mix(in srgb, var(--rn-a) 55%, var(--rn-l)); border-radius: .75rem; background: var(--rn-bg, var(--md-default-bg-color)); box-shadow: none; padding: .8rem .9rem; font-size: .66rem; }
+.md-typeset .rn-bf__head { display: flex; align-items: center; gap: .45rem; margin-bottom: .15rem; }
+.md-typeset .rn-bf__sev { font-size: .52rem; font-weight: 700; padding: .05rem .4rem; border-radius: .3rem; background: #fde68a; color: #854d0e; }
+.md-typeset .rn-bf__title { font-weight: 600; color: var(--rn-h); font-size: .74rem; }
+.md-typeset .rn-bf__sub { font-family: var(--md-code-font-family); font-size: .58rem; color: var(--rn-m); margin-bottom: .6rem; }
+.md-typeset .rn-bf__row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .32rem 0; border-top: 1px dashed var(--rn-l); color: var(--rn-t); }
+.md-typeset .rn-bf__row b { font-weight: 500; }
+.md-typeset .rn-bf__ok { color: #16a34a; font-weight: 600; font-size: .6rem; }
+.md-typeset .rn-bf__press { display: flex; align-items: center; justify-content: center; gap: .45rem; margin-top: .6rem; padding: .45rem; border-radius: .5rem; background: color-mix(in srgb, var(--rn-a) 10%, transparent); color: var(--rn-h); font-size: .64rem; }
+.md-typeset .rn-bf__press kbd { font-size: .8rem; font-weight: 700; min-width: 1.6rem; text-align: center; padding: .1rem .4rem; border-radius: .35rem; border: 1px solid var(--rn-a); box-shadow: 0 .14rem 0 var(--rn-a); background: var(--rn-bg, var(--md-default-bg-color)); color: var(--rn-a); }
+.md-typeset .rn-bf__tool { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .1rem .6rem; width: 100%; padding: .5rem .7rem; border: 1px solid color-mix(in srgb, var(--bf-burp) 35%, var(--rn-l)); border-left: 3px solid var(--bf-burp); border-radius: .55rem; background: var(--rn-bg, var(--md-default-bg-color)); }
+.md-typeset .rn-bf__tool b { font-size: .72rem; color: var(--rn-h); }
+.md-typeset .rn-bf__tool span { grid-column: 2; font-size: .6rem; color: var(--rn-m); line-height: 1.35; }
+.md-typeset .rn-bf__tool i { grid-row: span 2; width: 1.5rem; height: 1.5rem; border-radius: .4rem; display: grid; place-items: center; background: color-mix(in srgb, var(--bf-burp) 14%, transparent); color: var(--bf-burp); font-style: normal; font-weight: 700; font-size: .62rem; }
+.md-typeset .rn-bf__arrow { display: none; }
+@media (max-width: 60em) {
+  .md-typeset .rn-bf { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .md-typeset .rn-bf__wire { display: none; }
+  .md-typeset .rn-bf__arrow { display: block; text-align: center; color: var(--rn-a); font-size: 1rem; line-height: 1; margin: .5rem 0; }
+  .md-typeset .rn-bf__arrow--out { color: var(--bf-burp); }
+  .md-typeset .rn-bf__col--src .rn-bf__stack { flex-direction: row; gap: .5rem; }
+  .md-typeset .rn-bf__slot { min-height: 0; padding: .2rem 0; }
+}
+</style>
+<div class="rn-bf" role="img" aria-label="Findings from nuclei and dalfox are stored in reNgine with the request and response. Pressing b sends the request to Burp Repeater, Intruder, Organizer or the Site map.">
+  <div class="rn-bf__col rn-bf__col--src" aria-hidden="true">
+    <p class="rn-bf__cap">Scanners</p>
+    <div class="rn-bf__stack">
+      <div class="rn-bf__slot"><div class="rn-bf__chip"><span class="rn-bf__dot"></span><span><code>nuclei</code><small>Template checks</small></span></div></div>
+      <div class="rn-bf__slot"><div class="rn-bf__chip"><span class="rn-bf__dot"></span><span><code>dalfox</code><small>XSS checks</small></span></div></div>
+    </div>
+  </div>
+  <div class="rn-bf__wire" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 25 C55 25 45 50 100 50"/><path d="M0 75 C55 75 45 50 100 50"/></svg>
+  </div>
+  <div class="rn-bf__arrow" aria-hidden="true">↓</div>
+  <div class="rn-bf__col" aria-hidden="true">
+    <p class="rn-bf__cap">reNgine stores</p>
+    <div class="rn-bf__core">
+      <div class="rn-bf__card">
+        <div class="rn-bf__head"><span class="rn-bf__sev">MEDIUM</span><span class="rn-bf__title">Reflected Cross-Site Scripting</span></div>
+        <div class="rn-bf__sub">reflected-xss · shop.example.com</div>
+        <div class="rn-bf__row"><b>Exact request sent</b><span class="rn-bf__ok">stored</span></div>
+        <div class="rn-bf__row"><b>Response</b><span class="rn-bf__ok">stored</span></div>
+        <div class="rn-bf__row"><b>Masked headers</b><span class="rn-bf__ok">restorable</span></div>
+        <div class="rn-bf__press">Press <kbd>b</kbd> on the finding</div>
+      </div>
+    </div>
+  </div>
+  <div class="rn-bf__wire rn-bf__wire--out" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50 C50 50 50 12.5 100 12.5"/><path d="M0 50 C50 50 50 37.5 100 37.5"/><path d="M0 50 C50 50 50 62.5 100 62.5"/><path d="M0 50 C50 50 50 87.5 100 87.5"/></svg>
+  </div>
+  <div class="rn-bf__arrow rn-bf__arrow--out" aria-hidden="true">↓</div>
+  <div class="rn-bf__col" aria-hidden="true">
+    <p class="rn-bf__cap">Burp Suite receives</p>
+    <div class="rn-bf__stack">
+      <div class="rn-bf__slot"><div class="rn-bf__tool"><i>Re</i><b>Repeater</b><span>One tab per request, named <code>reNgine reflected-xss</code></span></div></div>
+      <div class="rn-bf__slot"><div class="rn-bf__tool"><i>In</i><b>Intruder</b><span>One attack per request</span></div></div>
+      <div class="rn-bf__slot"><div class="rn-bf__tool"><i>Or</i><b>Organizer</b><span>Request, response, the finding as a note, highlight by severity</span></div></div>
+      <div class="rn-bf__slot"><div class="rn-bf__tool"><i>Sm</i><b>Site map</b><span>Request and response</span></div></div>
+    </div>
+  </div>
+</div>

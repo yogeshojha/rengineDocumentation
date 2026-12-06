@@ -23,11 +23,11 @@ Use this table to find where a change belongs.
 | `toolbox/` | Toolbox tools, one module each in `toolbox/tools/`. |
 | `frontend/` | SvelteKit 5 interface on shadcn-svelte. Shared code in `frontend/src/lib/`. |
 | `alembic/` | Hand-written migrations on one baseline, `initial_schema`. |
-| `tests/` | pytest suites: `api/`, `grammar/`, `pipeline/`, `channels/`, `deploy/`, `hygiene/`, `posture/`, `toolbox/`. |
+| `tests/` | pytest suites: `api/`, `grammar/`, `pipeline/`, `channels/`, `deploy/`, `hygiene/`, `posture/`, `toolbox/`, `investigate/`. |
 | `deploy/`, `install.sh`, `docker-compose.prod.yml` | The `rengine` command, the Chromium seccomp profile, the installer and the production stack. |
 | `docker-compose.yml`, `Makefile` | The development stack and its commands. |
 
-Compose services: `db` (Postgres 16), `redis`, `cache`, `api`, `worker-scans`, `worker-control`, `worker-default`, `worker-beat`, `ct-stream`, `channels`, `frontend`, and `flower` under the `debug` profile.
+Compose services: `db` (Postgres 16), `redis`, `cache`, `api`, `worker-scans`, `worker-control`, `worker-default`, `worker-beat`, `ct-stream`, `channels`, `frontend`, and `flower` under the `debug` profile. The production stack in `docker-compose.prod.yml` adds `volume-init`, `migrate` and `caddy`.
 
 ## Run the development stack
 
@@ -165,7 +165,7 @@ Apply these whenever your code touches credentials, sessions or requests to user
 
 Apply these when you change the schema or write queries.
 
-- Migrations are hand-written in `alembic/versions/`. Native enum types (`apiprovider`, `notificationtype`, `targettype`, `activitylevel`, `notificationseverity`, `dnsrecordtype`, `taskstatus`, `whoislookuptype`) need `ALTER TYPE … ADD VALUE`, run outside the transaction that uses the value.
+- Migrations are hand-written in `alembic/versions/`. Native enum types (`apiprovider`, `notificationtype`, `targettype`, `activitylevel`, `activityevent`, `notificationseverity`, `dnsrecordtype`, `taskstatus`, `whoislookuptype`) need `ALTER TYPE … ADD VALUE`, run outside the transaction that uses the value.
 - A new result table gets indexes on `(scan_id, discovered_at)` and `(target_id, discovered_at)`. Every free-text query column gets a `pg_trgm` GIN index.
 - Postgres refuses NUL. Strip with `shared/utils/text.py:strip_nul`. Catch `shared/utils/text.py:REFUSED_ROW`, never `DatabaseError` or `StatementError` alone.
 - Column widths are caps defined in `shared/definitions/`. An over-long value is rejected, never truncated.
@@ -244,6 +244,13 @@ Follow these when you change code in `frontend/`. Tests enforce several of them.
 - Hover hints use `hint.svelte`, never `title=`. Never nest `Tooltip.Trigger` inside a `DropdownMenu.Trigger` or `Popover.Trigger`.
 - Reuse the shared primitives in `frontend/src/lib/components/`: `confirm-dialog`, `loading-button`, `scan-status-badge`, `empty-state`, `form-field`, `count-tabs`, `hint`, `panel-head`, `section-head`, `code-block`, `yaml-editor`, and `scans/results/table/` and `scans/results/query-bar/`. Destructive flows go through `confirm-dialog`.
 - Column widths live in the table's `columns.ts`. Result tables pin actions right, wrap text, show no count of one and put state on the value.
+- Numbers go through `formatCount` in `utilities/numbers.ts`. Every `toLocaleString` call and every `Intl` formatter names a locale. `lib/number-format.test.ts` fails on the browser default.
+- Muted text is `text-muted-foreground` with no opacity step. `lib/contrast.test.ts` fails on `text-muted-foreground/NN`. Severity text uses `SEVERITY_TEXT`, never the fill token.
+- Control height is 32px in a page header or a toolbar (`Select.Trigger size="sm"`, `InputGroup.Root class="h-8"`), 28px in a table row, 24px for an inline chip and 36px in a dialog, a sheet or a form. `lib/control-size.test.ts` checks the routes and the shared toolbars in its `TOOLBARS` list.
+- `empty-state` draws its own card. Pass `bare` inside a card, a sheet or a table. `lib/empty-state.test.ts` fails on a `border`, `bg-` or `rounded` class on the tag.
+- A count with a label is `stat.svelte`. A control drawn smaller than 24px takes the `hit-24` utility from `app.css`.
+- A result table has `role="table"`. Its header cells have `role="columnheader"` with `aria-sort`, and each row component has `role="row"` with `role="cell"` children.
+- Headings go down one level at a time. `page-header` renders the h1. `cell`, `panel-head` and `setting-section` render an h2.
 - Catalog-driven surfaces render from the served schema: the engine builder, the query bar, the report builder, the toolbox forms. A new stage, section or tool needs no frontend work.
 - Reset every data-caching store in `stores/auth.svelte.ts:clearSession`. A per-project store refetches when `fetchedProjectId !== activeProject.id`.
 - A tab renders when its count is above zero, or while a live scan has a planned producer. `Not scanned` is the one absence a page states in words.

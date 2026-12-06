@@ -68,13 +68,17 @@ WRITES: dict[str, dict] = {
         "dimensions": [],
         "note": "Lookalike rows for the target apex (lookalikes table). Not a surface dimension.",
     },
+    "cloud_storage": {
+        "dimensions": [],
+        "note": "CloudBucket rows for the target (cloud_buckets table), with the provider, the URL and the access each bucket allows. Not a surface dimension.",
+    },
     "seed_resolution": {
         "dimensions": ["ips"],
         "note": "IpAddress rows with source seed, cidr_expansion or asn_expansion.",
     },
     "target_enrichment": {
         "dimensions": [],
-        "note": "The target's DNS lookup, WHOIS record and BGP summary. Not a surface dimension.",
+        "note": "The target's DNS lookup, WHOIS record, BGP summary and infostealer report. Not a surface dimension.",
     },
     "session_check": {
         "dimensions": [],
@@ -102,7 +106,7 @@ WRITES: dict[str, dict] = {
     },
     "passive_ports": {
         "dimensions": ["services"],
-        "note": "Port rows with source internetdb.",
+        "note": "Port rows with source internetdb, and with source shodan (product, version, banner and CPE) when a Shodan key is stored.",
     },
     "port_scan": {
         "dimensions": ["services", "ips"],

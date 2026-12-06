@@ -1,6 +1,6 @@
 ---
 title: Software
-description: "Everything you can search and sort in the software dimension, with example queries. Keep this page open while you write a query on software CVEs."
+description: "The Software dimension holds software CVEs. This page lists every field and flag used to search and sort them, with example queries."
 sources:
   - shared/definitions/asset_query.py
   - shared/services/software_match.py
@@ -12,14 +12,14 @@ layout: reference
 nav_order: 5
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_query.py` writes it from `data/query-schema.json`, `data/openapi.json` and `data/mcp-dimensions.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_query.py` and it reads `data/query-schema.json`, `data/openapi.json` and `data/mcp-dimensions.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-Each row in the Software dimension is one software CVE: one published CVE inferred for one software name and version on one asset in one scan (a software_cves row). You search these rows in the query bar of the table and in the HTTP API with `POST /api/v1/software/search`. For the syntax that works in every dimension, see [Query language](index.md).
+A dimension is one type of result in reNgine. Each row in the Software dimension is one software CVE: one published CVE inferred for one software name and version on one asset in one scan (a software_cves row). The rows can be searched in the query bar of the table and in the HTTP API with `POST /api/v1/software/search`. [Query language](index.md) has the query rules that apply to every dimension.
 
 ## About this dimension
 
-The basics: what a row is, which stages fill the dimension, and where you search it.
+This table shows what a row is, which stages add rows, and where the dimension is searched.
 
 | Property | Value |
 |---|---|
@@ -33,11 +33,11 @@ The basics: what a row is, which stages fill the dimension, and where you search
 | Search API | `POST /api/v1/software/search` |
 | Query bar placeholder | `severity:critical and is:stated`{ .rn-q } |
 
-Coverage tells you whether an empty table means that nothing was found or that nothing was looked for. A dimension is covered for a target when a covering stage succeeded in a run, or when a run wrote rows to it. Without coverage, the dimension reads **Not scanned**, which is not the same as zero rows.
+Coverage records whether reNgine looked for this type of result on a target. A dimension is covered for a target when a covering stage succeeded in a run, or when a run added rows to it. When a dimension is not covered, reNgine shows **Not scanned**, which is different from zero rows.
 
 ## Fields
 
-Fields are the properties you search on, written `field:value`. An alias works the same as the field name. Select a field to see its operators, its values and an example.
+A field is a searchable property of a row, written as `field:value`. An alias is another name for a field and works the same way. Each field links to its operators, its values and an example.
 
 | Field | Aliases | Type | Group | Description |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ Fields are the properties you search on, written `field:value`. An alias works t
 
 ## Flags
 
-Flags are yes-or-no properties of a row. Write them with `is:` or `has:`, for example `is:new`{ .rn-q }.
+A flag is a yes-or-no property of a row. It is written with `is:` or `has:`, for example `is:new`{ .rn-q }.
 
 | Flag | Description |
 |---|---|
@@ -71,7 +71,7 @@ Flags are yes-or-no properties of a row. Write them with `is:` or `has:`, for ex
 | [`is:kev`](#is-kev) | Listed in CISA KEV |
 | [`is:ransomware`](#is-ransomware) | Listed in CISA ransomware campaigns |
 | [`is:overdue`](#is-overdue) | Past the CISA remediation deadline |
-| [`is:likely`](#is-likely) | EPSS score of 0.088 or above |
+| [`is:likely`](#is-likely) | EPSS 8.8% or above |
 | [`is:firm`](#is-firm) | Every part of the match is verified |
 | [`is:conditional`](#is-conditional) | NVD names a further component not identified on the asset |
 | [`is:backport`](#is-backport) | A distribution build. Fixes may land without a version change |
@@ -84,7 +84,7 @@ Flags are yes-or-no properties of a row. Write them with `is:` or `has:`, for ex
 
 ## Group keys
 
-These group keys are defined for software CVEs. The table of this dimension has no group menu, and the HTTP API has no `groups` operation for it.
+reNgine defines these group keys for software CVEs. The table for this dimension has no group menu, and the HTTP API has no `groups` operation for it.
 
 | Key | Label | Groups |
 |---|---|---|
@@ -92,14 +92,14 @@ These group keys are defined for software CVEs. The table of this dimension has 
 | `cve` | CVE | Every asset affected by one published CVE |
 | `product` | Product | Everything running the same software |
 | `version` | Version | Everything running the same release |
-| `host` | Host | Everything inferred on one hostname |
+| `host` | Web asset | Everything inferred on one hostname |
 | `severity` | Severity | Matches of the same severity |
 | `confidence` | Confidence | Matches with the same amount verified |
 | `evidence` | Evidence | Matches with the same evidence |
 
 ## Sort
 
-The keys you can sort by, and the order you get when you do not choose one.
+This table lists the sort keys and the default order.
 
 | Property | Value |
 |---|---|
@@ -110,7 +110,7 @@ The keys you can sort by, and the order you get when you do not choose one.
 
 ## Columns
 
-The table always starts with its leading columns. You choose which optional columns to show. An export of this dimension writes the export columns.
+The table always starts with its leading columns. The optional columns can be shown or hidden. An export of this dimension has the export columns.
 
 | Set | Columns |
 |---|---|
@@ -121,7 +121,7 @@ The table always starts with its leading columns. You choose which optional colu
 
 ## Examples
 
-Start from one of these queries and adjust it to your target.
+These queries are examples for this dimension.
 
 ### Priority
 
@@ -159,7 +159,7 @@ Start from one of these queries and adjust it to your target.
 
 ## Field reference
 
-Each field in detail: its type, the operators it accepts, its values and an example.
+This section lists the type, the operators, the values and an example of each field.
 
 ### cve { #f-cve }
 
@@ -524,7 +524,7 @@ Example
 
 ## Flag reference
 
-Each flag in detail, with the rule a row must meet to match it.
+This section describes each flag and the rule a row must meet to match it.
 
 ### is:new { #is-new }
 
@@ -568,7 +568,7 @@ Matches when
 
 ### is:likely { #is-likely }
 
-EPSS score of 0.088 or above.
+EPSS 8.8% or above.
 
 Written as
 :   `is:likely`, `has:likely`

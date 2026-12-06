@@ -1,6 +1,6 @@
 ---
 title: Plan and launch a scan
-description: Let your agent show you what a scan would do before anything runs, then start it, follow it and rescan chosen assets. Planning sends no traffic. Launching does, so an administrator has to allow it first.
+description: plan_scan lists the stages a scan would run and sends no traffic. start_scan starts the scan and sends traffic, so an administrator has to allow the launch capability first.
 layout: pane
 sources:
   - mcp/tools/list_plans.py
@@ -15,17 +15,17 @@ sources:
   - shared/definitions/rescan.py
   - frontend/src/lib/components/agents/settings-sheet.svelte
   - channels/commands.py
-revised: 2026-10-03
+revised: 2026-11-09
 ---
 
-Planning and launching are separate capabilities. With **Plan**, your agent can show you which stages would run, at what rate and for about how long, without contacting the target. Only an agent with **Launch** can start the scan, and **Launch** is off for the instance until an administrator allows it. This is what each part needs:
+Planning and launching are separate capabilities, which are permissions on an agent's key. With **Plan**, the agent gets the stages that would run, the rate settings and the estimated duration. Starting a scan needs **Launch**, which is off for the whole instance until an administrator allows it in [Agent settings](capabilities.md#instance-ceiling).
 
 | Item | Value |
 |---|---|
 | Capabilities | `read` for the lists and the status. `plan` for `plan_scan`. `launch` for `start_scan`, `focused_rescan`, `pause_scan`, `resume_scan` and `cancel_scan`. |
-| Ceiling | `launch` is off at the instance ceiling by default |
-| Traffic | `start_scan` sends traffic to the target unless the intensity is passive. `focused_rescan` sends traffic to the named assets. `plan_scan` contacts nothing. |
-| Attribution | Scans and rescans are created as the administrator who issued the key. The caveats name the key. |
+| Ceiling | The ceiling is the instance-wide limit on what agents can do. `launch` is off at the ceiling by default. |
+| Traffic | `start_scan` sends traffic to the target unless the intensity is passive. `focused_rescan` sends traffic to the listed assets. `plan_scan` contacts nothing. |
+| Who started it | reNgine creates scans and rescans as the administrator who issued the key. The caveats include the name of the key. |
 | Remote control | `/scan`, `/progress`, `/scans`, `/pause`, `/resume`, `/cancel` |
 
 <div class="rn-split" markdown>
@@ -33,14 +33,12 @@ Planning and launching are separate capabilities. With **Plan**, your agent can 
 
 ## Plan the scan
 
-Plan first when you want to see what a scan would do before anything reaches the target.
+1. **Give the agent access.** An administrator turns on **Allow Launch** under **Ceiling** in **Agent settings**. The administrator then selects **Edit access** on the agent's row and sets **Access** to **Launch**. If the agent only plans, **Plan** is enough. See [Control what an agent can do](capabilities.md).
+2. **List the scan engines.** A scan engine is a saved list of stages with their settings and an intensity. Call [`list_engines`](../../reference/mcp-tools.md#list_engines). `contains` filters the list. Each engine has an `id`, `name`, `description`, `intensity` and the `stages` that its saved settings turn on. A stage that the engine does not name runs at its own default, so use `plan_scan` to see what a run does. reNgine returns up to 25 engines by default and 50 at most. <span class="rn-ref" data-tab="MCP" data-mark="engines">Shown in the pane</span>
+3. **List the scan contexts.** A scan context has the scope, authentication, rate limits and proxy for a run. Call [`list_contexts`](../../reference/mcp-tools.md#list_contexts). Each context has an `id`, `name`, the authentication kind, the rate limit, exclusions, `only_these_hosts` and `through_proxy`. reNgine does not return credentials to the agent. <span class="rn-ref" data-tab="MCP" data-mark="contexts">Shown in the pane</span>
+4. **Plan the scan.** Call [`plan_scan`](../../reference/mcp-tools.md#plan_scan) with the target and either `engine_id` or a list of `stages`. `intensity` is optional. The target does not need to exist yet. The result lists each phase with its stages. Each stage has a status, and a skipped stage has the reason it was skipped. The result also has a summary with the rate settings and the estimated duration, and a list of warnings. The caveat reads `Nothing ran.` <span class="rn-ref" data-tab="MCP" data-mark="plan">Shown in the pane</span>
 
-1. **Give the agent access.** An administrator switches on **Allow Launch** under **Ceiling** in **Agent settings**, then selects **Edit access** on the agent's row, sets **Access** to **Launch** and selects **Save**. Planning alone needs **Plan**. See [Control what an agent can do](capabilities.md).
-2. **List the scan engines.** A scan engine is a saved selection of stages with its settings and an intensity. Call [`list_engines`](../../reference/mcp-tools.md#list_engines), optionally with `contains`. Each engine has an `id`, `name`, `description`, `intensity` and the `stages` its document enables. Up to 25 are returned by default, 50 at most. <span class="rn-ref" data-tab="MCP" data-mark="engines">Shown in the pane</span>
-3. **List the scan contexts.** A scan context holds the scope, authentication, rate limits and proxy for a run, so you set them once and every scan that uses the context follows them. Call [`list_contexts`](../../reference/mcp-tools.md#list_contexts). Each context has an `id`, `name`, the authentication kind, the rate limit, exclusions, `only_these_hosts` and `through_proxy`. Credentials are not returned to the agent. <span class="rn-ref" data-tab="MCP" data-mark="contexts">Shown in the pane</span>
-4. **Plan the scan.** Call [`plan_scan`](../../reference/mcp-tools.md#plan_scan) with the target and either `engine_id` or a list of `stages`, and optionally `intensity`. The target does not need to exist yet. The result lists each phase with its stages, each with a status and the reason for a skip, a summary with the rate settings and the estimated duration, and warnings. The caveat reads `Nothing ran.` <span class="rn-ref" data-tab="MCP" data-mark="plan">Shown in the pane</span>
-
-Each stage in the plan has a status, and a skipped stage carries its reason:
+The table lists each stage status in the plan and the reason that comes with it.
 
 | Stage status | `reason` |
 |---|---|
@@ -50,7 +48,7 @@ Each stage in the plan has a status, and a skipped stage carries its reason:
 | `skipped_no_input` | `No earlier stage produces <kinds>.` |
 | `skipped_needs_key` | `<stage> skipped. API key not configured.` |
 
-`plan_scan` takes no scan context.
+`plan_scan` does not take a scan context.
 
 </div>
 <div class="rn-pane" markdown>
@@ -125,24 +123,20 @@ Each stage in the plan has a status, and a skipped stage carries its reason:
 
 ## Start and follow the scan
 
-Once the plan looks right, your agent can start the scan and check on it until it finishes. This needs **Launch**.
-
-1. **Start the scan.** Call [`start_scan`](../../reference/mcp-tools.md#start_scan) with the target and either `engine_id` or `stages`, and optionally `intensity` and `context_id`. `intensity` overrides the engine's intensity. If the value is not yet a target of the project, reNgine adds it, but only when the key also holds `write`. The result holds `scan_id`, `status`, `engine`, `target_id` and `started_at`, and a link to the run. <span class="rn-ref" data-tab="MCP" data-mark="start">Shown in the pane</span>
-2. **Read the traffic caveat.** The first caveat tells you whether traffic is going out. It reads `Traffic is being sent to the target.`, or `Passive intensity. No traffic reaches the target.` <span class="rn-ref" data-tab="MCP" data-mark="start">Shown in the pane</span>
-3. **Check the status.** Call [`scan_status`](../../reference/mcp-tools.md#scan_status) with `scan`. The result holds the status, the stages done, running, failed and skipped, and `found_so_far` per dimension. The server sends no progress notifications, so your agent has to ask. Without arguments, `scan_status` lists the pending and running scans, or the most recent runs when none is live. <span class="rn-ref" data-tab="MCP" data-mark="status">Shown in the pane</span>
-4. **Pause, resume or cancel.** [`pause_scan`](../../reference/mcp-tools.md#pause_scan) pauses a running scan. [`resume_scan`](../../reference/mcp-tools.md#resume_scan) restarts a paused scan at its first unfinished stage. [`cancel_scan`](../../reference/mcp-tools.md#cancel_scan) stops a pending, running or paused scan. Each takes `scan` or `target`. Results written so far are kept. <span class="rn-ref" data-tab="MCP" data-mark="control">Shown in the pane</span>
+1. **Start the scan.** Call [`start_scan`](../../reference/mcp-tools.md#start_scan) with the target and either `engine_id` or `stages`. `intensity` and `context_id` are optional. When `intensity` is set, reNgine uses it instead of the engine's intensity. If the value is not a target in the project yet, reNgine adds it, but only when the key also has `write`. The result has `scan_id`, `status`, `engine`, `target_id` and `started_at`, and a link to the run. <span class="rn-ref" data-tab="MCP" data-mark="start">Shown in the pane</span>
+2. **Read the traffic caveat.** The first caveat reads `Traffic is being sent to the target.`, or `Passive intensity. No traffic reaches the target.` <span class="rn-ref" data-tab="MCP" data-mark="start">Shown in the pane</span>
+3. **Check the status.** Call [`scan_status`](../../reference/mcp-tools.md#scan_status) with `scan`. The result has the status and the stages that are done, running, failed and skipped. It also has `found_so_far` for each dimension. The server does not send progress notifications, so the agent has to poll. With no arguments, `scan_status` lists the pending and running scans. When no scan is live, it lists the most recent runs. <span class="rn-ref" data-tab="MCP" data-mark="status">Shown in the pane</span>
+4. **Pause, resume or cancel.** [`pause_scan`](../../reference/mcp-tools.md#pause_scan) pauses a running scan. [`resume_scan`](../../reference/mcp-tools.md#resume_scan) restarts a paused scan at its first unfinished stage. [`cancel_scan`](../../reference/mcp-tools.md#cancel_scan) stops a pending, running or paused scan. Each tool takes `scan` or `target`. reNgine keeps the results it has saved so far. <span class="rn-ref" data-tab="MCP" data-mark="control">Shown in the pane</span>
 5. **Read the results.** When the status is `completed`, call `resolve_target` and `query_assets`. See [Triage a target](recipe-triage.md).
-
-`scan_status` reports one of these statuses:
 
 | Status | Meaning |
 |---|---|
-| `pending` | Queued |
+| `pending` | The scan is waiting in the queue |
 | `running` | Stages are running |
-| `paused` | Stopped by `pause_scan`. Stages that were running run again from the start on resume. |
-| `completed` | Finished |
-| `failed` | Finished with an error. `data.error` holds it. |
-| `cancelled` | Stopped by `cancel_scan` |
+| `paused` | `pause_scan` stopped the scan. On resume, the stages that were running start again from the beginning. |
+| `completed` | The scan finished |
+| `failed` | The scan finished with an error. The error is in `data.error`. |
+| `cancelled` | `cancel_scan` stopped the scan |
 
 </div>
 <div class="rn-pane" markdown>
@@ -170,7 +164,7 @@ Once the plan looks right, your agent can start the scan and check on it until i
   "open_in_rengine": "https://asm.example.com/scans/8a1f…",
   "caveats": ["Traffic is being sent to the target.",
               "scan_status follows the run. cancel_scan stops it.",
-              "Started by agent token 'claude-code' via MCP."]
+              "Started by claude-code."]
 }
 ```
 
@@ -233,13 +227,13 @@ authenticator code.
 
 ## Rescan chosen assets
 
-A focused rescan runs a few stages again on assets picked from completed scans, without enumerating the whole target again. Use it to take a fresh look at a handful of assets, for example new web assets or the web assets behind a finding.
+A focused rescan runs a few stages again on assets picked from completed scans. It does not run discovery on the target again.
 
-1. **Pick the assets.** Call `query_assets` on the target and take the values from the rows: host names for web assets, endpoints, findings and secrets, IP addresses for services and addresses. An IP address is read as an address in every dimension. <span class="rn-ref" data-tab="MCP" data-mark="pick">Shown in the pane</span>
-2. **Start the rescan.** Call [`focused_rescan`](../../reference/mcp-tools.md#focused_rescan) with the target, the `dimension` and up to 200 `assets`. `stages` is optional, up to 20. Without it, the dimension's default stages run. The parent is the most recent scan of the target that covered the dimension. <span class="rn-ref" data-tab="MCP" data-mark="rescan">Shown in the pane</span>
-3. **Follow the new run.** The rescan is a separate run with its own `scan_id`. Its results are recorded on the new run, not on the parent. Poll it with `scan_status`. <span class="rn-ref" data-tab="MCP" data-mark="rescan">Shown in the pane</span>
+1. **Pick the assets.** Call `query_assets` on the target and take the values from the rows. Use host names for web assets, endpoints, findings and secrets. Use IP addresses for services and addresses. reNgine treats an IP address as an address in every dimension. <span class="rn-ref" data-tab="MCP" data-mark="pick">Shown in the pane</span>
+2. **Start the rescan.** Call [`focused_rescan`](../../reference/mcp-tools.md#focused_rescan) with the target, the `dimension` and up to 200 `assets`. `stages` is optional and takes up to 20 stages. Without it, the default stages of the dimension run. The parent is the most recent scan of the target that covered the dimension. <span class="rn-ref" data-tab="MCP" data-mark="rescan">Shown in the pane</span>
+3. **Follow the new run.** The rescan is a separate run with its own `scan_id`. reNgine saves its results on the new run and leaves the parent as it is. Poll `scan_status` to follow it. <span class="rn-ref" data-tab="MCP" data-mark="rescan">Shown in the pane</span>
 
-Without `stages`, these stages run for each dimension:
+The table lists the stages that run for each dimension when `stages` is left out.
 
 | Dimension | Default stages |
 |---|---|
@@ -250,7 +244,7 @@ Without `stages`, these stages run for each dimension:
 | `vulnerabilities` | `http_probe`, `vulnerability_scan` |
 | `secrets` | `http_probe`, `secret_mining` |
 
-The rescannable stages are `http_probe`, `port_scan`, `screenshot`, `secret_mining`, `url_discovery`, `vhost` and `vulnerability_scan`. Telegram has no command for `focused_rescan`. To run a focused rescan in the interface, see [Focused rescans](../../pentesters/focused-rescans.md).
+A rescan accepts these stages: `http_probe`, `port_scan`, `screenshot`, `secret_mining`, `url_discovery`, `vhost` and `vulnerability_scan`. Telegram has no command for `focused_rescan`. For a focused rescan in the interface, see [Focused rescans](../../pentesters/focused-rescans.md).
 
 </div>
 <div class="rn-pane" markdown>
@@ -297,7 +291,7 @@ The rescannable stages are `http_probe`, `port_scan`, `screenshot`, `secret_mini
 
 ## Intensity
 
-Intensity decides how hard a scan hits your target. Your agent sets it with `intensity`, and the interface describes each value like this:
+`intensity` sets how much traffic a scan sends. The table lists each value with the text the interface shows for it.
 
 | `intensity` | Interface text |
 |---|---|
@@ -306,21 +300,20 @@ Intensity decides how hard a scan hits your target. Your agent sets it with `int
 | `aggressive` | 400 requests a second per tool. 3,000 packets a second for the port scan, and higher concurrency. |
 
 !!! note ""
-    Passive intensity is a run-level switch. The Passive preset is a stage selection saved in a scan engine. Stage names such as `passive_ports` describe one stage. The three are separate. See [Scan engines and intensity](../../pentesters/scan-engines.md).
+    Three separate things have "passive" in their name. Passive intensity is a switch for the whole run. The Passive preset is a set of stages saved in a scan engine. A stage name such as `passive_ports` describes one stage. See [Scan engines and intensity](../../pentesters/scan-engines.md).
 
 ## Launch errors
 
-If a launch is refused, the message tells you why:
-
 | Message | Cause |
 |---|---|
-| `This token lacks the launch capability.` | JSON-RPC error `-32002`. The key does not hold `launch`, or the ceiling has it off. |
-| `<value> is not a target in this project. Adding a target needs the write capability.` | `start_scan` on a new value without `write` |
-| `Scan not started: <reason>` | The scan service refused the launch |
-| `Plan not valid: <reason>`, `Plan not resolved: <reason>` | `plan_scan` could not build or resolve the plan |
-| `The scan is <status>. Nothing to pause.` | `pause_scan` on a scan that is not running |
-| `The scan is <status>. Nothing to resume.` | `resume_scan` on a scan that is not paused |
-| `The scan is <status>. Nothing to stop.` | `cancel_scan` on a finished scan |
-| `No scan with id '<id>'. Take the id from start_scan or scan_status.` | Unknown scan id |
-| `Not rescannable: <stages>. Choose from: <stages>.` | `focused_rescan` with a stage outside the rescannable list |
-| `Rescan not started: no asset matched the parent scan.` | None of the assets is in the parent scan |
+| `This token lacks the launch capability.` | JSON-RPC error `-32002`. The key does not have `launch`, or `launch` is off at the ceiling. |
+| `Scan not started: <reason>.` | The arguments did not pass validation, and the reason is the first validation message. Or the scan service refused the launch, and the reason is its own message. |
+| `Plan not valid: <reason>.` | The arguments of `plan_scan` did not pass validation. The reason is the first validation message. |
+| `Plan not resolved: <reason>` | The scan service could not resolve the plan |
+| `Rescan not started: <reason>.` | The arguments of `focused_rescan` did not pass validation, or the rescan service refused the rescan |
+
+## Where to go next
+
+- [Triage a target](recipe-triage.md): read the results when the status is `completed`.
+- [Scan engines and intensity](../../pentesters/scan-engines.md): build the engines that `list_engines` returns.
+- [Focused rescans](../../pentesters/focused-rescans.md): run the same focused rescan in the interface.

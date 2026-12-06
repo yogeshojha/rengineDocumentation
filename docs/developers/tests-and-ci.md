@@ -1,6 +1,6 @@
 ---
 title: Tests and CI
-description: Run the tests CI runs before you open a pull request, find which suite covers the code you changed, and see what each source check looks for when it fails.
+description: reNgine has a pytest suite and a vitest suite. This page lists the test directories, the source checks, the commands that run them and the CI workflows.
 sources:
   - tests/conftest.py
   - pyproject.toml
@@ -11,48 +11,57 @@ sources:
   - frontend/src/lib/links.test.ts
   - frontend/src/lib/type-scale.test.ts
   - frontend/src/lib/skeleton.test.ts
+  - frontend/src/lib/number-format.test.ts
+  - frontend/src/lib/contrast.test.ts
+  - frontend/src/lib/control-size.test.ts
+  - frontend/src/lib/empty-state.test.ts
+  - frontend/src/lib/overlay-size.test.ts
+  - frontend/src/lib/page-width.test.ts
   - .github/workflows/
   - .pre-commit-config.yaml
+  - .github/CONTRIBUTING.md
   - clients/burp/test.sh
   - Makefile
-revised: 2026-10-03
+  - tests/api/test_access_keys_routes.py
+  - shared/definitions/access_keys.py
+revised: 2026-12-05
 ---
-
-reNgine has two test suites. The Python suite runs with pytest inside the api container, against a database of its own. The frontend suite runs with vitest and includes source checks for copy, links and the type scale. GitHub Actions runs both on every push and pull request to master and the release branches.
+The Python suite runs with pytest inside the api container and uses its own database. The frontend suite runs with vitest and also checks the source for rules about interface text, links and text sizes. `make test` runs both suites, and GitHub Actions runs the same checks on every push and pull request to `master` and the release branches. See [Make commands](make-targets.md).
 
 ## Python tests
 
-The suite lives in `tests/`, and the api container mounts `tests/` and the root `pyproject.toml`. Use this table to find the directory for the code you changed, and its marker if you want to run only that part.
+The Python suite is in `tests/`. The api container mounts `tests/` and the root `pyproject.toml`, as [Where the code lives](repository-layout.md) shows.
 
-| Directory | Marker | Covers |
+| Directory | Marker | What it tests |
 |---|---|---|
-| `tests/api/` | `api` | Routes and services exercised through the HTTP surface: auth, sessions, two-factor, throttling, connectors, MCP, dashboards, reports, scan scope |
+| `tests/api/` | `api` | Routes and services, tested over HTTP: auth, sessions, access keys, two-factor, throttling, connectors, MCP, dashboards, reports, scan scope |
 | `tests/channels/` | `channels`, set in `tests/channels/conftest.py` | Remote control: the command set, dispatch guards, rendering, step-up |
 | `tests/deploy/` | | The deployment files: compose services, Dockerfiles, the installer, backup and update, the release workflow |
 | `tests/grammar/` | `grammar` | The asset query language, counts, and the frontend mirrors of backend vocabularies |
-| `tests/hygiene/` | `hygiene` | Web hygiene checks read off stored responses |
+| `tests/hygiene/` | `hygiene` | Web hygiene checks that reNgine runs on stored responses |
+| `tests/investigate/` | `investigate` | The finding verification agent and its policy |
 | `tests/pipeline/` | `pipeline` | Scan orchestration and stage behaviour: canvas shape, pause and resume, tool arguments, redaction, parsers |
-| `tests/posture/` | `posture` | Sender, mail and zone checks read from DNS |
+| `tests/posture/` | `posture` | Sender, mail and zone checks that reNgine runs on DNS data |
 | `tests/toolbox/` | | Toolbox lookups |
 
-`tests/channels/` has no `__init__.py`, and must not get one: an `__init__.py` there makes `tests.channels` shadow the `channels` package under pytest.
+`tests/api/test_access_keys_routes.py` pins every route the api serves, with the rule an access key gets for it: refused, read or write. A new route fails `test_every_served_route_is_pinned` until it is added to the pin. The rule comes from `key_rule` in `shared/definitions/access_keys.py`. A `POST` that only reads goes into `READING_POSTS` there, and a route no key may call goes into `REFUSED_PREFIXES` or `REFUSED_ROUTES`. An administrator route is refused for every key without an entry in that file, and it still needs its line in the pin. The test also fails when a route does not pass through `access_key_gate`.
 
-`pyproject.toml` configures pytest: `testpaths = ["tests"]`, `asyncio_mode = "auto"`, `addopts = "-q --strict-markers --strict-config"`, and the six markers above.
+`tests/channels/` has no `__init__.py`. Do not add one. With an `__init__.py` there, pytest loads `tests.channels` in place of the real `channels` package.
+
+`pyproject.toml` has the pytest settings. They are `testpaths = ["tests"]`, `asyncio_mode = "auto"`, `addopts = "-q --strict-markers --strict-config"`, and the seven markers above.
 
 ### Test database
 
-Your tests never touch the development data. `tests/conftest.py` creates a database of its own for each run:
+The tests do not use the development database. `tests/conftest.py` creates a separate database for each run, in these steps:
 
 1. Takes a Postgres advisory lock for the database name.
 2. Drops and creates `POSTGRES_TEST_DB`, default `rengine_test`.
 3. Runs `alembic upgrade head` against it.
 4. Gives each test one transaction and rolls it back.
 
-The suite needs `db`, `redis` and `cache` running.
+The suite needs the `db`, `redis` and `cache` services to be running.
 
 ### Run the Python tests
-
-Run the whole suite, or only the directory or file you are working on:
 
 ```bash
 # the whole suite, as make test runs it
@@ -63,32 +72,38 @@ docker compose exec -T api /app/.venv/bin/python -m pytest tests/pipeline -q
 docker compose exec -T api /app/.venv/bin/python -m pytest tests/grammar/test_promise.py -q
 ```
 
-Inside `/app`, the deployment tests skip with `deployment files are not mounted here`. To run them, mount the repository:
+Inside `/app`, the deployment tests are skipped with the message `deployment files are not mounted here`. To run them, mount the repository. `make test` does this as its second step:
 
 ```bash
 docker compose run --rm --no-deps -v "$PWD:/repo:ro" -w /repo api \
   /app/.venv/bin/python -m pytest tests/deploy -q -p no:cacheprovider
 ```
 
-The mirror tests in `tests/grammar/` read the frontend configuration from `/app/frontend-config`, which the development compose file mounts read-only from `frontend/src/lib/config`.
+The mirror tests in `tests/grammar/` check that the frontend configuration matches the backend. They read the frontend configuration from `/app/frontend-config`. The development compose file mounts that path read-only from `frontend/src/lib/config`.
 
 ## Frontend tests
 
-`frontend/vitest.config.ts` runs every `src/**/*.test.ts` in the Node environment. Put a unit test beside the module it tests, for example `src/lib/utilities/dates.test.ts`.
+`frontend/vitest.config.ts` runs every `src/**/*.test.ts` file in the Node environment. A unit test goes next to the module it tests, for example `src/lib/utilities/dates.test.ts`.
 
-Five tests in `src/lib/` read the source tree itself and fail when a file breaks a project rule. Each one walks `frontend/src` and skips `lib/components/ui`. If one of them fails on your change, this table tells you what it looks for:
+Eleven tests in `src/lib/` read the source files and fail when a file breaks a project rule. Each one skips `lib/components/ui`. The table lists the files each test reads and what makes it fail.
 
 | Test | Reads | Fails on |
 |---|---|---|
-| `voice.test.ts` | `.svelte` files | Interface copy that breaks the writing rules. See [Product copy rules](copy-rules.md). |
+| `voice.test.ts` | `.svelte` files | Interface text that breaks the writing rules. See [Product copy rules](copy-rules.md). |
 | `glossary.test.ts` | `.svelte` and `.ts` files, tests excluded | `web host` or `live host`, singular or plural |
-| `links.test.ts` | `.svelte` and `.ts` files | A link attribute bound to anything other than a route, a literal or `externalHref` and `safeHref` from `utilities/links.ts`. A `window.open` outside `utilities/links.ts`. |
-| `type-scale.test.ts` | `.svelte` and `.ts` files | An arbitrary text size such as `text-[13px]` |
-| `skeleton.test.ts` | `.svelte` files | `Loading`, `Searching` or `Fetching` text where a skeleton belongs, outside the three boot screens. Pulsing text. Table skeletons not built from the table columns. |
+| `links.test.ts` | `.svelte` and `.ts` files | A link attribute whose value is anything other than a route, a literal, or `externalHref` and `safeHref` from `utilities/links.ts`. A `window.open` outside `utilities/links.ts`. |
+| `type-scale.test.ts` | `.svelte` and `.ts` files | A custom text size such as `text-[13px]` |
+| `skeleton.test.ts` | `.svelte` files | `Loading`, `Searching` or `Fetching` text in a place that should have a skeleton, outside the three boot screens. Pulsing text. Table skeletons that are not built from the table columns. |
+| `number-format.test.ts` | `.svelte` and `.ts` files, tests excluded | `toLocaleString`, `toLocaleDateString`, `toLocaleTimeString`, `Intl.NumberFormat` or `Intl.DateTimeFormat` with no locale |
+| `contrast.test.ts` | `.svelte` and `.ts` files, tests excluded | `text-muted-foreground` with an opacity step, such as `text-muted-foreground/70` |
+| `control-size.test.ts` | The pages under `routes/(app)` and the shared toolbars in its `TOOLBARS` list | A `Select.Trigger` without `size="sm"`, an `InputGroup.Root` without `h-7` or `h-8`, a `ToggleGroup.Root` with `size="lg"` |
+| `empty-state.test.ts` | `.svelte` files | An `EmptyState` tag with a `border`, `bg-` or `rounded` class |
+| `overlay-size.test.ts` | `.svelte` files | A `Sheet.Content` or `Dialog.Content` with no `size`, or with a width class beside the size |
+| `page-width.test.ts` | The pages under `routes/(app)` and the `.svelte` files under `lib/components` | A `max-w-*` class on a page container, or a page section capped at `max-w-3xl` or wider |
 
 ### Run the frontend checks
 
-Run these in `frontend/` on the host:
+Run these commands in `frontend/` on the host:
 
 ```bash
 cd frontend
@@ -101,25 +116,25 @@ npx vitest run src/lib/voice.test.ts   # one file
 
 ## Burp Suite extension
 
-If you change the Burp Suite extension, test it yourself, because CI does not. `clients/burp/test.sh` compiles the extension and its harnesses with `javac --release 17 -Werror` and runs the offline `ActionsHarness`. It needs a JDK 17 or later, and downloads the Montoya API jar on the first run.
+CI does not test the Burp Suite extension. `clients/burp/test.sh` compiles the extension and its test harnesses with `javac --release 17 -Werror`. Then it runs the offline `ActionsHarness`. The script needs JDK 17 or later and downloads the Montoya API jar on the first run. [Write a connector](write-a-connector.md) describes the server code that the extension talks to.
 
 ## Pre-commit hooks
 
-Pre-commit hooks check your changes each time you commit. `.pre-commit-config.yaml` runs ruff 0.14.14 (fix, format and check) on the Python packages, prettier on `frontend/`, and the `pre-commit-hooks` v6.0.0 checks: trailing whitespace, end of file, YAML, JSON, files over 1,000 KB, merge conflicts and private keys.
+`.pre-commit-config.yaml` sets up the pre-commit hooks. It runs ruff 0.14.14 (fix, format and check) on the Python packages and prettier on `frontend/`. It also runs the `pre-commit-hooks` v6.0.0 checks for trailing whitespace, end of file, YAML, JSON, files over 1,000 KB, merge conflicts and private keys.
 
 ## CI workflows
 
-The workflows live in `.github/workflows/`. On your pull request, `test.yml` runs the tests and `build-pr.yml` checks that the images still build. The others build and publish releases and scan the code.
+The workflows are in `.github/workflows/`. On a pull request, `test.yml` runs the tests and `build-pr.yml` checks that the images still build. The other workflows scan the code, and build and publish the release images that [Install reNgine](../pentesters/install.md#images) pulls. The table lists every workflow, what starts it and what it runs.
 
-| File | Name | Triggers | Runs |
+| File | Name | Starts on | Runs |
 |---|---|---|---|
-| `test.yml` | Tests | Push and pull request to `master` and `release/*` | Three jobs, below |
-| `build-pr.yml` | Build Docker images for pull request | Pull request to `master` and `release/*` | Builds the production images without pushing: api amd64, worker amd64 and arm64, frontend amd64 |
-| `build.yml` | Build and Push Docker images | Push to `master`, tags `v*` | Builds the api, worker and frontend images for amd64 and arm64 on native runners, pushes them to Docker Hub and `ghcr.io`, publishes the multi-architecture manifests, and drafts the GitHub release for a tag. Runs only in `yogeshojha/rengine`. |
-| `auto-release.yml` | Update Version and Changelog and Readme | Release published | Writes the tag to `VERSION`, prepends the release notes to `CHANGELOG.md`, updates the version badge in `README.md`, and commits to the default branch |
-| `codeql-analysis.yml` | Code Quality | Push and pull request to `master`, and weekly on Friday at 18:00 UTC | CodeQL for JavaScript and Python |
-| `github-pages-deploy.yml` | Deploy README to GitHub Pages | Push to `master`, manual | Renders `README.md` to HTML and publishes it to the `gh-pages` branch |
-| `auto-comment.yml` | Auto Comment | Issue opened, pull request opened or closed | Posts a comment on the issue or pull request |
+| `test.yml` | Tests | Push and pull request to `master` and `release/*`, and `workflow_call` from `build.yml` | Three jobs, listed below. The workflow gives itself the `contents: read` permission only. |
+| `build-pr.yml` | Build Docker images for pull request | Pull request to `master` and `release/*` | Builds the production images and does not push them: api amd64, worker amd64 and arm64, frontend amd64 |
+| `build.yml` | Build and Push Docker images | Push to `master`, tags `v*` | Four jobs in a chain, `test`, `build`, `publish` and `release`. On a tag, `test` calls `test.yml` first and `build` waits for it. `build` builds the api, worker and frontend images for amd64 and arm64 on native runners and pushes them to Docker Hub and `ghcr.io`. `publish` writes the multi-architecture manifests. `release` drafts the GitHub release for the tag. Each job has its own `permissions:` block. `test` has `contents: read`, `build` and `publish` have `contents: read` and `packages: write`, and `release` has `contents: write`. Runs only in `yogeshojha/rengine`. |
+| `auto-release.yml` | Update Version and Changelog and Readme | Release published | Writes the tag to `VERSION`, adds the release notes at the top of `CHANGELOG.md`, updates the version badge in `README.md`, and commits to the default branch |
+| `codeql-analysis.yml` | Code Quality | Push and pull request to `master`, and weekly on Friday at 18:00 UTC | CodeQL for JavaScript and Python, with `contents: read` and `security-events: write` |
+| `github-pages-deploy.yml` | Deploy README to GitHub Pages | Push to `master`, manual | Turns `README.md` into HTML and publishes it to the `gh-pages` branch |
+| `auto-comment.yml` | Auto Comment | Issue opened, pull request opened or closed | Posts a comment on the issue or pull request. A closed pull request gets a comment only when it was merged. |
 
 `test.yml` runs three jobs:
 
@@ -127,15 +142,22 @@ The workflows live in `.github/workflows/`. On your pull request, `test.yml` run
 |---|---|
 | `lint` | `uvx ruff@0.14.14 check` and `uvx ruff@0.14.14 format --check` over every Python package |
 | `frontend` | Node.js 22: `npm ci`, `npm run lint`, `npm run check`, `npm run test` |
-| `pytest` | Writes a throwaway `.env` with `DEBUG=true`, builds the api image, starts `db`, `redis` and `cache`, runs `pytest tests`, runs the deployment tests with the repository mounted, prints the `db` and `api` logs on failure, and removes the stack with its volumes |
+| `pytest` | Writes a temporary `.env` with `DEBUG=true`, builds the api image, starts `db`, `redis` and `cache`, and runs `pytest tests`. Then runs the deployment tests with the repository mounted. If something fails, prints the `db` and `api` logs. At the end, removes the stack and its volumes. |
 
-A newer push to the same ref cancels a running `test.yml` or `build-pr.yml`.
+A new push to the same branch or tag cancels a `test.yml` or `build-pr.yml` run that is still in progress.
 
 ## Before a pull request
 
-Check these four things before you open a pull request:
+Check these four things before opening a pull request.
 
 1. `make lint` passes.
 2. `make test` passes.
 3. `docker compose exec -T api /app/.venv/bin/python -c "import app.main"` returns without error.
 4. Every new comment and interface string follows the [product copy rules](copy-rules.md).
+
+Fork the repository, add the `upstream` remote and pull `upstream master` before starting. [CONTRIBUTING.md](https://github.com/yogeshojha/rengine/blob/master/.github/CONTRIBUTING.md) on GitHub describes these steps. Open an issue before a large change such as a new feature or a refactor. The link to the Discord development channel is in that file. Contributors agree to the [code of conduct](https://github.com/yogeshojha/rengine/blob/master/.github/CODE_OF_CONDUCT.md).
+
+## Where to go next
+
+- [Product copy rules](copy-rules.md): what the three copy tests look for in interface text.
+- [Set up a development environment](development-environment.md): the stack that the Python suite runs in.

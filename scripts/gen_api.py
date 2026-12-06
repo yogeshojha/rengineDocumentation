@@ -47,7 +47,7 @@ EXAMPLES = {
                                "host": "app.example.com", "url": "https://app.example.com/static/app.js"}),
 }
 COMMON_BODY = {
-    "q": "Query in the grammar of the dimension. Empty or null returns every row in scope.",
+    "q": "The query, in the query language of the dimension. An empty or null value returns every row in scope.",
     "ids": "Only these row ids.",
     "sort": "Sort key.",
     "order": "`asc` or `desc`.",
@@ -136,23 +136,26 @@ def index_page(o: dict, access: dict) -> str:
             tags.setdefault(t, []).append((m, p, op))
     out = front_matter(
         "HTTP API paths",
-        f"All {len(paths)} paths and {len(ops)} operations of the reNgine HTTP API, in {len(tags)} tags, "
-        "with the access each operation requires. Use it to find the operation you want to call and check who may call it.",
+        f"The reNgine HTTP API has {len(ops)} operations on {len(paths)} paths in {len(tags)} tags. "
+        "This page lists each operation and the access it needs.",
         ["api/app/main.py", "api/app/api/v1/", "api/app/api/deps.py"], SCRIPT, layout="reference")
     out += gen_line(["openapi.json", "route-access.json"], SCRIPT)
-    out += ("Every path is relative to the address you open the interface on. "
-            "The **Access** column tells you what an operation checks before it runs: "
-            "a signed-in user, an administrator, a connector token, an MCP token, or nothing. "
-            "To call the API from a script, see [Authentication](../developers/api/authentication.md). "
-            "For error responses and limits, see [Errors, limits and counts](../developers/api/errors.md).\n\n")
-    out += "This is how the operations divide by access.\n\n"
+    out += ("Scripts and other programs call reNgine over the HTTP API. "
+            "An operation is one method on one path, such as `GET /api/v1/scans/{id}`. "
+            "Every path is relative to the address of the reNgine interface.\n\n")
+    out += ("The **Access** column shows what reNgine checks before it runs an operation. "
+            "It can be a signed-in user, an administrator, a connector token, an MCP token, or nothing. "
+            "[Authentication](../developers/api/authentication.md) describes how a script signs in. "
+            "[Errors, limits and counts](../developers/api/errors.md) describes error responses and limits.\n\n")
+    out += "This table counts the operations for each kind of access.\n\n"
     counts = {}
     for m, p, _ in ops:
         counts[access.get((m, p), "none")] = counts.get(access.get((m, p), "none"), 0) + 1
     out += table(["Access", "Operations"], [[ACCESS[k], str(v)] for k, v in sorted(counts.items(), key=lambda kv: -kv[1])])
     out += "## Tags\n\n"
-    out += ("Each tag below lists its operations, with a summary and the access each one requires. "
-            "Where a path has its own page, the path links to it. Jump to a tag:\n\n")
+    out += ("A tag is a group of operations for the same part of reNgine. "
+            "Each tag section lists its operations with a summary and the access each one needs. "
+            "A path that has its own page links to that page. The API has these tags.\n\n")
     out += ", ".join(f"[{t}](#{tag_id(t)})" for t in sorted(tags, key=str.lower)) + "\n\n"
     dim_pages = {v[2]: v[0] for v in SEARCH.values()}
     for t in sorted(tags, key=str.lower):
@@ -189,15 +192,15 @@ def search_page(dim_id: str, dim: dict, o: dict, access: dict) -> str:
     if missing:
         sys.exit(f"gen_api: example fields {missing} are not in {row_name}")
 
-    desc = (f"Search {dim['noun_plural']} with a query and get the matching rows with their total count. "
-            f"The interface runs the same search for its {dim['label']} table, so you can pull the same rows into your own scripts.")
+    desc = (f"`POST {path}` searches {dim['noun_plural']} with a query. It returns the matching rows and their count. "
+            f"The {dim['label']} table of the reNgine interface uses the same operation.")
     out = front_matter(title, desc, [src, "shared/definitions/asset_query.py", f"shared/services/surface_query/"],
                        SCRIPT, layout="pane", endpoint=f"POST {path}")
     out += gen_line(["openapi.json", "query-schema.json"], SCRIPT)
     out += '<div class="rn-split" markdown>\n<div class="rn-prose" markdown>\n\n'
 
     out += "## Query parameters\n\n"
-    out += "These go in the URL. They decide which project, runs and targets the search covers.\n\n"
+    out += "These parameters go in the URL. They set the project, runs and targets that reNgine searches.\n\n"
     rows = []
     for p in op.get("parameters", []):
         sch = p.get("schema", {})
@@ -206,39 +209,39 @@ def search_page(dim_id: str, dim: dict, o: dict, access: dict) -> str:
     who = {"user": "Any signed-in user can call this operation.",
            "administrator": "Only an administrator can call this operation."}.get(
         access.get(("post", path), "user"), "Access: " + ACCESS[access.get(("post", path), "user")].lower() + ".")
-    out += ("`project_id` scopes the search to one project. Add `scan_id` to search one run, "
-            "or `target_id`, repeated for several, to search some targets. " + who + "\n\n")
+    out += ("`project_id` limits the search to one project. `scan_id` limits it to one run. "
+            "`target_id` limits it to one target and can be repeated for several targets. " + who + "\n\n")
 
-    out += (f"## Request body\n\nSend a JSON body of type `{body_name}`. Put your query in `q`. "
-            "Most other fields are filters that the interface sets from its controls, and they combine with `q`.")
-    out += " A field that is not listed here is refused with HTTP 422.\n\n" if body.get("additionalProperties") is False else "\n\n"
+    out += (f"## Request body\n\nThe body is JSON of type `{body_name}`. `q` holds the query. "
+            "Most of the other fields are filters that the interface sets from its controls. reNgine applies them together with `q`.")
+    out += " reNgine refuses a body that has a field not listed here, with HTTP 422.\n\n" if body.get("additionalProperties") is False else "\n\n"
     rows = []
     for name, sch in body["properties"].items():
-        d = COMMON_BODY.get(name, "A filter the interface sets from its controls. Combined with `q`." if name not in ("new",) else "Only rows that are new in the run.")
+        d = COMMON_BODY.get(name, "A filter that the interface sets from its controls. reNgine applies it together with `q`." if name not in ("new",) else "Only rows that are new in the run.")
         if name == "q":
-            d = f"Query in the [{dim['label'].lower()} grammar](../../reference/query/{QUERY_PAGES[dim_id]}.md). Empty or null returns every row in scope."
+            d = f"The query, in the [{dim['label'].lower()} query language](../../reference/query/{QUERY_PAGES[dim_id]}.md). An empty or null value returns every row in scope."
         if name == "sort" and dim.get("sort", {}).get("keys"):
             d = "Sort key: " + ", ".join(code(k) for k in dim["sort"]["keys"]) + "."
         rows.append([code(name), type_of(sch, S), default_of(sch), limits_of(sch), d])
     out += table(["Field", "Type", "Default", "Limits", "Description"], rows)
 
     out += "## Response\n\n"
-    out += f"You get back a `{result_name}`.\n\n"
+    out += f"The response is a `{result_name}`.\n\n"
     rrows = []
     for name, sch in result["properties"].items():
         d = {
-            "items": f"The rows, `{row_name}`.",
-            "total": "Rows that match, up to the count cap.",
-            "total_capped": "`true` when the count stopped at the cap. The total is then a lower bound.",
-            "error": "Set when the query does not parse. The rows are then empty.",
+            "items": f"The rows. Each one is a `{row_name}`.",
+            "total": "How many rows match, up to the count cap.",
+            "total_capped": "`true` when the count stopped at the cap. The real total is then this number or more.",
+            "error": "Set when reNgine cannot read the query. `items` is then empty.",
             "page": "The page returned.",
             "size": "Rows per page.",
         }.get(name, "")
         rrows.append([code(name), type_of(sch, S), d])
     out += table(["Field", "Type", "Description"], rrows)
-    out += ("If reNgine cannot parse your query, you still get HTTP 200, with `error` set to `{message, hint, start, end}`. "
-            "`start` and `end` are offsets into the query, so you can show where the problem is. "
-            "A body that fails validation returns HTTP 422.\n\n")
+    out += ("When reNgine cannot read the query, the response is still HTTP 200. The `error` field is then set to `{message, hint, start, end}`. "
+            "`start` and `end` are the positions of the problem in the query. "
+            "A body that is not valid returns HTTP 422.\n\n")
 
     out += f"### Row fields\n\nEach row in `items` is a `{row_name}` with {len(row['properties'])} fields.\n\n"
     out += table(["Field", "Type"], [[code(n), type_of(s, S)] for n, s in row["properties"].items()])
@@ -246,7 +249,7 @@ def search_page(dim_id: str, dim: dict, o: dict, access: dict) -> str:
     related = sorted(p for p in o["paths"] if p.startswith(path + "/"))
     if related:
         out += "## Related operations\n\n"
-        out += "You also find these operations under the same path.\n\n"
+        out += "These operations start with the same path.\n\n"
         out += table(["Operation", "Summary"], [[code("POST " + p), o["paths"][p]["post"]["summary"]] for p in related if "post" in o["paths"][p]])
 
     out += "</div>\n<div class=\"rn-pane\" markdown>\n"

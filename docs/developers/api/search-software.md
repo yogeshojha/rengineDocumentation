@@ -1,6 +1,6 @@
 ---
 title: Search software
-description: "Search software CVEs with a query and get the matching rows with their total count. The interface runs the same search for its Software table, so you can pull the same rows into your own scripts."
+description: "`POST /api/v1/software/search` searches software CVEs with a query. It returns the matching rows and their count. The Software table of the reNgine interface uses the same operation."
 sources:
   - api/app/api/v1/software.py
   - shared/definitions/asset_query.py
@@ -11,7 +11,7 @@ layout: pane
 endpoint: POST /api/v1/software/search
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_api.py` writes it from `data/openapi.json` and `data/query-schema.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_api.py` and it reads `data/openapi.json` and `data/query-schema.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
 <div class="rn-split" markdown>
@@ -19,7 +19,7 @@ This page is generated from the reNgine 3.0 source. `scripts/gen_api.py` writes 
 
 ## Query parameters
 
-These go in the URL. They decide which project, runs and targets the search covers.
+These parameters go in the URL. They set the project, runs and targets that reNgine searches.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
@@ -29,33 +29,33 @@ These go in the URL. They decide which project, runs and targets the search cove
 | `organization_id` | string (uuid) or null | No | Only targets of this organization. |
 | `tag_id` | string (uuid) or null | No | Only targets with this tag. |
 
-`project_id` scopes the search to one project. Add `scan_id` to search one run, or `target_id`, repeated for several, to search some targets. Any signed-in user can call this operation.
+`project_id` limits the search to one project. `scan_id` limits it to one run. `target_id` limits it to one target and can be repeated for several targets. Any signed-in user can call this operation.
 
 ## Request body
 
-Send a JSON body of type `SoftwareFilter`. Put your query in `q`. Most other fields are filters that the interface sets from its controls, and they combine with `q`. A field that is not listed here is refused with HTTP 422.
+The body is JSON of type `SoftwareFilter`. `q` holds the query. Most of the other fields are filters that the interface sets from its controls. reNgine applies them together with `q`. reNgine refuses a body that has a field not listed here, with HTTP 422.
 
 | Field | Type | Default | Limits | Description |
 |---|---|---|---|---|
-| `q` | string or null |  | At most 2,000 characters | Query in the [software grammar](../../reference/query/software.md). Empty or null returns every row in scope. |
+| `q` | string or null |  | At most 2,000 characters | The query, in the [software query language](../../reference/query/software.md). An empty or null value returns every row in scope. |
 | `ids` | array of string (uuid) |  | At most 1,000 items | Only these row ids. |
 | `limit` | integer | `50` | 1 to 200 | Rows per page. |
 | `offset` | integer | `0` | 0 to 100,000,000 | Rows to skip. |
-| `sort` | string or null |  |  | Sort key: `rank`, `cvss`, `epss`, `cve`, `software`, `host`, `seen`. |
-| `direction` | string or null |  |  | `asc` or `desc`. |
+| `sort` | string or null |  | At most 20 characters | Sort key: `rank`, `cvss`, `epss`, `cve`, `software`, `host`, `seen`. |
+| `direction` | string or null |  | At most 4 characters | `asc` or `desc`. |
 
 ## Response
 
-You get back a `SoftwarePage`.
+The response is a `SoftwarePage`.
 
 | Field | Type | Description |
 |---|---|---|
-| `items` | array of SoftwareCveRead | The rows, `SoftwareCveRead`. |
-| `total` | integer | Rows that match, up to the count cap. |
-| `total_capped` | boolean | `true` when the count stopped at the cap. The total is then a lower bound. |
-| `error` | QueryError or null | Set when the query does not parse. The rows are then empty. |
+| `items` | array of SoftwareCveRead | The rows. Each one is a `SoftwareCveRead`. |
+| `total` | integer | How many rows match, up to the count cap. |
+| `total_capped` | boolean | `true` when the count stopped at the cap. The real total is then this number or more. |
+| `error` | QueryError or null | Set when reNgine cannot read the query. `items` is then empty. |
 
-If reNgine cannot parse your query, you still get HTTP 200, with `error` set to `{message, hint, start, end}`. `start` and `end` are offsets into the query, so you can show where the problem is. A body that fails validation returns HTTP 422.
+When reNgine cannot read the query, the response is still HTTP 200. The `error` field is then set to `{message, hint, start, end}`. `start` and `end` are the positions of the problem in the query. A body that is not valid returns HTTP 422.
 
 ### Row fields
 
@@ -104,11 +104,11 @@ Each row in `items` is a `SoftwareCveRead` with 38 fields.
 
 ## Related operations
 
-You also find these operations under the same path.
+These operations start with the same path.
 
 | Operation | Summary |
 |---|---|
-| `POST /api/v1/software/search/counts` | Software Search Counts |
+| `POST /api/v1/software/search/counts` | Software CVE counts for several queries |
 
 </div>
 <div class="rn-pane" markdown>

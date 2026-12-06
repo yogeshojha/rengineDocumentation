@@ -1,6 +1,6 @@
 ---
 title: Tools
-description: "The 26 tools an AI agent can call on the reNgine MCP server, grouped by the capability a token needs to use them. Use this page to decide which capabilities to give an agent."
+description: The reNgine MCP server has 26 tools that an AI agent can call. This page lists them by the capability a token needs.
 sources:
   - mcp/registry.py
   - mcp/tools/
@@ -10,13 +10,13 @@ generated: scripts/gen_mcp.py
 layout: pane
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_mcp.py` writes it from `data/mcp-tools.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_mcp.py` and it reads `data/mcp-tools.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
-Each tool needs one capability, and a token sees only the tools of the capabilities it holds. Every token holds Read. Grant another capability when the agent needs to do more. <span class="rn-tag passive">Passive</span> marks a tool that sends no traffic to your target, <span class="rn-tag active">Active</span> a tool that does.
+A capability is a permission on a token. Each tool needs one capability, and a token only sees the tools for the capabilities it has. Every token has Read. The other capabilities are optional for each token. <span class="rn-tag passive">Passive</span> means a tool sends no traffic to the target. <span class="rn-tag active">Active</span> means it does.
 
 ## Read
 
@@ -27,8 +27,8 @@ Query assets, services, endpoints, findings and coverage. Every token has this c
 | [`describe_query_language`](../../reference/mcp-tools.md#describe_query_language) | <span class="rn-tag passive">Passive</span> | The query grammar for one dimension: fields with types and operators, is:/has: flags, group keys and examples. |
 | [`list_contexts`](../../reference/mcp-tools.md#list_contexts) | <span class="rn-tag passive">Passive</span> | The saved scan contexts in a project, with the id start_scan takes. |
 | [`list_engines`](../../reference/mcp-tools.md#list_engines) | <span class="rn-tag passive">Passive</span> | The saved scan engines in a project, with the id start_scan and plan_scan take. |
-| [`list_projects`](../../reference/mcp-tools.md#list_projects) | <span class="rn-tag passive">Passive</span> | The projects this token can reach. |
-| [`list_targets`](../../reference/mcp-tools.md#list_targets) | <span class="rn-tag passive">Passive</span> | The targets this token can reach, with project and type. |
+| [`list_projects`](../../reference/mcp-tools.md#list_projects) | <span class="rn-tag passive">Passive</span> | The projects in scope. |
+| [`list_targets`](../../reference/mcp-tools.md#list_targets) | <span class="rn-tag passive">Passive</span> | The targets in scope, with project and type. |
 | [`resolve_target`](../../reference/mcp-tools.md#resolve_target) | <span class="rn-tag passive">Passive</span> | For each of a target's result dimensions: whether it was scanned, what the most recent covering scan found, when, and the scan id other tools take. |
 | [`scan_status`](../../reference/mcp-tools.md#scan_status) | <span class="rn-tag passive">Passive</span> | Status of a scan: stages finished, running and failed, and counts found so far. |
 | [`surface_brief`](../../reference/mcp-tools.md#surface_brief) | <span class="rn-tag passive">Passive</span> | The curated query library, each query counted against the target's most recent covering scan and ranked by how well it discriminates. |
@@ -43,7 +43,7 @@ Query assets, services, endpoints, findings and coverage. Every token has this c
 
 ## Plan
 
-Resolve a scan plan without running it. The instance ceiling allows it by default, so you can grant it to a token.
+Resolve a scan plan without running it. The instance ceiling allows this capability on tokens by default.
 
 | Tool | Reach | What it does |
 |---|---|---|
@@ -51,7 +51,7 @@ Resolve a scan plan without running it. The instance ceiling allows it by defaul
 
 ## Write
 
-Add, change and delete targets. Record triage decisions. The instance ceiling allows it by default, so you can grant it to a token.
+Add, change and delete targets. Record triage decisions. The instance ceiling allows this capability on tokens by default.
 
 | Tool | Reach | What it does |
 |---|---|---|
@@ -62,7 +62,7 @@ Add, change and delete targets. Record triage decisions. The instance ceiling al
 
 ## Launch
 
-Start, pause, resume and cancel scans and focused rescans. The instance ceiling does not allow it by default. An administrator must allow it before any token can use it.
+Start, pause, resume and cancel scans and focused rescans. The instance ceiling does not allow this capability by default. An administrator must allow it before any token can use it.
 
 | Tool | Reach | What it does |
 |---|---|---|
@@ -130,4 +130,4 @@ scan_coverage
 </div>
 </div>
 
-For the parameters and the return shape of each tool, see the [MCP tools reference](../../reference/mcp-tools.md).
+The [MCP tools reference](../../reference/mcp-tools.md) lists the parameters of each tool and what it returns.

@@ -1,6 +1,6 @@
 ---
 title: Track what changed
-description: Ask your agent what is new on your attack surface, across a whole project, between two runs of one target, or inside one run. Use it for a regular review or right after a scan finishes.
+description: what_changed reports new rows across a project, compare_runs compares two runs of one target, and query_assets with is:new lists the new rows of one run.
 layout: pane
 sources:
   - mcp/tools/what_changed.py
@@ -15,30 +15,29 @@ sources:
   - shared/services/asset_query/predicates.py
   - frontend/src/lib/config/compare.ts
   - channels/commands.py
-revised: 2026-10-03
+revised: 2026-11-09
 ---
 
-Your agent has three ways to find what changed, each with a read tool. Pick the one that matches your question:
+All three tools need only the `read` capability. The interface makes the same comparisons, see [Compare runs and What's new](../../pentesters/compare-runs.md).
 
-| Change | Tool | Scope | Capability |
+| Question | Tool | What it looks at | Capability |
 |---|---|---|---|
 | New rows across a project | `what_changed` | Every target of a project, over `7d`, `14d` or `30d` | `read` |
 | Differences between two runs | `compare_runs` | Two runs of one target | `read` |
 | New rows in one run | `query_assets` with `is:new` | One run of one target, or the project | `read` |
 
-A row is new when an earlier scan of the same target recorded rows of that dimension and none of them recorded this one. That earlier scan is the baseline. The first scan of a target that covers a dimension has no baseline, so it reports nothing in that dimension as new.
-
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
-## What changed across a project
+## Changes across a project { #what-changed-across-a-project }
 
-Use this for a regular review of a whole project: which targets changed, what is new on each, and which targets are falling behind on scans.
-
-1. **Choose the window.** Call [`what_changed`](../../reference/mcp-tools.md#what_changed) with `window` set to `7d`, `14d` or `30d`. The default is `7d`. Any other value is read as `7d`. `project_id` is needed when the key reaches several projects. <span class="rn-ref" data-tab="MCP" data-mark="window">Shown in the pane</span>
-2. **Read the target counts.** `data.targets` counts the targets of the project: `total`, `scanned`, `never_scanned`, `stale` and `monitored`. A target is stale when its most recent run started more than 30 days ago. <span class="rn-ref" data-tab="MCP" data-mark="targets">Shown in the pane</span>
-3. **Read the changes.** `data.changes` lists up to 30 targets, each with `runs`, `last_scan_at`, `last_status` and three change fields. `new` counts, per dimension, the rows first reported in the window by a run that had a baseline. `first_time_covered` names the dimensions a run in the window covered for the first time. `web_assets_gone` counts the web assets the newest completed run in the window no longer found. <span class="rn-ref" data-tab="MCP" data-mark="changes">Shown in the pane</span>
-4. **Read the caveats.** The caveats tell you what the list leaves out: the targets not listed, the targets never scanned, the targets with a stale last run and the runs that failed in the window. When the overview reaches its limit of 40 targets, the summary and the caveat on targets not listed start with `At least`. <span class="rn-ref" data-tab="MCP" data-mark="caveats">Shown in the pane</span>
+1. **Choose the window.** Call [`what_changed`](../../reference/mcp-tools.md#what_changed) with `window` set to `7d`, `14d` or `30d`. The default is `7d`, and reNgine treats any other value as `7d`. `project_id` is required when the key can use several projects. <span class="rn-ref" data-tab="MCP" data-mark="window">Shown in the pane</span>
+2. **Read the target counts.** `data.targets` counts the targets of the project. The counts are `total`, `scanned`, `never_scanned`, `stale` and `monitored`. A target is stale when its most recent run started more than 30 days ago. <span class="rn-ref" data-tab="MCP" data-mark="targets">Shown in the pane</span>
+3. **Read the changes.** `data.changes` lists up to 30 targets. Each target has `runs`, `last_scan_at`, `last_status` and three change fields. A dimension is one kind of scan result, such as web assets or findings. <span class="rn-ref" data-tab="MCP" data-mark="changes">Shown in the pane</span>
+    - `new` counts the new rows for each dimension. A row counts when a run in the window reported it for the first time and that run had a baseline, which is an earlier scan to compare with.
+    - `first_time_covered` lists the dimensions that a run in the window covered for the first time.
+    - `web_assets_gone` counts the web assets that the newest completed run in the window did not find any more.
+4. **Read the caveats.** The caveats count the targets that are not listed, the targets that were never scanned, the targets with a stale last run, and the runs that failed in the window. The overview has a limit of 40 targets. When it reaches this limit, the summary and the caveat about targets not listed start with `At least`. <span class="rn-ref" data-tab="MCP" data-mark="caveats">Shown in the pane</span>
 
 </div>
 <div class="rn-pane" markdown>
@@ -108,23 +107,21 @@ value fills window. Default 7d.
 
 ## Compare two runs of a target
 
-Use this when you want to know exactly what appeared, changed or disappeared between two scans of one target, and whether the two runs can be compared fairly.
+1. **Choose the runs.** Call [`compare_runs`](../../reference/mcp-tools.md#compare_runs) with `target`. reNgine compares the two most recent full runs of the target that are not pending, running or paused. To choose the runs, send `current`, which is a scan id, and optionally `baseline`. Without `baseline`, reNgine uses the run before `current`. If the target has fewer than two such runs, the tool returns `<target> has fewer than two finished full runs.` <span class="rn-ref" data-tab="MCP" data-mark="runs">Shown in the pane</span>
+2. **Check that the two runs can be compared.** `comparability` has one value for the whole comparison and one for each dimension. `run_setup` lists the settings that are different. `runs_between` counts the runs of the target that happened between the two. <span class="rn-ref" data-tab="MCP" data-mark="verdict">Shown in the pane</span>
+3. **Read the counts.** Each entry of `dimensions` has `appeared`, `changed`, `disappeared`, `unconfirmed` and `unchanged`. It also has the totals `was` and `now`. If one of the runs did not scan a dimension, that dimension reports `covered: false`. <span class="rn-ref" data-tab="MCP" data-mark="counts">Shown in the pane</span>
+4. **List the changes.** Call the tool again with `dimension`, for example `vulnerabilities`. `changes` lists up to 25 rows. Each row has a verb, the asset, its location, the severity and the fields that changed. `changes_total` is the full count. <span class="rn-ref" data-tab="MCP" data-mark="rows">Shown in the pane</span>
 
-1. **Choose the runs.** Call [`compare_runs`](../../reference/mcp-tools.md#compare_runs) with `target` to compare its two most recent full runs that are not pending, running or paused. To choose the runs yourself, pass `current`, a scan id, and optionally `baseline`. Without `baseline`, reNgine uses the run before `current`. A target with fewer than two such runs returns `<target> has fewer than two finished full runs.` <span class="rn-ref" data-tab="MCP" data-mark="runs">Shown in the pane</span>
-2. **Check that the runs compare.** `comparability` tells you whether the runs are comparable, overall and per dimension. If the runs used different settings or did different amounts of work, a difference in rows can come from the scans rather than from the target. `run_setup` lists the settings that differ, and `runs_between` counts the runs of the target between the two. <span class="rn-ref" data-tab="MCP" data-mark="verdict">Shown in the pane</span>
-3. **Read the counts.** Each entry of `dimensions` holds `appeared`, `changed`, `disappeared`, `unconfirmed` and `unchanged`, with `was` and `now` totals. A dimension one run did not scan reports `covered: false`. <span class="rn-ref" data-tab="MCP" data-mark="counts">Shown in the pane</span>
-4. **List the changes.** Call again with `dimension`, for example `vulnerabilities`. `changes` lists up to 25 rows, each with a verb, the asset, its location, the severity and the fields that changed. `changes_total` gives the full count. <span class="rn-ref" data-tab="MCP" data-mark="rows">Shown in the pane</span>
-
-`comparability` takes one of these values:
+`comparability` has one of the values in this table.
 
 | `comparability` | Interface label | Meaning |
 |---|---|---|
-| `like_for_like` | **Comparable** | Same settings, same work |
+| `like_for_like` | **Comparable** | The runs used the same settings and did the same work |
 | `settings_differ` | **Settings differ** | The runs used different settings |
 | `quality_differs` | **Runs differ in depth** | The runs did different amounts of work |
 | `not_covered` | **Coverage differs** | One run did not scan the dimension |
 
-When the later run is still live, rows missing from it are reported as `unconfirmed`, not as disappeared. To make the same comparison in the interface, see [Compare runs](../../pentesters/compare-runs.md).
+When the later run is still running, reNgine reports the rows that are missing from it as `unconfirmed` and not as disappeared. For the same comparison in the interface, see [Compare runs](../../pentesters/compare-runs.md).
 
 </div>
 <div class="rn-pane" markdown>
@@ -193,22 +190,22 @@ The later run is live. Missing rows are reported as unconfirmed.
 
 ## Find new rows in a run
 
-Use `is:new` when you want the rows a scan found for the first time, for example new web assets or new findings right after a scan.
+reNgine marks a row as new when an earlier scan of the same target recorded rows of that dimension and no earlier scan recorded this row. The earlier scan is the baseline.
 
-1. **Check that there is a baseline.** Call `resolve_target`. Each covered dimension in `data.surface` carries `previous`, the count of the covering scan before it. `previous` is `null` when no earlier scan covered the dimension, and then nothing in it counts as new yet. For web assets, `added` and `gone` count the rows the latest run found and lost against the run before it. <span class="rn-ref" data-tab="MCP" data-mark="baseline">Shown in the pane</span>
-2. **Query the new rows.** Call [`query_assets`](../../reference/mcp-tools.md#query_assets) with a dimension and `is:new`, alone or with other filters. With `target`, the query reads the most recent scan that covered the dimension. Without it, the query reads every target of the project. <span class="rn-ref" data-tab="MCP" data-mark="new">Shown in the pane</span>
-3. **Narrow by date.** Combine `is:new` with a date field, for example `is:new and seen:<7d` on endpoints, services, addresses, findings and secrets. Web assets take `discovered`. <span class="rn-ref" data-tab="MCP" data-mark="date">Shown in the pane</span>
+The first scan of a target that covers a dimension has no baseline and reports nothing in that dimension as new. The interface uses the same rule, see [What counts as new](../../pentesters/attack-surface.md#new-rows-and-the-baseline).
 
-What counts as new depends on the dimension:
+1. **Check that there is a baseline.** Call `resolve_target`. Each covered dimension in `data.surface` has a `previous` field. It is the count from the scan that covered the dimension before this one. `previous` is `null` when no earlier scan covered the dimension, and nothing in the dimension counts as new. For web assets, `added` and `gone` count the rows that the latest run found and lost, compared with the run before it. <span class="rn-ref" data-tab="MCP" data-mark="baseline">Shown in the pane</span>
+2. **Query the new rows.** Call [`query_assets`](../../reference/mcp-tools.md#query_assets) with a dimension and `is:new`. `is:new` works alone or with other filters. With `target`, the query reads the most recent scan that covered the dimension. Without `target`, the query reads every target of the project. <span class="rn-ref" data-tab="MCP" data-mark="new">Shown in the pane</span>
+3. **Filter by date.** Add a date field to `is:new`, such as `is:new and seen:<7d` on endpoints, services, addresses, findings and secrets. For web assets, the date field is `discovered`. <span class="rn-ref" data-tab="MCP" data-mark="date">Shown in the pane</span>
 
-| Dimension | `is:new` matches |
+| Dimension | `is:new` matches a row that |
 |---|---|
-| `web_assets` | Absent from every earlier scan of this target |
-| `endpoints` | Absent from every earlier scan of this target |
-| `services` | Not open in an earlier scan of this target |
-| `ips` | Not recorded by an earlier scan of this target |
-| `vulnerabilities` | Not reported by an earlier scan of this target |
-| `secrets` | Not read by an earlier scan of this target |
+| `web_assets` | Was not in any earlier scan of this target |
+| `endpoints` | Was not in any earlier scan of this target |
+| `services` | Was not open in an earlier scan of this target |
+| `ips` | Was not recorded by an earlier scan of this target |
+| `vulnerabilities` | Was not reported by an earlier scan of this target |
+| `secrets` | Was not read by an earlier scan of this target |
 
 </div>
 <div class="rn-pane" markdown>
@@ -256,3 +253,9 @@ No command runs compare_runs.
 
 </div>
 </div>
+
+## Where to go next
+
+- [Triage a target](recipe-triage.md): review the new findings.
+- [Your attack surface](../../pentesters/attack-surface.md#new-rows-and-the-baseline): how the baseline decides what counts as new.
+- [Control reNgine from Telegram](../../pentesters/telegram.md): run `/changes` from a chat.

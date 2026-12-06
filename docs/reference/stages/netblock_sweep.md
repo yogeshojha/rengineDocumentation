@@ -1,6 +1,6 @@
 ---
-title: Netblock Sweep
-description: Find hosts by resolving reverse DNS across the network ranges the organisation announces. It sends no traffic to your target.
+title: Netblock sweep
+description: Find hosts by resolving reverse DNS across the network ranges the organisation announces. The stage sends no traffic to the target.
 sources:
   - "stages/netblock_sweep/stage.py:61"
   - stages/netblock_sweep/
@@ -11,20 +11,20 @@ layout: reference
 nav_order: 205
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_stages.py` writes it from `data/stages.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_stages.py` and it reads `data/stages.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
 <span class="rn-tag passive">Passive</span> <span class="rn-tag neutral">capability</span>
 
-Use this page to check when the stage runs, what it needs from earlier stages, what it adds to your results and which options you can set. To see how it fits with the other stages, go to [Stages](index.md).
+A stage is one step of a scan. This page lists when this stage runs, what it needs from earlier stages, what it adds to the results and its options. [Stages](index.md) lists all stages and the order they run in.
 
 | Property | Value |
 |---|---|
 | Key in the engine YAML | `netblock_sweep` |
 | Group | Hosts |
-| Role | Capability: you select it in a scan engine or a custom scan |
+| Role | Capability. You select it in a scan engine or a custom scan |
 | Step | 3 of 8 |
-| Depends on | [Host Discovery](host_discovery.md), [Seed Resolution](seed_resolution.md), [Subdomain Discovery](subdomain_discovery.md) |
+| Depends on | [Host discovery](host_discovery.md), [Seed resolution](seed_resolution.md), [Subdomain discovery](subdomain_discovery.md) |
 | Input | `addresses` |
 | Output | `hosts` |
 | Adds results to | [Web assets](../query/web-assets.md) |
@@ -40,7 +40,7 @@ What it stores in the database: Subdomain rows with source netblock for PTR name
 
 ## Request rate
 
-The stage runs `dnsx` with a timeout of 5 s. Its rate and threads depend on the intensity you choose.
+The stage runs `dnsx` with a timeout of 5 s. The rate and the number of threads depend on the intensity of the run.
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
@@ -50,7 +50,7 @@ The stage runs `dnsx` with a timeout of 5 s. Its rate and threads depend on the 
 
 ## Options
 
-You set these options per stage: in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
+These options are set for each stage, in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
 
 | Option | Label | Type | Default | Values | Description |
 |---|---|---|---|---|---|

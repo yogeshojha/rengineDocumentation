@@ -24,10 +24,13 @@ def parse_cli(repo: Path) -> dict:
     for line in lines[2:]:
         if not line.strip():
             continue
-        m = re.match(r"^  (\S+(?: \S+)?)(?:\s{2,}(.*))?$", line)
+        m = re.match(r"^  (\S+(?: \S+)*)(?:\s{2,}(.*))?$", line)
         if m and not line.startswith("    "):
             usage, desc = m.group(1), m.group(2) or ""
             name, _, args = usage.partition(" ")
+            sub = re.match(r"^([a-z]+)(?: (.*))?$", args)
+            if sub:
+                name, args = f"{name} {sub.group(1)}", sub.group(2) or ""
             commands.append({"name": name, "args": args, "description": desc, "options": []})
             continue
         m = re.match(r"^\s{4,}(--\S+)\s+(.*)$", line)
@@ -60,8 +63,8 @@ def parse_installer(repo: Path) -> dict:
     intro = [g for g in groups if g["title"].startswith("Run without")]
     for g in intro:
         groups.remove(g)
-    minimum = re.search(r'(\d+) GB is the minimum, (\d+) GB is recommended\. --force overrides\."\n\s+fi\n\s+local parent', text)
-    disk = re.search(r"GB disk free on \$parent\. (\d+) GB is the minimum, (\d+) GB is recommended", text)
+    minimum = re.search(r"GB memory found\. (\d+) GB is the minimum, (\d+) GB is recommended", text)
+    disk = re.search(r"GB disk free on \$\w+\. (\d+) GB is the minimum, (\d+) GB is recommended", text)
     return {
         "source": "install.sh",
         "usage": lines[0],
@@ -129,10 +132,11 @@ def parse_tools(repo: Path) -> dict:
     images: list[dict] = []
     for df in sorted(repo.glob("*/Dockerfile*")):
         for base, stage in re.findall(r"^FROM (\S+)(?: AS (\S+))?", df.read_text(), re.M):
+            base = base.split("@", 1)[0]
             if ":" in base:
                 images.append({"image": base, "file": str(df.relative_to(repo)), "stage": stage})
     compose = (repo / "docker-compose.prod.yml").read_text()
-    for img in sorted(set(re.findall(r"image: ([a-z][\w./-]*:[\w.\-]+)\s*$", compose, re.M))):
+    for img in sorted(set(re.findall(r"image: ([a-z][\w./-]*:[\w.\-]+)(?:@sha256:[0-9a-f]+)?\s*$", compose, re.M))):
         images.append({"image": img, "file": "docker-compose.prod.yml", "stage": ""})
     return {"tools": tools, "apt_packages": packages, "images": images}
 
@@ -164,7 +168,7 @@ def parse_shortcuts(repo: Path) -> list[dict]:
     tables = []
     for rel, const, title in SHORTCUT_TABLES:
         text = (repo / rel).read_text()
-        m = re.search(r"\b" + const + r": \[string, string\]\[\] = \[(.*?)\n\s*\];", text, re.S)
+        m = re.search(r"\b" + const + r": (?:\[string, string\]|Shortcut)\[\] = \[(.*?)\n\s*\];", text, re.S)
         if not m:
             raise SystemExit(f"shortcut table {const} not found in {rel}")
         rows = []

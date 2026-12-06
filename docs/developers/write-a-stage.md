@@ -1,6 +1,6 @@
 ---
 title: Write a stage
-description: Add your own step to the scan pipeline, for example to run a new tool against every web asset or to enrich results from another source. You write one Python class in its own directory, and reNgine finds it, orders it and builds its settings form.
+description: A stage reads what earlier stages found, runs a tool or a lookup, and writes rows into a result dimension. This page documents the class attributes, settings, execution order, transport and result writing.
 layout: pane
 sources:
   - stages/base.py
@@ -11,7 +11,9 @@ sources:
   - stages/waf_detect/stage.py
   - stages/content_discovery/stage.py
   - stages/content_discovery/config.py
+  - stages/vulnerability_scan/config.py
   - shared/plugins.py
+  - install.sh
   - shared/definitions/intensity.py
   - shared/definitions/stage_counts.py
   - shared/services/scan_resolve.py
@@ -19,47 +21,42 @@ sources:
   - shared/enums/scan.py
   - worker/app/orchestrator/stage.py
   - api/app/services/scan_engine/catalog.py
+  - api/app/api/v1/scan_engines.py
+  - shared/services/orchestrator/events.py
   - tests/pipeline/test_stage_knobs.py
   - tests/pipeline/test_execution_plan.py
   - tests/pipeline/test_stage_counts.py
   - tests/pipeline/test_check_severities.py
-revised: 2026-10-03
+revised: 2026-11-09
 ---
+A stage is a `Stage` subclass in a directory under `stages/`. The registry imports the class, places it in the plan from `depends_on`, and builds its settings form. A result dimension is one kind of result, such as web assets. [How reNgine works](architecture.md#how-a-scan-runs) describes the {{ counts.stages }} stages and {{ counts.steps }} steps.
 
-A stage is one step of the scan pipeline. It reads what earlier stages found, runs a tool or a lookup, and writes rows into a result dimension. The pipeline holds {{ counts.stages }} stages in {{ counts.steps }} steps.
-
-You do not register a stage anywhere. The registry imports every directory under `stages/` whose name does not start with `_` or `.`, collects each concrete `Stage` subclass, checks it, and works out its place in the plan from `depends_on`. If your module fails to import, the registry skips it and logs `plugin module skipped`, so look for that line when your stage does not show up.
-
-These are the files you work with:
-
-| Path | Content |
+| Path | What it holds |
 |---|---|
 | `stages/<name>/stage.py` | The `Stage` subclass |
-| `stages/<name>/config.py` | The `StageConfig` subclass and the stage's constants |
+| `stages/<name>/config.py` | The `StageConfig` subclass and the constants of the stage |
 | `stages/base.py` | `Stage`, `StageContext`, `StageResult`, `NetOptions`, and the target type sets `ALL_TARGETS`, `IP_TARGETS`, `DOMAIN_TARGETS`, `RANGE_TARGETS` |
-| `stages/config.py` | `StageConfig`, `advanced()`, `wordlist()`, `share_rate()` |
-| `stages/registry.py` | Discovery, validation, `StageSpec`, `execution_plan()` |
+| `stages/config.py` | `StageConfig`, `FieldTier`, `FieldNeeds`, `advanced()`, `wordlist()`, `share_rate()` |
+| `stages/registry.py` | Finds and checks stages. Also `StageSpec` and `execution_plan()`. |
 | `stages/sink.py` | `ResultSink` |
-| `stages/presets.py` | The engine presets, derived from the stage flags |
-
-The directory name and the stage `name` can differ: `stages/subdomain/` holds `subdomain_discovery`.
+| `stages/presets.py` | The engine presets, which reNgine builds from the stage flags |
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
 ## Add a stage
 
-The pane follows two real stages: the settings of `content_discovery` and the class of `waf_detect`.
+The pane shows two real stages as examples: the settings of `content_discovery` and the class of `waf_detect`.
 
-1. **Create the directory.** Add `stages/<name>/` with `config.py` and `stage.py`. You need no `__init__.py` and no registry edit. <span class="rn-ref" data-tab="Config">Shown in the pane</span>
-2. **Declare the settings.** Subclass `StageConfig`, which already defines `enabled`. Give each field a `Field` with `title`, `description` and bounds: the title is the field's label and the description its help. `advanced(...)` puts a field behind the stage's **Advanced** disclosure, and `wordlist(kind, title=...)` lets the user pick a list from the library. You write no form: the model's JSON schema becomes the engine form, its `model_dump()` gives the defaults, and the API validates submitted values with it. <span class="rn-ref" data-tab="Config">Shown in the pane</span>
-3. **Declare the stage.** Subclass `Stage` and set `name`, `title`, `description`, `phase`, `depends_on`, `group`, `role`, `consumes`, `produces`, `tools` and `config_model`. If your stage sends traffic with a tool, also set `transport_tool`: the transport profile that decides its rate and concurrency at each intensity. <span class="rn-ref" data-tab="Stage class">Shown in the pane</span>
-4. **Write `run`.** Read your inputs from the run's rows with `self.session`, filtered on `self.ctx.scan_id`. Build the tool client from `self.net_options()`, `self.transport`, `self.ctx.recorder` and `self.ctx.resolved.tool_args(<tool>)`. Call `self._check_abort()` between units of work, so cancel and pause stop your stage, and `self.emit_progress(...)` to write a line to the activity log. Return a `StageResult`. <span class="rn-ref" data-tab="Stage class">Shown in the pane</span>
-5. **Write results while the tool runs.** Open a sink with `self.results_sink(dimension, write)`, `add` each row and `close` the sink at the end. Your `write` callback commits, so users see rows while the stage is still running. <span class="rn-ref" data-tab="Write results">Shown in the pane</span>
-6. **Label the counts.** Add every key of `StageResult.counts` to `STAGE_COUNT_LABELS` in `shared/definitions/stage_counts.py`, as a singular and plural pair. A count key without a label fails `tests/pipeline/test_stage_counts.py`. <span class="rn-ref" data-tab="Write results">Shown in the pane</span>
-7. **Restart the workers.** The workers do not reload code on their own, so restart them to load your stage. The api reloads by itself. <span class="rn-ref" data-tab="Check">Shown in the pane</span>
-8. **Check the plan and the catalog.** Print `execution_plan()` to see which step your stage landed in. Then read its entry in `GET /api/v1/engines/catalog` to see the settings the engine builder shows. <span class="rn-ref" data-tab="Check">Shown in the pane</span>
-9. **Run the tests.** The registry tests already cover every stage, yours included. Add unit tests for your stage's own logic under `tests/pipeline/`. <span class="rn-ref" data-tab="Test">Shown in the pane</span>
+1. Add `stages/<name>/` with `config.py` and `stage.py`. No `__init__.py` is needed, and the registry is not edited. <span class="rn-ref" data-tab="Config">Shown in the pane</span>
+2. Subclass `StageConfig` for the settings. It already defines `enabled`. Give each field a `Field` with `title`, `description` and bounds. The title is the label of the field, and the description is its help text. `advanced(...)` puts a field behind the **Advanced** disclosure of the stage. `wordlist(kind, title=...)` adds a picker for a list from the [Arsenal](../pentesters/arsenal.md#wordlists). reNgine builds the engine form from the model's JSON schema and takes the defaults from its `model_dump()`. The API checks submitted values with the same model. <span class="rn-ref" data-tab="Config">Shown in the pane</span>
+3. Subclass `Stage` and set `name`, `title`, `description`, `phase`, `depends_on`, `group`, `role`, `consumes`, `produces`, `tools` and `config_model`. A stage that sends traffic with a tool also sets `transport_tool`, the transport profile that sets the rate and concurrency of the stage at each intensity. <span class="rn-ref" data-tab="Stage class">Shown in the pane</span>
+4. Write `run`. Read the inputs from the rows of the run with `self.session`, filtered on `self.ctx.scan_id`. Build the tool client from `self.net_options()`, `self.transport`, `self.ctx.recorder` and `self.ctx.resolved.tool_args(<tool>)`. Call `self._check_abort()` between units of work, so that cancel and pause stop the stage. Call `self.emit_progress(...)` to write a line to the activity log. Return a `StageResult`. <span class="rn-ref" data-tab="Stage class">Shown in the pane</span>
+5. Write results while the tool runs. Open a sink with `self.results_sink(dimension, write)`. A sink collects rows and writes them in batches. `add` each row, and `close` the sink at the end. The `write` callback commits. <span class="rn-ref" data-tab="Write results">Shown in the pane</span>
+6. Add every key of `StageResult.counts` to `STAGE_COUNT_LABELS` in `shared/definitions/stage_counts.py`, as a singular and plural pair. A count key without a label makes `tests/pipeline/test_stage_counts.py` fail. <span class="rn-ref" data-tab="Write results">Shown in the pane</span>
+7. Restart the workers. The workers do not reload code, and the api does. <span class="rn-ref" data-tab="Check">Shown in the pane</span>
+8. Print `execution_plan()`, which shows the step of the stage. Then read its entry in `GET /api/v1/engines/catalog`, which has the settings that the engine builder shows. <span class="rn-ref" data-tab="Check">Shown in the pane</span>
+9. Run the tests. The registry tests check every stage, including a new one. Add unit tests for the logic of the stage under `tests/pipeline/`. <span class="rn-ref" data-tab="Test">Shown in the pane</span>
 
 </div>
 <div class="rn-pane" markdown>
@@ -74,34 +71,51 @@ from pydantic import Field
 from shared.definitions.wordlists import WordlistKind
 from stages.config import StageConfig, advanced, wordlist
 
-
 class ContentDiscoveryConfig(StageConfig):
     enabled: bool = Field(
         default=False,
         title="Guess paths and files",
-        description="Request wordlist paths on every live site. "
-        "One request per word per site.",
+        description="Request wordlist paths on every web asset. "
+        "One request per word per web asset.",
     )
     wordlist: str = wordlist(
         WordlistKind.CONTENT.value,
         title="Wordlist",
         description="List to guess from. Custom lists are uploaded in the Arsenal.",
     )
+    wordlist_limit: int = Field(
+        default=1000,
+        ge=50,
+        le=200_000,
+        title="Words to try",
+        description="Words tried per web asset, from the top of the list.",
+    )
     max_minutes: int = Field(
         default=20,
         ge=1,
         le=480,
-        title="Time budget (minutes)",
-        description="The run stops after this many minutes "
-        "and reports partial coverage.",
+        title="Time budget (min)",
+        description="Stop after this many minutes. Web assets cut short are reported.",
     )
     max_hosts: int = advanced(
         25,
         ge=1,
         le=1_000,
-        title="Sites to guess against",
-        description="Sites tried. Sites that answered are picked first.",
+        title="Web assets to guess against",
+        description="Web assets that answered are picked first.",
     )
+```
+
+<div class="rn-pane-label">stages/vulnerability_scan/config.py, a field that needs instance configuration</div>
+
+```python
+interactsh: bool = Field(
+    default=True,
+    title="Out-of-band testing",
+    description="Run the checks that report through a callback. "
+    "The server is set under Settings.",
+    json_schema_extra={"needs": FieldNeeds.OAST.value},
+)
 ```
 ///
 
@@ -118,10 +132,11 @@ from stages.base import Stage, StageResult
 from stages.waf_detect.config import WafDetectConfig
 from tools.wafw00f.client import Wafw00fClient, Wafw00fError
 
+_MAX_URLS = 500
 
 class WafDetectStage(Stage):
     name = "waf_detect"
-    title = "WAF Detection"
+    title = "WAF detection"
     description = "Fingerprint web application firewalls in front of live web assets."
     phase = Phase.EXPANSION.value
     depends_on = frozenset({"http_probe"})
@@ -166,11 +181,22 @@ class WafDetectStage(Stage):
             self.session.execute(update(HttpAsset), updates)
             self.session.commit()
         self.emit_progress(f"{len(updates)} web assets behind a WAF")
+        skipped = max(0, len(live) - _MAX_URLS)
         warnings = []
+        if client.unreadable_headers:
+            names = ", ".join(client.unreadable_headers)
+            warnings.append(
+                f"{names} not sent to wafw00f. A header value holding a colon is "
+                "unreadable by wafw00f."
+            )
         if scan.unfinished:
             warnings.append(
                 f"wafw00f did not finish {scan.unfinished:,} of "
                 f"{scan.scanned + scan.unfinished:,} web assets."
+            )
+        if skipped:
+            warnings.append(
+                f"{skipped:,} web assets not checked. Limit is {_MAX_URLS:,} per scan."
             )
         return StageResult(
             counts={"waf": len(updates), "checked": scan.scanned},
@@ -197,7 +223,6 @@ with ThreadPoolExecutor(max_workers=workers) as pool:
                 sink.add(_observation(parsed, label))
         self._check_abort()
 written = sink.close()
-
 
 def _write(self, batch: list[EndpointObservation]) -> int:
     result = endpoint_inventory.upsert(
@@ -254,7 +279,7 @@ curl -b jar "$RENGINE/api/v1/engines/catalog"
 ```json
 {
   "name": "waf_detect",
-  "title": "WAF Detection",
+  "title": "WAF detection",
   "phase": "expansion",
   "level": 5,
   "tools": ["wafw00f"],
@@ -271,7 +296,8 @@ curl -b jar "$RENGINE/api/v1/engines/catalog"
     "timeout": 10
   },
   "defaults": {"enabled": true},
-  "fields": [{"name": "enabled", "title": "Detect WAFs", "tier": "basic", …}]
+  "fields": [{"name": "enabled", "title": "Detect WAFs", "tier": "basic",
+              "needs": null, "unavailable_reason": null, …}]
 }
 ```
 ///
@@ -290,7 +316,6 @@ from stages.waf_detect.stage import WafDetectStage
 
 pytestmark = pytest.mark.pipeline
 
-
 def _context(stages: dict) -> StageContext:
     return StageContext(
         scan_id=uuid.uuid4(),
@@ -302,7 +327,6 @@ def _context(stages: dict) -> StageContext:
             target_value="example.com", target_type="domain", stages=stages
         ),
     )
-
 
 def test_a_disabled_stage_does_not_run():
     ctx = _context({"waf_detect": {"enabled": False}})
@@ -321,53 +345,83 @@ docker compose exec -T api /app/.venv/bin/python -m pytest tests/pipeline -q
 
 ## Class attributes
 
-Use this table to decide what your stage sets. Only `name`, `group` and `role` are required, and every other attribute has a default. `Stage` declares each attribute as a class variable, and the registry copies them into a `StageSpec`.
+The class must set `name`, `group` and `role`. Every other attribute has a default. `Stage` declares each attribute as a class variable, and the registry copies them into a `StageSpec`.
 
 | Attribute | Default | Meaning |
 |---|---|---|
-| `name` | required | The stage id. Unique across the registry. The key of the stage in an engine's `stages` map. |
-| `title` | `name` in title case | The stage's label in the catalog and the interface |
+| `name` | required | The stage id. It must be unique in the registry. It is the key of the stage in the `stages` map of an engine. |
+| `title` | `name` in title case | The label of the stage in the catalog and the interface |
 | `description` | `""` | One sentence, shown in the catalog |
-| `phase` | `expansion` | Display grouping: `discovery`, `expansion`, `depth`, `finalize`. It does not order execution. |
-| `depends_on` | empty | Stage names that settle before this stage starts. The execution graph. |
-| `applies_to` | `ALL_TARGETS` | Target types the stage runs for: `domain`, `ip`, `ip_range`, `asn`, `url`. The runner enforces it. |
-| `group` | `""` | The launch picker row: `hosts`, `addresses`, `services`, `web`, `endpoints`, `vulnerabilities`, `analysis`. Required. |
-| `role` | `""` | `capability`, a stage a user asks for, or `support`, a stage that runs when its inputs exist. Required. |
-| `consumes` | empty | Asset kinds the stage reads |
-| `produces` | empty | Asset kinds the stage writes. Decides the result dimension it fills and covers. |
-| `tools` | `()` | Tool names listed in the catalog |
-| `api_keys` | `()` | API key providers the stage reads |
-| `requires_api_keys` | `False` | The stage needs one of `api_keys` to run |
-| `touches_target` | `True` | Any part of the stage sends traffic to the target |
-| `passive_capable` | `False` | The stage keeps its public sources at passive intensity and gates its own active providers |
-| `deferrable` | `True` | `False` keeps a stage nothing waits on in its own step. `session_check` sets it. |
-| `always_on` | `False` | The stage cannot be switched off. `http_probe` and `ip_enrichment` set it. |
-| `catalog_hidden` | `False` | Hidden from the catalog. Reserved for `asset_seed`. |
-| `launch_fields` | `()` | Config fields offered at launch |
+| `phase` | `expansion` | A group for display: `discovery`, `expansion`, `depth`, `finalize`. It does not change the order stages run in. |
+| `depends_on` | empty | The names of the stages that must settle before this stage starts. This is the execution graph. |
+| `applies_to` | `ALL_TARGETS` | The target types the stage runs for: `domain`, `ip`, `ip_range`, `asn`, `url`. The runner enforces it. |
+| `group` | `""` | The row in the launch picker: `hosts`, `addresses`, `services`, `web`, `endpoints`, `vulnerabilities`, `analysis`. Required. |
+| `role` | `""` | `capability` for a stage that a user asks for, or `support` for a stage that runs when its inputs exist. Required. |
+| `consumes` | empty | The asset kinds the stage reads |
+| `produces` | empty | The asset kinds the stage writes. This decides which result dimension the stage fills and covers. |
+| `tools` | `()` | The tool names listed in the catalog |
+| `api_keys` | `()` | The API key providers the stage reads |
+| `requires_api_keys` | `False` | Whether the stage needs one of `api_keys` to run |
+| `touches_target` | `True` | Whether any part of the stage sends traffic to the target |
+| `passive_capable` | `False` | Whether the stage can run at passive intensity. Such a stage keeps its public sources and turns off its own active providers. |
+| `deferrable` | `True` | `False` keeps a stage that nothing waits on in its own step. `session_check` sets it. |
+| `always_on` | `False` | Whether the stage cannot be turned off. `http_probe` and `ip_enrichment` set it. |
+| `catalog_hidden` | `False` | Whether the stage is hidden from the catalog. Reserved for `asset_seed`. |
+| `launch_fields` | `()` | The config fields offered at launch |
 | `transport_tool` | `None` | The tool profile in `shared/definitions/intensity.py` that sets rate, concurrency, timeout and retries |
-| `rate_weight`, `thread_weight` | `1.0` | Multipliers on the profile's rate and concurrency |
-| `transport_timeout` | `None` | A per-request timeout in seconds in place of the profile's |
+| `rate_weight`, `thread_weight` | `1.0` | Multipliers for the rate and concurrency of the profile |
+| `transport_timeout` | `None` | A timeout per request, in seconds, to use in place of the one in the profile |
 | `config_model` | `StageConfig` | The settings model |
-| `check_of` | `None` | The stage whose `severities` field filters this stage's findings |
-| `finding_severities` | `()` | Severities this stage writes. Set together with `check_of`. |
+| `check_of` | `None` | The stage whose `severities` field filters the findings of this stage |
+| `finding_severities` | `()` | The severities this stage writes. Set it together with `check_of`. |
 
 The asset kinds for `consumes` and `produces` are `hosts`, `addresses`, `ports`, `http_assets`, `endpoints`, `vulnerabilities` and `secrets` (`shared/enums/scan.py:AssetKind`).
 
-`should_run()` returns `cfg.enabled`. Override it only when your stage needs an extra condition. `self.cfg` is the config model, built from the run's resolved settings for your stage.
+`should_run()` returns `cfg.enabled`. Override it only when the stage needs an extra condition. `self.cfg` is the config model, built from the resolved settings of the run for the stage.
 
-## Execution order
+## Settings fields
 
-You never set a step number. You list what your stage waits for in `depends_on`, and reNgine works out the order. `depends_on` is the execution graph. The registry assigns each stage a level, the longest path to it over `depends_on`, and `execution_plan()` turns the levels into steps. A step of several stages is a Celery chord and a step of one stage is a chain: the stages of a step run in parallel, and the next step starts when every one has settled. A cycle or an unknown name in `depends_on` stops the registry from loading.
+Each config field is one row of the engine form. Two values in `json_schema_extra` set how the form treats a field.
 
-Some stages are deferred, which moves them toward the end of the run. A stage is deferred when no stage depends on it, no stage consumes what it produces, `deferrable` is `True`, and it either sends traffic to the target or sits past the last awaited level. A deferred stage runs in the last gating step or later, after the deferred stages it depends on. Every stage is dispatched for every run. A disabled stage, or one that does not apply to the target, records a `skipped` activity.
+The first value is the tier. `advanced(...)` writes `tier: advanced`. `StageConfig.tiers()` reads the tier of every field for the catalog. The default tier is `basic`.
 
-`ip_enrichment` is always on and runs in step 6. If your stage writes addresses in an earlier step, they get enriched.
+The second value is `needs`. Some fields do nothing until an administrator configures the instance. Such a field declares what it needs with `json_schema_extra={"needs": FieldNeeds.OAST.value}`. The `interactsh` switch of `vulnerability_scan` does this. The catalog copies `needs` to the field. When that configuration is missing, the catalog fills `unavailable_reason` with the reason the api found at request time, and the engine builder shows it. `FieldNeeds` has one value, `oast`. It is the callback server set under **Settings**, which [Fuzzing and callbacks](../pentesters/fuzzing.md#out-of-band) describes.
+
+## Stage context { #the-context }
+
+`self.ctx` is the `StageContext`. The runner builds it for this stage of this run.
+
+| Member | What it holds |
+|---|---|
+| `scan_id`, `target_id`, `project_id` | The run, its target and its project |
+| `target_value`, `target_type` | The target as it was added, and its type |
+| `resolved` | `ResolvedScanConfig`: intensity, stage settings, headers, proxy, `tool_args(<tool>)`, `follow_redirects` |
+| `activity_id` | The `scan_activities` row of this stage. `emit_progress()` writes its lines to this row. |
+| `stage_name` | The `name` of the stage |
+| `recorder` | The command recorder. Pass it to every tool client. The command log of the run is written through it. |
+| `events` | The `ScanEventPublisher`. `emit_progress()` and the result sink publish through it. When it is `None`, as in a unit test, `emit_progress()` does nothing and the sink sends no `results_found` event. |
+| `is_aborted` | A callable that the runner connects to the state of the scan. `self.aborted()` and `self._check_abort()` read it. `None` means the stage can never be stopped, as in a unit test. |
+
+`Stage.follow_redirects(default)` returns the answer of the scan context when the user set one. Otherwise it returns `default`. A client that follows redirects calls this method and does not read the config field.
+
+## Execution order { #execution-order }
+
+`depends_on` is the execution graph. The registry gives each stage a level. The level is the length of the longest path to the stage through `depends_on`. `execution_plan()` turns the levels into steps. A step with several stages is a Celery chord, and a step with one stage is a chain. A cycle or an unknown name in `depends_on` stops the registry from loading.
+
+reNgine moves deferred stages toward the end of the run. A stage is deferred when all of these are true:
+
+- No stage depends on it.
+- No stage consumes what it produces.
+- `deferrable` is `True`.
+- It sends traffic to the target, or it is past the last level that another stage waits for.
+
+A deferred stage runs in the last gating step or later, after the deferred stages it depends on. reNgine dispatches every stage for every run. A stage that is disabled, or that does not apply to the target, records a `skipped` activity.
+
+`ip_enrichment` is always on and runs in step 7. It enriches the addresses that a stage writes in an earlier step.
 
 ## Intensity and transport
 
-Intensity decides how hard a scan hits the target, and your stage has to follow it. So a config field is a decision for the user, never a transport setting. Rate, concurrency, timeout and retries come from the profile of `transport_tool` at the run's intensity, after the scan context's multipliers, per-tool overrides and ceiling. Your stage reads them from `self.transport`.
-
-These are the profiles you can name in `transport_tool`:
+A config field must not be a transport setting. Rate, concurrency, timeout and retries come from the profile of `transport_tool` at the [intensity](../pentesters/scan-engines.md#intensity) of the run. reNgine then applies the multipliers, per-tool overrides and ceiling of the scan context. The stage reads the result from `self.transport`.
 
 | Profile | Normal rate, concurrency | Aggressive rate, concurrency | Timeout | Retries |
 |---|---|---|---|---|
@@ -380,69 +434,82 @@ These are the profiles you can name in `transport_tool`:
 | `banner` | no limit, 32 | no limit, 64 | 4 s | 0 |
 | `julius` | 150, 20 | 400, 40 | 5 s | 0 |
 
-Passive intensity uses the Normal row. A weight scales the profile: `thread_weight = 1 / 25` gives `waf_detect` 6 threads at Normal. If your stage runs several tool processes, split its rate between them with `share_rate(rate, processes)`.
+Passive intensity uses the Normal values. A weight scales the profile. For example, `thread_weight = 1 / 25` gives `waf_detect` 6 threads at Normal. A stage that runs several tool processes splits its rate between them with `share_rate(rate, processes)`.
 
-At passive intensity, the resolver sets `enabled` to `False` on every stage with `touches_target` and without `passive_capable`. A `passive_capable` stage reads `self.ctx.resolved.intensity` and skips its own active providers at `passive`.
+`self.transport` returns the transport stored with the run for the stage, when the resolver wrote one. Otherwise it calls `Stage.default_transport(intensity)`. This class method applies `rate_weight`, `thread_weight` and `transport_timeout` to the profile of `transport_tool`. The catalog calls the same class method to print the rates for each intensity. On a stage without `transport_tool`, `default_transport()` raises `<name> declares no transport tool.`
 
-The engine presets are built from the same flags, so your flags decide which presets include your stage:
+At passive intensity, the resolver sets `enabled` to `False` on every stage that has `touches_target` and does not have `passive_capable`. A `passive_capable` stage reads `self.ctx.resolved.intensity` and skips its own active providers at `passive`.
 
-| Preset | Stages enabled |
+reNgine builds the engine presets from the same flags, so the flags of a stage set which presets include it.
+
+| Preset | Stages turned on |
 |---|---|
 | Standard Recon | Every stage at its config default |
 | Passive Recon | Stages with `touches_target` off, or `passive_capable` on. Passive intensity. |
 | Full Sweep | Every stage |
 | Blank | Always-on stages only |
 
-The Default engine runs every stage at its config default, with `vulnerability_scan` on. An engine that does not name a stage runs it at its config default. So the `enabled` default of your new stage decides whether existing engines start running it.
+The Default engine runs every stage at its config default, with `vulnerability_scan` on. An engine that does not mention a stage runs it at its config default, so the `enabled` default of a new stage sets whether existing engines run it.
 
-## Writing results
+## Result writing { #writing-results }
 
-Write results as your tool produces them, so users can follow the scan while it runs. `ResultSink` buffers rows and flushes on size, 500 rows by default, or on age, 2 seconds by default. Each flush calls `write`. After a flush, at most once every 2 seconds and always on `close()`, the sink calls `publish_results(dimension)`, which updates the run's live counters, emits `results_found` and starts the live tripwire pass for the dimension. A `web_assets` flush also starts the live exposure pass.
+[How data is stored](data-model.md#writing-rows) lists the tables and the counters that a flush updates. A flush is one write of the rows the sink has collected. `ResultSink` collects rows and flushes when it has enough rows, 500 by default, or when the rows are old enough, 2 seconds by default. Each flush calls `write`.
 
-Follow these rules when you write:
+After a flush, the sink calls `publish_results(dimension)`. It does this at most once every 2 seconds, and always on `close()`. `publish_results` updates the live counters of the run, sends `results_found` and starts the live tripwire pass for the dimension. A `web_assets` flush also starts the live exposure pass.
 
-- The `write` callback commits. A flush that only calls `session.flush()` is not visible to the interface while the stage runs.
-- A previous attempt is cleared inside the first flush, never before it.
-- Only the stage thread writes. A thread pool hands its rows back to the stage thread, as in `content_discovery`.
-- `shared/services/ip_inventory.py` and `shared/services/port_inventory.py` are the only writers of the `ip_addresses` and `ports` tables.
-- `flush_rows(batch)` writes a batch in a savepoint, retries row by row when the database refuses the batch, and returns the number of rows refused.
-- A tool that is missing or fails is a warning and a `partial` result, never an empty success.
+These rules apply to writing:
+
+- The `write` callback commits. If a flush only calls `session.flush()`, the interface cannot see the rows while the stage runs.
+- Clear a previous attempt inside the first flush, and never before it.
+- Only the stage thread writes. A thread pool gives its rows back to the stage thread, as in `content_discovery`.
+- `shared/services/ip_inventory.py` and `shared/services/port_inventory.py` are the only code that writes the `ip_addresses` and `ports` tables.
+- `flush_rows(batch)` writes a batch in a savepoint. When the database refuses the batch, it tries again row by row. It returns the number of rows the database refused.
+- When a tool is missing or fails, report a warning and a `partial` result. Never report an empty success.
 - A null count means not reported. A stage reports a count only when it measured it.
 
-A stage that produces a dimension's asset kind can write that dimension. A `capability` stage that produces it and succeeds marks the dimension covered for the run (`shared/services/scan_scope.py`). Coverage is what lets the interface tell **Not scanned** apart from zero.
+A stage that produces the asset kind of a dimension can write that dimension. When a `capability` stage that produces it succeeds, reNgine marks the dimension as covered for the run (`shared/services/scan_scope.py`). The interface uses coverage to tell **Not scanned** from zero.
 
 ## Tool flags
 
-Check every flag a client passes against the tool's own help in the worker image, and never assume one. These rules apply to your stage:
+Check every flag that a client passes against the help of the tool itself, in the worker image. These rules apply to a stage:
 
-- A rate is a budget for the stage, not for each process it starts.
-- A provider that sends its own requests sizes its pool from `transport.threads` and spaces requests at `transport.rate`.
-- Engine tool args add flags and never restate one. `merge_extra_args` drops any flag the client already set.
-- The header flag differs per tool. Each client holds its own `HEADER_FLAG`.
+- A rate is a budget for the whole stage. It is not a budget for each process the stage starts.
+- A provider that sends its own requests sets the size of its pool from `transport.threads` and spaces its requests at `transport.rate`.
+- Engine tool args add flags. They never repeat a flag. `merge_extra_args` drops any flag the client already set.
+- The header flag is different for each tool. Each client has its own `HEADER_FLAG`.
 
-[Write a tool wrapper](write-a-tool-wrapper.md) lists the flags already measured.
+[Write a tool wrapper](write-a-tool-wrapper.md) lists the flags that are already measured.
 
-## Run outcome
+## Run outcomes { #run-outcome }
 
-The runner opens a `scan_activities` row, runs your stage and records the outcome in the activity log. This table shows which status each case gives.
+The runner opens a `scan_activities` row, runs the stage and records the outcome in the activity log.
 
-| Outcome | Status | Stored |
+| Outcome | Status | What reNgine stores |
 |---|---|---|
 | `run()` returns with `partial=False` | `success` | `counts` |
 | `run()` returns with `partial=True` | `partial` | `counts`, and the warnings as the activity note |
 | `run()` raises | `failed` | The error and the traceback, with run secrets removed |
-| `StageAbortedError` | `aborted` or `paused` | Set by the scan's state |
-| Target type outside `applies_to` | `skipped` | `not applicable to this target type` |
-| `should_run()` is `False` | `skipped` | `not applicable to this target or configuration` |
+| `StageAbortedError` | `aborted` or `paused` | The state of the scan decides which one |
+| The target type is not in `applies_to` | `skipped` | `Not applicable to this target type.` |
+| `should_run()` is `False` | `skipped` | `Not applicable to this target or configuration.` |
 
 ## Registration errors
 
-When a declaration is wrong, the registry raises `StageRegistrationError` with one of these messages. The cause tells you what to fix.
+A stage is not registered by hand. The registry looks at every directory under `stages/` whose name does not start with `_` or `.`. For each one, it does this:
+
+1. It imports `stages.<dir>` and `stages.<dir>.stage`.
+2. It collects each concrete `Stage` subclass declared there.
+3. It checks the class.
+4. It works out the place of the stage in the plan from `depends_on`.
+
+The directory name and the stage `name` can differ. For example, `stages/subdomain/` holds `subdomain_discovery`. The registry skips a directory without a `stage` module and shows no message. If `stage.py` exists and fails to import, the registry skips it and logs `plugin module skipped`.
+
+For a class that is declared wrong, the registry raises `StageRegistrationError` with one of these messages:
 
 | Message | Cause |
 |---|---|
 | ``<class> must set a `name`.`` | `name` is empty |
-| `Duplicate stage name '<name>': <class>.` | Two classes share a `name` |
+| `Duplicate stage name '<name>': <class>.` | Two classes have the same `name` |
 | `<name>: unknown phase '<phase>'.` | `phase` is not a `Phase` value |
 | `<name>: group must be one of [...]` | `group` is empty or unknown |
 | `<name>: role must be one of [...]` | `role` is empty or unknown |
@@ -451,23 +518,35 @@ When a declaration is wrong, the registry raises `StageRegistrationError` with o
 | `<name>: check_of and finding_severities are set together.` | One is set without the other |
 | `<name>: a check must produce vulnerabilities.` | A check does not produce `vulnerabilities` |
 | `<name>: no transport profile for '<tool>'.` | `transport_tool` has no profile |
-| `<name>: check_of must name a stage with a severities field.` | `check_of` names a stage without `severities` |
-| `<name>: depends_on names unknown stage '<dep>'.` | `depends_on` names no stage |
+| `<name>: check_of must name a stage with a severities field.` | The stage in `check_of` has no `severities` field |
+| `<name>: depends_on names unknown stage '<dep>'.` | A name in `depends_on` is not a stage |
 | `Stage dependency cycle through '<name>'.` | `depends_on` forms a cycle |
 
-## Checks inside the vulnerability scan
+## Vulnerability scan checks { #checks-inside-the-vulnerability-scan }
 
-If your support stage writes its own findings, make it a check of `vulnerability_scan`, so the severities the user selects for the vulnerability scan apply to it too. To do that, set `check_of = "vulnerability_scan"` and `finding_severities`. The engine builder lists it with the **Vulnerability Scan** stage. While `vulnerability_scan` runs, `Stage.selected_findings` drops the findings outside its selected severities. `takeover`, `zone_transfer`, `broken_links`, `name_ownership` and `origin_probe` are checks.
+A support stage that writes its own findings is a check of `vulnerability_scan`. To declare one, set `check_of = "vulnerability_scan"` and `finding_severities`. The severities that the user selects for the vulnerability scan then apply to the stage too. The engine builder lists it with the **Vulnerability Scan** stage. While `vulnerability_scan` runs, `Stage.selected_findings` drops the findings that are outside its selected severities. `takeover`, `zone_transfer`, `broken_links`, `name_ownership` and `origin_probe` are checks.
 
-## Tests that cover every stage
+## Registry tests { #tests-that-cover-every-stage }
 
-These tests run against every stage, yours included. Each one catches a common mistake.
+These tests run against every stage.
 
 | Test | Fails when |
 |---|---|
-| `tests/pipeline/test_execution_plan.py` | A stage is dispatched twice, starts before a dependency, or runs in the same step as a stage it produces for |
-| `tests/pipeline/test_stage_knobs.py` | A config field is read by nothing, a field is named like a transport setting (`rate`, `threads`, `timeout`, `retries`, `dns_threads`, `dns_timeout`), or a stage that sends traffic with a tool declares no `transport_tool` |
-| `tests/pipeline/test_stage_counts.py` | A count key a stage reports has no label |
+| `tests/pipeline/test_execution_plan.py` | A stage is dispatched twice, starts before a stage it depends on, or runs in the same step as a stage that consumes what it produces |
+| `tests/pipeline/test_stage_knobs.py` | Nothing reads a config field, a field has the name of a transport setting (`rate`, `threads`, `timeout`, `retries`, `dns_threads`, `dns_timeout`), or a stage that sends traffic with a tool declares no `transport_tool` |
+| `tests/pipeline/test_stage_counts.py` | A count key that a stage reports has no label |
 | `tests/pipeline/test_check_severities.py` | A support stage writes findings and is not in the `CHECKS` set |
 
-`make test` runs the full suite. See [Tests and CI](tests-and-ci.md). The [Stages](../reference/stages/index.md) reference is generated from the same registry.
+## Ship the stage
+
+reNgine has no plugin directory. The registry imports stages from the `stages` package inside the images, so a new stage needs images built from the checkout.
+
+- To install from a checkout, install the instance with `install.sh --build`, as described in [Build from source](../pentesters/install.md#build-from-source).
+- To roll out a change, update the checkout and run the installer again, as described in [Update a source install](../pentesters/update.md#source-installs). `rengine update` refuses a source install.
+- To pull the images from a registry, push the three images under one prefix at the release tag. Then pass the prefix with `--image`, as described in [Change the image registry](../pentesters/update.md#image-registries).
+
+## Where to go next
+
+- [Write a tool wrapper](write-a-tool-wrapper.md): the wrapper for the binary that a stage calls.
+- [Stages](../reference/stages/index.md): the generated reference of every stage, built from the same registry.
+- [Scan engines and intensity](../pentesters/scan-engines.md): how a user turns a stage on and sets its fields.

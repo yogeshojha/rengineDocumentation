@@ -1,35 +1,35 @@
 ---
-title: Subdomain Discovery
-description: "Enumerate subdomains from passive sources, certificates, wordlists and permutations. It sends traffic to your target."
+title: Subdomain discovery
+description: "Enumerate subdomains from passive sources, certificates, wordlists and permutations. The stage sends traffic to the target."
 sources:
-  - "stages/subdomain/stage.py:162"
+  - "stages/subdomain/stage.py:169"
   - stages/subdomain/
   - stages/registry.py
 revised: 2026-10-03
 generated: scripts/gen_stages.py
 layout: reference
-nav_order: 7
+nav_order: 8
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_stages.py` writes it from `data/stages.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_stages.py` and it reads `data/stages.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
 <span class="rn-tag active">Active</span> <span class="rn-tag neutral">capability</span>
 
-Use this page to check when the stage runs, what it needs from earlier stages, what it adds to your results and which options you can set. To see how it fits with the other stages, go to [Stages](index.md).
+A stage is one step of a scan. This page lists when this stage runs, what it needs from earlier stages, what it adds to the results and its options. [Stages](index.md) lists all stages and the order they run in.
 
 | Property | Value |
 |---|---|
 | Key in the engine YAML | `subdomain_discovery` |
 | Group | Hosts |
-| Role | Capability: you select it in a scan engine or a custom scan |
+| Role | Capability. You select it in a scan engine or a custom scan |
 | Step | 1 of 8 |
 | Depends on | None |
 | Input | None |
 | Output | `addresses`, `hosts` |
 | Adds results to | [Web assets](../query/web-assets.md) |
 | Tools | `amass`, `assetfinder`, `crtname`, `ctfr`, `github-subdomains`, `netlas`, `subfinder`, `tlsx` |
-| API keys | `securitytrails`, `chaos`, `netlas`, `github` (optional) |
+| API keys | `securitytrails`, `chaos`, `netlas`, `github`, `virustotal`, `alienvault`, `urlscan`, `certspotter`, `fullhunt`, `bevigil`, `intelx`, `whoisxmlapi`, `shodan`, `censys`, `fofa`, `zoomeye`, `leakix` (optional) |
 | Target types | Domain |
 | On by default | Yes |
 | In the Default engine | Yes |
@@ -42,7 +42,7 @@ What changes at passive intensity: Zone transfer, bruteforce and permutations ar
 
 ## Request rate
 
-The stage runs `dnsx` with a timeout of 5 s. Its rate and threads depend on the intensity you choose.
+The stage runs `dnsx` with a timeout of 5 s. The rate and the number of threads depend on the intensity of the run.
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
@@ -52,7 +52,7 @@ The stage runs `dnsx` with a timeout of 5 s. Its rate and threads depend on the 
 
 ## Options
 
-You set these options per stage: in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
+These options are set for each stage, in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
 
 | Option | Label | Type | Default | Values | Description |
 |---|---|---|---|---|---|

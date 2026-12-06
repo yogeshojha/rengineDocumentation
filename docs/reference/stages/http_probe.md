@@ -1,30 +1,30 @@
 ---
-title: HTTP Probe
-description: "Fingerprint every host and port for live HTTP, technologies and titles. It sends traffic to your target."
+title: HTTP probe
+description: "Probe every name and port for HTTP, technologies and titles. The stage sends traffic to the target."
 sources:
-  - "stages/http_probe/stage.py:111"
+  - "stages/http_probe/stage.py:146"
   - stages/http_probe/
   - stages/registry.py
 revised: 2026-10-03
 generated: scripts/gen_stages.py
 layout: reference
-nav_order: 413
+nav_order: 414
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_stages.py` writes it from `data/stages.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_stages.py` and it reads `data/stages.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
 <span class="rn-tag active">Active</span> <span class="rn-tag neutral">support</span> <span class="rn-tag neutral">always on</span>
 
-Use this page to check when the stage runs, what it needs from earlier stages, what it adds to your results and which options you can set. To see how it fits with the other stages, go to [Stages](index.md).
+A stage is one step of a scan. This page lists when this stage runs, what it needs from earlier stages, what it adds to the results and its options. [Stages](index.md) lists all stages and the order they run in.
 
 | Property | Value |
 |---|---|
 | Key in the engine YAML | `http_probe` |
 | Group | Web |
-| Role | Support: reNgine runs it when a stage you selected needs what it produces, or when its own input is available |
+| Role | Support. reNgine runs it when a stage you selected needs its output, or when its own input is available |
 | Step | 5 of 8 |
-| Depends on | [Port Scan](port_scan.md), [Virtual Host Discovery](vhost.md) |
+| Depends on | [Port scan](port_scan.md), [Virtual host discovery](vhost.md) |
 | Input | `addresses`, `hosts` |
 | Output | `http_assets` |
 | Adds results to | [Web assets](../query/web-assets.md), [Services](../query/services.md) |
@@ -40,7 +40,7 @@ What it stores in the database: HttpAsset rows. Port rows with source http_probe
 
 ## Request rate
 
-The stage runs `httpx` with a timeout of 10 s. Its rate and threads depend on the intensity you choose.
+The stage runs `httpx` with a timeout of 10 s. The rate and the number of threads depend on the intensity of the run.
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
@@ -50,9 +50,9 @@ The stage runs `httpx` with a timeout of 10 s. Its rate and threads depend on th
 
 ## Options
 
-You set these options per stage: in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
+These options are set for each stage, in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
 
 | Option | Label | Type | Default | Values | Description |
 |---|---|---|---|---|---|
-| `enabled` | Probe HTTP services | boolean | `true` |  | Fingerprint every host and port for live HTTP, technologies and titles. |
+| `enabled` | Probe HTTP services | boolean | `true` |  | Probe every name and port for HTTP, technologies and titles. |
 

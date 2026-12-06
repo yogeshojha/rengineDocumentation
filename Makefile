@@ -29,6 +29,9 @@ build: gen
 lint:
 	python3 scripts/lint_copy.py
 
+og:
+	$(PY) scripts/render_og.py
+
 links:
 	python3 scripts/check_site.py
 

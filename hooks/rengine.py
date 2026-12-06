@@ -17,6 +17,7 @@ log = logging.getLogger("mkdocs.hooks.rengine")
 STATE: dict = {"pages": {}, "md_paths": {}, "nav": None}
 
 REQUIRED_META = ("title", "description", "sources", "revised")
+META_DESCRIPTION_MAX = 160
 COUNT_TOKEN = re.compile(r"\{\{\s*counts\.([a-z_]+)\s*\}\}")
 INDEX_TOKEN = re.compile(r"^\{\{\s*section_index\s*\}\}\s*$", re.M)
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
@@ -154,12 +155,6 @@ def on_page_markdown(markdown, page: Page, config, files, **kwargs):
     for key in REQUIRED_META:
         if not meta.get(key):
             log.warning(f"{src}: front matter has no '{key}'")
-    for block in re.findall(r'<div class="rn-ui\b.*?(?=^///|\Z)', markdown, re.S | re.M):
-        inner = block.split("\n", 1)[1] if "\n" in block else ""
-        if re.search(r"<(?:p|div|ul|ol|li|table|h\d)[\s>]", inner):
-            log.warning(f"{src}: an interface recreation holds a block element; use spans inside div.rn-ui")
-        if 'aria-label="' not in block.split("\n", 1)[0]:
-            log.warning(f"{src}: an interface recreation has no aria-label")
     if re.search(r"^# \S", _strip_fences(markdown), re.M):
         log.warning(f"{src}: the page body has an H1; the title comes from front matter")
     sources = meta.get("sources") or []
@@ -169,7 +164,7 @@ def on_page_markdown(markdown, page: Page, config, files, **kwargs):
     if meta.get("description"):
         meta["description_md"] = str(meta["description"]).strip()
         meta["description_html"] = _inline_html(meta["description_md"])
-        meta["description"] = re.sub(r"[`*]", "", meta["description_md"])
+        meta["description"] = _meta_description(src, meta)
     md_path = STATE["md_paths"].get(src, "index.md")
     meta["md_url"] = md_path
     if meta.get("layout") == "pane":
@@ -190,7 +185,7 @@ def on_page_markdown(markdown, page: Page, config, files, **kwargs):
     markdown = COUNT_TOKEN.sub(count, markdown)
     if INDEX_TOKEN.search(markdown):
         markdown = INDEX_TOKEN.sub(lambda m: _section_index(page), markdown)
-    for key in ("audiences", "capabilities", "reference", "run", "layers", "tour"):
+    for key in ("audiences", "reference", "hero_points", "ask_points", "reports_points", "changes", "dyk", "joins", "burp", "burp_stats", "tg_stats", "tg_points", "trust", "detections", "between", "strip"):
         for item in meta.get(key) or []:
             if item.get("link"):
                 item["href"] = _href(src, item["link"])
@@ -200,10 +195,11 @@ def on_page_markdown(markdown, page: Page, config, files, **kwargs):
             for point in item.get("points") or []:
                 point["text"] = COUNT_TOKEN.sub(count, str(point["text"]))
                 point["text_html"] = _inline_html(point["text"])
-    for key in ("run_text", "layers_text", "tour_text"):
+    for key in ("hero_text", "ask_text", "reports_text", "changes_text", "joins_text", "burp_text", "burp_back_text", "burp_intro", "tg_intro", "trust_text", "detections_text", "between_text"):
         if meta.get(key):
-            meta[key + "_html"] = _inline_html(str(meta[key]))
-    for key in ("capabilities_link", "install_link", "burp_link"):
+            meta[key] = COUNT_TOKEN.sub(count, str(meta[key]))
+            meta[key + "_html"] = _inline_html(meta[key])
+    for key in ("install_link", "burp_link", "tg_link", "ask_link", "reports_link"):
         if meta.get(key):
             meta[key.replace("_link", "_href")] = _href(src, meta[key])
     STATE["pages"][src] = {
@@ -211,9 +207,26 @@ def on_page_markdown(markdown, page: Page, config, files, **kwargs):
         "description": meta.get("description_md", ""),
         "md_path": md_path,
         "markdown": markdown,
-        "meta": {k: meta.get(k) for k in ("sources", "revised", "generated", "audiences", "capabilities", "install", "endpoint", "run_title", "run_text", "run", "layers_title", "layers_text", "layers", "tour_title", "tour_text", "tour")},
+        "meta": dict(meta),
     }
     return markdown
+
+
+def _meta_description(src: str, meta: dict) -> str:
+    """The text for <meta name="description">: the description, its first sentence when the whole is longer than
+    META_DESCRIPTION_MAX, or the page's `summary` when that sentence is too long as well."""
+    full = re.sub(r"[`*]", "", meta["description_md"])
+    summary = re.sub(r"[`*]", "", str(meta.get("summary") or "").strip())
+    if summary:
+        if len(summary) > META_DESCRIPTION_MAX:
+            log.warning(f"{src}: summary is {len(summary)} characters; keep it under {META_DESCRIPTION_MAX}")
+        return summary
+    if len(full) <= META_DESCRIPTION_MAX:
+        return full
+    first = re.split(r"(?<=[.!?])\s+", full, maxsplit=1)[0]
+    if len(first) > META_DESCRIPTION_MAX:
+        log.warning(f"{src}: the first sentence of the description is {len(first)} characters; add a 'summary' under {META_DESCRIPTION_MAX}")
+    return first
 
 
 def _description(page: Page) -> str:
@@ -245,7 +258,7 @@ def _section_index(page: Page) -> str:
             out.append(f"## {item.title}\n")
             out.append("| Page | Covers |\n|---|---|")
             for child in item.children:
-                pages = [child] if isinstance(child, Page) else [c for c in child.children if isinstance(c, Page)][:1]
+                pages = [child] if isinstance(child, Page) else [c for c in (child.children or []) if isinstance(c, Page)][:1]
                 for pg in pages:
                     rel = posixpath.relpath(pg.file.src_uri, posixpath.dirname(page.file.src_uri))
                     title = pg.title if isinstance(child, Page) else child.title
@@ -258,8 +271,13 @@ def _section_index(page: Page) -> str:
 
 
 def on_page_context(context, page, config, nav, **kwargs):
-    ancestors = [a.title for a in reversed(page.ancestors) if isinstance(a, Section)]
-    page.meta["crumbs"] = ancestors
+    sections = [a for a in reversed(page.ancestors) if isinstance(a, Section)]
+    page.meta["crumbs"] = [a.title for a in sections]
+    links = []
+    for a in sections:
+        index = next((c for c in a.children if isinstance(c, Page) and c.file.src_uri.endswith("index.md")), None)
+        links.append({"title": a.title, "url": index.canonical_url if index is not None else None})
+    page.meta["crumb_links"] = links
     return context
 
 
@@ -351,19 +369,6 @@ def clean_markdown(text: str, page_src: str) -> str:
         if re.match(r"^<!--.*-->$", stripped):
             i += 1
             continue
-        # interface recreation: replaced by its aria-label
-        if re.match(r'^<div class="rn-ui\b', stripped):
-            label = re.search(r'aria-label="([^"]*)"', stripped)
-            depth = 0
-            while i < len(lines):
-                depth += len(re.findall(r"<div\b", lines[i])) - len(re.findall(r"</div>", lines[i]))
-                i += 1
-                if depth <= 0:
-                    break
-            if label:
-                out.append(f"*Interface: {html.unescape(label.group(1))}*")
-                out.append("")
-            continue
         m_lbl = re.match(r'^<(?:div|p) class="rn-pane-(?:label|note)">(.*?)</(?:div|p)>$', stripped)
         if m_lbl:
             out.append(f"*{html.unescape(re.sub(r'<[^>]+>', '', m_lbl.group(1)))}*")
@@ -445,22 +450,40 @@ def _home_markdown(info: dict, config) -> str:
     out = []
     for row in meta.get("audiences") or []:
         out.append(f"- [{row['title']}]({site}{STATE['md_paths'].get(row['link'], row['link'])}): {row['text']}")
-    for title_key, text_key, key in (("run_title", "run_text", "run"), ("layers_title", "layers_text", "layers"), ("tour_title", "tour_text", "tour")):
+    for point in meta.get("hero_points") or []:
+        out.append(f"- **{point['title']}** {point['text']}")
+    for row in meta.get("strip") or []:
+        out.append(f"- [{row['title']}]({site}{STATE['md_paths'].get(row['link'], row['link'])}): {row['text']}")
+    sections = (
+        ("ask_title", "ask_text", "ask_points"),
+        ("reports_title", "reports_text", "reports_points"),
+        ("joins_title", "joins_text", "joins"),
+        ("burp_title", "burp_text", "burp"),
+        ("tg_title", "tg_intro", "tg_points"),
+        ("changes_title", "changes_text", "changes"),
+        ("trust_title", "trust_text", "trust"),
+        ("detections_title", "detections_text", "detections"),
+        ("between_title", "between_text", "between"),
+        ("dyk_title", None, "dyk"),
+    )
+    for title_key, text_key, key in sections:
         items = meta.get(key) or []
         if not items:
             continue
         out += ["", f"## {meta.get(title_key)}", ""]
-        if meta.get(text_key):
+        if key == "burp":
+            out += [meta.get("burp_intro") or "", ""]
+            out += [f"- **{st['value']} {st['label']}** {st['text']}" for st in meta.get("burp_stats") or []] + [""]
+        if key == "tg_points":
+            out += [f"- **{st['value']} {st['label']}** {st['text']}" for st in meta.get("tg_stats") or []] + [""]
+        if text_key and meta.get(text_key):
             out += [meta[text_key], ""]
+        if key == "burp" and meta.get("burp_back_text"):
+            out += [meta["burp_back_text"], ""]
         for item in items:
-            out.append(f"- [{item['title']}]({site}{STATE['md_paths'].get(item['link'], item['link'])}): {item['text']}")
+            out.append(f"- [{item['title']}]({site}{STATE['md_paths'].get(item['link'], item['link'])}): {item['text']}" if item.get("link") else f"- **{item['title']}** {item['text']}")
             for point in item.get("points") or []:
                 out.append(f"  - {point['text']}")
-    caps = meta.get("capabilities") or []
-    if caps:
-        out += ["", "## Capabilities", ""]
-        for cap in caps:
-            out.append(f"- [{cap['title']}]({site}{STATE['md_paths'].get(cap['link'], cap['link'])}): {cap['text']}")
     if meta.get("install"):
         out += ["", "## Install", "", "```bash", meta["install"], "```"]
     body = "\n".join(out)
@@ -473,6 +496,63 @@ def _walk(items, trail):
             yield from _walk(item.children, trail + [item.title])
         elif isinstance(item, Page):
             yield trail, item
+
+
+def _sitemap_dates(config) -> None:
+    """Rewrite <lastmod> in sitemap.xml from each page's `revised` date. MkDocs renders the sitemap before it reads
+    the pages, so the template cannot see the front matter."""
+    import gzip
+    import html as html_mod
+
+    site_dir = Path(config.site_dir)
+    path = site_dir / "sitemap.xml"
+    if not path.exists():
+        return
+    base = STATE["site_url"]
+    dates = {}
+    for src, info in STATE["pages"].items():
+        revised = (info.get("meta") or {}).get("revised")
+        url = STATE["urls"].get(src)
+        if revised and url is not None:
+            dates[base + url] = str(revised)
+
+    def fix(m):
+        revised = dates.get(html_mod.unescape(m.group(1)))
+        if not revised:
+            return m.group(0)
+        return re.sub(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{revised}</lastmod>", m.group(0))
+
+    text = re.sub(r"<url>\s*<loc>([^<]+)</loc>.*?</url>", fix, path.read_text(encoding="utf-8"), flags=re.S)
+    path.write_text(text, encoding="utf-8")
+    with gzip.open(site_dir / "sitemap.xml.gz", "wb") as fh:
+        fh.write(text.encode("utf-8"))
+
+
+DEFER = re.compile(r"<!--rn-defer:([a-z0-9-]+)-->(.*?)<!--/rn-defer:\1-->", re.S)
+PREVIEWS = "assets/home-previews.json"
+
+
+def on_post_page(output, page, config, **kwargs):
+    """Move the home page's decorative previews below the hero into one JSON file loaded after the page."""
+    if page.file.src_uri != "index.md":
+        return output
+    previews: dict[str, str] = {}
+
+    def lift(match):
+        previews[match.group(1)] = match.group(2)
+        return f'<span class="rn-defer" data-rn-defer="{match.group(1)}" hidden></span>'
+
+    output = DEFER.sub(lift, output)
+    if not previews:
+        return output
+    payload = json.dumps(previews, separators=(",", ":"), ensure_ascii=False)
+    dest = Path(config.site_dir) / PREVIEWS
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(payload, encoding="utf-8")
+    import hashlib  # noqa: PLC0415
+    digest = hashlib.sha1(payload.encode()).hexdigest()[:10]
+    marker = f'<span hidden data-rn-previews="{PREVIEWS}?v={digest}"></span>'
+    return output.replace("</article>", marker + "</article>", 1)
 
 
 def on_post_build(config, **kwargs):
@@ -551,4 +631,5 @@ def on_post_build(config, **kwargs):
         dest.write_text(src_file.read_text(encoding="utf-8"), encoding="utf-8")
     (site / "llms.txt").write_text("\n".join(index).rstrip() + "\n", encoding="utf-8")
     (site / "llms-full.txt").write_text("\n".join(full).rstrip() + "\n", encoding="utf-8")
+    _sitemap_dates(config)
     log.info(f"rengine hook: {len(rendered)} Markdown pages, llms.txt with {len(seen)} entries")

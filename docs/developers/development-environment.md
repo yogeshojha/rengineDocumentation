@@ -1,6 +1,6 @@
 ---
 title: Set up a development environment
-description: Run reNgine from a checkout on your own machine, with the source mounted into the containers so the api and the interface reload as you edit. This page covers the first run, the addresses, and what reloads by itself and what needs a restart.
+description: A development environment runs reNgine from a source checkout with Docker Compose. The api and the interface reload when a file changes. This page lists the first run, the addresses and which services need a restart.
 sources:
   - dev-README.md
   - docker-compose.yml
@@ -12,19 +12,17 @@ sources:
   - frontend/vite.config.ts
   - frontend/package.json
   - README.md
-revised: 2026-10-03
+revised: 2026-11-09
 ---
 
-The development stack is `docker-compose.yml` in a checkout. It builds the images from their development stages, mounts your source into the containers, and publishes every port on 127.0.0.1 only.
+The file `docker-compose.yml` in the checkout starts the environment. It builds the images from their development stages, mounts the source code into the containers and publishes every port on 127.0.0.1 only. [Where the code lives](repository-layout.md) lists the directories that the containers mount.
 
-## Requirements
-
-Install these on your machine first:
+## Requirements { #requirements }
 
 | Item | Use |
 |---|---|
 | Docker Engine with the Compose v2 plugin | Runs the stack |
-| `openssl` | Generates `SECRET_KEY` on the first run |
+| `openssl` | Generates the secrets on the first run |
 | `uv` | `make lint` runs the pinned ruff through `uvx` |
 | Node.js 22 and npm | `make lint` and `make test` run the frontend checks on the host, in `frontend/` |
 
@@ -32,16 +30,14 @@ CI and the frontend images use Node.js 22. Run `npm ci` in `frontend/` once befo
 
 ## First run
 
-These steps take you from a fresh checkout to a signed-in interface.
-
-1. **Create the environment file.** Every service reads `.env`, and compose does not start without it.
+1. **Create the environment file.** Every service reads `.env`, and compose does not start without it. In `.env.example` every secret is blank and has the comment `Generate one: openssl rand -hex 32`. The first line of the file has the command that fills them in.
 
     ```bash
     cp .env.example .env
-    sed -i "s/^SECRET_KEY=.*/SECRET_KEY=$(openssl rand -hex 32)/" .env
+    for k in SECRET_KEY JWT_SECRET_KEY POSTGRES_PASSWORD ADMIN_PASSWORD FLOWER_PASSWORD; do sed -i "s/^$k=.*/$k=$(openssl rand -hex 32)/" .env; done
     ```
 
-2. **Start the stack.** `make up` runs `docker compose up -d` and builds the images that do not exist yet.
+2. **Start the stack.**
 
     ```bash
     make up
@@ -56,55 +52,53 @@ These steps take you from a fresh checkout to a signed-in interface.
 
 4. **Sign in.** Open `http://127.0.0.1:5173` and sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD` from `.env`. The setup wizard opens after your first sign-in. See [Sign in and set up](../pentesters/first-sign-in.md).
 
-`.env.example` sets `DEBUG=true`, which relaxes the startup checks for development: `JWT_SECRET_KEY` can stay empty, and any administrator password is accepted. See [What DEBUG changes](configuration.md#debug).
+`.env.example` has `DEBUG=false`, so reNgine runs the same startup checks on a checkout as on a normal install. `JWT_SECRET_KEY` must be set and must be different from `SECRET_KEY`. The first administrator password needs at least 10 characters. The command in step 1 meets both rules. `DEBUG=true` in `.env` serves the API document at `/docs` and accepts a short password. See [DEBUG](configuration.md#debug).
 
 ## The first administrator
 
-When the `users` table is empty, the api creates one administrator at start from these variables:
+When the `users` table is empty, the api creates one administrator when it starts. It uses these variables. The second column shows the value in `.env.example`.
 
 | Variable | `.env.example` |
 |---|---|
 | `ADMIN_USERNAME` | `rengine` |
-| `ADMIN_PASSWORD` | `rengine@123` |
+| `ADMIN_PASSWORD` | Blank. The command in the first step fills it with 64 hexadecimal characters. |
 | `ADMIN_EMAIL` | `admin@rengine.local` |
 
-Changing these variables later does not change an account that already exists. To change its credentials, use **Settings**.
+If you change these variables later, an account that already exists does not change. To change its username or password, use **Settings**. [Users and two-factor authentication](../pentesters/users.md#change-the-username-or-password) shows how.
 
 ## Addresses
 
-Once the stack runs, you reach each service here:
+**Bound by** is the variable that sets the address the service listens on.
 
 | Service | Address | Bound by |
 |---|---|---|
 | Interface | `http://127.0.0.1:5173` | `APP_BIND_ADDR` |
 | API | `http://127.0.0.1:8000` | `APP_BIND_ADDR` |
-| API documentation | `http://127.0.0.1:8000/docs`, `/redoc`, `/openapi.json` | Served while `DEBUG=true` |
+| API documentation | `http://127.0.0.1:8000/docs`, `/redoc`, `/openapi.json` | Served only with `DEBUG=true` in `.env` |
 | PostgreSQL | `127.0.0.1:5432` | `BIND_ADDR` |
 | Redis | `127.0.0.1:6379` | `BIND_ADDR` |
 | Flower | `http://127.0.0.1:5555` | `BIND_ADDR`, `debug` profile |
 
-`cache` is not published. To reach the interface and the API from another machine, set `APP_BIND_ADDR=0.0.0.0`, which publishes them on every network interface. To check that the api is up, call the health route, which needs no authentication:
+The `cache` service is not published. To reach the interface and the API from another machine, set `APP_BIND_ADDR=0.0.0.0`. To check that the api is up, call the health route. It needs no authentication. [Get started with the API](api/index.md#check-that-the-api-is-up) lists the other health routes.
 
 ```bash
 curl http://127.0.0.1:8000/api/v1/health/health
 # {"status":"healthy"}
 ```
 
-The interface calls the API at `/api/v1` on its own origin. The Vite dev server proxies `/api` to `http://api:8000` and flushes the headers of `text/event-stream` responses, so live updates reach the browser.
+The interface calls the API at `/api/v1` on its own address. The Vite dev server forwards `/api` to `http://api:8000`. For `text/event-stream` responses, it sends the headers right away.
 
-## What reloads and what needs a restart
-
-The api and the interface pick up your edits by themselves. The workers do not: after you change code they run, restart them, or they keep running the old code.
+## Reloads and restarts { #what-reloads-and-what-needs-a-restart }
 
 | Service | Mounted source | After a change |
 |---|---|---|
-| `api` | `api/app`, `shared`, `tools`, `stages`, `reports`, `interest`, `mcp`, `channels`, `connectors`, `toolbox`. `alembic` and `tests` are mounted as well. | Reloads on a change in the first ten directories. One uvicorn process runs with `--reload` and file polling. |
+| `api` | `api/app`, `shared`, `tools`, `stages`, `reports`, `interest`, `mcp`, `channels`, `connectors`, `toolbox`. Also `binaries` (read-only), `alembic`, `alembic.ini`, `tests`, the root `pyproject.toml`, `scan_media`, and `frontend/src/lib/config` at `/app/frontend-config` (read-only) for the mirror tests. | Reloads when a file changes in the first ten directories. One uvicorn process runs with `--reload` and file polling. |
 | `frontend` | `frontend/src`, `frontend/vite.config.ts` | Reloads through the Vite dev server |
 | `worker-scans`, `worker-control`, `worker-default` | `worker/app`, `shared`, `tools`, `stages`, `reports`, `interest`, `toolbox` | No reload. Run `docker compose restart worker-scans worker-control worker-default`. |
 | `worker-beat`, `ct-stream` | Same as the workers | No reload. Restart the service. |
 | `channels` | Same as the api | No reload. Restart the service. |
 
-Some changes need more than a reload or a restart:
+Some changes need more than a reload or a restart.
 
 | Change | Action |
 |---|---|
@@ -116,9 +110,9 @@ Some changes need more than a reload or a restart:
 
 ## The frontend service
 
-`frontend/Dockerfile.dev` builds on `node:22-slim`. It runs `npm ci`, downloads the technology logos with `scripts/fetch-tech-icons.mjs`, and starts `npm run dev`, which is `vite dev --host` on port 5173.
+The frontend service runs the interface. `frontend/Dockerfile.dev` starts from the `node:22-slim` image. It runs `npm ci` and downloads the technology logos with `scripts/fetch-tech-icons.mjs`. Then it starts `npm run dev`, which is `vite dev --host` on port 5173.
 
-You can run these in `frontend/` on the host:
+These commands run in `frontend/` on the host.
 
 | Command, in `frontend/` | Runs |
 |---|---|
@@ -128,24 +122,22 @@ You can run these in `frontend/` on the host:
 | `npm run test` | `vitest run` |
 | `npm run test:watch` | `vitest` in watch mode |
 
-## Working in the containers
-
-These commands cover the everyday tasks inside the stack.
+## Work in the containers { #working-in-the-containers }
 
 | Task | Command |
 |---|---|
 | Python with the api's dependencies | `docker compose exec -T api /app/.venv/bin/python` |
 | Import check of the api | `docker compose exec -T api /app/.venv/bin/python -c "import app.main"` |
-| Shell in the api or a worker | `make shell-api`, `make shell-worker` |
+| Open a shell in the api or a worker | `make shell-api`, `make shell-worker` |
 | PostgreSQL shell | `make db-shell` |
 | Logs | `make logs`, `make logs-api`, `make logs-worker` |
-| Flower | `docker compose --profile debug up -d flower`, signed in with `FLOWER_USER` and `FLOWER_PASSWORD` |
+| Flower | `docker compose --profile debug up -d flower`. Sign in with `FLOWER_USER` and `FLOWER_PASSWORD`. |
 
-The `python` on the container's `PATH` has none of the dependencies, so always call the virtual environment at `/app/.venv`.
+The `python` on the container's `PATH` has none of the dependencies. Use the Python in the virtual environment at `/app/.venv`.
 
 ## Migrations
 
-When you change a table, write a migration for it. Migrations are hand-written under `alembic/versions/`, and the chain starts at the baseline `initial_schema`. Apply migrations before you restart the api.
+Migrations are written by hand under `alembic/versions/`. The chain starts at the baseline `initial_schema`. [How data is stored](data-model.md#conventions) lists the rules a table follows. Apply migrations before you restart the api.
 
 ```bash
 make migrate-create m="add a column"   # an empty revision to hand-write
@@ -153,4 +145,8 @@ make migrate-draft  m="add a column"   # an autogenerated draft to edit down
 make migrate                           # apply every pending revision
 ```
 
-[Make commands](make-targets.md) lists every target. [Tests and CI](tests-and-ci.md) covers the checks CI runs.
+## Where to go next
+
+- [Make commands](make-targets.md): every `make` target used on this page.
+- [Tests and CI](tests-and-ci.md): the checks that a pull request has to pass.
+- [Write a stage](write-a-stage.md): add a step to the scan pipeline.

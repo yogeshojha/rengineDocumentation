@@ -61,9 +61,11 @@ def check(path: Path) -> tuple[list[str], list[str]]:
     allow_retired = "<!-- lint: retired nouns listed -->" in text
     for n, line, in_front in prose_lines(text):
         where = f"{rel}:{n}"
-        if in_front and not line.startswith(("description:", "title:", "  - title:", "    text:", "    title:", "  text:", "install_note:")) and "text:" not in line:
+        if in_front and not line.startswith(("description:", "summary:", "title:", "  - title:", "    text:", "    title:", "  text:", "install_note:")) and "text:" not in line:
             continue
-        checks = [(BANNED, "banned word"), (EMOJI, "emoji"), (EMDASH, "em dash"), (NOTE_THAT, "aside")]
+        # The home page hero line is the owner's own wording; only emoji and dashes are checked there.
+        hero = in_front and line.startswith("hero_text:")
+        checks = [(EMOJI, "emoji"), (EMDASH, "em dash")] if hero else [(BANNED, "banned word"), (EMOJI, "emoji"), (EMDASH, "em dash"), (NOTE_THAT, "aside")]
         if not allow_retired:
             checks.append((RETIRED, "retired noun"))
         for rx, label in checks:
@@ -74,6 +76,12 @@ def check(path: Path) -> tuple[list[str], list[str]]:
             errors.append(f"{where}: exclamation mark")
         for m in SOFT.finditer(line):
             warnings.append(f"{where}: review '{m.group(0)}'")
+    front = text.split("---", 2)[1] if text.startswith("---") else ""
+    m = re.search(r"^summary:\s*(.+)$", front, re.M)
+    if m:
+        summary = m.group(1).strip().strip('"')
+        if len(summary) > 160:
+            errors.append(f"{rel}: summary is {len(summary)} characters; keep it under 160")
     return errors, warnings
 
 

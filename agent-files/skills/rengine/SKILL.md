@@ -116,5 +116,8 @@ When the server refuses a call, find the message below and act on it.
 | `Rate limit exceeded. Retry in a minute.` | Wait one minute. The default is 120 calls a minute per key. |
 | `No target matches '<value>'. Known targets include: …` | Check the value with `list_targets`. |
 | `Pass project_id. This token can see several projects: …` | Take the id from `list_projects`. |
+| `The project is out of scope.` | The `project_id` names a project the key cannot see. Take the id from `list_projects`. |
+| `No targets in scope.` | The key reaches no target. Ask the user to add targets or to widen the key's project. |
+| `Secret values are not returned by tools.` | Do not ask for the rows of the secrets dimension. Count them with `group_assets` or `surface_brief` on `dimension=secrets`, and tell the user to read the values in reNgine. |
 
 Tool reference: https://rengine.wiki/reference/mcp-tools.md

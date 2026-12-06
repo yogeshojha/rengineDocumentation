@@ -1,6 +1,6 @@
 ---
 title: Remote control commands
-description: "All 24 commands you can send to reNgine from Telegram, with their arguments, the capability each one needs, and which ones ask for your authenticator code. Use it when you run scans or check results from a chat."
+description: "Remote control has 24 Telegram commands. This page lists the arguments of each command, the capability it needs, and whether it asks for an authenticator code."
 sources:
   - channels/commands.py
   - channels/dispatch.py
@@ -12,16 +12,18 @@ generated: scripts/gen_chat.py
 layout: reference
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_chat.py` writes it from `data/chat-commands.json` and `data/chat-help.txt`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_chat.py` and it reads `data/chat-commands.json` and `data/chat-help.txt`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-Once an administrator has paired your Telegram chat with your reNgine account, you send these commands to the bot. Most of them run an [MCP tool](mcp-tools.md) or a toolbox lookup, within the capabilities granted to the chat. A command that needs more than the read capability is marked **Second factor**: the bot asks for the authenticator code of your account before it runs it. If your account has no authenticator enrolled, the chat can run read commands only. To set up the chat, see [Remote control over Telegram](../pentesters/telegram.md).
+Remote control runs reNgine commands from a Telegram chat. A command is a message to the bot, such as `/scan example.com`. An administrator must first pair the Telegram chat with a reNgine account. [Remote control over Telegram](../pentesters/telegram.md) describes the setup.
 
-Write the first argument as it is, and any further arguments as `key=value`, for example `/scan example.com intensity=passive`.
+Most commands run an [MCP tool](mcp-tools.md) or a toolbox lookup. A capability is a permission given to the chat, and a command runs only when the chat has the capability it needs. A command that needs more than the read capability is marked **Second factor**. The bot asks for the authenticator code of the account before it runs that command. If the account has no authenticator set up, the chat can only run read commands.
 
-## The help reply
+The first argument is written as it is. Any other argument is written as `key=value`, as in `/scan example.com intensity=passive`.
 
-Send `/help` and the bot replies with this list.
+## Help reply { #the-help-reply }
+
+The bot replies to `/help` with this list.
 
 ```text
 reNgine commands
@@ -45,7 +47,7 @@ Results
 
 Lookups
 /cve <cve> · CVE
-/dns <domain> · DNS records
+/dns <domain> · DNS records · confirm
 /http <target> · HTTP probe · confirm
 /ip <ip> · IP address
 /org <organization> · Domains by organization
@@ -65,7 +67,7 @@ Send /help <command> for its arguments.
 
 ## All commands
 
-**Runs** shows the MCP tool or toolbox lookup behind each command. <span class="rn-tag active">Active</span> marks a command that sends traffic to your target.
+This table lists every command. **Runs** shows the MCP tool or toolbox lookup that the command runs. <span class="rn-tag active">Active</span> means the command sends traffic to the target.
 
 | Command | Group | Capability | Reach | Confirmation | Runs |
 |---|---|---|---|---|---|
@@ -81,7 +83,7 @@ Send /help <command> for its arguments.
 | [`/vulns`](#vulns) | Results | read | <span class="rn-tag passive">Passive</span> |  | [`query_assets`](mcp-tools.md#query_assets) |
 | [`/changes`](#changes) | Results | read | <span class="rn-tag passive">Passive</span> |  | [`what_changed`](mcp-tools.md#what_changed) |
 | [`/cve`](#cve) | Lookups | read | <span class="rn-tag passive">Passive</span> |  | toolbox `cve` |
-| [`/dns`](#dns) | Lookups | read | <span class="rn-tag passive">Passive</span> |  | toolbox `dns` |
+| [`/dns`](#dns) | Lookups | launch | <span class="rn-tag active">Active</span> | Second factor | toolbox `dns` |
 | [`/http`](#http) | Lookups | launch | <span class="rn-tag active">Active</span> | Second factor | toolbox `http` |
 | [`/ip`](#ip) | Lookups | read | <span class="rn-tag passive">Passive</span> |  | toolbox `ip` |
 | [`/org`](#org) | Lookups | read | <span class="rn-tag passive">Passive</span> |  | toolbox `org_domains` |
@@ -98,7 +100,7 @@ Send /help <command> for its arguments.
 
 ### /targets { #targets }
 
-The targets this token can reach, with project and type.
+The targets in scope, with project and type.
 
 How to write it
 :   `/targets <contains> [key=value]`
@@ -109,18 +111,18 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `contains` | `string` | No |  | Only targets whose value contains this text. |
 | `limit` | `integer` | No | `50` |  |
 
-The bot's reply to `/help targets`:
+The bot replies to `/help targets` with this text.
 
 ```text
 /targets <contains> [key=value]
-The targets this token can reach, with project and type.
+The targets in scope, with project and type.
 
 Arguments
 • contains (string): Only targets whose value contains this text.
@@ -140,13 +142,13 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `target` | `string` | Yes |  | A domain, IP address, CIDR range, URL or ASN added as a target. |
 
-The bot's reply to `/help target`:
+The bot replies to `/help target` with this text.
 
 ```text
 /target <target>
@@ -170,9 +172,9 @@ Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
 Confirmation
-:   Asks for the authenticator code of your account before it runs
+:   Asks for the authenticator code of the account before it runs
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
@@ -181,7 +183,7 @@ It takes these arguments.
 | `tags` | `string[]` | No |  | Tags applied to the targets this call creates. Existing targets keep theirs. |
 | `organizations` | `string[]` | No |  | Organizations applied to the targets this call creates. |
 
-The bot's reply to `/help add`:
+The bot replies to `/help add` with this text.
 
 ```text
 /add <targets> [key=value]
@@ -212,9 +214,9 @@ Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
 
 Confirmation
-:   Asks for the authenticator code of your account before it runs
+:   Asks for the authenticator code of the account before it runs
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
@@ -225,7 +227,7 @@ It takes these arguments.
 | `context_id` | `string` | No |  | A saved scan context for auth, scope and rate. |
 | `project_id` | `string` | No |  | Project to act in. Omit when the token is scoped to one. |
 
-The bot's reply to `/help scan`:
+The bot replies to `/help scan` with this text.
 
 ```text
 /scan <target> [key=value]
@@ -255,7 +257,7 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-The bot's reply to `/help scans`:
+The bot replies to `/help scans` with this text.
 
 ```text
 /scans
@@ -275,7 +277,7 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
@@ -283,7 +285,7 @@ It takes these arguments.
 | `target` | `string` | No |  | A target, to report its most recent run. |
 | `limit` | `integer` | No | `5` | How many runs to list when neither scan nor target is named. |
 
-The bot's reply to `/help progress`:
+The bot replies to `/help progress` with this text.
 
 ```text
 /progress <scan> [key=value]
@@ -309,16 +311,16 @@ Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
 
 Confirmation
-:   Asks for the authenticator code of your account before it runs
+:   Asks for the authenticator code of the account before it runs
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `scan` | `string` | No |  | The scan id to pause. |
 | `target` | `string` | No |  | A target, to pause its running scan. |
 
-The bot's reply to `/help pause`:
+The bot replies to `/help pause` with this text.
 
 ```text
 /pause <scan> [key=value]
@@ -345,16 +347,16 @@ Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
 
 Confirmation
-:   Asks for the authenticator code of your account before it runs
+:   Asks for the authenticator code of the account before it runs
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `scan` | `string` | No |  | The scan id to resume. |
 | `target` | `string` | No |  | A target, to resume its paused run. |
 
-The bot's reply to `/help resume`:
+The bot replies to `/help resume` with this text.
 
 ```text
 /resume <scan> [key=value]
@@ -381,16 +383,16 @@ Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
 
 Confirmation
-:   Asks for the authenticator code of your account before it runs
+:   Asks for the authenticator code of the account before it runs
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `scan` | `string` | No |  | The scan id to stop. |
 | `target` | `string` | No |  | A target, to stop whichever run of it is live. |
 
-The bot's reply to `/help cancel`:
+The bot replies to `/help cancel` with this text.
 
 ```text
 /cancel <scan> [key=value]
@@ -421,7 +423,7 @@ Sends traffic to the target
 Fixed arguments
 :   `dimension` = `vulnerabilities`
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
@@ -431,7 +433,7 @@ It takes these arguments.
 | `offset` | `integer` | No | `0` | Rows to skip. |
 | `project_id` | `string` | No |  | Project to search. Omit when the token is scoped to one. |
 
-The bot's reply to `/help vulns`:
+The bot replies to `/help vulns` with this text.
 
 ```text
 /vulns <target> [key=value]
@@ -458,14 +460,14 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `window` | `string` | No | `7d` | How far back to look. One of: 7d, 14d, 30d. |
 | `project_id` | `string` | No |  | Project to report on. Omit when the token is scoped to one. |
 
-The bot's reply to `/help changes`:
+The bot replies to `/help changes` with this text.
 
 ```text
 /changes <window> [key=value]
@@ -480,7 +482,7 @@ Arguments
 
 ### /cve { #cve }
 
-Exploitation likelihood, known-exploited status and published exploits.
+Exploitation likelihood, known exploited status and published exploits.
 
 How to write it
 :   `/cve <cve>`
@@ -491,17 +493,17 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `cve` | `string` | Yes |  | CVE-2021-44228. |
 
-The bot's reply to `/help cve`:
+The bot replies to `/help cve` with this text.
 
 ```text
 /cve <cve>
-Exploitation likelihood, known-exploited status and published exploits.
+Exploitation likelihood, known exploited status and published exploits.
 
 Arguments
 • cve (string, required): CVE-2021-44228
@@ -515,25 +517,30 @@ How to write it
 :   `/dns <domain>`
 
 Capability
-:   `read`
+:   `launch`
 
 Sends traffic to the target
-:   <span class="rn-tag passive">Passive</span> No
+:   <span class="rn-tag active">Active</span> Yes
 
-It takes these arguments.
+Confirmation
+:   Asks for the authenticator code of the account before it runs
+
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `domain` | `string` | Yes |  | Domain name to resolve. |
+| `domain` | `string` | Yes |  | example.com. |
 
-The bot's reply to `/help dns`:
+The bot replies to `/help dns` with this text.
 
 ```text
 /dns <domain>
 Address, mail, nameserver, text and CAA records published for a domain.
 
 Arguments
-• domain (string, required): Domain name to resolve
+• domain (string, required): example.com
+
+Confirmed with the account's authenticator code.
 ```
 
 ### /http { #http }
@@ -550,9 +557,9 @@ Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
 
 Confirmation
-:   Asks for the authenticator code of your account before it runs
+:   Asks for the authenticator code of the account before it runs
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
@@ -560,7 +567,7 @@ It takes these arguments.
 | `follow_redirects` | `boolean` | No | `true` | Report the final response in the redirect chain. |
 | `screenshot` | `boolean` | No | `true` | Render the page in a headless browser. |
 
-The bot's reply to `/help http`:
+The bot replies to `/help http` with this text.
 
 ```text
 /http <target> [key=value]
@@ -568,8 +575,8 @@ Status, title, server, technologies, certificate and CDN for a host.
 
 Arguments
 • target (string, required): example.com · https://example.com/login · 93.184.216.34
-• follow_redirects (boolean, default true): Report the final response in the redirect chain
-• screenshot (boolean, default true): Render the page in a headless browser
+• follow_redirects (boolean, default true): Report the final response in the redirect chain.
+• screenshot (boolean, default true): Render the page in a headless browser.
 
 Confirmed with the account's authenticator code.
 ```
@@ -587,13 +594,13 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `ip` | `string` | Yes |  | 8.8.8.8 · 2606:4700::1111. |
 
-The bot's reply to `/help ip`:
+The bot replies to `/help ip` with this text.
 
 ```text
 /ip <ip>
@@ -616,13 +623,13 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `organization` | `string` | Yes |  | Cloudflare, Inc. · github.com · hostmaster@example.com. |
 
-The bot's reply to `/help org`:
+The bot replies to `/help org` with this text.
 
 ```text
 /org <organization>
@@ -645,22 +652,22 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `domain` | `string` | Yes |  | Registrable domain to enumerate. |
-| `sources` | `string[]` | No | `['certificates', 'subfinder', 'assetfinder']` | Passive sources to query. |
+| `domain` | `string` | Yes |  | example.com. |
+| `sources` | `string[]` | No | `['certificates', 'subfinder', 'assetfinder']` |  |
 
-The bot's reply to `/help subs`:
+The bot replies to `/help subs` with this text.
 
 ```text
 /subs <domain> [key=value]
 Hostnames for a domain from passive sources.
 
 Arguments
-• domain (string, required): Registrable domain to enumerate
-• sources (string[], default ['certificates', 'subfinder', 'assetfinder']): Passive sources to query
+• domain (string, required): example.com
+• sources (string[], default ['certificates', 'subfinder', 'assetfinder'])
 ```
 
 ### /whois { #whois }
@@ -676,13 +683,13 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-It takes these arguments.
+The command takes these arguments.
 
 | Argument | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `query` | `string` | Yes |  | example.com · 8.8.8.8 · 1.1.1.0/24 · AS13335. |
 
-The bot's reply to `/help whois`:
+The bot replies to `/help whois` with this text.
 
 ```text
 /whois <query>
@@ -707,7 +714,7 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-The bot's reply to `/help help`:
+The bot replies to `/help help` with this text.
 
 ```text
 /help
@@ -727,7 +734,7 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-The bot's reply to `/help start`:
+The bot replies to `/help start` with this text.
 
 ```text
 /start
@@ -747,7 +754,7 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-The bot's reply to `/help project`:
+The bot replies to `/help project` with this text.
 
 ```text
 /project
@@ -767,7 +774,7 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-The bot's reply to `/help projects`:
+The bot replies to `/help projects` with this text.
 
 ```text
 /projects
@@ -787,7 +794,7 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-The bot's reply to `/help whoami`:
+The bot replies to `/help whoami` with this text.
 
 ```text
 /whoami
@@ -807,7 +814,7 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
-The bot's reply to `/help unpair`:
+The bot replies to `/help unpair` with this text.
 
 ```text
 /unpair

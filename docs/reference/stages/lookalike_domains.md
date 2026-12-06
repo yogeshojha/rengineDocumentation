@@ -1,6 +1,6 @@
 ---
 title: Lookalike domains
-description: "Registered typo, homoglyph and TLD variants of the target's domain. It sends traffic to your target."
+description: "Registered typo, homoglyph and TLD variants of the target's domain. The stage sends traffic to the target."
 sources:
   - "stages/lookalike_domains/stage.py:143"
   - stages/lookalike_domains/
@@ -11,18 +11,18 @@ layout: reference
 nav_order: 601
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_stages.py` writes it from `data/stages.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_stages.py` and it reads `data/stages.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
 <span class="rn-tag active">Active</span> <span class="rn-tag neutral">capability</span>
 
-Use this page to check when the stage runs, what it needs from earlier stages, what it adds to your results and which options you can set. To see how it fits with the other stages, go to [Stages](index.md).
+A stage is one step of a scan. This page lists when this stage runs, what it needs from earlier stages, what it adds to the results and its options. [Stages](index.md) lists all stages and the order they run in.
 
 | Property | Value |
 |---|---|
 | Key in the engine YAML | `lookalike_domains` |
 | Group | Analysis |
-| Role | Capability: you select it in a scan engine or a custom scan |
+| Role | Capability. You select it in a scan engine or a custom scan |
 | Step | 7 of 8 |
 | Depends on | None |
 | Input | None |
@@ -42,7 +42,7 @@ What changes at passive intensity: Lookalike pages are not fetched, whatever pag
 
 ## Request rate
 
-The stage runs `dnsx` with a timeout of 5 s. Its rate and threads depend on the intensity you choose.
+The stage runs `dnsx` with a timeout of 5 s. The rate and the number of threads depend on the intensity of the run.
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
@@ -52,7 +52,7 @@ The stage runs `dnsx` with a timeout of 5 s. Its rate and threads depend on the 
 
 ## Options
 
-You set these options per stage: in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
+These options are set for each stage, in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
 
 | Option | Label | Type | Default | Values | Description |
 |---|---|---|---|---|---|

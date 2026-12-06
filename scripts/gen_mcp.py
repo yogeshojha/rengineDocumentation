@@ -11,13 +11,13 @@ DATA = "mcp-tools.json"
 GROUP_ORDER = ["Orient", "Interrogate", "Explain", "Act"]
 CAP_ORDER = ["read", "plan", "write", "launch"]
 GROUP_INTRO = {
-    "Orient": "Tools that help an agent find its way: projects, targets, scan engines, scan contexts, "
-              "the query language, the status of a scan, and what was scanned for a target.",
-    "Interrogate": "Tools that answer questions about your results: search, count and group assets, compare runs, "
-                   "see what changed, and check one CVE or the mail and DNS posture of a domain.",
-    "Explain": "Tools that explain one finding in full, or what the scanner did in a run.",
-    "Act": "Tools that act: plan a scan, add, update or delete targets, record triage decisions, "
-           "and start, pause, resume or cancel scans and focused rescans.",
+    "Orient": "These tools list projects, targets, scan engines and scan contexts. "
+              "They also describe the query language, show the status of a scan, and show what was scanned for a target.",
+    "Interrogate": "These tools read scan results. They search, count and group assets, compare runs "
+                   "and report what changed. They also check one CVE, or the mail and DNS posture of a domain.",
+    "Explain": "These tools explain one finding in full, or show what the scanner did in a run.",
+    "Act": "These tools change data or start work. They plan a scan, add, update or delete targets, and record triage decisions. "
+           "They also start, pause, resume or cancel scans and focused rescans.",
 }
 
 
@@ -63,19 +63,23 @@ def reference_page(data: dict) -> str:
     srv = data["server"]
     out = front_matter(
         "MCP tools",
-        f"All {len(data['tools'])} tools of the reNgine MCP server: what each one does, the capability it needs, "
-        "whether it sends traffic to your target, its parameters and what it returns. "
-        "Use it when you build an agent on reNgine or want to know exactly what your agent can do.",
-        ["mcp/registry.py", "mcp/tools/", "mcp/capabilities.py"], SCRIPT, layout="reference")
+        f"The reNgine MCP server has {len(data['tools'])} tools. This page lists what each tool does, the capability it needs, "
+        "whether it sends traffic to the target, its parameters and what it returns.",
+        ["mcp/registry.py", "mcp/tools/", "mcp/capabilities.py"], SCRIPT, layout="reference",
+        summary=f"The {len(data['tools'])} reNgine MCP tools, with the capability each one needs, "
+                "whether it sends traffic to the target, its parameters and what it returns.")
     out += gen_line([DATA], SCRIPT)
-    out += (f"Your MCP client sees and calls only the tools that the capabilities of its token allow. "
-            f"The server is called `{srv['name']}`, its endpoint is `{srv['endpoint_url_shape']}`, "
+    out += ("An AI agent works with reNgine through the tools of the reNgine MCP server. "
+            "A tool is one action the agent can call, such as searching results or starting a scan. "
+            "Each tool needs a capability, which is a permission on the token that the agent uses. "
+            "An MCP client only sees and calls the tools that its token allows. "
+            "[Capabilities and tokens](../agents/mcp/capabilities.md) describes how to set what a token can do.\n\n")
+    out += (f"The server is called `{srv['name']}`. Its endpoint is `{srv['endpoint_url_shape']}`, "
             f"and it uses protocol version `{srv['protocol']}`. "
-            "To decide what a token may do, see [Capabilities and tokens](../agents/mcp/capabilities.md). "
-            "Some tools also have a Telegram command that runs the same tool, listed under **Telegram command**.\n\n")
+            "A tool that also has a Telegram command lists it under **Telegram command**.\n\n")
     out += "## All tools\n\n"
-    out += ("The tools are grouped by what they help an agent do. "
-            "**Reach** tells you whether a tool sends traffic to your target. Select a tool to see its parameters and what it returns.\n\n")
+    out += ("This table lists every tool by group. "
+            "**Reach** shows whether a tool sends traffic to the target. Each tool name links to its parameters and what it returns.\n\n")
     rows = []
     for t in tools_sorted(data):
         rows.append([f"[{code(t['name'])}](#{t['name']})", t["group"], t["capability"], reach(t), t["title"]])
@@ -106,14 +110,14 @@ def reference_page(data: dict) -> str:
             if t.get("context_tokens"):
                 out += f"Context cost\n:   About {t['context_tokens']:,} tokens for its entry in `tools/list`\n\n"
             if t["params"]:
-                out += "You can pass these parameters.\n\n"
+                out += "The tool takes these parameters.\n\n"
                 rows = [[code(p["name"]), code(p["type"]), fmt_default(p), constraints(p), sentence(p["description"])] for p in t["params"]]
                 out += table(["Parameter", "Type", "Default", "Constraints", "Description"], rows)
             else:
-                out += "It takes no parameters.\n\n"
+                out += "The tool takes no parameters.\n\n"
             out += f"Returns\n:   {sentence(t['returns'])}\n\n"
             if t.get("examples"):
-                out += "Examples, written as the tool name followed by its arguments:\n\n"
+                out += "These examples show the tool name and then its arguments.\n\n"
                 out += "```text\n" + "\n".join(t["examples"]) + "\n```\n\n"
     return out
 
@@ -121,25 +125,26 @@ def reference_page(data: dict) -> str:
 def overview_page(data: dict) -> str:
     out = front_matter(
         "Tools",
-        f"The {len(data['tools'])} tools an AI agent can call on the reNgine MCP server, grouped by the capability a token needs to use them. "
-        "Use this page to decide which capabilities to give an agent.",
+        f"The reNgine MCP server has {len(data['tools'])} tools that an AI agent can call. "
+        "This page lists them by the capability a token needs.",
         ["mcp/registry.py", "mcp/tools/", "mcp/capabilities.py"], SCRIPT, layout="pane")
     out += gen_line([DATA], SCRIPT)
     caps = {c["id"]: c for c in data["capabilities"]}
     out += '<div class="rn-split" markdown>\n<div class="rn-prose" markdown>\n\n'
-    out += ("Each tool needs one capability, and a token sees only the tools of the capabilities it holds. "
-            "Every token holds Read. Grant another capability when the agent needs to do more. "
-            "<span class=\"rn-tag passive\">Passive</span> marks a tool that sends no traffic to your target, "
-            "<span class=\"rn-tag active\">Active</span> a tool that does.\n\n")
+    out += ("A capability is a permission on a token. Each tool needs one capability, "
+            "and a token only sees the tools for the capabilities it has. "
+            "Every token has Read. The other capabilities are optional for each token. "
+            "<span class=\"rn-tag passive\">Passive</span> means a tool sends no traffic to the target. "
+            "<span class=\"rn-tag active\">Active</span> means it does.\n\n")
     for cap in CAP_ORDER:
         c = caps[cap]
         tools = [t for t in tools_sorted(data) if t["capability"] == cap]
         if c["always_granted"]:
             ceiling = "Every token has this capability."
         elif c["default_ceiling"]:
-            ceiling = "The instance ceiling allows it by default, so you can grant it to a token."
+            ceiling = "The instance ceiling allows this capability on tokens by default."
         else:
-            ceiling = "The instance ceiling does not allow it by default. An administrator must allow it before any token can use it."
+            ceiling = "The instance ceiling does not allow this capability by default. An administrator must allow it before any token can use it."
         out += f"## {c['label']}\n\n{sentence(c['description'])} {ceiling}\n\n"
         rows = [[f"[{code(t['name'])}](../../reference/mcp-tools.md#{t['name']})", reach(t), sentence(t["description"].split(". ")[0])] for t in tools]
         out += table(["Tool", "Reach", "What it does"], rows)
@@ -159,7 +164,7 @@ def overview_page(data: dict) -> str:
     out += "```json\n" + json.dumps(call, indent=2) + "\n```\n"
     out += "///\n\n"
     out += "</div>\n</div>\n\n"
-    out += "For the parameters and the return shape of each tool, see the [MCP tools reference](../../reference/mcp-tools.md).\n"
+    out += "The [MCP tools reference](../../reference/mcp-tools.md) lists the parameters of each tool and what it returns.\n"
     return out
 
 
@@ -167,29 +172,29 @@ def instructions_page(data: dict) -> str:
     srv = data["server"]
     out = front_matter(
         "Server instructions",
-        "When an MCP client connects, reNgine sends it a short set of instructions on how to use its tools. "
-        "Read them here to know what your agent is told, along with the protocol details of the server.",
+        "reNgine sends a short text to every MCP client that connects. The text explains how to use the tools. "
+        "This page shows that text and lists the protocol details of the server.",
         ["mcp/server.py", "mcp/protocol.py", "mcp/transport.py", "mcp/stdio.py"], SCRIPT, layout="pane")
     out += gen_line([DATA], SCRIPT)
     out += '<div class="rn-split" markdown>\n<div class="rn-prose" markdown>\n\n'
-    out += ("Your client receives this text in the `instructions` field of the `initialize` result. "
+    out += ("The client receives this text in the `instructions` field of the `initialize` result. "
             "It tells the agent which tool to call first, how to read coverage, and how to treat the data it gets back.\n\n")
     out += "## Instructions\n\n"
     for para in srv["instructions"].split("\n\n"):
         out += "> " + para.strip().replace("\n", " ") + "\n>\n"
     out = out.rstrip(">\n") + "\n\n"
     out += "## Server\n\n"
-    out += "Use these details when you set up a client by hand or debug a connection.\n\n"
+    out += "This table lists the connection details of the server.\n\n"
     out += table(["Property", "Value"], [
         ["Name", code(srv["name"])],
         ["Endpoint", code(srv["endpoint_url_shape"])],
         ["Protocol version", code(srv["protocol"])],
         ["Accepted versions", ", ".join(code(v) for v in srv["supported_protocols"])],
         ["Methods", ", ".join(code(m) for m in srv["methods"])],
-        ["Rate limit", f"{srv['default_rate_limit_per_minute']} calls a minute per token by default, set from 1 to 10,000"],
+        ["Rate limit", f"{srv['default_rate_limit_per_minute']} calls a minute for each token by default. The limit can be set from 1 to 10,000"],
         ["stdio command", code(srv["stdio_command"])],
     ])
-    out += ("If your client asks for one of the accepted versions, the server answers with that version. "
+    out += ("If the client asks for one of the accepted versions, the server answers with that version. "
             f"Otherwise it answers with `{srv['protocol']}`.\n\n")
     out += "</div>\n<div class=\"rn-pane\" markdown>\n"
     out += '<div class="rn-pane-head"><b>initialize</b><span>JSON-RPC 2.0</span></div>\n\n'

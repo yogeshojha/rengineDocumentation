@@ -1,6 +1,7 @@
 ---
 title: AGENTS.md
-description: Give your coding agent the layout, commands, checks and rules of the reNgine repository in one file, so it follows the project's conventions and runs the same checks as CI. Save it at the root of your reNgine checkout.
+description: AGENTS.md is a file of instructions for coding agents that work on the reNgine repository. It lists the layout, the commands, the checks and the conventions. It goes at the root of a reNgine checkout.
+summary: AGENTS.md lists the layout, commands, checks and rules of the reNgine repository for a coding agent. It goes at the root of a checkout.
 sources:
   - Makefile
   - dev-README.md
@@ -12,50 +13,55 @@ sources:
   - frontend/src/lib/type-scale.test.ts
   - frontend/src/lib/links.test.ts
   - frontend/src/lib/skeleton.test.ts
+  - frontend/src/lib/number-format.test.ts
+  - frontend/src/lib/contrast.test.ts
+  - frontend/src/lib/control-size.test.ts
+  - frontend/src/lib/empty-state.test.ts
   - stages/base.py
   - mcp/ADDING_A_TOOL.md
   - connectors/README.md
-revised: 2026-10-03
+  - api/app/api/access.py
+  - shared/services/project_access.py
+revised: 2026-11-20
 ---
+The file is not in the repository, so you add it to each checkout yourself. The [Developers](../../developers/index.md) section has the same subjects in more detail.
 
-When you work on reNgine with a coding agent, the agent has to know where code lives, how to run the stack, and which rules a change must follow. AGENTS.md puts all of that in one file that coding agents read before they work in the repository. The repository does not ship it, so you add it to each checkout yourself.
-
-## Where to put it
+## Location { #where-to-put-it }
 
 | Item | Value |
 |---|---|
 | File name | `AGENTS.md` |
-| Location | The root of a reNgine checkout, beside `Makefile` |
-| Version control | Untracked. The repository's `.gitignore` lists `AGENTS.md`. |
-| Read by | Coding agents that read `AGENTS.md`. Claude Code reads it directly when the checkout holds no `CLAUDE.md`, or through the import in [CLAUDE.md](claude-md.md). |
+| Location | The root of a reNgine checkout, next to `Makefile` |
+| Version control | Git does not track it. The repository's `.gitignore` lists `AGENTS.md`. |
+| Read by | Coding agents that read `AGENTS.md`. Claude Code reads it directly when the checkout has no `CLAUDE.md`. Otherwise it reads it through the import in [CLAUDE.md](claude-md.md). |
 | Length | Under 400 lines |
 
-## What it covers
+## Contents { #what-it-covers }
 
-The file is split into sections, so your agent can find the rule it needs while it works:
-
-| Section | Holds |
+| Section | What it contains |
 |---|---|
-| Layout | The packages of the monorepo and the compose services |
-| Run the development stack | First run, Make targets, reload and rebuild rules |
+| Layout | The packages in the monorepo and the compose services |
+| Run the development stack | The first run, the Make targets, and the rules for reload and rebuild |
 | Checks | `make lint`, `make test`, the deploy tests and what CI runs |
-| Copy rules | The register for comments and interface text, the glossary and the tests that enforce them |
-| Single source of truth | Each vocabulary's backend definition and frontend mirror |
+| Copy rules | The writing style for comments and interface text, the glossary, and the tests that check them |
+| Single source of truth | For each vocabulary, where the backend defines it and where the frontend copies it |
 | Backend conventions | Models and sessions, secrets, Postgres, workers, stages, counts, the query grammar, tools |
 | Frontend conventions | Components, scrolling, icons, type scale, colour, links, stores |
-| Extension points | Steps to add a stage, an MCP tool or a connector, and the location of other plug-ins |
-| Before a change is done | The verification list |
-| Never | Designs measured and rejected, and known traps |
+| Extension points | The steps to add a stage, an MCP tool or a connector, and where the other plug-ins are |
+| Before a change is done | The list of things to verify |
+| Never | Designs that were measured and rejected, and known traps |
 
-## Install it
+The Developers section has pages on the same subjects. See [Where the code lives](../../developers/repository-layout.md), [Make commands](../../developers/make-targets.md), [Tests and CI](../../developers/tests-and-ci.md) and [Product copy rules](../../developers/copy-rules.md).
+
+## Install { #install-it }
 
 1. Download <https://rengine.wiki/agent-files/AGENTS.md>, or copy the file with the copy button on the block below.
 2. Save it as `AGENTS.md` at the root of your checkout.
-3. If you use Claude Code, add [CLAUDE.md](claude-md.md) beside it.
+3. If you use Claude Code, add [CLAUDE.md](claude-md.md) next to it.
 
 ## The file
 
-This is the full file, as your agent reads it.
+The whole file follows.
 
 ````markdown
 # AGENTS.md
@@ -83,11 +89,11 @@ Use this table to find where a change belongs.
 | `toolbox/` | Toolbox tools, one module each in `toolbox/tools/`. |
 | `frontend/` | SvelteKit 5 interface on shadcn-svelte. Shared code in `frontend/src/lib/`. |
 | `alembic/` | Hand-written migrations on one baseline, `initial_schema`. |
-| `tests/` | pytest suites: `api/`, `grammar/`, `pipeline/`, `channels/`, `deploy/`, `hygiene/`, `posture/`, `toolbox/`. |
+| `tests/` | pytest suites: `api/`, `grammar/`, `pipeline/`, `channels/`, `deploy/`, `hygiene/`, `posture/`, `toolbox/`, `investigate/`. |
 | `deploy/`, `install.sh`, `docker-compose.prod.yml` | The `rengine` command, the Chromium seccomp profile, the installer and the production stack. |
 | `docker-compose.yml`, `Makefile` | The development stack and its commands. |
 
-Compose services: `db` (Postgres 16), `redis`, `cache`, `api`, `worker-scans`, `worker-control`, `worker-default`, `worker-beat`, `ct-stream`, `channels`, `frontend`, and `flower` under the `debug` profile.
+Compose services: `db` (Postgres 16), `redis`, `cache`, `api`, `worker-scans`, `worker-control`, `worker-default`, `worker-beat`, `ct-stream`, `channels`, `frontend`, and `flower` under the `debug` profile. The production stack in `docker-compose.prod.yml` adds `volume-init`, `migrate` and `caddy`.
 
 ## Run the development stack
 
@@ -215,6 +221,7 @@ Apply these whenever your code touches credentials, sessions or requests to user
 - Encryption is Fernet in `shared/utils/crypto.py`, keyed from `SECRET_KEY`. API keys, proxy credentials and notification secrets are encrypted at rest. Read paths decrypt and mask.
 - Masked output embeds `MASK` (`••••••••`). Update paths detect it as a substring and restore the stored secret. Never persist a value containing `MASK`.
 - A context or engine that carries credentials belongs to its creator (`shared/services/credential_access.py`). Only the creator or a superuser launches, schedules, edits or deletes it.
+- A superuser opens every project. A standard user opens the projects it has a `project_members` row for (`shared/services/project_access.py`). A route resolves the caller's projects through `api/app/api/access.py`, and a row of a project the caller does not open answers the same 404 as an unknown id.
 - Only a superuser sets engine `tool_options`. `shared/definitions/tools.py:DENIED_FLAGS` refuses flags that read or write worker files, load remote templates or upload results.
 - Sessions travel in httpOnly cookies, never in a response body. JWT types `access`, `refresh` and `mfa` are validated at separate gates. A new sensitive verify endpoint gets the failure limiter in `api/app/core/ratelimit.py`.
 - A request to a user-supplied URL goes through `shared/http.py:PublicTransport`. Test endpoints require https, a public address and no redirect.
@@ -225,7 +232,7 @@ Apply these whenever your code touches credentials, sessions or requests to user
 
 Apply these when you change the schema or write queries.
 
-- Migrations are hand-written in `alembic/versions/`. Native enum types (`apiprovider`, `notificationtype`, `targettype`, `activitylevel`, `notificationseverity`, `dnsrecordtype`, `taskstatus`, `whoislookuptype`) need `ALTER TYPE … ADD VALUE`, run outside the transaction that uses the value.
+- Migrations are hand-written in `alembic/versions/`. Native enum types (`apiprovider`, `notificationtype`, `targettype`, `activitylevel`, `activityevent`, `notificationseverity`, `dnsrecordtype`, `taskstatus`, `whoislookuptype`) need `ALTER TYPE … ADD VALUE`, run outside the transaction that uses the value.
 - A new result table gets indexes on `(scan_id, discovered_at)` and `(target_id, discovered_at)`. Every free-text query column gets a `pg_trgm` GIN index.
 - Postgres refuses NUL. Strip with `shared/utils/text.py:strip_nul`. Catch `shared/utils/text.py:REFUSED_ROW`, never `DatabaseError` or `StatementError` alone.
 - Column widths are caps defined in `shared/definitions/`. An over-long value is rejected, never truncated.
@@ -304,6 +311,13 @@ Follow these when you change code in `frontend/`. Tests enforce several of them.
 - Hover hints use `hint.svelte`, never `title=`. Never nest `Tooltip.Trigger` inside a `DropdownMenu.Trigger` or `Popover.Trigger`.
 - Reuse the shared primitives in `frontend/src/lib/components/`: `confirm-dialog`, `loading-button`, `scan-status-badge`, `empty-state`, `form-field`, `count-tabs`, `hint`, `panel-head`, `section-head`, `code-block`, `yaml-editor`, and `scans/results/table/` and `scans/results/query-bar/`. Destructive flows go through `confirm-dialog`.
 - Column widths live in the table's `columns.ts`. Result tables pin actions right, wrap text, show no count of one and put state on the value.
+- Numbers go through `formatCount` in `utilities/numbers.ts`. Every `toLocaleString` call and every `Intl` formatter names a locale. `lib/number-format.test.ts` fails on the browser default.
+- Muted text is `text-muted-foreground` with no opacity step. `lib/contrast.test.ts` fails on `text-muted-foreground/NN`. Severity text uses `SEVERITY_TEXT`, never the fill token.
+- Control height is 32px in a page header or a toolbar (`Select.Trigger size="sm"`, `InputGroup.Root class="h-8"`), 28px in a table row, 24px for an inline chip and 36px in a dialog, a sheet or a form. `lib/control-size.test.ts` checks the routes and the shared toolbars in its `TOOLBARS` list.
+- `empty-state` draws its own card. Pass `bare` inside a card, a sheet or a table. `lib/empty-state.test.ts` fails on a `border`, `bg-` or `rounded` class on the tag.
+- A count with a label is `stat.svelte`. A control drawn smaller than 24px takes the `hit-24` utility from `app.css`.
+- A result table has `role="table"`. Its header cells have `role="columnheader"` with `aria-sort`, and each row component has `role="row"` with `role="cell"` children.
+- Headings go down one level at a time. `page-header` renders the h1. `cell`, `panel-head` and `setting-section` render an h2.
 - Catalog-driven surfaces render from the served schema: the engine builder, the query bar, the report builder, the toolbox forms. A new stage, section or tool needs no frontend work.
 - Reset every data-caching store in `stores/auth.svelte.ts:clearSession`. A per-project store refetches when `fetchedProjectId !== activeProject.id`.
 - A tab renders when its count is above zero, or while a live scan has a planned producer. `Not scanned` is the one absence a page states in words.
@@ -330,7 +344,7 @@ New stages, MCP tools, connectors and the other plug-ins below each live in thei
 1. Create one file in `mcp/tools/` with a `Tool` subclass from `mcp/tools/base.py`: `name` (snake case, unique), `title`, `description` (written for the model, says when to call it), `capability`, `group`, `Input` (a `ToolInput` model, each field with a `description`) and `async run(ctx, args) -> ToolResult`.
 2. `capability` is `launch` for a tool that sends traffic to a target and at least `write` for a tool that writes. Set `destructive = True` for a tool that destroys data and refuse the call without an explicit confirm.
 3. Set `pivot` wherever a count is reported. A tool with no such link reports no count. Set `untrusted=True` wherever target-written text is returned. Put what the answer cannot state in `caveats`.
-4. Read targets inside the token scope through `mcp/tools/_scope.py` (`find_target`, `resolve`, `scan_in_scope`). Call `scope.require(dim)` before reporting a dimension. Import services inside `run`. Raise `ToolError` with a message the model can act on.
+4. Read targets inside the token scope through `mcp/tools/_scope.py` (`find_target`, `resolve`, `scan_by_id`). Call `scope.require(dim)` before reporting a dimension. Import services inside `run`. Raise `ToolError` with a message the model can act on.
 5. A chat command is `command` (`^[a-z][a-z0-9]{1,15}$`) plus `value_field`, placed in `COMMAND_GROUPS` in `shared/definitions/channels.py`. `tests/channels/test_commands.py` pins the set.
 6. Run `ruff check mcp`, restart the api and check `docker compose exec -T api /app/.venv/bin/python -c "from mcp.registry import registry; print(sorted(registry()))"`. The full contract is in `mcp/ADDING_A_TOOL.md`.
 
@@ -396,3 +410,9 @@ Avoid these traps:
 - Never attribute an address to the network of its target. Only an ASN target states the network of its own sweep.
 - Never add the `mcp` PyPI package without renaming the local `mcp` package it shadows.
 ````
+
+## Where to go next
+
+- [CLAUDE.md](claude-md.md): the file that Claude Code reads. It imports this one.
+- [Claude Code skill](skill.md): the rules for working with an instance over MCP.
+- [Set up a development environment](../../developers/development-environment.md): the stack that the commands in this file need.

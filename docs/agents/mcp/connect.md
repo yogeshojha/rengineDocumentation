@@ -1,6 +1,6 @@
 ---
 title: Connect your agent
-description: Create a key on the **Agents** page and add reNgine to Claude Code, Claude Desktop, Cursor, VS Code or any other MCP client. Your agent can then ask reNgine about your targets and scan results.
+description: An agent connects to the reNgine MCP server with a key from the **Agents** page. reNgine writes the configuration for Claude Code, Claude Desktop, Cursor, VS Code and other MCP clients.
 layout: pane
 sources:
   - frontend/src/lib/components/agents/connect-sheet.svelte
@@ -21,41 +21,37 @@ sources:
   - shared/config.py
   - api/app/api/v1/mcp.py
   - install.sh
-revised: 2026-10-03
+revised: 2026-11-20
 ---
+An administrator creates the key on the **Agents** page under **Integrations**.
 
-To connect, you create a key for your agent, paste a configuration into your client, and check that the first call arrives. The table below holds everything a client needs, for when you set one up by hand.
+Each key sets [how much the agent can do](capabilities.md), which project it can see and when it expires. When the key is created, reNgine writes the configuration for the client. On a new instance the MCP server is stopped until an administrator starts it.
 
 | Item | Value |
 |---|---|
-| Endpoint | `<interface origin>/api/v1/mcp`, for example `https://asm.example.com/api/v1/mcp`. `POST` only. |
-| Transports | HTTP and stdio. Both apply the same key checks, capabilities and rate limit. |
+| Endpoint | `<interface origin>/api/v1/mcp`, for example `https://asm.example.com/api/v1/mcp`. It accepts `POST` only. |
+| Transports | HTTP and stdio. Both use the same key checks, capabilities and rate limit. |
 | Protocol | MCP `2025-06-18` over JSON-RPC 2.0. `initialize` also accepts `2026-07-28` and `2025-03-26`. |
-| Authentication | `Authorization: Bearer <key>` on HTTP. The `RENGINE_MCP_TOKEN` environment variable on stdio. |
-| Key | `rngmcp_` followed by 48 hexadecimal characters. Shown once. Only its SHA-256 hash is stored. |
-| Tools | {{ counts.mcp_tools }}. `tools/list` returns the tools of the capabilities the key holds. |
-| Server | Stopped on a new instance. Every call is refused until the server starts. |
+| Authentication | On HTTP, send `Authorization: Bearer <key>`. On stdio, set the `RENGINE_MCP_TOKEN` environment variable. |
+| Key | `rngmcp_` followed by 48 hexadecimal characters. reNgine shows it once and stores only its SHA-256 hash. |
+| Tools | {{ counts.mcp_tools }}. `tools/list` returns the tools for the capabilities the key has. |
+| Server | Stopped on a new instance. reNgine refuses every call until the server starts. |
 | Managed by | Administrators. Other users see **Agents are managed by administrators** on the **Agents** page. |
-
-The interface calls the token a **key**, and the client that holds it an **agent**.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
 ## Add an agent
 
-Give each agent its own key. You then see each agent's calls on its own, and you can cut one agent's access without touching the others. Only administrators can open the **Agents** page.
+In the interface, the token is called a **key**. The client that uses the key is called an **agent**.
 
-1. **Open the Agents page.** Select **Integrations**, then **Agents**, in the sidebar. You can also find **Agents** in the command palette, <kbd>Ctrl</kbd> <kbd>K</kbd>. The header shows whether the server is running, **Server running** or **Server stopped**, and the endpoint with a copy button.
-2. **Open the connect sheet.** Select **Connect an agent**. <span class="rn-ref" data-tab="Interface" data-mark="sheet">Shown in the pane</span>
-3. **Pick your client.** Under **Client**, select **Claude Code**, **Claude Desktop**, **Cursor**, **VS Code** or **Other**. reNgine fills in **Name** for you, for example `claude-code`. You can type your own name instead, up to 80 characters. <span class="rn-ref" data-tab="Interface" data-mark="client">Shown in the pane</span>
-4. **Decide what the agent can reach and do.** Under **Project**, choose **Every project** or one project. **Access** is a ladder of **Read**, **Plan**, **Write** and **Launch**. The rung you select grants its own capability and every capability below it that the instance ceiling allows. The default, **Plan**, lets the agent read results and plan scans without sending any traffic. A rung that is off in the ceiling is disabled and shows **Off in the ceiling**. The line under the ladder sums up your choice, for example **Reads and plans scans** in **every project** · **Sends no traffic**. <span class="rn-ref" data-tab="Interface" data-mark="access">Shown in the pane</span>
-5. **Decide when the key expires.** Under **Key expires**, choose **In 7 days**, **In 30 days**, **In 90 days**, **In a year** or **Never**. The default is **In 30 days**. <span class="rn-ref" data-tab="Interface" data-mark="expiry">Shown in the pane</span>
-6. **Create the key.** Select **Create key**. The sheet now carries the agent's name as its title and the line **Shown once. Only a hash is stored.** Below it, you get a ready-made configuration for each client, with the endpoint and the key filled in. <span class="rn-ref" data-tab="Key created" data-mark="snippet">Shown in the pane</span>
-7. **Copy the configuration into your client.** Copy the configuration for your client, or the HTTP configuration under **Other**. Do it before you select **Done**: reNgine does not show the key again. <span class="rn-ref" data-tab="HTTP" data-mark="config">Shown in the pane</span>
-8. **Start the server if it is stopped.** On a new instance the server is stopped, and it refuses every call. If the sheet shows **Server stopped. Calls are refused.**, select **Start server**. While the server runs and your client has not called yet, the sheet shows **Waiting for the first call** and the key prefix. <span class="rn-ref" data-tab="Key created" data-mark="state">Shown in the pane</span>
+1. Select **Connect an agent** on the **Agents** page. Choose the client under **Client**. reNgine fills in **Name**, for example `claude-code`. The name can be changed and has up to 80 characters.
+2. For **Project**, choose **Every project** or one project. For **Access**, choose a level. The key gets that level and every capability below it, as long as the instance ceiling allows it. The default is **Plan**. With **Plan**, the agent reads results and plans scans, and it sends no traffic.
+3. Choose **Key expires**. The default is **In 30 days**.
+4. Select **Create key**. reNgine shows the key once. It also shows a configuration for each client, and the HTTP configuration under **Other**. Copy it before you select **Done**.
+5. If the sheet shows **Server stopped. Calls are refused.**, select **Start server**.
 
-You can also start and stop the server from **Settings** on the **Agents** page. To change a key's access later, or to cut it off, see [Control what an agent can do](capabilities.md).
+**Settings** on the **Agents** page also starts and stops the server. To change the access of a key or turn the key off, see [Control what an agent can do](capabilities.md).
 
 </div>
 <div class="rn-pane" markdown>
@@ -127,142 +123,31 @@ docker compose exec -T -e RENGINE_MCP_TOKEN api \
 ```
 ///
 
-/// tab | Interface
-<div class="rn-ui" aria-label="Connect an agent sheet: Client Claude Code, Name claude-code, Project Every project, Access at Plan with Launch off in the ceiling, the reach line Reads and plans scans in every project, Sends no traffic, Key expires In 30 days, and the Create key button">
-<span class="rn-ui-sheet">
-<span class="rn-ui-dlg__head" data-mark="sheet"><b>Connect an agent</b></span>
-<span class="rn-ui-fld" data-mark="client"><span class="rn-ui-label">Client</span><span class="rn-ui-seg" style="--rn-n:3"><span class="on">Claude Code</span><span>Claude Desktop</span><span>Cursor</span><span>VS Code</span><span>Other</span></span></span>
-<span class="rn-ui-fld" data-mark="client"><span class="rn-ui-label">Name</span><span class="rn-ui-in">claude-code</span></span>
-<span class="rn-ui-fld" data-mark="access"><span class="rn-ui-label">Project</span><span class="rn-ui-in">Every project</span></span>
-<span class="rn-ui-fld" data-mark="access"><span class="rn-ui-label">Access</span><span class="rn-ui-seg" style="--rn-n:4"><span class="on">Read</span><span class="on">Plan</span><span>Write</span><span style="opacity:.4">Launch</span></span><span class="rn-ui-help">Reads and plans scans in <b>every project</b> · Sends no traffic</span></span>
-<span class="rn-ui-fld" data-mark="expiry"><span class="rn-ui-label">Key expires</span><span class="rn-ui-in">In 30 days</span></span>
-<span class="rn-ui-foot"><span class="rn-ui-btn">Cancel</span><span class="rn-ui-btn pri">Create key</span></span>
-</span>
-</div>
-///
-
-/// tab | Key created
-<div class="rn-ui" aria-label="The sheet after Create key: title claude-code, the description Shown once. Only a hash is stored., the client choices with Claude Code selected, the claude mcp add command in a Terminal block, the status Waiting for the first call with the key prefix, and the Done button">
-<span class="rn-ui-sheet">
-<span class="rn-ui-dlg__head"><b>claude-code</b><span>Shown once. Only a hash is stored.</span></span>
-<span class="rn-ui-fld" data-mark="snippet"><span class="rn-ui-seg" style="--rn-n:3"><span class="on">Claude Code</span><span>Claude Desktop</span><span>Cursor</span><span>VS Code</span><span>Other</span></span><span class="rn-ui-label" style="margin-top:.5rem">Terminal</span><span class="rn-ui-code">claude mcp add --transport http rengine https://asm.example.com/api/v1/mcp --header "Authorization: Bearer rngmcp_000000000000000000000000000000000000000000000000"</span></span>
-<span class="rn-ui-fld" data-mark="state"><span class="rn-ui-toggle"><span>Waiting for the first call<small>rngmcp_eb50a761…</small></span></span></span>
-<span class="rn-ui-foot"><span class="rn-ui-btn pri">Done</span></span>
-</span>
-</div>
-///
-
 </div>
 </div>
-
-<div class="rn-split" markdown>
-<div class="rn-prose" markdown>
 
 ## Client configurations
 
-The connect sheet writes these for you. Look here when you want to see where each one goes, or when you set up a client by hand. Every configuration names the server `rengine` and holds the endpoint and your key.
+A client connects over HTTP or over stdio.
 
-| Client | Where it goes | What it is |
-|---|---|---|
-| **Claude Code** | Terminal | A `claude mcp add` command with the HTTP transport and the `Authorization` header |
-| **Claude Desktop** | `claude_desktop_config.json` | `mcp-remote` started with `npx`. The key is in the `RENGINE_AUTH` environment variable. |
-| **Cursor** | `~/.cursor/mcp.json` | An `mcpServers` entry with `url` and `headers` |
-| **VS Code** | `.vscode/mcp.json` | A `servers` entry with `type: http`, `url` and `headers` |
-| **Other** | MCP configuration | An `mcpServers` entry with `type: http`, `url` and `headers`. Shown on the **HTTP** tab above. |
+Over HTTP, the client sends one JSON-RPC message in each `POST` and gets one JSON body back. There is no event stream and no session header. A `GET` on the endpoint returns `405`. reNgine refuses batched requests with `Batched requests are not supported.`
 
-Over HTTP, your client sends one JSON-RPC message per `POST` and gets one JSON body back. There is no event stream and no session header. A `GET` on the endpoint returns `405`, and batched requests are refused with `Batched requests are not supported.`
+stdio is for an agent that runs on the same host as reNgine. The client starts a command. The command reads one JSON-RPC message per line on standard input and writes one response per line on standard output. The command is under **stdio** in **Agent settings**.
 
-Use stdio when your agent runs on the host that runs reNgine. Your client starts a command that reads one JSON-RPC message per line on standard input and writes one response per line on standard output. You can copy the command from **stdio** in **Agent settings**. Run it in the install directory: `/opt/rengine` if you installed as root, `$HOME/rengine` otherwise. The account that runs it needs to use Docker and to read `.env`. `-e RENGINE_MCP_TOKEN` passes the key from your client's environment into the `api` container.
-
-</div>
-<div class="rn-pane" markdown>
-<div class="rn-pane-head"><b>Client configuration</b><span>asm.example.com</span></div>
-
-/// tab | Claude Code
-<div class="rn-pane-label">Terminal</div>
-
-```bash
-claude mcp add --transport http rengine \
-  https://asm.example.com/api/v1/mcp \
-  --header "Authorization: Bearer rngmcp_eb50a761…"
-```
-///
-
-/// tab | Claude Desktop
-<div class="rn-pane-label">claude_desktop_config.json</div>
-
-```json
-{
-  "mcpServers": {
-    "rengine": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "mcp-remote",
-        "https://asm.example.com/api/v1/mcp",
-        "--header",
-        "Authorization:${RENGINE_AUTH}"
-      ],
-      "env": {
-        "RENGINE_AUTH": "Bearer rngmcp_eb50a761…"
-      }
-    }
-  }
-}
-```
-///
-
-/// tab | Cursor
-<div class="rn-pane-label">~/.cursor/mcp.json</div>
-
-```json
-{
-  "mcpServers": {
-    "rengine": {
-      "url": "https://asm.example.com/api/v1/mcp",
-      "headers": {
-        "Authorization": "Bearer rngmcp_eb50a761…"
-      }
-    }
-  }
-}
-```
-///
-
-/// tab | VS Code
-<div class="rn-pane-label">.vscode/mcp.json</div>
-
-```json
-{
-  "servers": {
-    "rengine": {
-      "type": "http",
-      "url": "https://asm.example.com/api/v1/mcp",
-      "headers": {
-        "Authorization": "Bearer rngmcp_eb50a761…"
-      }
-    }
-  }
-}
-```
-///
-
-</div>
-</div>
+Run the command in the install directory. This is `/opt/rengine` if you installed as root, and `$HOME/rengine` if you did not. The account that runs the command must be able to use Docker and to read `.env`. The `-e RENGINE_MCP_TOKEN` option passes the key from the environment of the client into the `api` container.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
 ## Check the connection
 
-Before you hand your agent real work, make sure it reaches reNgine and sees the tools you expect. The pane shows each of these calls with its answer.
+A configured client makes these three calls. Each one checks a part of the connection.
 
-1. **Initialize.** Your client sends `initialize` when it connects. The answer names the server `rengine`, its version and the protocol version, and carries the [server instructions](server-instructions.md): a short guide that tells your agent which tool to call first and how to read the answers. If your client asks for a protocol version reNgine supports, reNgine answers with that version. For any other value it answers with `2025-06-18`. <span class="rn-ref" data-tab="initialize" data-mark="init">Shown in the pane</span>
-2. **List the tools.** `tools/list` returns the tools your key's capabilities allow, each with `name`, `title`, `description`, `inputSchema` and `annotations`. The list has no cursor, so every tool comes back in one answer. <span class="rn-ref" data-tab="tools/list" data-mark="list">Shown in the pane</span>
-3. **Call resolve_target.** The server instructions tell your agent to call [`resolve_target`](../../reference/mcp-tools.md#resolve_target) first. For each of six dimensions, it tells you whether a scan covered it, how many rows it holds, and the scan id the other tools take. <span class="rn-ref" data-tab="tools/call" data-mark="call">Shown in the pane</span>
-4. **Check the interface.** If the connect sheet is still open, **Waiting for the first call** changes to **Connected · {client} {version}** and **First call {tool title} · {summary}**. On the **Agents** page, the agent's row shows the client and **Last call**.
+1. The client sends `initialize` when it connects. The answer has the server name `rengine`, the server version and the protocol version. It also has the [server instructions](server-instructions.md). If the client asks for a protocol version that reNgine supports, reNgine answers with that version. For any other value, it answers with `2025-06-18`. <span class="rn-ref" data-tab="initialize" data-mark="init">Shown in the pane</span>
+2. `tools/list` returns the tools that the capabilities of the key allow. Each tool has `name`, `title`, `description`, `inputSchema` and `annotations`. The list has no cursor, so every tool is in one answer. <span class="rn-ref" data-tab="tools/list" data-mark="list">Shown in the pane</span>
+3. The server instructions tell the agent to call [`resolve_target`](../../reference/mcp-tools.md#resolve_target) first. A dimension is one kind of scan result, such as web assets or secrets. There are six dimensions. For each one, the tool reports if a scan covered it, how many rows it has, and which scan id to give to the other tools. <span class="rn-ref" data-tab="tools/call" data-mark="call">Shown in the pane</span>
 
-How many tools your agent sees depends on the access you gave its key:
+The number of tools in `tools/list` depends on the access of the key.
 
 | Access | Capabilities | Tools in `tools/list` |
 |---|---|---|
@@ -271,7 +156,7 @@ How many tools your agent sees depends on the access you gave its key:
 | **Write** | read, plan, write | 21 |
 | **Launch** | read, plan, write, launch | 26 |
 
-Each tool also carries hints about what it does: `readOnlyHint` is true for the read tools, and `destructiveHint` is true for `delete_target` alone.
+Each tool also has hints. `readOnlyHint` is true for the read tools and for `plan_scan`, which works out a plan and runs nothing. `destructiveHint` is true only for `delete_target`.
 
 </div>
 <div class="rn-pane" markdown>
@@ -373,53 +258,54 @@ Each tool also carries hints about what it does: `readOnlyHint` is true for the 
 </div>
 </div>
 
-## Find your endpoint
+## Endpoint by install mode { #find-your-endpoint }
 
-Your endpoint is the address of the reNgine interface followed by `/api/v1/mcp`. You can copy it from the **Agents** page or from **Agent settings**. reNgine takes the origin from the first entry of `CORS_ORIGINS`, which the installer sets to your public origin.
-
-The endpoint depends on how reNgine was installed:
+reNgine builds the endpoint from the first entry of `CORS_ORIGINS`. The installer sets that entry to the public origin, which is the address people use to open reNgine.
 
 | Install mode | Endpoint | TLS |
 |---|---|---|
 | Public domain | `https://<domain>/api/v1/mcp` | Let's Encrypt certificate |
 | Server address | `https://<address>/api/v1/mcp`, or `https://<address>:<UI port>/api/v1/mcp` when the UI port is not `443` | Certificate from Caddy's internal authority |
-| Local | `http://localhost:<UI port>/api/v1/mcp`, UI port `8080` by default | None |
-| Published API port | `http://127.0.0.1:<API port>/api/v1/mcp`, on the host only | None |
+| Own certificate | `https://<host>/api/v1/mcp`, or `https://<host>:<UI port>/api/v1/mcp` when the UI port is not `443` | The certificate given to the installer. A client checks it against its trust store, which needs the issuing CA when that CA is private. See [Own certificate](../../pentesters/install.md#own-certificate). |
+| Local | `http://localhost:<UI port>/api/v1/mcp`. The UI port is `8080` by default. It also works over a tunnel from another machine. See [Reach a local install](../../pentesters/install.md#reach-a-local-install). | None |
+| Published API port | `http://127.0.0.1:<API port>/api/v1/mcp`. It works on the host only. | None |
 
 [Install reNgine](../../pentesters/install.md) explains the install modes.
 
 ## Protocol methods
-
-If you write your own client, or want to know exactly what the server answers, this table lists every method it handles.
 
 | Method | Answer |
 |---|---|
 | `initialize` | `protocolVersion`, `capabilities` with `tools.listChanged` false, `serverInfo` and `instructions` |
 | `notifications/initialized` | No response. HTTP returns `200` with `{}`. |
 | `ping` | `{}` |
-| `tools/list` | The tools the key may call |
+| `tools/list` | The tools the key can call |
 | `tools/call` | A tool result, or a tool error with `isError: true` |
-| Any other method | Error `-32601`, `Unknown method '<name>'.` An unknown notification is ignored. |
+| Any other method | Error `-32601`, `Unknown method '<name>'.` The server ignores an unknown notification. |
 
-The server offers tools only. It has no prompts, resources or sampling, and it sends no notifications. To name the client of a request, reNgine uses `clientInfo.name` from `initialize` and, for other HTTP requests, the `User-Agent` header. Every answered request, including `initialize`, `tools/list` and `ping`, updates the key's **Last call** and call count.
+The server has tools only. It has no prompts, resources or sampling, and it sends no notifications.
+
+reNgine needs a client name for each request. It uses `clientInfo.name` from `initialize`. For other HTTP requests, it uses the `User-Agent` header.
+
+Every request that the server answers updates the **Last call** and the call count of the key. This includes `initialize`, `tools/list` and `ping`.
 
 ## Connection states
 
-These states tell you whether your agent is reaching reNgine. You see them in the connect sheet and in the **Agents** table.
+The connect sheet and the **Agents** table show the state of a connection.
 
 | Where | State | Meaning |
 |---|---|---|
-| Connect sheet | **Server stopped. Calls are refused.** | The server is off. **Start server** starts it. |
-| Connect sheet | **Waiting for the first call** | The key has not been used |
-| Connect sheet | **Connected · {client} {version}** | The key has answered a request. **First call** names the first tool and its summary. |
-| **Agents** table | **Connected** | A request in the last minute |
-| **Agents** table | **Idle** | The last request between one and five minutes ago |
-| **Agents** table | **Offline** | No request in the last five minutes |
-| **Agents** table | **Key expired**, **Key revoked** | The key is refused |
+| Connect sheet | **Server stopped. Calls are refused.** | The server is off. Select **Start server** to start it. |
+| Connect sheet | **Waiting for the first call** | Nobody has used the key yet |
+| Connect sheet | **Connected · {client} {version}** | The server has answered a request made with the key. **First call** shows the first tool and its summary. |
+| **Agents** table | **Connected** | The agent sent a request in the last minute |
+| **Agents** table | **Idle** | The last request was between one and five minutes ago |
+| **Agents** table | **Offline** | The agent sent no request in the last five minutes |
+| **Agents** table | **Key expired**, **Key revoked** | reNgine refuses the key |
 
-## If your agent cannot connect
+## Connection errors { #if-your-agent-cannot-connect }
 
-The error message tells you what went wrong. Find it below and apply the fix. Each message arrives as a JSON-RPC error with code `-32001` inside an HTTP `200` response, on both transports.
+This table lists the messages for a failed connection and what to do for each. On both transports, each message comes as a JSON-RPC error with code `-32001`. Over HTTP, the error is inside a `200` response.
 
 | Message | What to do |
 |---|---|
@@ -431,4 +317,12 @@ The error message tells you what went wrong. Find it below and apply the fix. Ea
 | `The token's issuer is not an active administrator.` | Create a key as an active administrator. |
 | `The token's project was deleted.` | Select **Edit access** on the agent's row and choose another project or **Every project**. |
 
-If one client address sends 20 rejected keys within 15 minutes, the HTTP endpoint answers `429` with `Too many attempts. Try again in <n> seconds.` Calls refused because the server is stopped do not count toward this limit. For the rate limit, capability errors and tool errors, see [Limits and errors](limits.md).
+If one client address sends 20 rejected keys within 15 minutes, the HTTP endpoint answers `429` with `Too many attempts. Try again in <n> seconds.` Calls that reNgine refuses because the server is stopped do not count toward this limit.
+
+For the rate limit, capability errors and tool errors, see [Limits and errors](limits.md).
+
+## Where to go next
+
+- [Triage a target](recipe-triage.md): a first task for the agent, the findings of one target.
+- [Limits and errors](limits.md): what a tool call returns and what each error means.
+- [Claude Code skill](../files/skill.md): the rules for using the tools.

@@ -36,20 +36,19 @@ def page() -> str:
     extra = load("shortcuts-extra.json")
     srcs = [t["source"].split(":")[0] for t in repo["shortcuts"]] + [s for g in extra["groups"] for s in g.get("sources", [])]
     out = front_matter("Keyboard shortcuts",
-                       "Work through targets, scans and findings without reaching for the mouse. "
                        "This page lists the keyboard shortcuts of the reNgine interface, page by page.",
                        srcs, SCRIPT, layout="reference")
     out += gen_line(["repo.json", "shortcuts-extra.json"], SCRIPT)
     out += ("On macOS, press <kbd>Cmd</kbd> wherever this page says <kbd>Ctrl</kbd>. "
             "Single-key shortcuts do not work while you are typing in a text field. "
-            "Some pages also list their keys in a dialog, which you open with their **Keyboard shortcuts** button or with <kbd>?</kbd>.\n\n")
+            "Some pages also list their keys in a dialog. To open it, use the **Keyboard shortcuts** button of the page or press <kbd>?</kbd>.\n\n")
     out += "## Pages with a shortcut dialog\n\n"
     out += "These pages show the same keys in their own dialog.\n\n"
     for t in repo["shortcuts"]:
         out += f"### {t['title']}\n\n"
         out += table(["Keys", "Action"], [[keys(a), b] for a, b in t["rows"]])
     out += "## Other shortcuts\n\n"
-    out += "These shortcuts have no dialog in the interface, so this page is where you find them.\n\n"
+    out += "The interface has no dialog for these shortcuts.\n\n"
     for g in extra["groups"]:
         out += f"### {g['title']}\n\n"
         out += table(["Keys", "Action"], [[keys(a), b] for a, b in g["rows"]])

@@ -1,0 +1,80 @@
+<style>
+/* Telegram remote control: a phone with a chat to the reNgine bot. Reply text is the bot's real
+   output (channels/render.py, mcp/tools/start_scan.py), host names replaced with example.com.
+   tgScene() in rengine.js plays the messages in order; without JS every message shows. */
+.md-typeset .rn-tg { --tg-bg: #d6e3c8; --tg-pat: rgba(255,255,255,.35); --tg-head: #ffffff; --tg-in: #ffffff; --tg-out: #e2fbc9; --tg-tx: #0f1419; --tg-mut: #7a8a99; --tg-link: #168acd; --tg-ok: #4fae4e; --tg-bar: #ffffff; --tg-line: #e3e6ea;
+  position: relative; width: 100%; max-width: 23rem; margin: 0 auto; aspect-ratio: 9 / 17.5; border-radius: 2.3rem; padding: .55rem; background: #0b0d10; box-shadow: 0 0 0 1px #2a2f37, 0 2.2rem 4rem -1.8rem rgba(10,20,40,.55); }
+[data-md-color-scheme="slate"] .md-typeset .rn-tg { --tg-bg: #0e1621; --tg-pat: rgba(255,255,255,.025); --tg-head: #17212b; --tg-in: #182533; --tg-out: #2b5278; --tg-tx: #f1f4f7; --tg-mut: #7f91a4; --tg-link: #6ab3f3; --tg-ok: #6dc26c; --tg-bar: #17212b; --tg-line: #0b1118; }
+.md-typeset .rn-tg__screen { position: relative; height: 100%; border-radius: 1.85rem; overflow: hidden; display: flex; flex-direction: column; background: var(--tg-bg); background-image: radial-gradient(var(--tg-pat) 1px, transparent 1.2px); background-size: 14px 14px; font-family: -apple-system, "Segoe UI", Roboto, var(--md-text-font-family), sans-serif; color: var(--tg-tx); }
+.md-typeset .rn-tg__notch { position: absolute; top: .45rem; left: 50%; width: 5.2rem; height: 1.15rem; margin-left: -2.6rem; border-radius: 1rem; background: #0b0d10; z-index: 3; }
+.md-typeset .rn-tg__head { flex: none; display: flex; align-items: center; gap: .55rem; padding: 2rem .8rem .55rem; background: var(--tg-head); border-bottom: 1px solid var(--tg-line); }
+.md-typeset .rn-tg__back { color: var(--tg-link); font-size: .9rem; line-height: 1; }
+.md-typeset .rn-tg__ava { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #4c8cf5, #2d5fd3); color: #fff; font-weight: 700; font-size: .72rem; }
+.md-typeset .rn-tg__who { display: grid; line-height: 1.25; }
+.md-typeset .rn-tg__who b { font-size: .72rem; }
+.md-typeset .rn-tg__who span { font-size: .58rem; color: var(--tg-mut); }
+.md-typeset .rn-tg__body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: .32rem; padding: .6rem .55rem; }
+.md-typeset .rn-tg__m { position: relative; max-width: 86%; padding: .38rem .55rem .42rem; border-radius: .85rem; font-size: .6rem; line-height: 1.42; white-space: pre-line; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(0,0,0,.08); background: var(--tg-in); align-self: flex-start; border-bottom-left-radius: .25rem; transition: opacity .35s, transform .35s, max-height .45s, margin .45s, padding .45s; }
+.md-typeset .rn-tg__m--out { align-self: flex-end; background: var(--tg-out); border-bottom-left-radius: .85rem; border-bottom-right-radius: .25rem; }
+.md-typeset .rn-tg__m b { font-weight: 600; }
+.md-typeset .rn-tg__m i { color: inherit; opacity: .78; }
+.md-typeset .rn-tg__m code { font-size: .92em; padding: 0 .2em; border-radius: .2rem; background: rgba(127,127,127,.16); color: inherit; }
+.md-typeset .rn-tg__m u { color: var(--tg-link); text-decoration: none; }
+.md-typeset .rn-tg__t { float: right; margin: .25rem 0 -.1rem .5rem; font-size: .48rem; color: var(--tg-mut); }
+.md-typeset .rn-tg__m--out .rn-tg__t { color: var(--tg-ok); }
+.md-typeset .rn-tg__m--list { max-height: 11.5rem; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.md-typeset .rn-tg__typing { align-self: flex-start; display: none; gap: .18rem; padding: .5rem .6rem; border-radius: .85rem; border-bottom-left-radius: .25rem; background: var(--tg-in); }
+.md-typeset .rn-tg__typing i { width: .3rem; height: .3rem; border-radius: 50%; background: var(--tg-mut); animation: rn-tg-dot 1s infinite; }
+.md-typeset .rn-tg__typing i:nth-child(2) { animation-delay: .15s; } .md-typeset .rn-tg__typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes rn-tg-dot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
+.md-typeset .rn-tg__bar { flex: none; display: flex; align-items: center; gap: .45rem; padding: .5rem .6rem .9rem; background: var(--tg-bar); border-top: 1px solid var(--tg-line); font-size: .62rem; }
+.md-typeset .rn-tg__menu { padding: .22rem .5rem; border-radius: .8rem; background: var(--tg-link); color: #fff; font-weight: 600; font-size: .55rem; }
+.md-typeset .rn-tg__input { flex: 1; color: var(--tg-mut); white-space: nowrap; overflow: hidden; }
+.md-typeset .rn-tg__input.is-typing { color: var(--tg-tx); }
+.md-typeset .rn-tg__input.is-typing::after { content: ""; display: inline-block; width: 1px; height: .8em; margin-left: 1px; vertical-align: -.1em; background: var(--tg-link); animation: rn-tg-caret .8s steps(1) infinite; }
+@keyframes rn-tg-caret { 50% { opacity: 0; } }
+.md-typeset .rn-tg__send { width: 1.35rem; height: 1.35rem; border-radius: 50%; display: grid; place-items: center; background: var(--tg-link); color: #fff; font-size: .62rem; }
+/* scene states */
+.md-typeset .rn-tg.is-live .rn-tg__m { display: none; }
+.md-typeset .rn-tg.is-live .rn-tg__m[data-keep] { display: block; }
+.md-typeset .rn-tg__day { align-self: center; margin-bottom: auto; padding: .12rem .55rem; border-radius: 1rem; background: rgba(0,0,0,.18); color: #fff; font-size: .52rem; font-weight: 600; }
+.md-typeset .rn-tg.is-live .rn-tg__m.is-shown { display: block; animation: rn-tg-in .3s ease-out; }
+.md-typeset .rn-tg .rn-tg__m.is-gone { opacity: 0; transform: scale(.9); max-height: 0; padding-top: 0; padding-bottom: 0; margin: -.32rem 0 0; }
+.md-typeset .rn-tg.is-live .rn-tg__typing.is-shown { display: flex; }
+@keyframes rn-tg-in { from { opacity: 0; transform: translateY(.4rem) scale(.97); } }
+.md-typeset .rn-tg:not(.is-live) .rn-tg__m--code { display: none; }
+@media (prefers-reduced-motion: reduce) { .md-typeset .rn-tg__typing i { animation: none; } }
+</style>
+<div class="rn-tg" role="img" aria-label="A Telegram chat with the reNgine bot. The user sends /scan example.com, the bot asks for the authenticator code, the user sends it and the bot deletes it, then replies Scan started on example.com. The user sends /vulns example.com and the bot lists 21 findings by severity.">
+  <div class="rn-tg__screen" aria-hidden="true">
+    <span class="rn-tg__notch"></span>
+    <div class="rn-tg__head"><span class="rn-tg__back">‹</span><span class="rn-tg__ava">rN</span><span class="rn-tg__who"><b>acme_asm_bot</b><span>bot</span></span></div>
+    <div class="rn-tg__body">
+      <span class="rn-tg__day">Today</span>
+      <div class="rn-tg__m" data-keep>Paired. Send /help for the command list.<span class="rn-tg__t">09:40</span></div>
+      <div class="rn-tg__m rn-tg__m--out" data-type="/scan example.com">/scan example.com<span class="rn-tg__t">09:41 ✓✓</span></div>
+      <div class="rn-tg__m">Send the 6-digit authenticator code to confirm. The request expires in 2 minutes.<span class="rn-tg__t">09:41</span></div>
+      <div class="rn-tg__m rn-tg__m--out rn-tg__m--code" data-type="482913" data-delete>482913<span class="rn-tg__t">09:41 ✓✓</span></div>
+      <div class="rn-tg__m"><b>Scan started on example.com</b>
+Default
+Scan: <code>8a1f2c3d</code>
+
+<i>Traffic is being sent to the target.</i>
+<i>/progress follows the run. /cancel stops it.</i>
+<i>Started by telegram:@alice.</i>
+
+<u>Open in reNgine</u><span class="rn-tg__t">09:41</span></div>
+      <div class="rn-tg__m rn-tg__m--out" data-type="/vulns example.com">/vulns example.com<span class="rn-tg__t">09:42 ✓✓</span></div>
+      <div class="rn-tg__m rn-tg__m--list"><b>21 findings match on example.com · showing 20</b>
+
+• critical · Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execut · shop.example.com · 203.0.113.11
+• critical · Confluence - Remote Code Execution · wiki.example.com:8090 · wiki.example.com
+• critical · Atlassian Confluence - Privilege Escalation · wiki.example.com:8090 · wiki.example.com
+• high · Grafana v8.x - Arbitrary File Read · grafana.example.com:3000 · grafana.example.com
+• high · Generic Env File Disclosure · staging.example.com · 203.0.113.22
+• high · Grafana Default Login · grafana.example.com:3000 · grafana.example.com</div>
+      <div class="rn-tg__typing"><i></i><i></i><i></i></div>
+    </div>
+    <div class="rn-tg__bar"><span class="rn-tg__menu">≡ Menu</span><span class="rn-tg__input">Message</span><span class="rn-tg__send">➤</span></div>
+  </div>
+</div>

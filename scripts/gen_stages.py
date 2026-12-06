@@ -89,7 +89,7 @@ def fmt_choices(f: dict) -> str:
 def stage_page(st: dict, data: dict, labels: dict, total_steps: int, default_engine: dict) -> str:
     src = st["source"].split(":")[0]
     folder = src.rsplit("/", 1)[0] + "/"
-    reach = "It sends traffic to your target." if st["touches_target"] else "It sends no traffic to your target."
+    reach = "The stage sends traffic to the target." if st["touches_target"] else "The stage sends no traffic to the target."
     desc = f"{sentence(st['description'])} {reach}"
     out = front_matter(st["label"], desc, [st["source"], folder, "stages/registry.py"], SCRIPT,
                        layout="reference", nav_order=st["step"] * 100 + data["stages"].index(st))
@@ -98,15 +98,15 @@ def stage_page(st: dict, data: dict, labels: dict, total_steps: int, default_eng
     if st["always_on"]:
         tags.append('<span class="rn-tag neutral">always on</span>')
     out += " ".join(tags) + "\n\n"
-    out += ("Use this page to check when the stage runs, what it needs from earlier stages, "
-            "what it adds to your results and which options you can set. "
-            "To see how it fits with the other stages, go to [Stages](index.md).\n\n")
+    out += ("A stage is one step of a scan. This page lists when this stage runs, what it needs from earlier stages, "
+            "what it adds to the results and its options. "
+            "[Stages](index.md) lists all stages and the order they run in.\n\n")
 
     in_default = default_engine["stages"].get(st["id"], {}).get("enabled", st["default_enabled"])
     rows = [
         ["Key in the engine YAML", code(st["id"])],
         ["Group", st["group_label"]],
-        ["Role", "Capability: you select it in a scan engine or a custom scan" if st["role"] == "capability" else "Support: reNgine runs it when a stage you selected needs what it produces, or when its own input is available"],
+        ["Role", "Capability. You select it in a scan engine or a custom scan" if st["role"] == "capability" else "Support. reNgine runs it when a stage you selected needs its output, or when its own input is available"],
         ["Step", f"{st['step'] + 1} of {total_steps}"],
         ["Depends on", ", ".join(stage_link(d, labels) for d in st["depends_on"]) or "None"],
         ["Input", ", ".join(code(c) for c in st["consumes"]) or "None"],
@@ -139,12 +139,12 @@ def stage_page(st: dict, data: dict, labels: dict, total_steps: int, default_eng
             rows.append([level.capitalize(), f"{rate:,}" if rate else "Not limited", threads or ""])
         out += f"The stage runs `{tr['tool']}` with a timeout of {tr['timeout_seconds']} s"
         out += f" and {tr['retries']} retry" if tr.get("retries") == 1 else (f" and {tr['retries']} retries" if tr.get("retries") else "")
-        out += ". Its rate and threads depend on the intensity you choose.\n\n"
+        out += ". The rate and the number of threads depend on the intensity of the run.\n\n"
         out += table(["Intensity", "Rate per second", "Threads"], rows)
 
     if st["fields"]:
         out += "## Options\n\n"
-        out += ("You set these options per stage: in the engine editor, in the engine YAML, "
+        out += ("These options are set for each stage, in the engine editor, in the engine YAML, "
                 "or in the stage settings of a custom scan.\n\n")
         rows = []
         for f in st["fields"]:
@@ -158,45 +158,45 @@ def index_page(data: dict, labels: dict) -> str:
     steps = data["execution_steps"]
     out = front_matter(
         "Stages",
-        "Stages are the steps of a scan. Use this page to see what each one does, which tools it runs, "
-        "and whether it sends traffic to your target.",
+        "Stages are the steps of a scan. This page lists every stage, the order the stages run in, "
+        "and whether each one sends traffic to the target.",
         ["stages/registry.py", "stages/base.py", "stages/config.py", "stages/presets.py", "shared/definitions/launch.py"],
         SCRIPT, layout="reference")
     out += gen_line([DATA], SCRIPT)
-    out += (f"reNgine has {data['stage_count']} stages. When you start a scan, reNgine runs the enabled stages in {len(steps)} steps. "
-            "The stages of one step run in parallel, and the next step starts when every stage of the step has settled. "
-            "A stage always runs after the stages it depends on. A deferrable stage that no other stage depends on runs in a later step.\n\n")
-    out += ("<span class=\"rn-tag passive\">Passive</span> marks a stage that sends no traffic to your target, "
-            "and <span class=\"rn-tag active\">Active</span> a stage that does. "
-            "Check these tags before you scan a target that you must not touch.\n\n")
-    out += ("Further down you find the intensity profiles, the presets for new scan engines, "
+    out += (f"A stage is one job in a scan, such as subdomain discovery or a port scan. "
+            f"reNgine has {data['stage_count']} stages. A scan runs the stages that are turned on, in {len(steps)} steps. "
+            "The stages in one step run at the same time. The next step starts when every stage in the step has ended. "
+            "A stage always runs after the stages it depends on. Some stages are deferrable, which means they can wait. "
+            "reNgine runs a deferrable stage in a later step when no other stage depends on it.\n\n")
+    out += ("<span class=\"rn-tag passive\">Passive</span> means a stage sends no traffic to the target. "
+            "<span class=\"rn-tag active\">Active</span> means it does.\n\n")
+    out += ("This page also lists the intensity profiles, the presets for new scan engines, "
             "the port profiles, the built-in wordlists and the limits of focused rescans.\n\n")
     out += "## Execution steps\n\n"
-    out += "The order in which reNgine runs the stages. The stages in one row run at the same time.\n\n"
+    out += "This table shows the order in which reNgine runs the stages. The stages in one row run at the same time.\n\n"
     rows = []
     for i, step in enumerate(steps):
         rows.append([f"{i + 1}", ", ".join(f"{stage_link(s, labels)} {reach_tag(next(x for x in data['stages'] if x['id'] == s))}" for s in step)])
     out += table(["Step", "Stages"], rows)
 
     out += "## All stages\n\n"
-    out += ("Every stage, with the key you use in the engine YAML, whether it sends traffic, "
+    out += ("This table lists every stage. It shows the key of the stage in the engine YAML, whether the stage sends traffic, "
             "and what it does at passive intensity.\n\n")
     rows = []
     for st in sorted(data["stages"], key=lambda x: (x["step"], x["id"])):
         rows.append([stage_link(st["id"], labels), code(st["id"]), st["group_label"], st["role"], reach_tag(st),
                      PASSIVE_SHORT[st["passive_behaviour"]], "Yes" if st["default_enabled"] else "No"])
     out += table(["Stage", "Key", "Group", "Role", "Reach", "Passive intensity", "Default"], rows)
-    out += ("**Role** tells you how a stage gets into a run. You select a capability stage in a scan engine or a custom scan. "
-            "A support stage runs when a stage you selected needs what it produces, or when its own input is available. "
-            "An always-on stage is added as soon as any stage is selected. "
+    out += ("**Role** shows how a stage becomes part of a run. You select a capability stage in a scan engine or a custom scan. "
+            "reNgine runs a support stage when a stage you selected needs its output, or when its own input is available. "
+            "reNgine adds an always-on stage as soon as any stage is selected. "
             "**Runs in part** means the stage runs but skips what sends traffic to the target. "
             "**Default** shows whether the stage is on in the catalog defaults.\n\n")
 
     inten = data["intensity"]
     out += "## Intensity\n\n"
-    out += ("Intensity decides how hard reNgine hits your target. Use Passive when you must not send any traffic, "
-            "Normal for most scans, and Aggressive when you own the target and want results faster. "
-            "This is the text the interface shows for each choice.\n\n")
+    out += ("Intensity sets how much traffic reNgine sends to the target. "
+            "This table shows the text that the interface has for each level.\n\n")
     out += table(["Intensity", "Interface text"], [[v["label"], v["help"]] for k, v in inten["ui_copy"].items()])
     tools = inten["rate_tools_defined"] + [t for t in inten["profiles"]["normal"] if t not in inten["rate_tools_defined"]]
     rows = []
@@ -211,10 +211,10 @@ def index_page(data: dict, labels: dict) -> str:
             "Passive and Normal share one transport profile. At Passive intensity, the stages that send traffic do not run.\n\n")
     out += table(["Tool"] + [lv.capitalize() for lv in inten["levels"]] + ["Timeout"], rows)
     lim = inten["limits"]
-    out += (f"With a custom transport you can set a rate of up to {lim['MAX_RATE']:,} a second, up to {lim['MAX_THREADS']:,} threads "
+    out += (f"A custom transport accepts a rate of up to {lim['MAX_RATE']:,} a second, up to {lim['MAX_THREADS']:,} threads "
             f"and a timeout of up to {lim['MAX_TIMEOUT']:,} seconds.\n\n")
     out += "### Stages at passive intensity\n\n"
-    out += "What still runs when you choose Passive.\n\n"
+    out += "This table shows what runs at Passive intensity.\n\n"
     out += table(["Behaviour", "Stages"], [
         ["Skipped", ", ".join(stage_link(s, labels) for s in inten["disabled_under_passive"])],
         ["Run in part, skipping what sends traffic to the target", ", ".join(stage_link(s, labels) for s in inten["degraded_under_passive"])],
@@ -222,10 +222,10 @@ def index_page(data: dict, labels: dict) -> str:
     ])
 
     out += "## Presets\n\n"
-    out += ("When you create a scan engine, you start from a preset: a ready-made stage selection that you can then adjust. "
-            "You pick it in the new engine dialog. "
-            "The Passive Recon preset is a stage selection with passive intensity. "
-            "Passive intensity itself is a separate, run-level switch.\n\n")
+    out += ("A preset is a fixed selection of stages. A new scan engine starts from a preset and can then be changed. "
+            "The preset is picked in the new engine dialog. "
+            "The Passive Recon preset is a selection of stages together with passive intensity. "
+            "Passive intensity itself is a separate switch that is set for each run.\n\n")
     rows = []
     for p in data["presets"]:
         changes = []
@@ -242,7 +242,7 @@ def index_page(data: dict, labels: dict) -> str:
         users = [st for st in data["stages"] if any(f["name"] == "profile" and "top-100" in (f.get("choices") or []) for f in st["fields"])]
         out += ("A port profile is the set of ports that "
                 + join_words([stage_link(st["id"], labels) for st in users])
-                + " checks. Choose it with the `profile` option of the stage.\n\n")
+                + " checks. The `profile` option of the stage sets it.\n\n")
         out += table(["Profile", "Key", "Ports", "Description"],
                      [[p["label"], code(p["key"]), f"{p['approx']:,}" if p["approx"] else "", p["description"]] for p in pp["profiles"]])
 
@@ -250,9 +250,9 @@ def index_page(data: dict, labels: dict) -> str:
     if wl.get("builtin"):
         out += "## Wordlists\n\n"
         users = [st for st in data["stages"] if any(f["name"] == "wordlist" for f in st["fields"])]
-        out += ("reNgine ships with these wordlists. "
+        out += ("reNgine comes with these wordlists. "
                 + join_words([stage_link(st["id"], labels) for st in users])
-                + " use the wordlist of their kind by default. Upload your own in Arsenal when you need other words.\n\n")
+                + " use the wordlist of their kind by default. Custom wordlists are uploaded in Arsenal.\n\n")
         out += table(["Wordlist", "Key", "Kind", "Words", "Description"],
                      [[w["name"], code(w["slug"]), w["kind"], f"{w['words']:,}", w["description"]] for w in wl["builtin"]])
         out += (f"A custom wordlist can be up to {wl['max_bytes'] // 1048576} MB, "
@@ -261,16 +261,16 @@ def index_page(data: dict, labels: dict) -> str:
     rs = data.get("rescan") or {}
     if rs:
         out += "## Focused rescans\n\n"
-        out += ("A focused rescan runs chosen stages again on assets you pick from completed scans, "
-                "without discovering the target again. These are its limits.\n\n")
+        out += ("A focused rescan runs the stages you choose again, on assets you pick from completed scans. "
+                "It does not discover the target again. This table shows its limits.\n\n")
         out += table(["Property", "Value"], [
             ["Stages a rescan can run", ", ".join(stage_link(s, labels) for s in rs["rescannable_stages"])],
             ["Assets per rescan", f"{rs['max_assets']:,}"],
             ["Runs per rescan", str(rs["max_scans"])],
             ["Checks per rescan", str(rs["max_templates"])],
         ])
-        out += ("When you start a rescan from a dimension, reNgine seeds it with the host or the address of each row "
-                "and selects these stages by default.\n\n")
+        out += ("A rescan started from a dimension uses the host or the address of each row as the starting point, called the seed. "
+                "It selects these stages by default.\n\n")
         out += table(["Dimension", "Seed", "Default stages"], [
             [DIM_LABELS[d], rs["dimension_seed"].get(d, ""), ", ".join(stage_link(s, labels) for s in st)]
             for d, st in rs["dimension_stages"].items()])
@@ -281,12 +281,13 @@ def default_engine_page(data: dict, labels: dict) -> str:
     eng = data["default_engine"]
     out = front_matter(
         "Default scan engine",
-        "The Default engine is the scan engine built into reNgine. "
-        "Use this page to see what it runs on each type of target, and the YAML behind it.",
+        "The Default engine is the scan engine that comes with reNgine. "
+        "This page shows what it runs on each type of target, and the YAML behind it.",
         ["shared/definitions/default_engine.py", "api/app/services/scan_engine/service.py", "stages/presets.py"],
         SCRIPT, layout="reference")
     out += gen_line([DATA, "default-engine.yaml"], SCRIPT)
-    out += "Its name, description and intensity, and how it differs from the catalog defaults.\n\n"
+    out += ("A scan engine is a saved list of scan steps and their settings. "
+            "This table shows the name, description and intensity of the Default engine, and how it differs from the catalog defaults.\n\n")
     out += table(["Property", "Value"], [
         ["Name", eng["name"]],
         ["Description", eng["description"]],
@@ -295,8 +296,7 @@ def default_engine_page(data: dict, labels: dict) -> str:
         ["Changes from the catalog defaults", ", ".join(f"{code(k)} {'enabled' if v.get('enabled') else 'disabled'}" for k, v in eng["stages"].items())],
     ])
     out += "The engine runs every stage that is on by default, plus the vulnerability scan. The port scan is off.\n\n"
-    out += ("## Stages per target type\n\nWhat a run of the Default engine does on each type of target, at Normal intensity. "
-            "Use it to find out why a stage did not run on your target.\n\n")
+    out += ("## Stages per target type\n\nThis table shows what a run of the Default engine does on each type of target, at Normal intensity.\n\n")
     res = eng["resolution"]
     order = [s for step in data["execution_steps"] for s in step]
     rows = []
@@ -310,8 +310,7 @@ def default_engine_page(data: dict, labels: dict) -> str:
     out += ("**Off** means the engine does not enable the stage. **Not applicable** means the stage does not work on this type of target. "
             "**No input** means no earlier stage produces what this stage needs.\n\n")
     yaml_text = (DATA_DIR / "default-engine.yaml").read_text(encoding="utf-8").rstrip()
-    out += ("## Engine YAML\n\nThe YAML the engine editor exports for the Default engine. "
-            "Use it as a starting point when you write your own engine.\n\n")
+    out += ("## Engine YAML\n\nThis is the YAML that the engine editor exports for the Default engine.\n\n")
     out += "```yaml\n" + yaml_text + "\n```\n"
     return out
 

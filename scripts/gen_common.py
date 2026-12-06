@@ -52,8 +52,8 @@ def join_words(items: list[str], last: str = "and") -> str:
 
 def gen_line(data_files: list[str], script: str) -> str:
     files = join_words([f"`data/{f}`" for f in data_files])
-    return (f"This page is generated from the reNgine 3.0 source. `{script}` writes it from {files}. "
-            "To change it, edit the script or refresh the data, not this page.\n{ .rn-gen }\n\n")
+    return (f"A script writes this page from the reNgine 3.0 source code. The script is `{script}` and it reads {files}. "
+            "To change the page, edit the script or refresh the data. Do not edit the page by hand.\n{ .rn-gen }\n\n")
 
 
 def cell(text) -> str:

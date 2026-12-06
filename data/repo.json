@@ -4,7 +4,7 @@
  "cli": {
   "source": "deploy/rengine",
   "usage": "Usage: rengine <command>",
-  "help": "Usage: rengine <command>\n\n  start          start the stack\n  stop           stop the stack\n  restart        stop and start the stack\n  status         services and API health\n  logs [svc]     follow logs, all services or one\n  scale <n>      run n scan worker containers\n  update [tag]   move to a release, the latest when no tag is given\n                 --no-backup skips the database snapshot taken first\n  backup         write a backup archive to ./backups\n  restore <f>    replace this instance's data with an archive\n  reset-password <user>\n                 set a new password and sign the user out everywhere\n                 --remove-2fa removes two-factor authentication\n  uninstall      remove containers and data volumes\n  version        installed release",
+  "help": "Usage: rengine <command>\n\n  start          start the stack\n  stop           stop the stack\n  restart        stop and start the stack\n  status         services and API health\n  logs [svc]     follow logs, all services or one\n  scale <n>      run n scan worker containers\n  update [tag]   move to a release, the latest when no tag is given\n                 --no-backup skips the database snapshot taken first\n  backup         write a backup archive to ./backups\n  restore <f>    replace this instance's data with an archive\n  reset-password <user>\n                 set a new password and sign the user out everywhere\n                 --remove-2fa removes two-factor authentication\n  tls show       certificate mode, subject, names and days left\n  tls set <cert> <key>\n                 replace the own certificate and restart caddy alone\n  tls check <cert> <key> [host]\n                 check a certificate and key without installing them\n  uninstall      remove containers and data volumes\n  version        installed release",
   "commands": [
    {
     "name": "start",
@@ -77,6 +77,24 @@
     ]
    },
    {
+    "name": "tls show",
+    "args": "",
+    "description": "certificate mode, subject, names and days left",
+    "options": []
+   },
+   {
+    "name": "tls set",
+    "args": "<cert> <key>",
+    "description": "replace the own certificate and restart caddy alone",
+    "options": []
+   },
+   {
+    "name": "tls check",
+    "args": "<cert> <key> [host]",
+    "description": "check a certificate and key without installing them",
+    "options": []
+   },
+   {
     "name": "uninstall",
     "args": "",
     "description": "remove containers and data volumes",
@@ -93,7 +111,7 @@
  "installer": {
   "source": "install.sh",
   "usage": "Usage: install.sh [options]",
-  "help": "Usage: install.sh [options]\n\nRun without flags for the guided setup.\n\nReachability, one of\n  --domain <name>       public domain, HTTPS certificate from Let's Encrypt\n  --ip [address]        server address, self-signed certificate\n  --local               this machine only, no TLS\n\nOptions\n  --ui-port <port>      published UI port, fixed at 443 with --domain\n  --api-port <port>     publish the API over plain HTTP on 127.0.0.1\n  --no-api-port         stop publishing the API port\n  --admin-user <name>   first administrator, default rengine\n  --admin-email <mail>\n  --admin-password-stdin\n                        read the administrator password from stdin\n  --acme-email <mail>   Let's Encrypt account email\n  --dir <path>          install directory\n  --tag <tag>           release to install, default the latest\n  --image <prefix>      image repository prefix, default yogeshojha/rengine\n                        ghcr.io/yogeshojha/rengine holds the same images\n  --build               build images from this checkout instead of pulling\n  --no-start            write the configuration and stop\n  --no-backup           skip the database snapshot taken before an upgrade\n  --force               skip the memory, disk and port checks\n\nEnvironment\n  RENGINE_ADMIN_PASSWORD  administrator password, default a generated one",
+  "help": "Usage: install.sh [options]\n\nRun without flags for the guided setup.\n\nReachability, one of\n  --domain <name>       public domain, HTTPS certificate from Let's Encrypt\n  --ip [address]        server address, self-signed certificate\n  --local               this machine only, no TLS\n\nOwn certificate, with --domain or --ip naming the host\n  --tls-cert <file>     PEM certificate followed by its chain\n  --tls-key <file>      PEM private key without a passphrase\n\nOptions\n  --ui-port <port>      published UI port, fixed at 443 for Let's Encrypt\n  --api-port <port>     publish the API over plain HTTP on 127.0.0.1\n  --no-api-port         stop publishing the API port\n  --admin-user <name>   first administrator, default rengine\n  --admin-email <mail>\n  --admin-password-stdin\n                        read the administrator password from stdin\n  --acme-email <mail>   Let's Encrypt account email\n  --dir <path>          install directory\n  --tag <tag>           release to install, default the latest\n  --image <prefix>      image repository prefix, default yogeshojha/rengine\n                        ghcr.io/yogeshojha/rengine holds the same images\n  --build               build images from this checkout instead of pulling\n  --no-start            write the configuration and stop\n  --no-backup           skip the database snapshot taken before an upgrade\n  --force               skip the memory, disk and port checks\n\nEnvironment\n  RENGINE_ADMIN_PASSWORD  administrator password, default a generated one",
   "groups": [
    {
     "title": "Reachability, one of",
@@ -116,12 +134,27 @@
     ]
    },
    {
+    "title": "Own certificate, with --domain or --ip naming the host",
+    "items": [
+     {
+      "flag": "--tls-cert",
+      "arg": "<file>",
+      "description": "PEM certificate followed by its chain"
+     },
+     {
+      "flag": "--tls-key",
+      "arg": "<file>",
+      "description": "PEM private key without a passphrase"
+     }
+    ]
+   },
+   {
     "title": "Options",
     "items": [
      {
       "flag": "--ui-port",
       "arg": "<port>",
-      "description": "published UI port, fixed at 443 with --domain"
+      "description": "published UI port, fixed at 443 for Let's Encrypt"
      },
      {
       "flag": "--api-port",
@@ -218,7 +251,7 @@
     "variables": [
      {
       "name": "DEBUG",
-      "default": "true",
+      "default": "false",
       "comment": ""
      },
      {
@@ -253,8 +286,8 @@
      },
      {
       "name": "POSTGRES_PASSWORD",
-      "default": "rengine",
-      "comment": ""
+      "default": "",
+      "comment": "Generate one: openssl rand -hex 32"
      },
      {
       "name": "POSTGRES_DB",
@@ -279,6 +312,26 @@
      {
       "name": "POSTGRES_MAINTENANCE_WORK_MEM",
       "default": "512MB",
+      "comment": ""
+     },
+     {
+      "name": "POSTGRES_AUTOVACUUM_WORK_MEM",
+      "default": "128MB",
+      "comment": ""
+     },
+     {
+      "name": "POSTGRES_AUTOVACUUM_WORKERS",
+      "default": "4",
+      "comment": ""
+     },
+     {
+      "name": "POSTGRES_AUTOVACUUM_COST_LIMIT",
+      "default": "2000",
+      "comment": ""
+     },
+     {
+      "name": "POSTGRES_STATISTICS_TARGET",
+      "default": "100",
       "comment": ""
      },
      {
@@ -488,8 +541,8 @@
      },
      {
       "name": "ADMIN_PASSWORD",
-      "default": "rengine@123",
-      "comment": ""
+      "default": "",
+      "comment": "Generate one: openssl rand -hex 32"
      }
     ]
    },
@@ -518,8 +571,8 @@
      },
      {
       "name": "FLOWER_PASSWORD",
-      "default": "admin",
-      "comment": ""
+      "default": "",
+      "comment": "Generate one: openssl rand -hex 32"
      }
     ]
    },
@@ -539,7 +592,7 @@
     ]
    }
   ],
-  "count": 55
+  "count": 59
  },
  "tools": {
   "tools": [
@@ -692,12 +745,12 @@
     "stage": "base"
    },
    {
-    "image": "node:22-slim",
+    "image": "node:22.23-slim",
     "file": "frontend/Dockerfile",
     "stage": "build"
    },
    {
-    "image": "node:22-slim",
+    "image": "node:22.23-slim",
     "file": "frontend/Dockerfile",
     "stage": "production"
    },
@@ -712,17 +765,17 @@
     "stage": "base"
    },
    {
-    "image": "caddy:2-alpine",
+    "image": "caddy:2.11-alpine",
     "file": "docker-compose.prod.yml",
     "stage": ""
    },
    {
-    "image": "postgres:16-alpine",
+    "image": "postgres:16.15-alpine",
     "file": "docker-compose.prod.yml",
     "stage": ""
    },
    {
-    "image": "redis:8-alpine",
+    "image": "redis:8.10-alpine",
     "file": "docker-compose.prod.yml",
     "stage": ""
    }
@@ -731,7 +784,7 @@
  "shortcuts": [
   {
    "title": "Targets list",
-   "source": "frontend/src/routes/(app)/targets/+page.svelte:377",
+   "source": "frontend/src/routes/(app)/targets/+page.svelte:409",
    "rows": [
     [
      "j / k",
@@ -765,15 +818,15 @@
   },
   {
    "title": "Scans list",
-   "source": "frontend/src/lib/components/scans/scan-history-table.svelte:430",
+   "source": "frontend/src/lib/components/scans/scan-history-table.svelte:504",
    "rows": [
     [
      "j / k",
-     "Move between runs"
+     "Move between scans"
     ],
     [
      "o",
-     "Expand or collapse the run brief"
+     "Expand or collapse the scan brief"
     ],
     [
      "1 to 4",
@@ -785,11 +838,11 @@
     ],
     [
      "x",
-     "Select run"
+     "Select scan"
     ],
     [
      "c",
-     "Compare runs"
+     "Compare scans"
     ],
     [
      "/",
@@ -803,14 +856,14 @@
   },
   {
    "title": "Vulnerabilities table",
-   "source": "frontend/src/lib/components/scans/results/vulnerabilities-table.svelte:1072",
+   "source": "frontend/src/lib/components/scans/results/vulnerabilities-table.svelte:1382",
    "rows": [
     [
      "j / k",
      "Move between findings"
     ],
     [
-     "e",
+     "e / \u2192 / \u2190",
      "Expand or collapse the row"
     ],
     [
@@ -897,7 +950,7 @@
   },
   {
    "title": "Bounty reports",
-   "source": "frontend/src/routes/(app)/bounty-hub/[platform]/+page.svelte:368",
+   "source": "frontend/src/routes/(app)/bounty-hub/[platform]/+page.svelte:378",
    "rows": [
     [
      "j / k",

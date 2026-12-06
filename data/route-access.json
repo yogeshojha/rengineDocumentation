@@ -15,6 +15,30 @@
  },
  {
   "method": "GET",
+  "path": "/api/v1/access-keys",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/access-keys",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/access-keys/{key_id}",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
   "path": "/api/v1/activity",
   "access": "user",
   "other_auth": [
@@ -183,6 +207,14 @@
  },
  {
   "method": "GET",
+  "path": "/api/v1/ask/brief/software",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
   "path": "/api/v1/ask/brief/web-asset",
   "access": "user",
   "other_auth": [
@@ -192,6 +224,94 @@
  {
   "method": "GET",
   "path": "/api/v1/ask/brief/{vulnerability_id}",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ask/estate/scans",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ask/estate/starters",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ask/estate/status",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ask/estate/threads",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/ask/estate/threads",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/ask/estate/threads/{thread_id}",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ask/estate/threads/{thread_id}",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ask/estate/threads/{thread_id}/blocks",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/ask/estate/threads/{thread_id}/blocks/{block_id}",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/ask/estate/threads/{thread_id}/blocks/{block_id}/query",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/ask/estate/threads/{thread_id}/messages",
   "access": "user",
   "other_auth": [
    "get_token_from_request"
@@ -344,7 +464,7 @@
  {
   "method": "POST",
   "path": "/api/v1/bounty-programs/events/seen",
-  "access": "user",
+  "access": "administrator",
   "other_auth": [
    "get_token_from_request"
   ]
@@ -560,7 +680,31 @@
  {
   "method": "POST",
   "path": "/api/v1/bounty-reports/{platform}/sync",
-  "access": "administrator",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/cloud-storage",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/cloud-storage/target/{target_id}",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/cloud-storage/triage",
+  "access": "user",
   "other_auth": [
    "get_token_from_request"
   ]
@@ -914,6 +1058,14 @@
  {
   "method": "POST",
   "path": "/api/v1/endpoints/search",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/endpoints/search/counts",
   "access": "user",
   "other_auth": [
    "get_token_from_request"
@@ -1286,6 +1438,38 @@
   ]
  },
  {
+  "method": "POST",
+  "path": "/api/v1/investigate/approve",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/investigate/brief",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/investigate/decline",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/investigate/run",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
   "method": "GET",
   "path": "/api/v1/ips/facets",
   "access": "user",
@@ -1296,6 +1480,14 @@
  {
   "method": "POST",
   "path": "/api/v1/ips/search",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/ips/search/counts",
   "access": "user",
   "other_auth": [
    "get_token_from_request"
@@ -1875,6 +2067,14 @@
  },
  {
   "method": "POST",
+  "path": "/api/v1/ports/search/counts",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
   "path": "/api/v1/ports/search/groups",
   "access": "user",
   "other_auth": [
@@ -1898,6 +2098,14 @@
   ]
  },
  {
+  "method": "POST",
+  "path": "/api/v1/ports/timeline",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
   "method": "GET",
   "path": "/api/v1/projects",
   "access": "user",
@@ -1908,7 +2116,7 @@
  {
   "method": "POST",
   "path": "/api/v1/projects",
-  "access": "administrator",
+  "access": "user",
   "other_auth": [
    "get_token_from_request"
   ]
@@ -1957,6 +2165,14 @@
   "method": "POST",
   "path": "/api/v1/proxies/{id}/test",
   "access": "administrator",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/reference",
+  "access": "user",
   "other_auth": [
    "get_token_from_request"
   ]
@@ -2220,6 +2436,22 @@
  {
   "method": "POST",
   "path": "/api/v1/reports/{report_id}/retry",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/scan-tags",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/scan-tags/assign",
   "access": "user",
   "other_auth": [
    "get_token_from_request"
@@ -2660,6 +2892,22 @@
  {
   "method": "GET",
   "path": "/api/v1/subdomains/tech",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/subdomains/timeline",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/subdomains/timeline/renders",
   "access": "user",
   "other_auth": [
    "get_token_from_request"
@@ -3219,6 +3467,14 @@
  },
  {
   "method": "POST",
+  "path": "/api/v1/tripwires/daily/preview",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
   "path": "/api/v1/tripwires/preview",
   "access": "user",
   "other_auth": [
@@ -3292,6 +3548,30 @@
  {
   "method": "PATCH",
   "path": "/api/v1/users/{user_id}",
+  "access": "administrator",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/users/{user_id}/access-keys",
+  "access": "administrator",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/users/{user_id}/access-keys/{key_id}",
+  "access": "administrator",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/users/{user_id}/projects",
   "access": "administrator",
   "other_auth": [
    "get_token_from_request"
@@ -3419,6 +3699,14 @@
  },
  {
   "method": "POST",
+  "path": "/api/v1/vulnerabilities/search/counts",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
   "path": "/api/v1/vulnerabilities/search/groups",
   "access": "user",
   "other_auth": [
@@ -3444,6 +3732,14 @@
  {
   "method": "POST",
   "path": "/api/v1/vulnerabilities/search/tabs",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/vulnerabilities/timeline",
   "access": "user",
   "other_auth": [
    "get_token_from_request"

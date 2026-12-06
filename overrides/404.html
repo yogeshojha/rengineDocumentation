@@ -1,0 +1,18 @@
+{% extends "main.html" %}
+
+{% block htmltitle %}
+  <title>Page not found · {{ config.site_name }}</title>
+{% endblock %}
+
+{% block content %}
+  <div class="rn-crumbs"><span class="rn-crumbs__path"><span>404</span></span></div>
+  <h1>Page not found</h1>
+  <p class="rn-lede">There is no page at this address. The 3.0 documentation is arranged by what you are doing, so start from the section that fits.</p>
+  <ul>
+    <li><a href="{{ 'pentesters/' | url }}">Pentesters</a>: install reNgine, scan targets and work through results.</li>
+    <li><a href="{{ 'developers/' | url }}">Developers</a>: the HTTP API, the architecture and how to extend reNgine.</li>
+    <li><a href="{{ 'agents/' | url }}">Agents</a>: connect an MCP client and give these docs to an agent.</li>
+    <li><a href="{{ 'reference/' | url }}">Reference</a>: query fields, stages, tools, commands and settings.</li>
+  </ul>
+  <p>Search covers every page: press <kbd>/</kbd> or use the field at the top. Pages of the 2.x documentation moved; if a link brought you here, <a href="https://github.com/yogeshojha/rengineDocumentation/issues">report the link</a>.</p>
+{% endblock %}

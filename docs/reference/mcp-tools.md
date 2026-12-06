@@ -1,6 +1,6 @@
 ---
 title: MCP tools
-description: "All 26 tools of the reNgine MCP server: what each one does, the capability it needs, whether it sends traffic to your target, its parameters and what it returns. Use it when you build an agent on reNgine or want to know exactly what your agent can do."
+description: "The reNgine MCP server has 26 tools. This page lists what each tool does, the capability it needs, whether it sends traffic to the target, its parameters and what it returns."
 sources:
   - mcp/registry.py
   - mcp/tools/
@@ -8,16 +8,19 @@ sources:
 revised: 2026-10-03
 generated: scripts/gen_mcp.py
 layout: reference
+summary: "The 26 reNgine MCP tools, with the capability each one needs, whether it sends traffic to the target, its parameters and what it returns."
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_mcp.py` writes it from `data/mcp-tools.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_mcp.py` and it reads `data/mcp-tools.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-Your MCP client sees and calls only the tools that the capabilities of its token allow. The server is called `rengine`, its endpoint is `<UI origin>/api/v1/mcp`, and it uses protocol version `2025-06-18`. To decide what a token may do, see [Capabilities and tokens](../agents/mcp/capabilities.md). Some tools also have a Telegram command that runs the same tool, listed under **Telegram command**.
+An AI agent works with reNgine through the tools of the reNgine MCP server. A tool is one action the agent can call, such as searching results or starting a scan. Each tool needs a capability, which is a permission on the token that the agent uses. An MCP client only sees and calls the tools that its token allows. [Capabilities and tokens](../agents/mcp/capabilities.md) describes how to set what a token can do.
+
+The server is called `rengine`. Its endpoint is `<UI origin>/api/v1/mcp`, and it uses protocol version `2025-06-18`. A tool that also has a Telegram command lists it under **Telegram command**.
 
 ## All tools
 
-The tools are grouped by what they help an agent do. **Reach** tells you whether a tool sends traffic to your target. Select a tool to see its parameters and what it returns.
+This table lists every tool by group. **Reach** shows whether a tool sends traffic to the target. Each tool name links to its parameters and what it returns.
 
 | Tool | Group | Capability | Reach | Title |
 |---|---|---|---|---|
@@ -50,7 +53,7 @@ The tools are grouped by what they help an agent do. **Reach** tells you whether
 
 ## Orient
 
-Tools that help an agent find its way: projects, targets, scan engines, scan contexts, the query language, the status of a scan, and what was scanned for a target.
+These tools list projects, targets, scan engines and scan contexts. They also describe the query language, show the status of a scan, and show what was scanned for a target.
 
 ### describe_query_language { #describe_query_language }
 
@@ -71,7 +74,7 @@ Annotations
 Context cost
 :   About 165 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -81,7 +84,7 @@ You can pass these parameters.
 Returns
 :   data{dimension,noun,max_query_length,connectors[{symbol,means}],operators[{symbol,means}],flags[{flag,means}],fields[{name,type,operators,means,example,values?,aliases?}],group_keys[{key,label,means}],examples[{query,means}] (first 20)}; with fields_only: data{dimension,fields[names]}. No open_in_rengine link.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 describe_query_language dimension=services
@@ -106,7 +109,7 @@ Annotations
 Context cost
 :   About 156 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -116,7 +119,7 @@ You can pass these parameters.
 Returns
 :   data[] of {id,name,description,auth,rate_limit_per_minute,excluded{hosts,paths,addresses},only_these_hosts,through_proxy,last_used_at}. Credentials are not returned. open_in_rengine: /automation/contexts.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 list_contexts
@@ -141,7 +144,7 @@ Annotations
 Context cost
 :   About 188 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -152,7 +155,7 @@ You can pass these parameters.
 Returns
 :   data[] of {id,name,description,intensity,stages[enabled stage names],last_used_at}. open_in_rengine: /automation/engines.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 list_engines
@@ -161,7 +164,7 @@ list_engines contains=passive
 
 ### list_projects { #list_projects }
 
-The projects this token can reach.
+The projects in scope.
 
 Title
 :   List projects
@@ -176,14 +179,14 @@ Annotations
 :   `readOnlyHint`
 
 Context cost
-:   About 59 tokens for its entry in `tools/list`
+:   About 56 tokens for its entry in `tools/list`
 
-It takes no parameters.
+The tool takes no parameters.
 
 Returns
 :   data[] of {id,name,slug} for each active project the token reaches. open_in_rengine: /dashboard.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 list_projects
@@ -191,7 +194,7 @@ list_projects
 
 ### list_targets { #list_targets }
 
-The targets this token can reach, with project and type.
+The targets in scope, with project and type.
 
 Title
 :   List targets
@@ -209,9 +212,9 @@ Telegram command
 :   [`/targets`](remote-control-commands.md#targets)
 
 Context cost
-:   About 123 tokens for its entry in `tools/list`
+:   About 120 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -221,7 +224,7 @@ You can pass these parameters.
 Returns
 :   data{scope ('all projects' or the project name),total,targets[{value,type,project,added_at}]} ordered by value, cut at limit. open_in_rengine: /targets.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 list_targets
@@ -250,7 +253,7 @@ Telegram command
 Context cost
 :   About 139 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -259,7 +262,7 @@ You can pass these parameters.
 Returns
 :   data.target{id,value,type,project_id}; data.surface[] one entry per dimension {dimension,label,covered,count,observed_at,scan_id,is_latest_scan,added,gone,previous}; data.risk{total,actionable,kev,suppressed,by_severity[]}; data.scans{total,running,failed,last_completed_at}; data.sensitive_services; data.monitored. open_in_rengine: /targets/<target id>. Caveats name dimensions not scanned and scans running.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 resolve_target target=example.com
@@ -287,7 +290,7 @@ Telegram command
 Context cost
 :   About 205 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -298,7 +301,7 @@ You can pass these parameters.
 Returns
 :   With scan or target: data{scan_id,status,engine,started_at,completed_at,elapsed_seconds,stages{done,running,failed,skipped},found_so_far{label:count},error}; open_in_rengine: /scans/<scan id>. With neither: data[] of {scan_id,target,engine,status,started_at,elapsed_seconds} for live scans, or the most recent runs when nothing is running; open_in_rengine: /scans.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 scan_status
@@ -325,7 +328,7 @@ Annotations
 Context cost
 :   About 198 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -336,7 +339,7 @@ You can pass these parameters.
 Returns
 :   data{dimension,scan_id,total_in_scope,total_capped,leads[{query,count,capped,means,group}]} - up to 60 curated queries counted against the most recent covering scan; zero-count queries omitted unless include_empty. open_in_rengine: /scans/<scan id>?tab=<dimension tab>.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 surface_brief target=example.com
@@ -345,7 +348,7 @@ surface_brief target=example.com dimension=vulnerabilities
 
 ## Interrogate
 
-Tools that answer questions about your results: search, count and group assets, compare runs, see what changed, and check one CVE or the mail and DNS posture of a domain.
+These tools read scan results. They search, count and group assets, compare runs and report what changed. They also check one CVE, or the mail and DNS posture of a domain.
 
 ### compare_runs { #compare_runs }
 
@@ -366,7 +369,7 @@ Annotations
 Context cost
 :   About 270 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -378,7 +381,7 @@ You can pass these parameters.
 Returns
 :   data{target,baseline{scan_id,engine,started_at},current{scan_id,engine,started_at},comparability,run_setup[{what,baseline,current,material}],runs_between,dimensions[{dimension,comparability,covered,appeared,changed,disappeared,unconfirmed,unchanged,was,now}]}; with dimension: also changes[{verb,signal,asset,where,severity,fields[{field,was,now}]}] (up to 25) and changes_total. open_in_rengine: /scans/compare?current=<id>&baseline=<id>. Flagged untrusted_content.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 compare_runs target=example.com
@@ -404,7 +407,7 @@ Annotations
 Context cost
 :   About 256 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -415,7 +418,7 @@ You can pass these parameters.
 Returns
 :   data{cve,record{known,severity,cvss_score,epss_score,epss_percentile,known_exploited,ransomware,kev_due_date,published_at},exposure{assets,targets,software_rows,finding_rows,first_seen,ladder[{evidence,count,software,findings}]},by_target[{target,assets,software,findings,first_seen}],locations[{host,ip,port,evidence,basis,dimension,state,target,first_seen}] (up to 50),locations_total}. open_in_rengine: /surface/cve/<CVE id>. Flagged untrusted_content.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 cve_exposure cve=CVE-2021-44228
@@ -441,7 +444,7 @@ Annotations
 Context cost
 :   About 198 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -451,7 +454,7 @@ You can pass these parameters.
 Returns
 :   data{target,scan_id,zones_checked,mail_hosts_checked,warning,info,clean,spoofable,checks[{check,label,tone,failing,applicable,fix}],zones[{zone,under,web_assets,spf,spf_lookups,dmarc,dmarc_subdomains,dmarc_inherited,dkim_selectors,dkim_key_bits,mail,mta_sts,tls_rpt,dnssec,caa,failing[],evidence{}}] (up to 25)}. open_in_rengine: /targets/<target id>. Flagged untrusted_content. Errors when posture was never checked.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 domain_posture target=example.com
@@ -476,7 +479,7 @@ Annotations
 Context cost
 :   About 245 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -488,7 +491,7 @@ You can pass these parameters.
 Returns
 :   data{dimension,group_by,rows_in_scope,rows_with_a_value,total_groups,groups[{value,count,query}]} - largest 40 groups. open_in_rengine: /scans/<scan id>?tab=<tab>&q=<query>. Flagged untrusted_content.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 group_assets target=example.com group_by=tech
@@ -514,7 +517,7 @@ Annotations
 Context cost
 :   About 368 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -528,7 +531,7 @@ You can pass these parameters.
 Returns
 :   data{dimension,query,total,total_capped,returned,offset,rows[]} - rows carry a subset of columns for the dimension. open_in_rengine: /scans/<scan id>?tab=<tab>&q=<query> when a target is named, else /surface/<tab>?q=<query>. Flagged untrusted_content when rows are returned.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 query_assets target=example.com query='is:live and status:200'
@@ -558,7 +561,7 @@ Telegram command
 Context cost
 :   About 182 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -568,7 +571,7 @@ You can pass these parameters.
 Returns
 :   data{window,generated_at,targets{total,scanned,never_scanned,stale,monitored},risk,changes[{target,type,runs,last_scan_at,last_status,new{},first_time_covered[],web_assets_gone}]} - up to 30 targets. open_in_rengine: /dashboard.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 what_changed window=7d
@@ -576,7 +579,7 @@ what_changed window=7d
 
 ## Explain
 
-Tools that explain one finding in full, or what the scanner did in a run.
+These tools explain one finding in full, or show what the scanner did in a run.
 
 ### explain_finding { #explain_finding }
 
@@ -597,7 +600,7 @@ Annotations
 Context cost
 :   About 179 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -607,7 +610,7 @@ You can pass these parameters.
 Returns
 :   data{check{template_id,name,severity,scanner,description,impact,remediation,references,tags},risk{cve_ids,cwe_ids,cvss_score,epss_score,epss_percentile,known_exploited},review{state,reason},occurrences,set_aside,locations[{matched_at,host,ip,port,state,is_new}] (up to 25),evidence{matched_at,extracted,curl}}. open_in_rengine: /scans/<scan id>?tab=vulnerabilities&q=template="<id>". Flagged untrusted_content.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 explain_finding target=example.com finding=CVE-2021-44228
@@ -633,7 +636,7 @@ Annotations
 Context cost
 :   About 163 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -643,7 +646,7 @@ You can pass these parameters.
 Returns
 :   data{dimension,scan_id,runs[coverage rows with empty values dropped],surface[{dimension,covered,count}]}. open_in_rengine: /scans/<scan id>?tab=<tab>.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 scan_coverage target=example.com
@@ -651,7 +654,7 @@ scan_coverage target=example.com
 
 ## Act
 
-Tools that act: plan a scan, add, update or delete targets, record triage decisions, and start, pause, resume or cancel scans and focused rescans.
+These tools change data or start work. They plan a scan, add, update or delete targets, and record triage decisions. They also start, pause, resume or cancel scans and focused rescans.
 
 ### plan_scan { #plan_scan }
 
@@ -666,10 +669,13 @@ Capability
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No. Nothing runs and the target is not contacted.
 
-Context cost
-:   About 300 tokens for its entry in `tools/list`
+Annotations
+:   `readOnlyHint`
 
-You can pass these parameters.
+Context cost
+:   About 299 tokens for its entry in `tools/list`
+
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -682,7 +688,7 @@ You can pass these parameters.
 Returns
 :   data{target,target_type,engine,context,summary,phases[{phase,stages[{stage,label,status,reason}]}],warnings}. Caveat 'Nothing ran.' No open_in_rengine link.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 plan_scan target=example.com stages=['subdomain_discovery','vulnerability_scan']
@@ -707,7 +713,7 @@ Telegram command
 Context cost
 :   About 272 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -719,7 +725,7 @@ You can pass these parameters.
 Returns
 :   data{project,created[{id,value,type,link}],already_present[],rejected[]}. open_in_rengine: /targets/<id> when exactly one target was created and none existed, else /targets.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 add_target targets=['example.com']
@@ -745,7 +751,7 @@ Annotations
 Context cost
 :   About 173 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -755,7 +761,7 @@ You can pass these parameters.
 Returns
 :   Without confirm=true: a tool error (isError) whose text states what the delete would remove. With confirm=true: data{value,scans_deleted,results_deleted{label:count}}; open_in_rengine: /targets.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 delete_target target=old.example.com confirm=true
@@ -777,7 +783,7 @@ Sends traffic to the target
 Context cost
 :   About 245 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -789,7 +795,7 @@ You can pass these parameters.
 Returns
 :   data{fingerprint,state,reason,observations_updated}. open_in_rengine: /scans/<scan id>?tab=vulnerabilities.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 record_triage target=example.com fingerprint=<hash> state=false_positive reason='Static asset, not the admin panel.'
@@ -811,7 +817,7 @@ Sends traffic to the target
 Context cost
 :   About 251 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -823,7 +829,7 @@ You can pass these parameters.
 Returns
 :   data{value,display_name,tags[],organizations[]}. open_in_rengine: /targets/<target id>.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 update_target target=example.com tags=['client-a','production']
@@ -848,7 +854,7 @@ Telegram command
 Context cost
 :   About 145 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -858,7 +864,7 @@ You can pass these parameters.
 Returns
 :   data{scan_id,status,engine,kept{label:count}}. open_in_rengine: /scans/<scan id>.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 cancel_scan target=example.com
@@ -881,7 +887,7 @@ Sends traffic to the target
 Context cost
 :   About 264 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -893,7 +899,7 @@ You can pass these parameters.
 Returns
 :   data{scan_id,parent_scan_id,dimension,assets (count),stages,status}. open_in_rengine: /scans/<new scan id>.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 focused_rescan target=example.com dimension=web_assets assets=['a.example.com','b.example.com']
@@ -918,7 +924,7 @@ Telegram command
 Context cost
 :   About 147 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -928,7 +934,7 @@ You can pass these parameters.
 Returns
 :   data{scan_id,status,engine,kept{label:count}}. open_in_rengine: /scans/<scan id>.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 pause_scan target=example.com
@@ -954,7 +960,7 @@ Telegram command
 Context cost
 :   About 144 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -964,7 +970,7 @@ You can pass these parameters.
 Returns
 :   data{scan_id,status,engine}. open_in_rengine: /scans/<scan id>.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 resume_scan target=example.com
@@ -990,7 +996,7 @@ Telegram command
 Context cost
 :   About 335 tokens for its entry in `tools/list`
 
-You can pass these parameters.
+The tool takes these parameters.
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
@@ -1004,7 +1010,7 @@ You can pass these parameters.
 Returns
 :   data{scan_id,status,engine,target,target_id,started_at}. open_in_rengine: /scans/<scan id>. Caveats state whether traffic is sent, and name the agent token.
 
-Examples, written as the tool name followed by its arguments:
+These examples show the tool name and then its arguments.
 
 ```text
 start_scan target=example.com stages=['subdomain_discovery']

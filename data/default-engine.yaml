@@ -32,6 +32,30 @@ stages:
     max_sweep: 8192
   reverse_dns:
     enabled: true
+  cloud_storage:
+    enabled: false
+    guess: true
+    words:
+    - backup
+    - backups
+    - assets
+    - static
+    - media
+    - files
+    - uploads
+    - images
+    - data
+    - public
+    - private
+    - dev
+    - staging
+    - prod
+    - test
+    - logs
+    - db
+    - dump
+    - archive
+    - cdn
   subdomain_discovery:
     enabled: true
     passive_tools:

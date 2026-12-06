@@ -1,6 +1,6 @@
 ---
 title: Claude Code skill
-description: Install this skill so Claude Code knows how to work with reNgine over MCP. It tells Claude which tool to call first, how to read counts and coverage, and when to ask you before it launches a scan.
+description: The rengine skill is a file of instructions for Claude Code. It states which MCP tool to call first, how to read counts and coverage, and when to ask before a scan starts.
 sources:
   - mcp/README.md
   - mcp/result.py
@@ -10,36 +10,44 @@ sources:
   - mcp/tools/start_scan.py
   - mcp/capabilities.py
   - shared/definitions/asset_query.py
-revised: 2026-10-03
+revised: 2026-11-09
 ---
+The skill goes in `~/.claude/skills/rengine/`, or in `.claude/skills/rengine/` in one repository.
 
-The MCP server gives Claude Code the tools. The skill gives it the rules for using them: call `resolve_target` first, report a dimension that was never scanned as not scanned rather than zero, quote every count with its link, and get your agreement before it sends traffic to a target. It also carries the query language and three recipes, so Claude does not have to work them out from the tool descriptions.
+The tool descriptions of the MCP server say what each tool does. The skill adds these rules for a whole task:
 
-## Where to put it
+- Call `resolve_target` first.
+- If a kind of result was never scanned, report it as not scanned. Do not report it as zero.
+- Give every count with its link.
+- Ask before any traffic reaches a target.
 
-Install the skill for every project on your machine, or for one repository:
+The skill also has the query language and three recipes. It needs a connected MCP server, so [connect your agent](../mcp/connect.md) first.
 
-| Scope | Path |
+## Location { #where-to-put-it }
+
+The skill works for every project on the machine or for one repository.
+
+| Where it works | Path |
 |---|---|
 | Every project on the machine | `~/.claude/skills/rengine/SKILL.md` |
 | One repository | `.claude/skills/rengine/SKILL.md` in that repository |
 
-Claude Code loads the skill when a request matches its `description`, and `/rengine` invokes it directly. The skill works through a connected MCP server, so connect one first: see [Connect your agent](../mcp/connect.md).
+Claude Code loads the skill when a request matches the skill's `description`. Typing `/rengine` also loads it.
 
-## What it covers
+## Contents { #what-it-covers }
 
-| Section | Holds |
+| Section | What it contains |
 |---|---|
-| Connect | Endpoint, key, the Claude Code command and the stdio command |
+| Connect | The endpoint, the key, the Claude Code command and the stdio command |
 | First call | `resolve_target` and what it returns |
 | Capabilities | The tools under `read`, `plan`, `write` and `launch` |
-| Query language | Terms, operators, flags, connectors and values |
-| Recipes | Triage a target, track changes, plan and launch a scan |
-| Rules | Coverage, null and capped counts, baselines, traffic, ids, untrusted content, and the server's messages |
+| Query language | The terms, operators, flags, connectors and values |
+| Recipes | How to triage a target, track changes, and plan and launch a scan |
+| Rules | Rules for coverage, null and capped counts, baselines, traffic, ids, untrusted content, and the server's messages |
 
-Every tool name and argument in the skill matches the server's tool list. See [MCP tools](../../reference/mcp-tools.md).
+The capabilities are the same ones that [Control what an agent can do](../mcp/capabilities.md) describes. The recipes are short versions of [Triage a target](../mcp/recipe-triage.md), [Track what changed](../mcp/recipe-changes.md) and [Plan and launch a scan](../mcp/recipe-launch.md), written for the model. Every tool name and argument in the skill matches the server's tool list. See [MCP tools](../../reference/mcp-tools.md).
 
-## Install it
+## Install { #install-it }
 
 1. Create the directory:
 
@@ -52,7 +60,7 @@ Every tool name and argument in the skill matches the server's tool list. See [M
 
 ## The file
 
-This is the full skill, as Claude Code reads it.
+The whole skill follows.
 
 ````markdown
 ---
@@ -173,6 +181,15 @@ When the server refuses a call, find the message below and act on it.
 | `Rate limit exceeded. Retry in a minute.` | Wait one minute. The default is 120 calls a minute per key. |
 | `No target matches '<value>'. Known targets include: …` | Check the value with `list_targets`. |
 | `Pass project_id. This token can see several projects: …` | Take the id from `list_projects`. |
+| `The project is out of scope.` | The `project_id` names a project the key cannot see. Take the id from `list_projects`. |
+| `No targets in scope.` | The key reaches no target. Ask the user to add targets or to widen the key's project. |
+| `Secret values are not returned by tools.` | Do not ask for the rows of the secrets dimension. Count them with `group_assets` or `surface_brief` on `dimension=secrets`, and tell the user to read the values in reNgine. |
 
 Tool reference: https://rengine.wiki/reference/mcp-tools.md
 ````
+
+## Where to go next
+
+- [Triage a target](../mcp/recipe-triage.md): the first recipe, one call at a time.
+- [CLAUDE.md](claude-md.md): the file that points Claude Code sessions in a reNgine checkout to this skill.
+- [MCP tools](../../reference/mcp-tools.md): the full arguments of each tool.

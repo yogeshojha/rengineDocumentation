@@ -1,6 +1,6 @@
 ---
 title: Search vulnerabilities
-description: "Search findings with a query and get the matching rows with their total count. The interface runs the same search for its Vulnerabilities table, so you can pull the same rows into your own scripts."
+description: "`POST /api/v1/vulnerabilities/search` searches findings with a query. It returns the matching rows and their count. The Vulnerabilities table of the reNgine interface uses the same operation."
 sources:
   - api/app/api/v1/vulnerabilities.py
   - shared/definitions/asset_query.py
@@ -11,7 +11,7 @@ layout: pane
 endpoint: POST /api/v1/vulnerabilities/search
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_api.py` writes it from `data/openapi.json` and `data/query-schema.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_api.py` and it reads `data/openapi.json` and `data/query-schema.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
 <div class="rn-split" markdown>
@@ -19,7 +19,7 @@ This page is generated from the reNgine 3.0 source. `scripts/gen_api.py` writes 
 
 ## Query parameters
 
-These go in the URL. They decide which project, runs and targets the search covers.
+These parameters go in the URL. They set the project, runs and targets that reNgine searches.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
@@ -29,30 +29,30 @@ These go in the URL. They decide which project, runs and targets the search cove
 | `organization_id` | string (uuid) or null | No | Only targets of this organization. |
 | `tag_id` | string (uuid) or null | No | Only targets with this tag. |
 
-`project_id` scopes the search to one project. Add `scan_id` to search one run, or `target_id`, repeated for several, to search some targets. Any signed-in user can call this operation.
+`project_id` limits the search to one project. `scan_id` limits it to one run. `target_id` limits it to one target and can be repeated for several targets. Any signed-in user can call this operation.
 
 ## Request body
 
-Send a JSON body of type `VulnerabilityFilter`. Put your query in `q`. Most other fields are filters that the interface sets from its controls, and they combine with `q`. A field that is not listed here is refused with HTTP 422.
+The body is JSON of type `VulnerabilityFilter`. `q` holds the query. Most of the other fields are filters that the interface sets from its controls. reNgine applies them together with `q`. reNgine refuses a body that has a field not listed here, with HTTP 422.
 
 | Field | Type | Default | Limits | Description |
 |---|---|---|---|---|
-| `q` | string or null |  | At most 2,000 characters | Query in the [vulnerabilities grammar](../../reference/query/vulnerabilities.md). Empty or null returns every row in scope. |
+| `q` | string or null |  | At most 2,000 characters | The query, in the [vulnerabilities query language](../../reference/query/vulnerabilities.md). An empty or null value returns every row in scope. |
 | `ids` | array of string (uuid) |  | At most 1,000 items | Only these row ids. |
-| `severities` | array of string |  | At most 8 items | A filter the interface sets from its controls. Combined with `q`. |
-| `states` | array of string |  | At most 8 items | A filter the interface sets from its controls. Combined with `q`. |
-| `protocols` | array of string |  | At most 12 items | A filter the interface sets from its controls. Combined with `q`. |
-| `templates` | array of string |  | At most 200 items | A filter the interface sets from its controls. Combined with `q`. |
-| `tags` | array of string |  | At most 100 items | A filter the interface sets from its controls. Combined with `q`. |
-| `hosts` | array of string |  | At most 200 items | A filter the interface sets from its controls. Combined with `q`. |
-| `scanners` | array of string |  | At most 8 items | A filter the interface sets from its controls. Combined with `q`. |
-| `kev` | boolean | `false` |  | A filter the interface sets from its controls. Combined with `q`. |
-| `cve` | boolean | `false` |  | A filter the interface sets from its controls. Combined with `q`. |
+| `severities` | array of string |  | At most 8 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `states` | array of string |  | At most 8 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `protocols` | array of string |  | At most 12 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `templates` | array of string |  | At most 200 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `tags` | array of string |  | At most 100 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `hosts` | array of string |  | At most 200 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `scanners` | array of string |  | At most 8 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `kev` | boolean | `false` |  | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `cve` | boolean | `false` |  | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
 | `new` | boolean | `false` |  | Only rows that are new in the run. |
-| `corroborated` | boolean | `false` |  | A filter the interface sets from its controls. Combined with `q`. |
-| `proven` | boolean | `false` |  | A filter the interface sets from its controls. Combined with `q`. |
-| `include_info` | boolean | `true` |  | A filter the interface sets from its controls. Combined with `q`. |
-| `include_suppressed` | boolean | `false` |  | A filter the interface sets from its controls. Combined with `q`. |
+| `corroborated` | boolean | `false` |  | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `proven` | boolean | `false` |  | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `include_info` | boolean | `true` |  | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `include_suppressed` | boolean | `false` |  | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
 | `sort` | string | `risk` | At most 20 characters | Sort key: `risk`, `severity`, `name`, `template`, `host`, `seen`, `cvss`, `epss`, `exploit`, `type`. |
 | `order` | string | `desc` | At most 4 characters | `asc` or `desc`. |
 | `limit` | integer | `50` | 1 to 200 | Rows per page. |
@@ -60,20 +60,20 @@ Send a JSON body of type `VulnerabilityFilter`. Put your query in `q`. Most othe
 
 ## Response
 
-You get back a `VulnerabilityPage`.
+The response is a `VulnerabilityPage`.
 
 | Field | Type | Description |
 |---|---|---|
-| `items` | array of VulnerabilityRead | The rows, `VulnerabilityRead`. |
-| `total` | integer | Rows that match, up to the count cap. |
-| `total_capped` | boolean | `true` when the count stopped at the cap. The total is then a lower bound. |
-| `error` | QueryError or null | Set when the query does not parse. The rows are then empty. |
+| `items` | array of VulnerabilityRead | The rows. Each one is a `VulnerabilityRead`. |
+| `total` | integer | How many rows match, up to the count cap. |
+| `total_capped` | boolean | `true` when the count stopped at the cap. The real total is then this number or more. |
+| `error` | QueryError or null | Set when reNgine cannot read the query. `items` is then empty. |
 
-If reNgine cannot parse your query, you still get HTTP 200, with `error` set to `{message, hint, start, end}`. `start` and `end` are offsets into the query, so you can show where the problem is. A body that fails validation returns HTTP 422.
+When reNgine cannot read the query, the response is still HTTP 200. The `error` field is then set to `{message, hint, start, end}`. `start` and `end` are the positions of the problem in the query. A body that is not valid returns HTTP 422.
 
 ### Row fields
 
-Each row in `items` is a `VulnerabilityRead` with 64 fields.
+Each row in `items` is a `VulnerabilityRead` with 65 fields.
 
 | Field | Type |
 |---|---|
@@ -141,15 +141,17 @@ Each row in `items` is a `VulnerabilityRead` with 64 fields.
 | `asset` | AssetContext or null |
 | `host_findings` | object |
 | `tickets` | array of TicketRef |
+| `values_masked` | boolean |
 
 ## Related operations
 
-You also find these operations under the same path.
+These operations start with the same path.
 
 | Operation | Summary |
 |---|---|
-| `POST /api/v1/vulnerabilities/search/groups` | Vulnerability Groups |
-| `POST /api/v1/vulnerabilities/search/issues` | Search Issues |
+| `POST /api/v1/vulnerabilities/search/counts` | Finding counts for several queries |
+| `POST /api/v1/vulnerabilities/search/groups` | Findings grouped by a field |
+| `POST /api/v1/vulnerabilities/search/issues` | Findings grouped into issues by check |
 | `POST /api/v1/vulnerabilities/search/leads` | Vulnerability Leads |
 | `POST /api/v1/vulnerabilities/search/tabs` | Vulnerability Tabs |
 

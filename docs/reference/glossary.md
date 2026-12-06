@@ -1,6 +1,6 @@
 ---
 title: Glossary
-description: What the words in reNgine mean. Use it when a term in the interface or in these pages is not clear to you, or when you want to describe your work in the same words.
+description: The glossary defines the terms that the reNgine interface and these pages use.
 sources:
   - frontend/src/lib/config/routes.ts
   - frontend/src/lib/glossary.test.ts
@@ -9,82 +9,94 @@ sources:
   - shared/definitions/tripwires.py
   - shared/definitions/watch.py
   - shared/definitions/interest.py
+  - shared/definitions/evidence.py
+  - shared/definitions/estate.py
+  - shared/definitions/timeline.py
+  - shared/definitions/investigate.py
+  - shared/definitions/cloud_storage.py
+  - shared/models/scan_tag.py
+  - shared/services/new_checks.py
   - mcp/capabilities.py
-revised: 2026-10-03
+revised: 2026-11-08
 ---
 
 <!-- lint: retired nouns listed -->
 
-Labels you see in the interface are in bold. The Never column lists words that the interface and these pages do not use for that meaning, so each term stays unambiguous.
+Interface labels are in bold. The Never column lists words that the interface and these pages do not use for that meaning.
 
 ## Assets and results
 
-What a scan finds, and how reNgine counts it.
+These terms describe what a scan finds and how reNgine counts it.
 
 | Term | Meaning | Never | See |
 |---|---|---|---|
 | Target | What you add to a project: a domain, an IP address, a CIDR range, a URL or an ASN. A scan runs against one target. | | [Projects and targets](../pentesters/targets.md) |
-| Web asset | A host name recorded by a scan, with the HTTP response probed on it. The **Web assets** dimension lists them. | host, web host, live host, subdomain, for the probed row | [Web assets](query/web-assets.md) |
-| Address | An IP address. The **IP addresses** dimension lists each distinct address once, with every target it serves. | | [IP addresses](query/ips.md) |
-| Service | One open port on one address, as `ip:port`, recorded by a scan. | | [Services](query/services.md) |
-| Endpoint | A URL: a host, a path and a parameter shape, recorded by a scan. | | [Endpoints](query/endpoints.md) |
-| Finding | One check that fired at one location in one run. | | [Findings and triage](../pentesters/findings.md) |
-| Issue | The findings of one check, grouped. | | [Findings and triage](../pentesters/findings.md) |
-| Software CVE | One published CVE inferred for one software name and version on one asset in one run. | | [Software](query/software.md) |
-| Secret | One distinct value a detector matched in a stored response, with every place it was read. | | [Secret mining](../pentesters/secret-mining.md) |
+| Candidate target | A domain that is not a target yet but is related to one. This is the case when a target redirects or delegates to it, serves a certificate that includes it, shares an address with it, has employee logins for it, or contains its name. The **Candidate targets** tray lists them, and each one can be added or dismissed. | | [Candidate targets](../pentesters/candidate-targets.md) |
+| Web asset | A host name that a scan recorded, with the HTTP response reNgine got when it probed it. The **Web assets** dimension lists them. | host, web host, live host, subdomain, for the probed row | [Web assets](query/web-assets.md) |
+| Address | An IP address. The **IP addresses** dimension lists each different address once, with every target it serves. | | [IP addresses](query/ips.md) |
+| Service | One open port on one address, written as `ip:port`, that a scan recorded. | | [Services](query/services.md) |
+| Endpoint | A URL that a scan recorded. It is made of a host, a path and a parameter shape. | | [Endpoints](query/endpoints.md) |
+| Finding | One match of one check at one location in one run. | | [Findings and triage](../pentesters/findings.md) |
+| Issue | All the findings of one check, shown as one group. | | [Findings and triage](../pentesters/findings.md) |
+| Software CVE | One published CVE that reNgine inferred for one software name and version on one asset in one run. | | [Software](query/software.md) |
+| Secret | One distinct value that a detector matched in a stored response, with every place where it was found. | | [Secret mining](../pentesters/secret-mining.md) |
 | Dimension | One of the seven result types: **Web assets**, **Endpoints**, **Services**, **IP addresses**, **Vulnerabilities**, **Software** and **Secrets**. | | [Your attack surface](../pentesters/attack-surface.md) |
-| Attack surface | The rows of the seven dimensions. The **Attack surface** section of the sidebar opens them across a project. | | [Your attack surface](../pentesters/attack-surface.md) |
-| Coverage | A dimension is covered for a target when a covering stage succeeded in a run, or when a run wrote rows to it. | | [Your attack surface](../pentesters/attack-surface.md) |
-| Not scanned | A dimension without coverage. Distinct from zero rows. | zero, for a dimension that was not scanned | [Your attack surface](../pentesters/attack-surface.md) |
-| Exposure | An asset flagged by an exposure rule, a correlation or AI, with an interest score above zero. The **Exposures** page lists them. | | [Exposures](../pentesters/exposures.md) |
-| Evidence | The rung of a finding or a software CVE on the evidence ladder: **Inferred**, **Observed**, **Corroborated** or **Proven**. | | [Exploit intelligence](../pentesters/exploit-intelligence.md) |
-| Seed asset | A stored asset a run starts from, in place of discovering it again. | | [Projects and targets](../pentesters/targets.md) |
+| Attack surface | The rows of the seven dimensions. The **Attack surface** section of the sidebar opens them for a whole project. | | [Your attack surface](../pentesters/attack-surface.md) |
+| Coverage | A dimension is covered for a target when a stage that covers it succeeded in a run, or when a run wrote rows to it. | | [Your attack surface](../pentesters/attack-surface.md) |
+| Not scanned | A dimension without coverage. This is different from zero rows. | zero, for a dimension that was not scanned | [Your attack surface](../pentesters/attack-surface.md) |
+| Exposure | An asset that an exposure rule, a correlation or AI flagged, with an interest score above zero. The **Exposures** page lists them. | | [Exposures](../pentesters/exposures.md) |
+| Evidence | How strong the proof for a result is. There are four levels, from the weakest to the strongest: **Inferred**, **Observed**, **Cross-checked**, **Proven**. A finding is **Observed** when a check matched the response. It is **Cross-checked** when two independent signals agree at the same location. It is **Proven** when the asset produced an out-of-band interaction. A software CVE is **Inferred** because the reported version is inside the affected range. The query flag is `is:cross-checked`. | corroborated | [Exploit intelligence](../pentesters/exploit-intelligence.md) |
+| Bucket | A cloud storage bucket that a scan linked to a target. A CNAME, page or script points at it, its name is a discovered hostname, or its name is the target's name joined with a common word. The `cloud_storage` stage found that it exists at one of six providers, and recorded the access it allows: readable, listable or protected. Each bucket is reviewed as **Open**, **Confirmed** or **Ignored**. | | [Cloud storage buckets](../pentesters/cloud-storage.md) |
+| Seed asset | A stored asset that a run starts from, so the run does not discover it again. | | [Projects and targets](../pentesters/targets.md) |
 
 ## Scanning
 
-How you set up and run scans.
+These terms describe how scans are set up and run.
 
 | Term | Meaning | Never | See |
 |---|---|---|---|
-| Project | A set of targets with the scan engines, scan contexts and schedules that run against them. | | [Projects and targets](../pentesters/targets.md) |
-| Scan, run | A scan is one launch against one target. Each scan is listed as a run on the **Scans** page, and you can compare two runs of a target. | | [Run a scan](../pentesters/run-a-scan.md) |
-| Stage | One unit of the scan pipeline, such as **HTTP Probe** or **Vulnerability Scan**. A run executes its stages in steps. | step, for a stage | [Stages](stages/index.md) |
-| Capability stage | A stage selected in a scan engine or a custom scan. | | [Stages](stages/index.md) |
-| Support stage | A stage that runs when a selected stage needs what it produces, or when its own input is available. | | [Stages](stages/index.md) |
-| Execution step | A group of stages that run in parallel within a run. The next step starts when every stage of the step has settled. | | [Stages](stages/index.md) |
-| Scan engine | A saved stage selection with stage settings and an intensity. | profile, template, for an engine | [Scan engines and intensity](../pentesters/scan-engines.md) |
-| Custom scan | A stage selection you choose in the launch dialog for one launch, instead of a saved scan engine. | | [Run a scan](../pentesters/run-a-scan.md) |
-| Preset | The starting stage selection of a new scan engine: **Standard Recon**, **Passive Recon**, **Full Sweep** or **Blank**. | | [Stages](stages/index.md#presets) |
-| Intensity | The request rates of a run, which decide how hard reNgine hits your target: **Passive**, **Normal** or **Aggressive**. At Passive, the stages that send traffic to the target are skipped. | | [Scan engines and intensity](../pentesters/scan-engines.md) |
-| Passive | Three separate meanings: the **Passive Recon** preset (a stage selection), passive intensity (a run-level switch) and stage names such as `passive_ports`. | | [Scan engines and intensity](../pentesters/scan-engines.md) |
-| Scan context | Saved scope, authentication, rate limits, runtime settings and a proxy, applied to a run on top of its scan engine. You save it once and choose it when you launch a scan. | | [Scan contexts](../pentesters/scan-contexts.md) |
-| Schedule | A recurring launch of a scan engine against targets. | | [Schedule scans](../pentesters/schedules.md) |
-| Focused rescan | A run of chosen stages against assets picked from completed scans, without enumerating the target again. | | [Focused rescans](../pentesters/focused-rescans.md) |
-| Monitor against new checks | A daily focused run that tests the web assets of a target with checks added to the check library since its last scan. | | [Run a scan](../pentesters/run-a-scan.md#monitor-against-new-checks) |
-| Tripwire | A saved query with actions. It notifies or starts a scan when a result of a run matches. | | [Tripwires](../pentesters/tripwires.md) |
+| Project | A set of targets, with the scan engines, scan contexts and schedules that run against them. | | [Projects and targets](../pentesters/targets.md) |
+| Scan, run | A scan is one launch against one target. The **Scans** page lists each scan as a run. Two runs of a target can be compared. | | [Run a scan](../pentesters/run-a-scan.md) |
+| Stage | One unit of work in a scan, such as **HTTP probe** or **Vulnerability scan**. A run executes its stages in steps. | step, for a stage | [Stages](stages/index.md) |
+| Capability stage | A stage that you select in a scan engine or a custom scan. | | [Stages](stages/index.md) |
+| Support stage | A stage that runs when a selected stage needs its output, or when its own input is available. | | [Stages](stages/index.md) |
+| Execution step | A group of stages that run at the same time within a run. The next step starts when every stage of the step has settled. | | [Stages](stages/index.md) |
+| Scan engine | A saved selection of stages, with stage settings and an intensity. | profile, template, for an engine | [Scan engines and intensity](../pentesters/scan-engines.md) |
+| Custom scan | A selection of stages that you choose in the launch dialog for one launch, in place of a saved scan engine. | | [Run a scan](../pentesters/run-a-scan.md) |
+| Preset | The stage selection that a new scan engine starts with: **Standard Recon**, **Passive Recon**, **Full Sweep** or **Blank**. | | [Stages](stages/index.md#presets) |
+| Intensity | The request rates of a run: **Passive**, **Normal** or **Aggressive**. At Passive, reNgine skips the stages that send traffic to the target. | | [Scan engines and intensity](../pentesters/scan-engines.md) |
+| Passive | This word has three separate meanings: the **Passive Recon** preset (a stage selection), passive intensity (a setting for the whole run) and stage names such as `passive_ports`. | | [Scan engines and intensity](../pentesters/scan-engines.md) |
+| Scan context | Saved scope, authentication, rate limits, runtime settings and a proxy. reNgine applies them to a run on top of its scan engine. A saved scan context is chosen when a scan is launched. | | [Scan contexts](../pentesters/scan-contexts.md) |
+| Schedule | A repeating launch of a scan engine against targets. | | [Schedule scans](../pentesters/schedules.md) |
+| Focused rescan | A run of stages you choose, against assets you pick from completed scans. It does not enumerate the target again. | | [Focused rescans](../pentesters/focused-rescans.md) |
+| Monitor against new checks | A daily focused run. It tests the web assets of a target with the checks that the check library gained since the target's last new-checks sweep. The window starts at that sweep, not at the target's last scan. | | [Run a scan](../pentesters/run-a-scan.md#monitor-against-new-checks) |
+| Scan tag | A label on runs, such as `q3-audit`. Tags are set in the launch dialog or on the **Scans** page, up to 20 tags per change with up to 50 characters each. The run list filters by tag. | | [Scan tags](../developers/api/scan-tags.md) |
+| Timeline | One dimension of a target across its census runs, with one cell per run. It shows when a web asset, a service or a finding appeared, changed and went away. The **Web assets** and **Services** tables offer a **Timeline view**. | | [Timelines](../pentesters/timeline.md) |
+| Investigation | An AI agent checks one finding against the stored evidence. It ends with a verdict saved on the finding: **Reproduced**, **Confirmed from evidence**, **Not reproduced**, **False positive** or **Needs a person**. The agent may propose to run the finding's own check again. That run happens only after you approve it. | | [Investigate a finding](../pentesters/investigate.md) |
+| Tripwire | A saved query with actions. When a result of a run matches the query, the tripwire sends a notification or starts a scan. | | [Tripwires](../pentesters/tripwires.md) |
 
 ## Interface and integrations
 
-The pages and the connections around your scans.
+These terms describe pages of the interface and integrations.
 
 | Term | Meaning | See |
 |---|---|---|
 | Arsenal | The page that holds the check library, wordlists, threat intelligence and the callback server. | [Settings](../pentesters/settings.md) |
 | Toolbox | Lookups that run outside a scan, such as WHOIS, DNS records and the subdomain finder. | [Remote control commands](remote-control-commands.md#group-lookups) |
 | What's new | The feed of changes across every target of a project. | [Compare runs and What's new](../pentesters/compare-runs.md) |
-| Connector | A link between reNgine and a proxy tool. Burp Suite is the connector of this release. | [Burp Suite](../pentesters/burp-suite.md) |
+| Connector | A link between reNgine and a proxy tool. Burp Suite is the connector in this release. | [Burp Suite](../pentesters/burp-suite.md) |
 | Remote control | Commands sent to reNgine from a paired Telegram chat. | [Control reNgine from Telegram](../pentesters/telegram.md) |
-| Agent | An MCP client that holds a key issued on the **Agents** page. | [Connect your agent](../agents/mcp/connect.md) |
+| Agent | An MCP client that uses a key issued on the **Agents** page. | [Connect your agent](../agents/mcp/connect.md) |
 | Capability | A permission of an MCP key: `read`, `plan`, `write` or `launch`. | [Control what an agent can do](../agents/mcp/capabilities.md) |
 | Instance ceiling | The capabilities an administrator allows for every MCP key on the instance. `launch` is off by default. | [Control what an agent can do](../agents/mcp/capabilities.md) |
-| Bounty Hub | The bug bounty mode pages for HackerOne and Intigriti programs and reports. | [Bounty Hub](../pentesters/bounty-hub.md) |
-| Program watch | Continuous discovery for one bug bounty program: certificate transparency monitoring and scheduled scans inside the program scope. | [Program watches](../pentesters/program-watches.md) |
+| Bounty Hub | The pages of bug bounty mode. They list HackerOne and Intigriti programs from the platform APIs, Bugcrowd, Intigriti and YesWeHack programs from the public Bounty Targets feed, and HackerOne reports. | [Bounty Hub](../pentesters/bounty-hub.md) |
+| Program watch | Continuous discovery for one bug bounty program. It monitors certificate transparency and runs scheduled scans inside the program scope. | [Program watches](../pentesters/program-watches.md) |
 | Instance mode | **Bug bounty** or **Corporate**, one per instance. | [Bug bounty and corporate modes](../pentesters/instance-modes.md) |
 | Administrator | One of the two privilege levels. The other is user. There are no roles and no per-project permissions. | [Users and two-factor authentication](../pentesters/users.md) |
 
 ## Reach tags
 
-These tags tell you whether something sends traffic to your target.
+Reach tags show whether a stage, a tool or a command sends traffic to the target.
 
 | Tag | Meaning |
 |---|---|

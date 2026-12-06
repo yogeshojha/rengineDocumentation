@@ -1,6 +1,6 @@
 ---
 title: Query language
-description: "How to write a reNgine query: fields and operators, connectors, lists, ranges, regular expressions, dates and free text. Come here when a query does not find what you expect, or when you need an exact limit or error message."
+description: "This page describes the reNgine query language. It has the rules for fields, operators, connectors, lists, ranges, regular expressions, dates and free text. It also lists the limits and the error messages."
 sources:
   - shared/definitions/asset_query.py
   - shared/services/asset_query/parser.py
@@ -11,14 +11,20 @@ generated: scripts/gen_query.py
 layout: reference
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_query.py` writes it from `data/query-schema.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_query.py` and it reads `data/query-schema.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-You write queries in three places: the query bar of every result table, the `q` field of the search operations of the HTTP API, and the `query` argument of the MCP tool `query_assets`. The grammar is the same in all three. For a guided introduction, see [Query the attack surface](../../pentesters/query.md).
+A query is a line of text that selects results, such as `tech:nginx is:live`. reNgine accepts a query in three places.
+
+- The query bar of every result table.
+- The `q` field of the search operations of the HTTP API.
+- The `query` argument of the MCP tool `query_assets`.
+
+The rules are the same in all three. [Query the attack surface](../../pentesters/query.md) is the step-by-step introduction.
 
 ## Dimensions
 
-A dimension is one of the seven result types, and each has its own fields and flags. Open a dimension to see what you can search in it.
+A dimension is one of the seven types of result. Each dimension has its own fields and flags, listed on its page.
 
 | Dimension | One row | Fields | Flags | Search API |
 |---|---|---|---|---|
@@ -26,28 +32,28 @@ A dimension is one of the seven result types, and each has its own fields and fl
 | [Endpoints](endpoints.md) | One URL (host, path and parameter shape) recorded by one scan (an endpoints row). | 27 | 20 | `POST /api/v1/endpoints/search` |
 | [Services](services.md) | One open port on one address recorded by one scan (a ports row), joined to the address, its hostnames and the HTTP response on that port. | 22 | 14 | `POST /api/v1/ports/search` |
 | [IP addresses](ips.md) | One distinct IP address across the scans in scope, folded from resolved hostnames, ports, HTTP assets and ip_addresses rows. One row serves every target that shares the address. | 18 | 13 | `POST /api/v1/ips/search` |
-| [Vulnerabilities](vulnerabilities.md) | One finding: one check that fired at one location in one scan (a vulnerabilities row, unique per scan and fingerprint). | 30 | 18 | `POST /api/v1/vulnerabilities/search` |
+| [Vulnerabilities](vulnerabilities.md) | One finding: one check that fired at one location in one scan (a vulnerabilities row, unique per scan and fingerprint). | 31 | 19 | `POST /api/v1/vulnerabilities/search` |
 | [Software](software.md) | One software CVE: one published CVE inferred for one software name and version on one asset in one scan (a software_cves row). | 19 | 14 | `POST /api/v1/software/search` |
 | [Secrets](secrets.md) | One distinct value a detector matched in a stored response, per scan (a secrets row), with its sightings. | 12 | 6 | `POST /api/v1/secrets/search` |
 
 ## Terms
 
-A query is a list of terms. A term is `field<operator>value`, a flag such as `is:live`, or a bare word. When you put two terms side by side, a row must match both. These examples show the common shapes of a query.
+A query is a list of terms. A term is `field<operator>value`, a flag such as `is:live`, or a bare word. A bare word is a word on its own, with no field name. A row must match both of two terms that are next to each other. This table has examples of common queries.
 
 | Query | Matches |
 |---|---|
 | `status:200`{ .rn-q } | Rows whose status equals 200 |
 | `tech:nginx is:live`{ .rn-q } | Live rows whose technology contains nginx |
-| `is:live and (status:403 or status:401)`{ .rn-q } | Live rows answering 403 or 401 |
+| `is:live and (status:403 or status:401)`{ .rn-q } | Live rows that answer 403 or 401 |
 | `title:"sign in"`{ .rn-q } | Rows whose title contains the phrase sign in |
 | `tech:[nginx,apache]`{ .rn-q } | Rows whose technology contains either value |
-| `status:200..399`{ .rn-q } | Rows with a status in the inclusive range |
+| `status:200..399`{ .rn-q } | Rows with a status from 200 to 399, both included |
 | `not is:cdn`{ .rn-q } | Rows that are not served through a CDN |
 | `jenkins`{ .rn-q } | Rows where any free-text field contains jenkins |
 
 ## Operators
 
-The operator decides how reNgine compares a field with your value.
+The operator sets how reNgine compares a field with the value.
 
 | Operator | Meaning |
 |---|---|
@@ -63,7 +69,7 @@ The operator decides how reNgine compares a field with your value.
 
 ### Operators by type
 
-Not every operator works on every field. Find the type of a field on its dimension page, then check here which operators it accepts and how they match.
+The operators that a field accepts depend on its type. Each dimension page gives the type of its fields. This table lists the operators of each type and how they match.
 
 | Type | Operators | Matching |
 |---|---|---|
@@ -77,11 +83,11 @@ Not every operator works on every field. Find the type of a field on its dimensi
 | `text` | `:` `=` `!=` |  |
 | `flag` | `:` | One or more flag names. A list is any-of. Unknown names are an error. |
 
-Text fields compare without regard to case. `!=` also matches rows that have no value. A field that holds a list of values matches when any element matches, so `:` finds a substring in any element.
+Text fields ignore upper and lower case. `!=` also matches rows that have no value. Some fields hold a list of values. Such a field matches when any value in the list matches, so `:` finds the text inside any of the values.
 
 ## Connectors
 
-Connectors combine terms. Use them to require both terms, to accept either term, to exclude rows, or to group parts of a query.
+Connectors combine terms. They require both terms, accept either term, exclude rows, or group parts of a query.
 
 | Syntax | Meaning |
 |---|---|
@@ -93,7 +99,7 @@ Connectors combine terms. Use them to require both terms, to accept either term,
 | `[a,b]` | Any of the listed values, as in `tech:[nginx,apache]`{ .rn-q }. |
 | `a..b` | Inclusive range, as in `status:200..399`{ .rn-q }. |
 
-These spellings mean the same, so write whichever you prefer.
+These words and symbols mean the same thing.
 
 | Word | Same as |
 |---|---|
@@ -103,13 +109,13 @@ These spellings mean the same, so write whichever you prefer.
 | <code>&#124;&#124;</code> | `OR` |
 | `not` | `NOT` |
 
-When a query mixes connectors, reNgine applies them in this order, tightest first: `not` or `-` or `!`, then `and` (explicit, or two terms side by side), then `or`. Use parentheses to group terms another way.
+When a query mixes connectors, reNgine applies them in this order: `not` or `-` or `!`, then `and` (explicit, or two terms side by side), then `or`. Parentheses group terms another way.
 
-To exclude rows, write `not <term>`, `-<term>` or `!<term>`. `!=` and `!~` are operators, not negation.
+To exclude rows, write `not <term>`, `-<term>` or `!<term>`. `!=` and `!~` are operators. reNgine does not read the `!` in them as `not`.
 
 ## Values
 
-How to write the value part of a term.
+This table has the rules for the value in a term.
 
 | Topic | Rule |
 |---|---|
@@ -119,7 +125,7 @@ How to write the value part of a term.
 | Wildcards | None. *, % and _ are literal characters. |
 | Status classes | Status fields also accept `2xx`, `3xx`, `4xx`, `5xx`, `none`. |
 | Presence words | True: `1`, `any`, `present`, `true`, `yes`. False: `0`, `absent`, `false`, `no`, `none`. |
-| Case | Field names, connectors, flags and values are case-insensitive. `=` on a list-valued field compares one element exactly. |
+| Case | Field names, connectors, flags and values ignore upper and lower case. On a field that holds a list, `=` matches when one value in the list is exactly equal. |
 
 ### Units
 
@@ -132,27 +138,27 @@ Size and time fields accept a unit after the number, for example `size:>1mb`{ .r
 
 ### Dates
 
-Date fields take a relative age, an absolute date or a word. For example, `discovered:<7d`{ .rn-q } finds web assets recorded in the last 7 days.
+A date field accepts a relative age, an absolute date or a word. For example, `discovered:<7d`{ .rn-q } finds web assets recorded in the last 7 days.
 
 | Form | Meaning |
 |---|---|
 | Relative age | A number and a unit: `m`, `h`, `d`, `w`, `mo`, `y`. Relative age counts back from now: field:<7d and field:7d are within the last 7 days, field:>30d is older than 30 days. |
-| Future-facing | cert.expires counts forward from now: cert.expires:<30d is before now + 30 days. |
+| Future dates | cert.expires counts forward from now: cert.expires:<30d is before now + 30 days. |
 | Absolute | `%Y-%m-%d`, `%Y/%m/%d`, `%d-%m-%Y` and ISO 8601. field:2026-01-15 is that day (24 hours from the given instant); > >= < <= compare with the instant. |
-| Words | `now`, `today`, both the current instant |
+| Words | `now`, `today`. Both mean the current moment. |
 | Time zone | UTC when the value carries none. |
 
 ### Regular expressions
 
-Use `~` and `!~` when a substring is not precise enough. They take a PostgreSQL regular expression, match it without regard to case, and work on string fields only. A pattern can be up to 200 characters, and reNgine checks that it is valid before it runs. Put quotes around a pattern that contains whitespace, `(` or `)`.
+`~` and `!~` match a field against a PostgreSQL regular expression and ignore upper and lower case. They work on string fields only. A pattern can be up to 200 characters. reNgine checks that the pattern is valid before it runs the query. Put quotes around a pattern that contains whitespace, `(` or `)`.
 
 ## Free text
 
-When you do not know which field holds a value, type the value on its own. reNgine matches a bare word or a quoted phrase with `:` against every free-text field of the dimension, and a row matches when any of those fields does. Each dimension page lists its free-text fields. A query can hold up to 8 free-text words. If you write `name:value` and `name` is not a field, reNgine reads it as one free-text word, and the query bar shows **"name" is not a field, searched as text**.
+Free text is a search without a field name. reNgine looks for the bare word or the quoted phrase in every free-text field of the dimension, the same way `:` does. A row matches when any of those fields matches. Each dimension page lists its free-text fields. A query can hold up to 8 free-text words. When `name` in `name:value` is not a field, reNgine reads the term as one free-text word. The query bar then shows **"name" is not a field, searched as text**.
 
 ## Limits
 
-Every query runs within these limits. Check them when a query is refused or a count stops at the cap.
+Every query must stay within these limits.
 
 | Limit | Value |
 |---|---|
@@ -161,14 +167,14 @@ Every query runs within these limits. Check them when a query is refused or a co
 | Free-text words | 8 |
 | Regular expression length | 200 characters |
 | Largest number | 2,147,483,647 |
-| Count cap | 10,000 rows. A count at the cap is reported with `total_capped: true`. |
+| Count cap | 10,000 rows. When a count reaches the cap, reNgine reports `total_capped: true`. |
 | Groups returned | 50 |
 | Statement timeout | 20s |
 | Queries in one count request | 32 |
 
 ## Errors
 
-When reNgine cannot read a query, it tells you what is wrong and where. Over the HTTP API you get HTTP 200 with an `error` object and no rows. The object holds `message`, `hint`, and the `start` and `end` offsets of the problem in the query, with `end` exclusive. In the interface, the query bar underlines that part of the query. Look up a message below to see the hint that comes with it.
+When reNgine cannot read a query, it reports what is wrong and where. The HTTP API returns HTTP 200 with an `error` object and no rows. The object has `message`, `hint`, `start` and `end`. `start` and `end` are the positions of the problem in the query. `end` is exclusive, so it points to the first character after the problem. In the interface, the query bar underlines that part of the query. This table lists each message and its hint.
 
 | Message | Hint |
 |---|---|
@@ -200,7 +206,7 @@ When reNgine cannot read a query, it tells you what is wrong and where. Over the
 
 ### Database errors
 
-A query can be valid and still fail in the database, for example when the search times out. You then see one of these messages.
+A query can be valid and still fail in the database, for example when the search times out. reNgine then returns one of these messages.
 
 | SQLSTATE | Message | Hint |
 |---|---|---|

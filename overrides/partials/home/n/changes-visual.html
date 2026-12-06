@@ -1,0 +1,341 @@
+<style>
+/* What's new, tab "Visual changes" (/whats-new?tab=visual) and its compare dialog, in pure CSS on one 18 s loop.
+   Follows whats-new/+page.svelte, new-strip.svelte, activity-lanes.svelte, distance-filter.svelte, visual-pairs.svelte,
+   visual-compare-dialog.svelte and screenshot-diff.ts. 1em = 16px of the app.
+   Timeline: 0 the card grid, 1 to 2.2 the pointer reaches "Wipe" on the first card, 2.5 click, 2.6 the dialog opens in
+   Wipe mode, 3.4 to 7.6 the handle is dragged left, right and back, 8 to 8.9 the pointer reaches "Diff", 9.2 click,
+   9.8 the changed blocks and the share of the page, 12.3 to 13.3 the pointer reaches Next, 13.7 click and the second
+   pair, 14.3 its blocks, 17.4 fade, 18 restart.
+   Every rule without an animation describes the last state, so prefers-reduced-motion shows the second pair in Diff mode.
+   The screenshots are drawn: .cv-pg is one page, 100em wide at any size (1em = 1% of its frame). */
+.n-changes-visual { aspect-ratio: 16 / 10; --cv-series: color-mix(in srgb, var(--x-fg) 38%, var(--x-m)); --cv-mute: var(--x-mute); --cv-paper: color-mix(in srgb, white 88%, var(--x-bg)); --cv-ink: color-mix(in srgb, black 78%, var(--x-a)); --cv-rule: color-mix(in srgb, black 13%, var(--cv-paper)); --cv-soft: color-mix(in srgb, black 5%, var(--cv-paper)); --cv-hot: color-mix(in srgb, var(--x-high) 78%, var(--cv-paper)); --cv-blue: color-mix(in srgb, var(--x-a) 82%, var(--cv-ink)); }
+[data-md-color-scheme="default"] .n-changes-visual { --cv-mute: color-mix(in srgb, var(--x-line) 50%, var(--x-bg)); --cv-paper: white; }
+.n-changes-visual *, .n-changes-visual *::before, .n-changes-visual *::after { box-sizing: border-box; }
+.n-changes-visual svg { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-changes-visual .rn-app__side svg, .n-changes-visual .rn-app__top svg { stroke-width: 1.8; }
+.n-changes-visual .cv-mono { font-family: var(--md-code-font-family); }
+.n-changes-visual .cv-m { color: var(--x-m); }
+/* the dialog covers the whole window, so it is positioned against the shell, not the inset */
+.n-changes-visual .rn-app__inset { position: static; }
+.n-changes-visual .cv-page { position: relative; height: 100%; padding: 1.5em; overflow: hidden; color: var(--x-fg); animation: n-cv-fade 18s infinite; }
+.n-changes-visual .cv-ptr { position: absolute; z-index: 9; width: 1.4em; height: 1.4em; opacity: 0; pointer-events: none; filter: drop-shadow(0 2px 3px var(--x-shade)); }
+.n-changes-visual .cv-ptr path { fill: white; stroke: black; stroke-width: 1; }
+[data-md-color-scheme="default"] .n-changes-visual .cv-ptr path { fill: black; stroke: white; }
+
+@keyframes n-cv-fade { 0% { opacity: 0; } 2%, 96.5% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@keyframes n-cv-ptr0 { 0%, 5% { opacity: 0; transform: translate(11em, 7em); } 6.5% { opacity: 1; } 12%, 14.4% { opacity: 1; transform: none; } 15.5%, 100% { opacity: 0; transform: none; } }
+@keyframes n-cv-press0 { 0%, 12% { background-color: transparent; } 12.6%, 14.4% { background-color: var(--x-accent); } 15.5%, 100% { background-color: transparent; } }
+@keyframes n-cv-ring { 0%, 13.8% { box-shadow: none; } 13.9%, 100% { box-shadow: 0 0 0 .125em var(--x-a); } }
+@keyframes n-cv-veil { 0%, 14.4% { opacity: 0; } 16.5%, 96.5% { opacity: 1; } 98.5%, 100% { opacity: 0; } }
+@keyframes n-cv-dlg { 0%, 14.4% { opacity: 0; transform: translate(-50%, -50%) scale(.95); } 16.5%, 96.5% { opacity: 1; transform: translate(-50%, -50%); } 98.5%, 100% { opacity: 0; transform: translate(-50%, -50%); } }
+/* the wipe: 50, left to 16, right to 84, back to 50 */
+@keyframes n-cv-clip { 0%, 19% { clip-path: inset(0 50% 0 0); } 26% { clip-path: inset(0 84% 0 0); } 36% { clip-path: inset(0 16% 0 0); } 42%, 100% { clip-path: inset(0 50% 0 0); } }
+@keyframes n-cv-line { 0%, 19% { left: 50%; } 26% { left: 16%; } 36% { left: 84%; } 42%, 100% { left: 50%; } }
+@keyframes n-cv-ptr1 { 0%, 16.5% { opacity: 0; } 18%, 43.5% { opacity: 1; } 44.5%, 100% { opacity: 0; } }
+@keyframes n-cv-ptr2 { 0%, 43.5% { opacity: 0; transform: translate(-26em, 15em); } 45% { opacity: 1; } 49.5%, 52% { opacity: 1; transform: none; } 53.5%, 100% { opacity: 0; transform: none; } }
+@keyframes n-cv-ptr3 { 0%, 67% { opacity: 0; transform: translate(34em, -26em); } 68.5% { opacity: 1; } 74%, 77% { opacity: 1; transform: none; } 78.5%, 100% { opacity: 0; transform: none; } }
+/* what the stage shows: wipe until 51.1%, the first pair's diff until 76.1%, then the second pair's */
+@keyframes n-cv-wipe { 0% { visibility: visible; } 51.1%, 100% { visibility: hidden; } }
+@keyframes n-cv-d1 { 0% { visibility: hidden; } 51.1% { visibility: visible; } 76.1%, 100% { visibility: hidden; } }
+@keyframes n-cv-d2 { 0% { visibility: hidden; } 76.1%, 100% { visibility: visible; } }
+@keyframes n-cv-wait1 { 0%, 51% { opacity: 0; } 51.1%, 54% { opacity: 1; } 55%, 100% { opacity: 0; } }
+@keyframes n-cv-box1 { 0%, 54% { opacity: 0; } 55.5%, 100% { opacity: 1; } }
+@keyframes n-cv-wait2 { 0%, 76% { opacity: 0; } 76.1%, 79% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes n-cv-box2 { 0%, 79% { opacity: 0; } 80.5%, 100% { opacity: 1; } }
+@keyframes n-cv-on-wipe { 0% { background-color: var(--x-accent); } 51.1%, 100% { background-color: transparent; } }
+@keyframes n-cv-on-diff { 0% { background-color: transparent; } 51.1%, 100% { background-color: var(--x-accent); } }
+@keyframes n-cv-p1 { 0% { font-size: 1em; } 76.1%, 100% { font-size: 0; } }
+@keyframes n-cv-p2 { 0% { font-size: 0; } 76.1%, 100% { font-size: 1em; } }
+@keyframes n-cv-prev { 0% { opacity: .5; } 76.1%, 100% { opacity: 1; } }
+@keyframes n-cv-press3 { 0%, 75.2% { background-color: transparent; } 75.6%, 77% { background-color: var(--x-accent); } 78%, 100% { background-color: transparent; } }
+@keyframes n-cv-spin { to { transform: rotate(360deg); } }
+
+/* ----- the page ----- */
+.n-changes-visual .cv-card { border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); overflow: hidden; box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 12%, transparent); }
+.n-changes-visual .cv-strip { display: flex; align-items: flex-start; gap: 2em; padding: 1em; border-bottom: 1px solid var(--x-line); }
+.n-changes-visual .cv-sum { display: flex; flex-direction: column; gap: .5em; width: 14em; flex: none; }
+.n-changes-visual .cv-cap { font-size: .6875em; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); }
+.n-changes-visual .cv-big { display: flex; align-items: baseline; gap: .5em; }
+.n-changes-visual .cv-big b { font: 600 2.25em/1 var(--md-code-font-family); font-variant-numeric: tabular-nums; }
+.n-changes-visual .cv-big span { font-size: .875em; color: var(--x-m); }
+.n-changes-visual .cv-sevs { display: flex; gap: .375em; }
+.n-changes-visual .cv-sevs span { display: inline-flex; align-items: center; gap: .5em; height: 2em; padding: 0 .625em; border-radius: .375em; white-space: nowrap; }
+.n-changes-visual .cv-sevs small { font-size: .6875em; } .n-changes-visual .cv-sevs b { font: 600 .875em var(--md-code-font-family); }
+.n-changes-visual .cv-sevs .is-crit { background: var(--x-crit-w); color: var(--x-crit); } .n-changes-visual .cv-sevs .is-high { background: var(--x-high-w); color: var(--x-high); }
+.n-changes-visual .cv-lanes { display: flex; gap: .75em; flex: 1; min-width: 0; }
+.n-changes-visual .cv-lanes__l { display: flex; flex-direction: column; width: 7em; flex: none; }
+.n-changes-visual .cv-lanes__l span { display: flex; align-items: center; justify-content: space-between; height: 2.5em; font-size: .75em; color: var(--x-m); white-space: nowrap; }
+.n-changes-visual .cv-lanes__l b { font: 500 1em var(--md-code-font-family); color: var(--x-fg); }
+.n-changes-visual .cv-lanes__c { position: relative; flex: 1; min-width: 0; }
+.n-changes-visual .cv-plot { position: relative; height: 9.375em; border-radius: .375em; background: color-mix(in srgb, var(--cv-mute) 60%, transparent); }
+.n-changes-visual .cv-plot i { position: absolute; width: 1.125em; height: 1.125em; margin: -.5625em 0 0 -.5625em; border-radius: 50%; background: var(--x-m); box-shadow: 0 0 0 1.5px var(--x-card); left: var(--x); top: calc(var(--l) * 1.875em + .9375em); }
+.n-changes-visual .cv-plot i.is-high { background: var(--x-high); } .n-changes-visual .cv-plot i.is-crit { background: var(--x-crit); }
+.n-changes-visual .cv-axis { display: flex; justify-content: space-between; padding: .4em 1.2em 0; font-size: .6875em; color: var(--x-m); }
+
+.n-changes-visual .cv-tabs { display: flex; align-items: center; gap: .5em; padding: 0 .5em; border-bottom: 1px solid var(--x-line); white-space: nowrap; }
+.n-changes-visual .cv-tab { display: inline-flex; align-items: center; gap: .57em; height: 3.07em; padding: 0 .857em; font-size: .875em; color: var(--x-m); }
+.n-changes-visual .cv-tab small { font-size: .786em; font-variant-numeric: tabular-nums; }
+.n-changes-visual .cv-tab.is-on { color: var(--x-fg); font-weight: 500; box-shadow: inset 0 -2px var(--x-a); }
+.n-changes-visual .cv-tab.is-on small { font-weight: 400; color: var(--x-m); }
+.n-changes-visual .cv-tabs__r { margin-left: auto; display: flex; align-items: center; gap: .5em; padding: .375em .5em .375em 0; }
+.n-changes-visual .cv-seg { display: inline-flex; border: 1px solid var(--x-line); border-radius: .5em; overflow: hidden; background: var(--x-bg); }
+.n-changes-visual .cv-seg > span { display: inline-flex; align-items: center; gap: .5em; height: 2.5em; padding: 0 1em; font-size: .75em; color: var(--x-fg); }
+.n-changes-visual .cv-seg > span + span { border-left: 1px solid var(--x-line); }
+.n-changes-visual .cv-seg > .is-off { color: var(--x-m); opacity: .6; }
+.n-changes-visual .cv-seg > .is-on { background: var(--x-accent); }
+.n-changes-visual .cv-ib { width: 2em; height: 2em; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-bg); }
+.n-changes-visual .cv-btn { display: inline-flex; align-items: center; gap: .43em; height: 2.286em; padding: 0 .857em; border: 1px solid var(--x-line); border-radius: .57em; background: var(--x-bg); color: var(--x-fg); font-size: .875em; font-weight: 500; white-space: nowrap; }
+.n-changes-visual .cv-btn--p { border-color: var(--x-a); background: var(--x-a); color: var(--x-afg); }
+
+.n-changes-visual .cv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; padding: .75em 1em; border-bottom: 1px solid var(--x-line); white-space: nowrap; }
+.n-changes-visual .cv-in { display: flex; align-items: center; gap: .57em; width: 22.86em; height: 2.57em; padding: 0 .857em; border: 1px solid var(--x-line); border-radius: .57em; background: var(--x-bg); color: var(--x-m); font-size: .875em; box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 10%, transparent); }
+.n-changes-visual .cv-sel { display: inline-flex; align-items: center; gap: .67em; height: 3em; padding: 0 1em; border: 1px solid var(--x-line); border-radius: .67em; background: var(--x-bg); color: var(--x-m); font-size: .75em; }
+.n-changes-visual .cv-dist { display: inline-flex; align-items: center; gap: .5em; height: 2.25em; padding: 0 .5em; border: 1px solid var(--x-line); border-radius: .375em; }
+.n-changes-visual .cv-bars { display: flex; align-items: flex-end; gap: 1px; height: 1em; }
+.n-changes-visual .cv-bars i { width: .375em; height: calc(var(--h) * 1%); border-radius: 1px; background: var(--cv-series); }
+.n-changes-visual .cv-dist > span { font-size: .75em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-changes-visual .cv-range { position: relative; width: 5em; height: .3em; border-radius: 999px; background: var(--x-input); }
+.n-changes-visual .cv-range::after { content: ""; position: absolute; left: -.1em; top: 50%; width: .95em; height: .95em; margin-top: -.475em; border-radius: 50%; background: var(--x-a); }
+.n-changes-visual .cv-silent { display: inline-flex; align-items: center; gap: .57em; height: 2.57em; padding: 0 1.14em; border: 1px solid var(--x-line); border-radius: .57em; background: var(--x-bg); font-size: .75em; font-weight: 500; box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 10%, transparent); }
+.n-changes-visual .cv-silent span { font-weight: 400; color: var(--x-m); }
+
+.n-changes-visual .cv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75em; padding: 1em; }
+.n-changes-visual .cv-pair { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); }
+.n-changes-visual .cv-pair.is-pick { box-shadow: 0 0 0 .125em var(--x-a); animation: n-cv-ring 18s step-end infinite; }
+.n-changes-visual .cv-pair__h { display: flex; align-items: center; gap: .5em; padding: .5em .75em; border-bottom: 1px solid var(--x-line); white-space: nowrap; min-height: 2.8em; }
+.n-changes-visual .cv-pair__h b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 400 .875em var(--md-code-font-family); }
+.n-changes-visual .cv-pair__h small { font-size: .6875em; color: var(--x-m); }
+.n-changes-visual .cv-pair__s { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5em; padding: .75em .75em 0; color: var(--x-m); }
+.n-changes-visual .cv-pair__f { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; padding: .5em .75em .75em; }
+.n-changes-visual .cv-meter { display: inline-flex; align-items: center; gap: .125em; }
+.n-changes-visual .cv-meter i { width: .375em; height: .5em; border-radius: 1px; background: var(--cv-mute); }
+.n-changes-visual .cv-meter i.is-on { background: var(--cv-series); }
+.n-changes-visual .cv-pair__f > small { font-size: .6875em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-changes-visual .cv-badge { display: inline-flex; align-items: center; max-width: 100%; padding: .167em .67em; border: 1px solid transparent; border-radius: 999px; background: var(--x-accent); color: var(--x-fg); font-size: .75em; line-height: 1.33; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-changes-visual .cv-badge--warn { border-color: color-mix(in srgb, var(--x-warn) 25%, transparent); background: color-mix(in srgb, var(--x-warn) 10%, transparent); color: var(--x-warn); font-weight: 500; }
+.n-changes-visual .cv-acts { margin-left: auto; display: flex; align-items: center; gap: .125em; }
+.n-changes-visual .cv-acts > span { position: relative; display: inline-flex; align-items: center; height: 2.33em; padding: 0 .67em; border-radius: .5em; font-size: .75em; font-weight: 500; white-space: nowrap; }
+.n-changes-visual .cv-acts > .is-go { animation: n-cv-press0 18s infinite; }
+.n-changes-visual .cv-acts .cv-ptr { left: 55%; top: 50%; font-size: 1.333em; animation: n-cv-ptr0 18s cubic-bezier(.3, .7, .2, 1) infinite; }
+
+/* ----- a drawn screenshot ----- */
+.n-changes-visual .cv-shot { position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--x-line); border-radius: .375em; background: var(--cv-paper); overflow: hidden; container-type: inline-size; }
+.n-changes-visual .cv-pg { position: absolute; inset: 0 0 auto; height: 62.5em; font-size: 1cqw; background: var(--cv-paper); color: var(--cv-ink); overflow: hidden; }
+.n-changes-visual .cv-pg i { position: absolute; display: block; left: calc(var(--x) * 1em); top: calc(var(--y) * 1em); width: calc(var(--w) * 1em); height: calc(var(--h) * 1em); border-radius: .4em; background: var(--cv-rule); }
+.n-changes-visual .cv-pg em { position: absolute; left: calc(var(--x) * 1em / var(--s)); top: calc(var(--y) * 1em / var(--s)); font-style: normal; font-weight: 700; line-height: 1; letter-spacing: -.02em; white-space: nowrap; font-size: calc(var(--s) * 1em); }
+.n-changes-visual .cv-pg em.is-mid { left: 0; right: 0; text-align: center; }
+.n-changes-visual .cv-pg .k-ink { background: color-mix(in srgb, var(--cv-ink) 86%, var(--cv-paper)); }
+.n-changes-visual .cv-pg .k-paper { background: var(--cv-paper); }
+.n-changes-visual .cv-pg .k-soft { background: var(--cv-soft); }
+.n-changes-visual .cv-pg .k-box { background: var(--cv-paper); box-shadow: inset 0 0 0 .15em var(--cv-rule); }
+.n-changes-visual .cv-pg .k-a { background: var(--cv-blue); }
+.n-changes-visual .cv-pg .k-a2 { background: color-mix(in srgb, var(--cv-blue) 45%, var(--cv-paper)); }
+.n-changes-visual .cv-pg .k-ta { background: color-mix(in srgb, var(--cv-blue) 12%, var(--cv-paper)); }
+.n-changes-visual .cv-pg .k-hot { background: var(--cv-hot); }
+.n-changes-visual .cv-pg .k-th { background: color-mix(in srgb, var(--cv-hot) 22%, var(--cv-paper)); }
+.n-changes-visual .cv-pg .k-ok { background: color-mix(in srgb, var(--x-ok) 70%, var(--cv-paper)); }
+.n-changes-visual .cv-pg .k-ai { background: color-mix(in srgb, var(--x-ai) 60%, var(--cv-paper)); }
+.n-changes-visual .cv-pg .k-dim { opacity: .45; }
+.n-changes-visual .cv-pg .k-0 { border-radius: 0; } .n-changes-visual .cv-pg .k-o { border-radius: 50%; }
+.n-changes-visual .cv-pg .k-diff { border-radius: 0; background: color-mix(in srgb, var(--x-crit) 35%, transparent); }
+
+/* ----- the compare dialog ----- */
+.n-changes-visual .cv-veil { position: absolute; inset: 0; z-index: 6; background: color-mix(in srgb, black 50%, transparent); animation: n-cv-veil 18s infinite; }
+.n-changes-visual .cv-dlg { position: absolute; left: 50%; top: 50%; z-index: 7; width: min(80em, 100% - 2em); display: flex; flex-direction: column; border: 1px solid var(--x-line); border-radius: .625em; background: var(--x-bg); color: var(--x-fg); box-shadow: 0 1.5em 3em -1em var(--x-shade); transform: translate(-50%, -50%); animation: n-cv-dlg 18s cubic-bezier(.2, .7, .2, 1) infinite; }
+.n-changes-visual .cv-dlg__x { position: absolute; top: 1em; right: 1em; color: var(--x-m); }
+.n-changes-visual .cv-dlg__h { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .75em; padding: 1em 3em 1em 1.5em; border-bottom: 1px solid var(--x-line); white-space: nowrap; }
+.n-changes-visual .cv-dlg__h > b { font: 600 1.125em/1.5 var(--md-code-font-family); }
+.n-changes-visual .cv-dlg__h > small { font-size: .75em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-changes-visual .cv-p1 { animation: n-cv-p1 18s step-end infinite; font-size: 0; }
+.n-changes-visual .cv-p2 { animation: n-cv-p2 18s step-end infinite; }
+.n-changes-visual .cv-tag { display: inline-flex; }
+.n-changes-visual .cv-tag .cv-badge { border-width: .083em; }
+.n-changes-visual .cv-modes { margin-left: auto; }
+.n-changes-visual .cv-modes > span { position: relative; height: 2.33em; padding: 0 .67em; }
+.n-changes-visual .cv-modes kbd, .n-changes-visual .cv-kbd { display: inline-grid; place-items: center; min-width: 1.45em; height: 1.45em; padding: 0 .3em; border-radius: .36em; background: var(--cv-mute); color: var(--x-m); font: 500 .6875rem var(--md-text-font-family); font-size: .917em; box-shadow: none; }
+.n-changes-visual .cv-modes .is-wipe { animation: n-cv-on-wipe 18s step-end infinite; }
+.n-changes-visual .cv-modes .is-diff { background: var(--x-accent); animation: n-cv-on-diff 18s step-end infinite; }
+.n-changes-visual .cv-modes .cv-ptr { left: 45%; top: 55%; font-size: 1.333em; animation: n-cv-ptr2 18s cubic-bezier(.3, .7, .2, 1) infinite; }
+.n-changes-visual .cv-stage { position: relative; aspect-ratio: 16 / 8.2; overflow: hidden; background: var(--cv-mute); container-type: inline-size; }
+.n-changes-visual .cv-layer { position: absolute; inset: 0; }
+.n-changes-visual .cv-wipe { visibility: hidden; animation: n-cv-wipe 18s step-end infinite; }
+.n-changes-visual .cv-d1 { visibility: hidden; animation: n-cv-d1 18s step-end infinite; }
+.n-changes-visual .cv-d2 { animation: n-cv-d2 18s step-end infinite; }
+.n-changes-visual .cv-before { clip-path: inset(0 50% 0 0); animation: n-cv-clip 18s ease-in-out infinite; }
+.n-changes-visual .cv-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--x-a); animation: n-cv-line 18s ease-in-out infinite; }
+.n-changes-visual .cv-line > span { position: absolute; top: 50%; left: 50%; width: 1.5em; height: 1.5em; margin: -.75em 0 0 -.75em; display: grid; place-items: center; border: 1px solid var(--x-a); border-radius: 50%; background: var(--x-bg); color: var(--x-fg); }
+.n-changes-visual .cv-line > span > span { font-size: .6875em; line-height: 1; }
+.n-changes-visual .cv-line .cv-ptr { left: 50%; top: 50%; margin: .1em 0 0 .1em; animation: n-cv-ptr1 18s infinite; }
+.n-changes-visual .cv-note { position: absolute; top: .73em; left: .73em; padding: 0 .55em; border-radius: .18em; background: color-mix(in srgb, var(--x-bg) 90%, transparent); color: var(--x-fg); font-size: .6875em; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.n-changes-visual .cv-note--r { left: auto; right: .73em; }
+.n-changes-visual .cv-wait { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--x-bg) 60%, transparent); color: var(--x-m); opacity: 0; }
+.n-changes-visual .cv-wait svg { width: 1.25em; height: 1.25em; animation: n-cv-spin 1s linear infinite; }
+.n-changes-visual .cv-d1 .cv-wait { animation: n-cv-wait1 18s infinite; } .n-changes-visual .cv-d2 .cv-wait { animation: n-cv-wait2 18s infinite; }
+.n-changes-visual .cv-d1 .cv-found { animation: n-cv-box1 18s infinite; } .n-changes-visual .cv-d2 .cv-found { animation: n-cv-box2 18s infinite; }
+.n-changes-visual .cv-dlg__f { display: flex; flex-wrap: wrap; align-items: center; gap: .5em 1em; padding: 1em 1.5em; border-top: 1px solid var(--x-line); color: var(--x-m); white-space: nowrap; }
+.n-changes-visual .cv-dlg__f > span { display: inline-flex; align-items: center; gap: .5em; font-size: .75em; font-variant-numeric: tabular-nums; }
+.n-changes-visual .cv-step { position: relative; display: inline-grid; place-items: center; width: 2.67em; height: 2.67em; border-radius: .5em; color: var(--x-fg); }
+.n-changes-visual .cv-step svg { width: 1.33em; height: 1.33em; }
+.n-changes-visual .cv-step.is-prev { animation: n-cv-prev 18s step-end infinite; }
+.n-changes-visual .cv-step.is-next { animation: n-cv-press3 18s infinite; }
+.n-changes-visual .cv-step .cv-ptr { left: 50%; top: 50%; font-size: 1.333em; animation: n-cv-ptr3 18s cubic-bezier(.3, .7, .2, 1) infinite; }
+.n-changes-visual .cv-dlg__f > .cv-go { margin-left: auto; font-size: 1em; }
+
+@container (max-width: 76em) {
+  .n-changes-visual .cv-page { padding: 1em; }
+  .n-changes-visual .cv-strip { display: none; }
+  .n-changes-visual .cv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .n-changes-visual .cv-seg > .is-off, .n-changes-visual .cv-sel { display: none; }
+  .n-changes-visual .cv-in { width: 12em; }
+  .n-changes-visual .cv-stage { aspect-ratio: 16 / 6.4; }
+  .n-changes-visual .cv-dlg__f > .cv-hint { display: none; }
+  .n-changes-visual .cv-dlg__h { padding: .75em 3em .75em 1em; }
+  .n-changes-visual .cv-dlg__f { padding: .75em 1em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n-changes-visual *, .n-changes-visual *::before, .n-changes-visual *::after { animation: none !important; }
+}
+</style>
+{# lucide icons the page uses that the shell sprite does not carry #}
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+  <symbol id="cv-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="cv-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="cv-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="cv-keys" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></symbol>
+  <symbol id="cv-spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+</defs></svg>
+{% macro ico(n) %}<svg><use href="#{{ n }}"/></svg>{% endmacro %}
+{% macro ptr() %}<svg class="cv-ptr" viewBox="0 0 20 20"><path d="M3 2.5v13.2l3.6-3.3 2.4 5.3 2.3-1-2.4-5.2h5z"/></svg>{% endmacro %}
+{# one block of a drawn page: x, y, width, height in hundredths of the page width #}
+{% macro r(x, y, w, h, k="") %}<i{% if k %} class="{{ k }}"{% endif %} style="--x:{{ x }};--y:{{ y }};--w:{{ w }};--h:{{ h }}"></i>{% endmacro %}
+{% macro t(x, y, s, text, k="") %}<em{% if k %} class="{{ k }}"{% endif %} style="--x:{{ x }};--y:{{ y }};--s:{{ s }}">{{ text }}</em>{% endmacro %}
+{% macro shopnav() %}{{ r(4, 3, 3.6, 3.6, "k-a k-o") }}{{ t(9, 3.4, 2.7, "Example Shop") }}{{ r(52, 4.3, 6, 1.1) }}{{ r(60.5, 4.3, 6, 1.1) }}{{ r(69, 4.3, 6, 1.1) }}{{ r(77.5, 4.3, 6, 1.1) }}{{ r(90, 2.8, 6, 3.8, "k-box") }}{{ r(0, 9.6, 100, 0.16, "k-0") }}{% endmacro %}
+{# the shop before the redeploy: a banner with the picture on the right and four products #}
+{% macro shop_a() %}<div class="cv-pg">{{ shopnav() }}
+  {{ r(4, 12, 92, 20, "k-ta") }}{{ r(8, 15.5, 30, 3, "k-ink") }}{{ r(8, 20.2, 22, 3, "k-ink") }}{{ r(8, 24.8, 26, 1.2) }}{{ r(8, 27.4, 12, 3.1, "k-a") }}{{ r(58, 14, 34, 16, "k-a2") }}
+  {% for x in (4, 27.5, 51, 74.5) %}{{ r(x, 35, 21.5, 12, "k-soft") }}{{ r(x, 48.5, 14, 1.3, "k-ink k-dim") }}{{ r(x, 51.2, 6, 1.3) }}{% endfor %}
+</div>{% endmacro %}
+{# and after it: a dark centred banner and three larger products on sale #}
+{% macro shop_b() %}<div class="cv-pg">{{ shopnav() }}
+  {{ r(4, 12, 92, 20, "k-ink") }}{{ r(30, 15.6, 40, 3.2, "k-paper") }}{{ r(36, 20.6, 28, 3.2, "k-paper") }}{{ r(43, 26, 14, 3.5, "k-hot") }}
+  {% for x in (4, 35.35, 66.7) %}{{ r(x, 35, 29.3, 14, "k-th") }}{{ r(x + 1.5, 36.5, 6.5, 2.5, "k-hot") }}{{ r(x, 50.4, 18, 1.3, "k-ink k-dim") }}{{ r(x, 53, 7, 1.3) }}{% endfor %}
+</div>{% endmacro %}
+{% macro admin_a() %}<div class="cv-pg">
+  {{ r(0, 0, 18, 62.5, "k-ink k-0") }}{{ r(3, 4, 11, 3, "k-a") }}{% for y in (13, 18.5, 24, 29.5, 35) %}{{ r(3, y, 9 + (loop.index0 % 3) * 1.5, 1.6, "k-dim") }}{% endfor %}
+  {{ t(22, 5, 3, "Admin console") }}
+  {% for x in (22, 47.3, 72.6) %}{{ r(x, 12, 23.4, 13, "k-box") }}{{ r(x + 2.5, 15, 9, 1.4) }}{{ r(x + 2.5, 18.6, 12, 3.4, ("k-ok", "k-ink", "k-hot")[loop.index0]) }}{% endfor %}
+  {{ r(22, 28, 74, 24, "k-box") }}{{ r(22.3, 28.3, 73.4, 4.2, "k-soft k-0") }}
+  {% for y in (35, 39.5, 44, 48.5) %}{{ r(25, y, 16 + (loop.index0 % 2) * 5, 1.4) }}{{ r(52, y, 12, 1.4) }}{{ r(84, y, 8, 1.6, "k-ok" if loop.index0 != 2 else "k-hot") }}{% endfor %}
+</div>{% endmacro %}
+{% macro admin_b() %}<div class="cv-pg">{{ t(0, 13, 10, "403", "is-mid") }}{{ t(0, 25.5, 3, "Forbidden", "is-mid") }}{{ r(20, 32, 60, 0.16, "k-0") }}{{ r(44, 34.4, 12, 1.1) }}</div>{% endmacro %}
+{# other hosts of the feed: v sets the layout, late the state after the change #}
+{% macro site(v, late=false) %}<div class="cv-pg">
+  {{ r(4, 3.2, 12, 3.2, ("k-ai", "k-ok", "k-a", "k-hot")[v]) }}{{ r(60, 4.2, 6, 1.1) }}{{ r(69, 4.2, 6, 1.1) }}{{ r(78, 4.2, 6, 1.1) }}{{ r(88, 2.8, 8, 3.8, "k-ink") }}{{ r(0, 9.6, 100, 0.16, "k-0") }}
+  {% if v == 0 %}{# a blog: the lead story moves from the left to a full-width banner #}
+    {% if late %}{{ r(4, 12, 92, 20, "k-ai") }}{{ r(8, 36, 40, 2.6, "k-ink") }}{{ r(8, 40.5, 60, 1.2) }}{{ r(8, 43.2, 52, 1.2) }}{% else %}{{ r(4, 12, 44, 26, "k-ai") }}{{ r(52, 14, 36, 2.6, "k-ink") }}{{ r(52, 19, 40, 1.2) }}{{ r(52, 21.8, 34, 1.2) }}{{ r(52, 24.6, 38, 1.2) }}{% endif %}
+    {% for x in (4, 36, 68) %}{{ r(x, 48, 28, 10, "k-soft") }}{% endfor %}
+  {% elif v == 1 %}{# a status page: one component turns from operational to degraded #}
+    {{ r(4, 12, 92, 8, "k-hot" if late else "k-ok") }}{% for y in (24, 31, 38, 45, 52) %}{{ r(4, y, 92, 5.4, "k-box") }}{{ r(7, y + 2, 22, 1.4) }}{{ r(84, y + 1.7, 9, 2, "k-hot" if late and loop.index0 == 1 else "k-ok") }}{% endfor %}
+  {% elif v == 2 %}{# documentation: a notice appears above the article #}
+    {{ r(4, 12, 18, 46, "k-soft") }}{% for y in (15, 19, 23, 27, 31) %}{{ r(6.5, y, 11, 1.2) }}{% endfor %}
+    {% if late %}{{ r(26, 12, 70, 7, "k-ta") }}{{ r(28.5, 14.8, 30, 1.4, "k-a") }}{% endif %}
+    {{ r(26, 23 if late else 13, 36, 3, "k-ink") }}{% for y in (30, 33, 36, 39, 45, 48) %}{{ r(26, y - (0 if late else 10), 70 - (loop.index0 % 3) * 9, 1.2) }}{% endfor %}
+  {% else %}{# a careers page: the list of openings grows #}
+    {{ r(4, 12, 92, 14, "k-th") }}{{ r(30, 16, 40, 3, "k-ink") }}{{ r(38, 21, 24, 1.3) }}
+    {% for y in ((30, 37, 44, 51) if late else (30, 37)) %}{{ r(14, y, 72, 5.4, "k-box") }}{{ r(17, y + 2, 26, 1.4, "k-ink k-dim") }}{{ r(74, y + 1.5, 9, 2.4, "k-hot") }}{% endfor %}
+  {% endif %}
+</div>{% endmacro %}
+{% macro meter(d) %}{% set level = [5, [1, ((d / 64) * 10) | round(0, "ceil") | int] | max] | min %}<span class="cv-meter">{% for i in range(5) %}<i{% if i < level %} class="is-on"{% endif %}></i>{% endfor %}</span><small>{{ d }}</small>{% endmacro %}
+{# one card of visual-pairs.svelte: host, the two drawn screenshots, distance, badge #}
+{% macro pair(host, d, badge, before, after, silent=false, pick=false) %}
+<div class="cv-pair{% if pick %} is-pick{% endif %}">
+  <div class="cv-pair__h"><b>{{ host }}</b><small>example.com</small></div>
+  <div class="cv-pair__s"><div class="cv-shot">{{ before }}</div>{{ ico("cv-right") }}<div class="cv-shot">{{ after }}</div></div>
+  <div class="cv-pair__f">{{ meter(d) }}<span class="cv-badge{% if silent %} cv-badge--warn{% endif %}">{{ badge }}</span><span class="cv-acts"><span{% if pick %} class="is-go"{% endif %}>Wipe{% if pick %}{{ ptr() }}{% endif %}</span><span>Compare runs</span><span>Scan</span></span></div>
+</div>
+{% endmacro %}
+{% call shell.app(active="whats-new", crumbs=["What's new"], cls="n-changes-visual") %}
+  <div class="cv-page"><div class="cv-card">
+    <div class="cv-strip">
+      <div class="cv-sum">
+        <span class="cv-cap">Last 7 days</span>
+        <div class="cv-big"><b>12</b><span>events</span></div>
+        <div class="cv-sevs"><span class="is-crit"><small>Critical</small><b>1</b></span><span class="is-high"><small>High</small><b>3</b></span></div>
+      </div>
+      <div class="cv-lanes">
+        <div class="cv-lanes__l"><span>Findings<b>4</b></span><span>Programs<b>2</b></span><span>In scope<b>3</b></span><span>Out of scope<b>1</b></span><span>Targets<b>2</b></span></div>
+        <div class="cv-lanes__c">
+          <div class="cv-plot">
+            <i class="is-high" style="--x:21%;--l:0"></i><i class="is-crit" style="--x:52%;--l:0"></i><i class="is-high" style="--x:84%;--l:0"></i>
+            <i style="--x:36%;--l:1"></i><i style="--x:84%;--l:1"></i>
+            <i style="--x:21%;--l:2"></i><i style="--x:68%;--l:2"></i><i style="--x:84%;--l:2"></i>
+            <i style="--x:68%;--l:3"></i>
+            <i style="--x:5.5%;--l:4"></i><i style="--x:52%;--l:4"></i>
+          </div>
+          <div class="cv-axis"><span>Nov 5</span><span>Nov 7</span><span>Nov 9</span><span>Nov 11</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cv-tabs">
+      <span class="cv-tab">Timeline<small>12</small></span><span class="cv-tab is-on">Visual changes<small>14</small></span>
+      <span class="cv-tabs__r">
+        <span class="cv-seg"><span class="is-off">Since caught up</span><span>24h</span><span class="is-on">7d</span><span>30d</span></span>
+        <span class="cv-ib">{{ ico("cv-keys") }}</span>
+        <span class="cv-btn cv-btn--p"><svg><use href="#rni-check"/></svg>Caught up</span>
+      </span>
+    </div>
+    <div class="cv-tools">
+      <span class="cv-in"><svg><use href="#rni-search"/></svg>Filter</span>
+      <span class="cv-sel">All targets<svg><use href="#rni-down"/></svg></span>
+      {# distance-filter.svelte: eight buckets of the 14 distances, least distance, matches #}
+      <span class="cv-dist"><span class="cv-bars">{% for h in (100, 50, 33, 17, 17, 17, 12, 12) %}<i style="--h:{{ h }}"></i>{% endfor %}</span><span>≥ 1</span><i class="cv-range"></i><span>14</span></span>
+      <span class="cv-silent">Silent redeploys<span>5</span></span>
+    </div>
+    <div class="cv-grid">
+      {{ pair("shop.example.com", 41, "Silent redeploy", shop_a(), shop_b(), silent=true, pick=true) }}
+      {{ pair("admin.example.com", 38, "Status · 200 → 403", admin_a(), admin_b()) }}
+      {{ pair("blog.example.com", 27, "Technology · +Next.js −WordPress", site(0), site(0, true)) }}
+      {{ pair("status.example.com", 22, "Silent redeploy", site(1), site(1, true), silent=true) }}
+      {{ pair("docs.example.com", 17, "Title · Docs → Documentation", site(2), site(2, true)) }}
+      {{ pair("careers.example.com", 12, "Silent redeploy", site(3), site(3, true), silent=true) }}
+    </div>
+  </div></div>
+
+  {# visual-compare-dialog.svelte: Wipe on the first pair, then Diff, then the second pair #}
+  <div class="cv-veil"></div>
+  <div class="cv-dlg">
+    <span class="cv-dlg__x">{{ ico("cv-x") }}</span>
+    <div class="cv-dlg__h">
+      <b><span class="cv-p1">shop.example.com</span><span class="cv-p2">admin.example.com</span></b>
+      <small>example.com</small>
+      <small>Distance <span class="cv-p1">41</span><span class="cv-p2">38</span></small>
+      <span class="cv-tag"><span class="cv-p1"><span class="cv-badge cv-badge--warn">Silent redeploy</span></span><span class="cv-p2"><span class="cv-badge">Status · 200 → 403</span></span></span>
+      <span class="cv-seg cv-modes"><span class="is-wipe">Wipe<kbd>1</kbd></span><span>Side by side<kbd>2</kbd></span><span class="is-diff">Diff<kbd>3</kbd>{{ ptr() }}</span></span>
+    </div>
+    <div class="cv-stage">
+      <div class="cv-layer cv-wipe">
+        <div class="cv-layer">{{ shop_b() }}</div>
+        <div class="cv-layer cv-before">{{ shop_a() }}</div>
+        <div class="cv-line"><span><span>⇔</span></span>{{ ptr() }}</div>
+        <span class="cv-note">Before</span><span class="cv-note cv-note--r">After</span>
+      </div>
+      <div class="cv-layer cv-d1">
+        {{ shop_b() }}
+        <div class="cv-layer cv-found"><div class="cv-pg" style="background:none">{{ r(4, 12, 92, 20, "k-diff") }}{{ r(4, 35, 92, 14.2, "k-diff") }}{{ r(4, 49.2, 88, 1.2, "k-diff") }}{{ r(4, 50.4, 80.7, 3.9, "k-diff") }}</div><span class="cv-note">58% of the page changed</span></div>
+        <div class="cv-wait">{{ ico("cv-spin") }}</div>
+      </div>
+      <div class="cv-layer cv-d2">
+        {{ admin_b() }}
+        <div class="cv-layer cv-found"><div class="cv-pg" style="background:none">{{ r(0, 0, 18, 62.5, "k-diff") }}{{ r(22, 4.5, 24, 4, "k-diff") }}{{ r(22, 12, 74, 13.5, "k-diff") }}{{ r(38, 25.5, 24, 2.5, "k-diff") }}{{ r(22, 28, 74, 24, "k-diff") }}</div><span class="cv-note">64% of the page changed</span></div>
+        <div class="cv-wait">{{ ico("cv-spin") }}</div>
+      </div>
+    </div>
+    <div class="cv-dlg__f">
+      <span><span class="cv-step is-prev">{{ ico("cv-left") }}</span><span><span class="cv-p1">1</span><span class="cv-p2">2</span> of 14</span><span class="cv-step is-next"><svg><use href="#rni-chev"/></svg>{{ ptr() }}</span></span>
+      <span class="cv-hint"><span class="cv-kbd">Space</span> hold for before</span>
+      <span class="cv-hint"><span class="cv-kbd">← →</span> step</span>
+      <span class="cv-go"><span class="cv-btn">Open web asset</span><span class="cv-btn">Compare runs</span></span>
+    </div>
+  </div>
+{% endcall %}

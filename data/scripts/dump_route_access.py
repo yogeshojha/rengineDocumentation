@@ -2,8 +2,6 @@
 import json
 import sys
 
-from fastapi.routing import APIRoute
-
 from app.main import app
 
 NAMES = {
@@ -21,9 +19,18 @@ def walk(dep, seen):
         walk(sub, seen)
 
 
+def routes():
+    for route in app.routes:
+        contexts = getattr(route, "effective_route_contexts", None)
+        if contexts is None:
+            yield route
+        else:
+            yield from contexts()
+
+
 out = []
-for route in app.routes:
-    if not isinstance(route, APIRoute):
+for route in routes():
+    if not hasattr(route, "dependant") or not hasattr(route, "methods"):
         continue
     names = []
     walk(route.dependant, names)

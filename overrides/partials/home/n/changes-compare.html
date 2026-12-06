@@ -1,0 +1,402 @@
+<style>
+/* Compare runs (/scans/compare), played from a pair with different settings to the like-for-like pair and one opened change,
+   in pure CSS on one 18 s loop. Follows scans/compare/+page.svelte, run-header.svelte, verdict-banner.svelte,
+   dimension-strip.svelte, change-bar.svelte, verb-filter.svelte, verb-rail.svelte, change-row.svelte and change-sheet.svelte.
+   1em = 16px of the app. Timeline: 0 the pair whose settings differ, .5 to 1.9 the pointer reaches "Compare with it",
+   2.2 click, 2.6 the like-for-like pair loads, 4.1 to 5.4 the page scrolls to the changes, 8.3 to 9.6 the pointer reaches
+   the second row, 10 click and the sheet slides in, 17.4 fade, 18 restart.
+   Every rule without an animation describes the last state, so prefers-reduced-motion shows the open sheet.
+   Text that differs between the two pairs is printed twice: .cc-a (first pair) and .cc-b (like-for-like pair). */
+.n-changes-compare { aspect-ratio: 16 / 10; --cc-series: color-mix(in srgb, var(--x-fg) 38%, var(--x-m)); --cc-mute: var(--x-mute); --cc-paper: color-mix(in srgb, white 90%, var(--x-bg)); --cc-ink: color-mix(in srgb, black 78%, var(--x-a)); --cc-rule: color-mix(in srgb, black 12%, var(--cc-paper)); --cc-soft: color-mix(in srgb, black 5%, var(--cc-paper)); }
+[data-md-color-scheme="default"] .n-changes-compare { --cc-mute: color-mix(in srgb, var(--x-line) 50%, var(--x-bg)); --cc-paper: white; }
+.n-changes-compare *, .n-changes-compare *::before, .n-changes-compare *::after { box-sizing: border-box; }
+.n-changes-compare svg { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-changes-compare .rn-app__side svg, .n-changes-compare .rn-app__top svg { stroke-width: 1.8; }
+.n-changes-compare .cc-mono { font-family: var(--md-code-font-family); }
+.n-changes-compare .cc-m { color: var(--x-m); }
+.n-changes-compare .cc-dot { opacity: .4; }
+/* the sheet covers the whole window, so it is positioned against the shell, not the inset */
+.n-changes-compare .rn-app__inset { position: static; }
+.n-changes-compare .cc-page { position: relative; height: 100%; overflow: hidden; color: var(--x-fg); }
+.n-changes-compare .cc-fade { height: 100%; animation: n-cc-fade 18s infinite; }
+
+/* ----- the two pairs ----- */
+.n-changes-compare .cc-a { font-size: 0; animation: n-cc-a 18s step-end infinite; }
+.n-changes-compare .cc-b { animation: n-cc-b 18s step-end infinite; }
+.n-changes-compare .cc-ba { max-height: 0; overflow: hidden; animation: n-cc-ba 18s step-end infinite; }
+.n-changes-compare .cc-bb { animation: n-cc-bb 18s step-end infinite; }
+@keyframes n-cc-a { 0% { font-size: 1em; } 14.5%, 100% { font-size: 0; } }
+@keyframes n-cc-b { 0% { font-size: 0; } 14.5%, 100% { font-size: 1em; } }
+@keyframes n-cc-ba { 0% { max-height: 60em; } 14.5%, 100% { max-height: 0; } }
+@keyframes n-cc-bb { 0% { max-height: 0; overflow: hidden; } 14.5%, 100% { max-height: 60em; overflow: visible; } }
+@keyframes n-cc-fade { 0% { opacity: 0; } 2%, 14.4% { opacity: 1; } 14.6% { opacity: .3; } 17.5%, 97% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@keyframes n-cc-scroll { 0%, 23% { transform: none; } 30%, 100% { transform: translateY(-100%); } }
+@keyframes n-cc-ptr1 { 0%, 2.5% { opacity: 0; transform: translate(15em, -2.6em); } 4.5% { opacity: 1; } 10.5%, 14.4% { opacity: 1; transform: none; } 15.5%, 100% { opacity: 0; transform: none; } }
+@keyframes n-cc-press { 0%, 12% { transform: none; background-color: var(--x-bg); } 12.8% { transform: scale(.95); background-color: var(--x-accent); } 13.8%, 100% { transform: none; background-color: var(--x-bg); } }
+@keyframes n-cc-ptr2 { 0%, 46% { opacity: 0; transform: translate(9em, 9em); } 48% { opacity: 1; } 53.5%, 56.5% { opacity: 1; transform: none; } 58%, 100% { opacity: 0; transform: none; } }
+@keyframes n-cc-pick { 0%, 52.5% { background-color: transparent; } 53.5%, 100% { background-color: color-mix(in srgb, var(--x-accent) 60%, transparent); } }
+@keyframes n-cc-veil { 0%, 55.5% { opacity: 0; } 58%, 96% { opacity: 1; } 97.5%, 100% { opacity: 0; } }
+@keyframes n-cc-sheet { 0%, 55.5% { transform: translateX(102%); opacity: 1; } 59.5%, 96% { transform: none; opacity: 1; } 97.5%, 100% { transform: none; opacity: 0; } }
+
+/* ----- the page, in two nested scroll stops ----- */
+.n-changes-compare .cc-w1, .n-changes-compare .cc-w2 { position: relative; }
+.n-changes-compare .cc-w1 { transform: translateY(-100%); animation: n-cc-scroll 18s cubic-bezier(.45, 0, .25, 1) infinite; }
+.n-changes-compare .cc-r1, .n-changes-compare .cc-r2 { position: absolute; top: 100%; left: 0; right: 0; }
+.n-changes-compare .cc-ptr { position: absolute; z-index: 5; width: 1.4em; height: 1.4em; opacity: 0; pointer-events: none; filter: drop-shadow(0 2px 3px var(--x-shade)); }
+.n-changes-compare .cc-ptr path { fill: white; stroke: black; stroke-width: 1; }
+[data-md-color-scheme="default"] .n-changes-compare .cc-ptr path { fill: black; stroke: white; }
+
+.n-changes-compare .cc-top { display: flex; align-items: center; gap: .5em; padding: 1.5em 1.5em .75em; white-space: nowrap; }
+.n-changes-compare .cc-back { display: inline-flex; align-items: center; gap: .43em; margin-right: .57em; font-size: .875em; color: var(--x-m); }
+.n-changes-compare .cc-tgt { display: inline-flex; align-items: center; gap: .57em; font-size: .875em; font-weight: 500; }
+.n-changes-compare .cc-tgt svg { width: 1.143em; height: 1.143em; color: var(--x-m); }
+.n-changes-compare .cc-acts { margin-left: auto; display: flex; align-items: center; gap: .5em; }
+.n-changes-compare .cc-btn { display: inline-flex; align-items: center; gap: .43em; height: 2.286em; padding: 0 .714em; border: 1px solid var(--x-line); border-radius: .57em; background: var(--x-bg); color: var(--x-fg); font-size: .875em; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 16%, transparent); }
+.n-changes-compare .cc-seg { display: inline-flex; border: 1px solid var(--x-line); border-radius: .5em; overflow: hidden; box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 16%, transparent); }
+.n-changes-compare .cc-seg span { display: inline-flex; align-items: center; height: 2.143em; padding: 0 .714em; font-size: .875em; font-weight: 500; }
+.n-changes-compare .cc-seg span + span { border-left: 1px solid var(--x-line); }
+.n-changes-compare .cc-seg .is-on { background: var(--x-accent); }
+
+.n-changes-compare .cc-runs { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1px solid var(--x-line); }
+.n-changes-compare .cc-run { display: flex; flex-direction: column; gap: .5em; min-width: 0; padding: .875em 1.5em; }
+.n-changes-compare .cc-run + .cc-run { border-left: 1px solid var(--x-line); }
+.n-changes-compare .cc-cap { font-size: .6875em; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); }
+.n-changes-compare .cc-when { display: flex; align-items: center; gap: .5em; font-size: 1em; line-height: 1.5; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.n-changes-compare .cc-when svg { color: var(--x-m); }
+.n-changes-compare .cc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .33em .67em; font-size: .75em; color: var(--x-m); white-space: nowrap; }
+.n-changes-compare .cc-meta b { font-weight: 400; color: var(--x-fg); font-variant-numeric: tabular-nums; }
+.n-changes-compare .cc-done { display: inline-flex; align-items: center; gap: .36em; height: 1.45em; padding: 0 .55em; border: 1px solid color-mix(in srgb, var(--x-ok) 40%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--x-ok) 10%, transparent); color: var(--x-ok); font-size: .917em; font-weight: 500; }
+.n-changes-compare .cc-open { margin-left: auto; display: inline-flex; align-items: center; gap: .33em; font-weight: 500; color: var(--x-a); }
+.n-changes-compare .cc-swap { position: absolute; left: 50%; top: 50%; width: 2em; height: 2em; margin: -1em 0 0 -1em; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: 50%; background: var(--x-bg); box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 16%, transparent); }
+.n-changes-compare .cc-swap svg { width: .875em; height: .875em; }
+
+.n-changes-compare .cc-headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25em .75em; padding: 1em 1.5em .75em; background: var(--x-bg); }
+.n-changes-compare .cc-headline > b { font-size: 1.5em; line-height: 1.33; font-weight: 600; letter-spacing: -.025em; }
+.n-changes-compare .cc-headline > span { font-size: .875em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-changes-compare .cc-verdict { display: flex; gap: .75em; padding: .75em 1.5em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--cc-mute) 30%, var(--x-bg)); }
+.n-changes-compare .cc-verdict > i { width: .1875em; flex: none; align-self: stretch; border-radius: 999px; background: var(--x-warn); }
+.n-changes-compare .cc-verdict > i.is-ok { background: var(--x-ok); }
+.n-changes-compare .cc-verdict > div { position: relative; display: flex; flex-direction: column; gap: .25em; min-width: 0; }
+.n-changes-compare .cc-verdict p { margin: 0; font-size: .75em; line-height: 1.33; color: var(--x-m); }
+.n-changes-compare .cc-verdict p.cc-lead { font-size: .875em; line-height: 1.43; }
+.n-changes-compare .cc-verdict p.cc-lead b { font-weight: 600; color: var(--x-fg); }
+.n-changes-compare .cc-sugg { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin-top: .25em; }
+.n-changes-compare .cc-with { position: relative; }
+.n-changes-compare .cc-with > span { display: inline-flex; align-items: center; gap: .33em; height: 2em; padding: 0 .67em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-bg); color: var(--x-fg); font-size: .75em; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 16%, transparent); animation: n-cc-press 18s infinite; }
+.n-changes-compare .cc-with .cc-ptr { left: 62%; top: 45%; animation: n-cc-ptr1 18s cubic-bezier(.3, .7, .2, 1) infinite; }
+.n-changes-compare .cc-more { display: inline-flex; align-items: center; gap: .33em; margin-top: .33em; font-size: .75em; font-weight: 500; color: var(--x-a); }
+.n-changes-compare .cc-more svg { width: 1.17em; height: 1.17em; }
+
+.n-changes-compare .cc-strip { overflow: hidden; border-bottom: 1px solid var(--x-line); background: var(--x-bg); }
+.n-changes-compare .cc-strip > div { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin: -1px 0 0 -1px; width: calc(100% + 1px); }
+.n-changes-compare .cc-tile { display: flex; flex-direction: column; gap: .375em; min-width: 0; padding: .75em 1em; border-top: 1px solid var(--x-line); border-left: 1px solid var(--x-line); }
+.n-changes-compare .cc-tile.is-on { background: color-mix(in srgb, var(--x-accent) 50%, transparent); }
+.n-changes-compare .cc-tile__l { display: flex; align-items: center; gap: .5em; font-size: .75em; color: var(--x-m); white-space: nowrap; }
+.n-changes-compare .cc-tile__l svg { width: 1.17em; height: 1.17em; }
+.n-changes-compare .cc-tile__l span { overflow: hidden; text-overflow: ellipsis; }
+.n-changes-compare .cc-tile__n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .375em; white-space: nowrap; }
+.n-changes-compare .cc-tile__n > b { font-size: 1.5em; line-height: 1.167; font-weight: 600; font-variant-numeric: tabular-nums; }
+.n-changes-compare .cc-tile__n .is-zero { color: color-mix(in srgb, var(--x-m) 60%, transparent); }
+.n-changes-compare .cc-tile__n > span { font-size: .75em; color: var(--x-m); }
+.n-changes-compare .cc-tile__f { font-size: .6875em; color: var(--x-m); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-changes-compare .cc-barbox { height: .25em; }
+.n-changes-compare .cc-bar { display: flex; gap: 1px; height: .25em; border-radius: 999px; overflow: hidden; }
+.n-changes-compare .cc-bar i { height: 100%; border-radius: 999px; flex: var(--f) 1 0; }
+.n-changes-compare .cc-bar .v-appeared { background: var(--cc-series); }
+.n-changes-compare .cc-bar .v-changed { background: var(--x-info); }
+.n-changes-compare .cc-bar .v-disappeared { background: color-mix(in srgb, var(--x-m) 45%, transparent); }
+.n-changes-compare .cc-bar .v-unconfirmed { background: color-mix(in srgb, var(--x-warn) 50%, transparent); }
+.n-changes-compare .cc-bar .v-unchanged { background: var(--x-line); }
+
+.n-changes-compare .cc-verbs { display: flex; flex-wrap: wrap; align-items: center; gap: .375em; padding: .625em 1.5em; border-bottom: 1px solid var(--x-line); background: var(--x-bg); }
+.n-changes-compare .cc-verb { display: inline-flex; align-items: center; gap: .67em; padding: .33em .83em .33em .67em; border: 1px solid var(--x-line); border-radius: 999px; color: var(--x-m); font-size: .75em; line-height: 1.33; font-weight: 500; white-space: nowrap; }
+.n-changes-compare .cc-verb.is-on { border-color: color-mix(in srgb, var(--x-a) 40%, transparent); background: color-mix(in srgb, var(--x-a) 8%, transparent); color: var(--x-fg); }
+.n-changes-compare .cc-verb > span:last-child { opacity: .7; font-variant-numeric: tabular-nums; }
+.n-changes-compare .cc-rail { display: flex; flex-direction: column; gap: .1875em; width: .1875em; flex: none; align-self: stretch; border-radius: 999px; overflow: hidden; }
+.n-changes-compare .cc-rail--dot { align-self: center; height: 1.17em; width: .25em; gap: .25em; }
+.n-changes-compare .cc-sheet__tags .cc-rail--dot { height: .875em; width: .1875em; gap: .1875em; }
+.n-changes-compare .cc-rail i { flex: 1; border-radius: 999px; }
+.n-changes-compare .cc-rail .v-appeared { background: var(--cc-series); }
+.n-changes-compare .cc-rail .v-changed { background: var(--x-info); }
+.n-changes-compare .cc-rail .v-unconfirmed { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--x-warn) 70%, transparent); }
+.n-changes-compare .cc-rail .v-disappeared { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--x-m) 60%, transparent); }
+.n-changes-compare .cc-rail .v-unchanged { background: var(--x-line); }
+
+.n-changes-compare .cc-rows { background: var(--x-bg); }
+.n-changes-compare .cc-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .75em; padding: .625em 1.5em; border-bottom: 1px solid var(--x-line); }
+.n-changes-compare .cc-row.is-pick { background: color-mix(in srgb, var(--x-accent) 60%, transparent); animation: n-cc-pick 18s infinite; }
+.n-changes-compare .cc-row .cc-ptr { left: 17em; top: 1.4em; animation: n-cc-ptr2 18s cubic-bezier(.3, .7, .2, 1) infinite; }
+.n-changes-compare .cc-row__b { display: flex; flex-direction: column; gap: .25em; min-width: 0; }
+.n-changes-compare .cc-row__t { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; min-width: 0; }
+.n-changes-compare .cc-row__t > b { font-size: .875em; line-height: 1.43; font-weight: 400; min-width: 0; overflow-wrap: anywhere; }
+.n-changes-compare .cc-sev { display: inline-flex; align-items: center; gap: .55em; font-size: .6875em; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.n-changes-compare .cc-sev::before { content: ""; width: .73em; height: .73em; border-radius: 50%; background: currentColor; }
+.n-changes-compare .cc-sev--critical { color: var(--x-crit); } .n-changes-compare .cc-sev--high { color: var(--x-high); } .n-changes-compare .cc-sev--medium { color: var(--x-med); }
+.n-changes-compare .cc-kev { display: inline-flex; align-items: center; gap: .36em; height: 1.64em; padding: 0 .55em; border-radius: 999px; background: color-mix(in srgb, var(--x-crit) 88%, var(--x-card)); color: white; font-size: .6875em; font-weight: 500; }
+[data-md-color-scheme="slate"] .n-changes-compare .cc-kev { background: color-mix(in srgb, var(--x-crit) 68%, var(--x-card)); }
+.n-changes-compare .cc-kev svg { width: .91em; height: .91em; }
+.n-changes-compare .cc-sig { margin-left: auto; display: inline-flex; align-items: center; gap: .55em; flex: none; font-size: .6875em; font-weight: 500; white-space: nowrap; }
+.n-changes-compare .cc-sig svg { width: 1.27em; height: 1.27em; }
+.n-changes-compare .t-critical { color: var(--x-crit); } .n-changes-compare .t-warning { color: var(--x-warn); } .n-changes-compare .t-notice { color: var(--x-info); } .n-changes-compare .t-quiet { color: var(--x-m); }
+.n-changes-compare .cc-row__s { display: flex; align-items: center; gap: .73em; min-width: 0; font-size: .6875em; color: var(--x-m); white-space: nowrap; }
+.n-changes-compare .cc-row__s > span { display: inline-flex; align-items: center; gap: .36em; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.n-changes-compare .cc-row__s svg { width: 1.09em; height: 1.09em; }
+.n-changes-compare .cc-row__f { display: flex; flex-wrap: wrap; align-items: center; gap: .36em 1.09em; font: .6875em/1.45 var(--md-code-font-family); }
+.n-changes-compare .cc-row__f > span { display: inline-flex; align-items: center; gap: .36em; min-width: 0; }
+.n-changes-compare .cc-row__f s { color: var(--x-m); }
+.n-changes-compare .cc-row__f b { font-weight: 500; }
+.n-changes-compare .cc-foot { padding: 1em 2em; background: color-mix(in srgb, var(--cc-mute) 20%, var(--x-bg)); font-size: .75em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+
+/* ----- the change sheet ----- */
+.n-changes-compare .cc-veil { position: absolute; inset: 0; z-index: 6; background: color-mix(in srgb, black 50%, transparent); animation: n-cc-veil 18s infinite; }
+.n-changes-compare .cc-sheet { position: absolute; top: 0; right: 0; bottom: 0; z-index: 7; width: min(42em, 100%); display: flex; flex-direction: column; border-left: 1px solid var(--x-line); background: var(--x-bg); color: var(--x-fg); box-shadow: -1em 0 2.5em -1em var(--x-shade); animation: n-cc-sheet 18s cubic-bezier(.2, .7, .2, 1) infinite; }
+[data-md-color-scheme="slate"] .n-changes-compare .cc-sheet { background: var(--x-card); }
+.n-changes-compare .cc-sheet__x { position: absolute; top: 1em; right: 1em; color: var(--x-m); }
+.n-changes-compare .cc-sheet__head { display: flex; flex-direction: column; gap: .5em; padding: 1em 3em 1em 1.25em; border-bottom: 1px solid var(--x-line); }
+.n-changes-compare .cc-sheet__tags { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; white-space: nowrap; }
+.n-changes-compare .cc-vb { display: inline-flex; align-items: center; height: 1.82em; padding: 0 .73em; border: 1px solid var(--x-line); border-radius: 999px; font-size: .6875em; font-weight: 500; }
+.n-changes-compare .cc-sheet__tags .cc-sig { margin: 0; font-size: .75em; gap: .5em; } .n-changes-compare .cc-sheet__tags .cc-sig svg { width: 1.17em; height: 1.17em; }
+.n-changes-compare .cc-sheet__dim { display: inline-flex; align-items: center; gap: .5em; font-size: .75em; color: var(--x-m); } .n-changes-compare .cc-sheet__dim svg { width: 1.17em; height: 1.17em; }
+.n-changes-compare .cc-sheet__title { display: flex; align-items: center; gap: .57em; font: 600 .875em/1.43 var(--md-code-font-family); }
+.n-changes-compare .cc-sheet__title svg { color: var(--x-m); margin-left: .3em; }
+.n-changes-compare .cc-sheet__sub { font-size: .75em; color: var(--x-m); }
+.n-changes-compare .cc-sheet__nav { display: flex; align-items: center; gap: .25em; padding-top: .25em; }
+.n-changes-compare .cc-sheet__nav > span:first-child { margin-right: auto; font-size: .75em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-changes-compare .cc-ib { width: 2em; height: 2em; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-bg); box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 16%, transparent); }
+.n-changes-compare .cc-ib svg { width: .875em; height: .875em; }
+.n-changes-compare .cc-kbd { display: inline-grid; place-items: center; min-width: 1.82em; height: 1.82em; border-radius: .36em; background: var(--cc-mute); color: var(--x-m); font: 500 .6875em var(--md-text-font-family); }
+.n-changes-compare .cc-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; padding: .875em 1.25em; border-bottom: 1px solid var(--x-line); }
+.n-changes-compare .cc-sides > div { display: flex; flex-direction: column; gap: .125em; min-width: 0; white-space: nowrap; }
+.n-changes-compare .cc-sides b { display: inline-flex; align-items: center; gap: .33em; font-size: .75em; font-weight: 500; }
+.n-changes-compare .cc-sides small { font-size: .6875em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-changes-compare .cc-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; padding: 1em 1.25em; border-bottom: 1px solid var(--x-line); }
+.n-changes-compare .cc-was { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) minmax(0, 1fr); }
+.n-changes-compare .cc-was > div { grid-column: span 3; display: grid; grid-template-columns: subgrid; gap: 0 1em; align-items: baseline; padding: .5em 1.25em; border-bottom: 1px solid var(--x-line); }
+.n-changes-compare .cc-was > div:last-child { border-bottom: 0; }
+.n-changes-compare .cc-was > div:first-child { background: color-mix(in srgb, var(--cc-mute) 20%, transparent); font-size: .6875em; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); padding: .73em 1.82em; gap: 0 1.45em; }
+.n-changes-compare .cc-was span { font-size: .75em; line-height: 1.33; color: var(--x-m); }
+.n-changes-compare .cc-was > div:first-child span { font-size: 1em; }
+.n-changes-compare .cc-was span.cc-mono b { padding: 0 .33em; border-radius: .33em; background: var(--cc-mute); color: var(--x-fg); font-weight: 500; }
+.n-changes-compare .cc-sheet__foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5em; padding: .75em 1.25em; border-top: 1px solid var(--x-line); }
+.n-changes-compare .cc-sheet__foot > small { font-size: .75em; color: var(--x-m); }
+
+/* the two screenshots, drawn: the sign-in page the baseline run saw and the console the current run reached */
+.n-changes-compare .cc-shot { position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--x-line); border-radius: .375em; background: var(--cc-paper); overflow: hidden; color: var(--cc-ink); }
+.n-changes-compare .cc-shot i { position: absolute; display: block; border-radius: .15em; background: var(--cc-rule); }
+.n-changes-compare .cc-shot .is-ink { background: color-mix(in srgb, var(--cc-ink) 70%, var(--cc-paper)); }
+.n-changes-compare .cc-shot .is-a { background: color-mix(in srgb, var(--x-a) 80%, var(--cc-ink)); }
+.n-changes-compare .cc-shot .is-soft { background: var(--cc-soft); }
+.n-changes-compare .cc-shot .is-box { background: var(--cc-paper); box-shadow: inset 0 0 0 1px var(--cc-rule); border-radius: .25em; }
+.n-changes-compare .cc-shot .is-ok { background: color-mix(in srgb, var(--x-ok) 70%, var(--cc-paper)); }
+.n-changes-compare .cc-shot .is-warn { background: color-mix(in srgb, var(--x-high) 70%, var(--cc-paper)); }
+.n-changes-compare .cc-shot em { position: absolute; font-style: normal; font-size: .5em; font-weight: 600; line-height: 1; white-space: nowrap; }
+
+@container (max-width: 76em) {
+  .n-changes-compare .cc-w2 { transform: translateY(-100%); animation: n-cc-scroll 18s cubic-bezier(.45, 0, .25, 1) infinite; }
+  .n-changes-compare .cc-strip > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .n-changes-compare .cc-open { display: none; }
+  .n-changes-compare .cc-row .cc-ptr { left: 11em; }
+  .n-changes-compare .cc-sheet { width: min(38em, 100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n-changes-compare *, .n-changes-compare *::before, .n-changes-compare *::after { animation: none !important; }
+}
+</style>
+{# lucide icons the page uses that the shell sprite does not carry #}
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+  <symbol id="cc-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
+  <symbol id="cc-compare" viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><path d="M12 6h5a2 2 0 0 1 2 2v7M15 9l-3-3 3-3"/><circle cx="19" cy="18" r="3"/><path d="M12 18H7a2 2 0 0 1-2-2V9M9 15l3 3-3 3"/></symbol>
+  <symbol id="cc-link" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 1 1 0 10h-2M8 12h8"/></symbol>
+  <symbol id="cc-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="cc-out" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+  <symbol id="cc-swap" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></symbol>
+  <symbol id="cc-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="cc-waypoints" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.5"/><path d="m10.2 6.3-3.9 3.9"/><circle cx="4.5" cy="12" r="2.5"/><path d="M7 12h10"/><circle cx="19.5" cy="12" r="2.5"/><path d="m13.8 17.7 3.9-3.9"/><circle cx="12" cy="19.5" r="2.5"/></symbol>
+  <symbol id="cc-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/></symbol>
+  <symbol id="cc-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M3.3 7 12 12l8.7-5M7.5 4.27l9 5.15"/></symbol>
+  <symbol id="cc-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol>
+  <symbol id="cc-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM12 8v4M12 16h.01"/></symbol>
+  <symbol id="cc-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+  <symbol id="cc-bug" viewBox="0 0 24 24"><path d="m8 2 1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3 3 0 1 1 6 0v1M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/></symbol>
+  <symbol id="cc-cert" viewBox="0 0 24 24"><path d="M12 22h6a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3.07M14 2v4a2 2 0 0 0 2 2h4"/><circle cx="5" cy="14" r="3"/><path d="M7 16.5 8 22l-3-1-3 1 1-5.5"/></symbol>
+  <symbol id="cc-shieldoff" viewBox="0 0 24 24"><path d="m2 2 20 20M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71M9.31 3.65a23 23 0 0 0 1.93-1.37 1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.8 9.8 0 0 1-.08 1.26"/></symbol>
+  <symbol id="cc-dooropen" viewBox="0 0 24 24"><path d="M11 20H2M11 4.56v16.16a1 1 0 0 0 1.24.97l5.24-1.31A2 2 0 0 0 19 18.44V5.56a2 2 0 0 0-1.52-1.94l-4-1A2 2 0 0 0 11 4.56zM11 4H8a2 2 0 0 0-2 2v14M14 12h.01M22 20h-3"/></symbol>
+  <symbol id="cc-doorclosed" viewBox="0 0 24 24"><path d="M10 12h.01M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14M2 20h20"/></symbol>
+  <symbol id="cc-minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></symbol>
+  <symbol id="cc-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="cc-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="cc-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</defs></svg>
+{% macro ico(n) %}<svg><use href="#{{ n }}"/></svg>{% endmacro %}
+{# a value that differs between the two pairs #}
+{% macro sw(a, b) %}<span class="cc-a">{{ a }}</span><span class="cc-b">{{ b }}</span>{% endmacro %}
+{% macro rail(verb, dot=false) %}<span class="cc-rail{% if dot %} cc-rail--dot{% endif %}"><i class="v-{{ verb }}"></i>{% if verb == "changed" %}<i class="v-changed"></i>{% endif %}</span>{% endmacro %}
+{% macro bar(parts) %}<span class="cc-bar">{% for verb, n in parts %}{% if n %}<i class="v-{{ verb }}" style="--f:{{ n }}"></i>{% endif %}{% endfor %}</span>{% endmacro %}
+{% set DIM = {
+  "web": ("rni-globe", "Web assets"), "endpoints": ("cc-waypoints", "Endpoints"), "services": ("rni-server", "Services"),
+  "ips": ("cc-network", "IP addresses"), "vulns": ("cc-shield", "Vulnerabilities"), "software": ("cc-package", "Software"), "secrets": ("rni-key", "Secrets"),
+} %}
+{% set SIG = {
+  "kev": ("cc-flame", "Known exploited finding", "critical"), "critical": ("cc-shield", "Critical or high finding", "critical"),
+  "auth": ("cc-lock", "Authentication dropped", "critical"), "finding": ("cc-bug", "New finding", "warning"),
+  "cert": ("cc-cert", "Certificate expired", "warning"), "waf": ("cc-shieldoff", "WAF no longer detected", "warning"),
+  "opened": ("cc-dooropen", "Service opened", "notice"), "closed": ("cc-doorclosed", "Service closed", "quiet"), "gone": ("cc-minus", "Web asset gone", "quiet"),
+} %}
+{# one change: verb, signal, dimension, title, subtitle, severity, kev, fields as (label, before, after) #}
+{% macro row(verb, sig, dim, title, sub="", sev="", kev=false, fields=[], pick=false) %}
+<div class="cc-row{% if pick %} is-pick{% endif %}">
+  {{ rail(verb) }}
+  <span class="cc-row__b">
+    <span class="cc-row__t">{% if sev %}<span class="cc-sev cc-sev--{{ sev }}">{{ sev }}</span>{% endif %}<b{% if dim in ("web", "endpoints", "services", "ips") %} class="cc-mono"{% endif %}>{{ title }}</b>{% if kev %}<span class="cc-kev">{{ ico("cc-flame") }}KEV</span>{% endif %}<span class="cc-sig t-{{ SIG[sig][2] }}">{{ ico(SIG[sig][0]) }}{{ SIG[sig][1] }}</span></span>
+    <span class="cc-row__s"><span>{{ ico(DIM[dim][0]) }}{{ DIM[dim][1] }}</span>{% if sub %}<span class="cc-dot">·</span><span>{{ sub }}</span>{% endif %}</span>
+    {% if fields %}<span class="cc-row__f">{% for label, before, after in fields %}<span><span class="cc-m">{{ label }}</span>{% if before and after %}<s>{{ before }}</s><span class="cc-m cc-dot">→</span><b>{{ after }}</b>{% elif after %}<b>{{ after }}</b>{% else %}<span class="cc-m">gone</span>{% endif %}</span>{% endfor %}</span>{% endif %}
+  </span>
+  {% if pick %}<svg class="cc-ptr" viewBox="0 0 20 20"><path d="M3 2.5v13.2l3.6-3.3 2.4 5.3 2.3-1-2.4-5.2h5z"/></svg>{% endif %}
+</div>
+{% endmacro %}
+{% macro side(label, when, engine, took, rows, ran) %}
+<div class="cc-run">
+  <span class="cc-cap">{{ label }}</span>
+  <span class="cc-when"><span>{{ when }}</span><svg><use href="#rni-down"/></svg></span>
+  <span class="cc-meta"><span>{{ engine }}</span><span class="cc-dot">·</span><span>{{ took }}</span><span class="cc-dot">·</span><span class="cc-done">{{ ico("cc-done") }}Completed</span></span>
+  <span class="cc-meta"><b>{{ rows }}</b><span>rows</span><span class="cc-dot">·</span><b>{{ ran }}</b><span>of 32 stages ran</span><span class="cc-open">Open run{{ ico("cc-out") }}</span></span>
+</div>
+{% endmacro %}
+{# a dimension tile: counts of the first pair and of the like-for-like pair #}
+{% macro tile(dim, a, b, foot_a, foot_b, bar_a, bar_b) %}
+<span class="cc-tile">
+  <span class="cc-tile__l">{{ ico(DIM[dim][0]) }}<span>{{ DIM[dim][1] }}</span></span>
+  <span class="cc-tile__n"><b><span class="cc-a{% if not a %} is-zero{% endif %}">{{ a }}</span><span class="cc-b{% if not b %} is-zero{% endif %}">{{ b }}</span></b><span>{{ sw("change" if a == 1 else "changes", "change" if b == 1 else "changes") }}</span></span>
+  <span class="cc-barbox"><span class="cc-ba" style="display:block">{{ bar(bar_a) }}</span><span class="cc-bb" style="display:block">{{ bar(bar_b) }}</span></span>
+  <span class="cc-tile__f">{{ sw(foot_a, foot_b) }}</span>
+</span>
+{% endmacro %}
+{% set engine = "Default" %}
+{% set cur = "Nov 8, 2:12 PM" %}{% set old = "Oct 25, 2:10 PM" %}{% set like = "Nov 1, 2:10 PM" %}
+{% call shell.app(active="scans", crumbs=["Scans", "Compare runs"], cls="n-changes-compare") %}
+  <div class="cc-page"><div class="cc-fade"><div class="cc-w1">
+    <div class="cc-top">
+      <span class="cc-back">{{ ico("cc-back") }}Back to run</span>
+      <span class="cc-tgt">{{ ico("cc-compare") }}example.com</span>
+      <span class="cc-acts"><span class="cc-seg"><span class="is-on">Ledger</span><span>Diff</span></span><span class="cc-btn">{{ ico("cc-link") }}Copy link</span></span>
+    </div>
+    <div class="cc-runs">
+      {{ side("Baseline", sw(old, like), engine, sw("38m 40s", "40m 5s"), sw("1,241", "1,247"), "32") }}
+      {{ side("Current", cur, engine, "41m 12s", "1,248", "32") }}
+      <span class="cc-swap">{{ ico("cc-swap") }}</span>
+    </div>
+
+    <div class="cc-r1"><div class="cc-w2">
+      <div class="cc-headline"><b>{{ sw("21 changes across 5 dimensions", "8 changes across 3 dimensions") }}</b><span>{{ sw("14 days apart", "7 days apart") }}</span></div>
+
+      {# verdict-banner.svelte: settings differ and a like-for-like run is offered, then the like-for-like pair #}
+      <div class="cc-ba"><div class="cc-verdict"><i></i><div>
+        <p class="cc-lead"><b>Settings differ.</b> 1,237 rows matched by identity. 2 stage settings differ.</p>
+        <div class="cc-sugg"><p>A like-for-like run exists: {{ engine }} on {{ like }}.</p><span class="cc-with"><span>Compare with it {{ ico("cc-right") }}</span><svg class="cc-ptr" viewBox="0 0 20 20"><path d="M3 2.5v13.2l3.6-3.3 2.4 5.3 2.3-1-2.4-5.2h5z"/></svg></span></div>
+        <span class="cc-more"><svg><use href="#rni-chev"/></svg>Show what differs <span class="cc-m">2</span></span>
+      </div></div></div>
+      <div class="cc-bb"><div class="cc-verdict"><i class="is-ok"></i><div>
+        <p class="cc-lead"><b>Comparable.</b> 1,245 rows matched by identity.</p>
+        <p>112 stage settings are identical.</p>
+      </div></div></div>
+
+      <div class="cc-strip"><div>
+        <span class="cc-tile is-on">
+          <span class="cc-tile__l"><svg><use href="#rni-layers"/></svg><span>All changes</span></span>
+          <span class="cc-tile__n"><b>{{ sw("21", "8") }}</b><span>changes</span></span>
+          <span class="cc-barbox"></span>
+          <span class="cc-tile__f">{{ sw("1,237 rows matched", "1,245 rows matched") }}</span>
+        </span>
+        {{ tile("web", 7, 4, "215 → 216", "217 → 216", [("appeared", 2), ("changed", 4), ("disappeared", 1), ("unchanged", 210)], [("changed", 3), ("disappeared", 1), ("unchanged", 213)]) }}
+        {{ tile("endpoints", 6, 0, "538 → 541", "541 → 541", [("appeared", 4), ("changed", 1), ("disappeared", 1), ("unchanged", 536)], [("unchanged", 541)]) }}
+        {{ tile("services", 3, 2, "42 → 42", "42 → 42", [("appeared", 1), ("changed", 1), ("disappeared", 1), ("unchanged", 40)], [("appeared", 1), ("disappeared", 1), ("unchanged", 41)]) }}
+        {{ tile("ips", 2, 0, "59 → 59", "59 → 59", [("appeared", 1), ("disappeared", 1), ("unchanged", 58)], [("unchanged", 59)]) }}
+        {{ tile("vulns", 3, 2, "33 → 36", "34 → 36", [("appeared", 3), ("unchanged", 33)], [("appeared", 2), ("unchanged", 34)]) }}
+        {{ tile("software", 0, 0, "348 → 348", "348 → 348", [("unchanged", 348)], [("unchanged", 348)]) }}
+        {{ tile("secrets", 0, 0, "6 → 6", "6 → 6", [("unchanged", 6)], [("unchanged", 6)]) }}
+      </div></div>
+
+      <div class="cc-r2">
+        <div class="cc-verbs">
+          <span class="cc-verb is-on">{{ rail("appeared", true) }}Appeared<span>{{ sw("11", "3") }}</span></span>
+          <span class="cc-verb is-on">{{ rail("changed", true) }}Changed<span>{{ sw("6", "3") }}</span></span>
+          <span class="cc-verb is-on">{{ rail("disappeared", true) }}Disappeared<span>{{ sw("4", "2") }}</span></span>
+          <span class="cc-verb">{{ rail("unchanged", true) }}Unchanged<span>{{ sw("1,231", "1,242") }}</span></span>
+        </div>
+        <div class="cc-rows">
+          {# the first pair: what shows under the fold before the click #}
+          <div class="cc-ba">
+            {{ row("appeared", "kev", "vulns", "Apache Log4j2 Remote Code Injection", "ci.example.com · https://ci.example.com:8080/login", sev="critical", kev=true) }}
+            {{ row("appeared", "critical", "vulns", "Jenkins - Arbitrary File Read", "ci.example.com · https://ci.example.com:8080/cli", sev="high") }}
+            {{ row("changed", "auth", "web", "admin.example.com", "Admin console", fields=[("Status", "401", "200"), ("Title", "Sign in", "Admin console")]) }}
+            {{ row("appeared", "finding", "vulns", "Prometheus Metrics - Detect", "metrics.example.com · https://metrics.example.com/metrics", sev="medium") }}
+            {{ row("changed", "cert", "web", "staging.example.com", "Example Shop (staging)", fields=[("Certificate expired", "no", "yes")]) }}
+          </div>
+          {# the like-for-like pair, ranked by signal #}
+          <div class="cc-bb">
+            {{ row("appeared", "kev", "vulns", "Apache Log4j2 Remote Code Injection", "ci.example.com · https://ci.example.com:8080/login", sev="critical", kev=true) }}
+            {{ row("changed", "auth", "web", "admin.example.com", "Admin console", fields=[("Status", "401", "200"), ("Title", "Sign in", "Admin console")], pick=true) }}
+            {{ row("appeared", "finding", "vulns", "Prometheus Metrics - Detect", "metrics.example.com · https://metrics.example.com/metrics", sev="medium") }}
+            {{ row("changed", "cert", "web", "staging.example.com", "Example Shop (staging)", fields=[("Certificate expired", "no", "yes")]) }}
+            {{ row("changed", "waf", "web", "shop.example.com", "Example Shop", fields=[("WAF", "cloudflare", none)]) }}
+            {{ row("appeared", "opened", "services", "203.0.113.40:8443", "https") }}
+            {{ row("disappeared", "closed", "services", "203.0.113.12:8080", "http-proxy") }}
+            {{ row("disappeared", "gone", "web", "old.example.com", "Example legacy portal") }}
+            <p class="cc-foot" style="margin:0">8 changes</p>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div></div></div>
+
+  {# change-sheet.svelte, opened on the second change #}
+  <div class="cc-veil"></div>
+  <div class="cc-sheet">
+    <span class="cc-sheet__x">{{ ico("cc-x") }}</span>
+    <div class="cc-sheet__head">
+      <div class="cc-sheet__tags">{{ rail("changed", true) }}<span class="cc-vb">Changed</span><span class="cc-sig t-critical">{{ ico("cc-lock") }}Authentication dropped</span><span class="cc-sheet__dim"><span class="cc-dot">·</span><svg><use href="#rni-globe"/></svg>Web assets</span></div>
+      <div class="cc-sheet__title">admin.example.com{{ ico("cc-copy") }}</div>
+      <span class="cc-sheet__sub">Admin console</span>
+      <div class="cc-sheet__nav"><span>2 of 8</span><span class="cc-ib">{{ ico("cc-up") }}</span><span class="cc-ib"><svg><use href="#rni-down"/></svg></span><span class="cc-kbd">j</span><span class="cc-kbd">k</span></div>
+    </div>
+    <div class="cc-sides">
+      <div><span class="cc-cap">Baseline</span><b>{{ engine }}{{ ico("cc-out") }}</b><small>{{ like }} · 40m 5s</small></div>
+      <div><span class="cc-cap">Current</span><b>{{ engine }}{{ ico("cc-out") }}</b><small>{{ cur }} · 41m 12s</small></div>
+    </div>
+    <div class="cc-shots">
+      {# baseline: a sign-in form #}
+      <div class="cc-shot">
+        <i class="is-soft" style="inset:0;border-radius:0"></i>
+        <i class="is-box" style="left:29%;top:16%;width:42%;height:68%"></i>
+        <i class="is-a" style="left:46%;top:22%;width:8%;height:11%;border-radius:50%"></i>
+        <em style="left:0;right:0;top:38%;text-align:center">Sign in</em>
+        <i class="is-box" style="left:35%;top:48%;width:30%;height:8%"></i>
+        <i class="is-box" style="left:35%;top:59%;width:30%;height:8%"></i>
+        <i class="is-a" style="left:35%;top:71%;width:30%;height:8%"></i>
+      </div>
+      {# current: the console behind it #}
+      <div class="cc-shot">
+        <i class="is-ink" style="left:0;top:0;width:20%;height:100%;border-radius:0"></i>
+        <i class="is-a" style="left:4%;top:7%;width:12%;height:5%"></i>
+        <i style="left:4%;top:21%;width:11%;height:3%;opacity:.5"></i><i style="left:4%;top:29%;width:9%;height:3%;opacity:.5"></i><i style="left:4%;top:37%;width:12%;height:3%;opacity:.5"></i><i style="left:4%;top:45%;width:8%;height:3%;opacity:.5"></i>
+        <em style="left:25%;top:8%">Admin console</em>
+        <i class="is-box" style="left:25%;top:21%;width:21%;height:22%"></i><i class="is-box" style="left:49%;top:21%;width:21%;height:22%"></i><i class="is-box" style="left:73%;top:21%;width:22%;height:22%"></i>
+        <i style="left:28%;top:26%;width:8%;height:3%"></i><i class="is-ok" style="left:28%;top:33%;width:12%;height:5%"></i>
+        <i style="left:52%;top:26%;width:8%;height:3%"></i><i class="is-ink" style="left:52%;top:33%;width:10%;height:5%"></i>
+        <i style="left:76%;top:26%;width:8%;height:3%"></i><i class="is-warn" style="left:76%;top:33%;width:9%;height:5%"></i>
+        <i class="is-box" style="left:25%;top:49%;width:70%;height:44%"></i>
+        <i class="is-soft" style="left:25.5%;top:50%;width:69%;height:8%"></i>
+        <i style="left:28%;top:63%;width:18%;height:3%"></i><i style="left:52%;top:63%;width:14%;height:3%"></i><i class="is-ok" style="left:82%;top:63%;width:8%;height:3%"></i>
+        <i style="left:28%;top:72%;width:22%;height:3%"></i><i style="left:52%;top:72%;width:10%;height:3%"></i><i class="is-ok" style="left:82%;top:72%;width:8%;height:3%"></i>
+        <i style="left:28%;top:81%;width:15%;height:3%"></i><i style="left:52%;top:81%;width:16%;height:3%"></i><i class="is-warn" style="left:82%;top:81%;width:8%;height:3%"></i>
+      </div>
+    </div>
+    <div class="cc-was">
+      <div><span></span><span>Was</span><span>Now</span></div>
+      <div><span>Status</span><span class="cc-mono">401</span><span class="cc-mono"><b>200</b></span></div>
+      <div><span>Title</span><span class="cc-mono">Sign in</span><span class="cc-mono"><b>Admin console</b></span></div>
+    </div>
+    <div class="cc-sheet__foot"><span class="cc-btn">Open in results {{ ico("cc-out") }}</span><small>Recorded by the current run</small></div>
+  </div>
+{% endcall %}

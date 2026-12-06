@@ -1,6 +1,6 @@
 ---
 title: Compare two runs
-description: Find out what changed on a target between two runs, such as new web assets, closed services or new findings. The answer first tells you whether the runs compare fairly, so a change in settings is not mistaken for a change on the target.
+description: GET /api/v1/scans/compare reports what changed on a target between two runs, such as new web assets, closed services or new findings. The response has a verdict on whether the two runs can be compared fairly.
 layout: pane
 endpoint: GET /api/v1/scans/compare
 sources:
@@ -11,21 +11,24 @@ sources:
   - shared/definitions/surface.py
   - shared/services/scan_scope.py
   - shared/enums/scan.py
-revised: 2026-10-03
+  - api/app/core/validation_errors.py
+revised: 2026-11-09
 ---
+
+Only the later run is required, and reNgine picks the earlier run when none is sent. [Compare runs and What's new](../../pentesters/compare-runs.md) shows the same comparison in the interface.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
 ## Compare two runs
 
-Use a comparison to report what is new since last week, or to alert on changes from a scheduled scan. You only need the later run: reNgine picks the earlier one unless you name it.
+Pick the later run from the run list, as [Follow a scan](get-scan.md#list-runs) shows. It can also be one of the runs that a [schedule](../../pentesters/schedules.md#scheduled-runs) started.
 
-1. **See which runs you can compare with.** `GET /api/v1/scans/{id}/comparable` returns up to 40 other runs of the same target, newest first, each with `comparable` and a `reason`. <span class="rn-ref" data-tab="curl" data-mark="comparable">Shown in the pane</span>
-2. **Compare.** Call `GET /api/v1/scans/compare` with `current` set to the later run. If you leave out `baseline`, reNgine uses the newest finished run of the same target and scope that started before `current`. <span class="rn-ref" data-tab="curl" data-mark="compare">Shown in the pane</span>
-3. **Check `comparability` first.** `like_for_like` means both runs finished, scanned the same dimensions and ran with the same settings, so the changes are real changes on the target. Any other value names what differs between the runs, and `suggestion` proposes an earlier run that compares like for like.
-4. **Read the changed rows.** `GET /api/v1/scans/compare/rows` returns the changed rows of one dimension, with the most important changes first. <span class="rn-ref" data-tab="curl" data-mark="rows">Shown in the pane</span>
-5. **Get a text diff, if you want one.** `GET /api/v1/scans/compare/diff` returns the comparison as plain text in a unified diff layout, ready to paste into a ticket or a chat message. <span class="rn-ref" data-tab="curl" data-mark="diff">Shown in the pane</span>
+1. **List the comparable runs.** `GET /api/v1/scans/{id}/comparable` returns up to 40 other runs of the same target, newest first. Each run has `comparable` and a `reason`. <span class="rn-ref" data-tab="curl" data-mark="comparable">Shown in the pane</span>
+2. **Compare.** Call `GET /api/v1/scans/compare` with `current` set to the later run. Without `baseline`, reNgine uses the newest finished run of the same target and scope that started before `current`. <span class="rn-ref" data-tab="curl" data-mark="compare">Shown in the pane</span>
+3. **Check `comparability`.** `like_for_like` means both runs finished, scanned the same dimensions and ran with the same settings. Any other value says what is different between the runs, and `suggestion` has an earlier run that can be compared fairly.
+4. **Read the changed rows.** `GET /api/v1/scans/compare/rows` returns the changed rows of one dimension, sorted by rank. <span class="rn-ref" data-tab="curl" data-mark="rows">Shown in the pane</span>
+5. **Get a text diff.** `GET /api/v1/scans/compare/diff` returns the comparison as plain text in the layout of a unified diff. <span class="rn-ref" data-tab="curl" data-mark="diff">Shown in the pane</span>
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
@@ -33,7 +36,7 @@ Use a comparison to report what is new since last week, or to alert on changes f
 | `current` | query | UUID | Yes | | The later run |
 | `baseline` | query | UUID | No | The previous run | The earlier run |
 
-reNgine computes the comparison on each request and stores nothing, so you can compare any two runs as often as you like.
+reNgine works out the comparison again on each request and saves nothing.
 
 </div>
 <div class="rn-pane" markdown>
@@ -145,78 +148,90 @@ for row in rows["items"]:
 </div>
 </div>
 
-## Which runs you can compare
+## Runs that can be compared { #which-runs-you-can-compare }
 
-Both runs must belong to the same target, and the earlier one must have finished. Focused runs have rules of their own. When a pair does not compare, you get one of these answers:
+The table lists the responses for pairs of runs that reNgine cannot compare. [Focused runs](../../pentesters/focused-rescans.md) have their own rules.
 
 | Condition | Response |
 |---|---|
 | The runs belong to different targets | 422 `Both runs must cover the same target.` |
 | `baseline` is `pending`, `running` or `paused` | 422 `This run has not finished.` |
-| `current` is a full run and `baseline` a focused run | 422 `A focused run is compared with its parent run only. Open the focused run.` |
-| `current` is a focused run and `baseline` a full run | 422 `A full run cannot be compared with a focused run. Select two full runs.` |
-| `baseline` equals `current` | 422 `Pick two different runs.` |
-| No `baseline` and no earlier finished run of the same scope | 404 `No earlier run of this target to compare with.` |
+| `current` is a full run and `baseline` is a focused run | 422 `A focused run is compared with its parent run only. Open the focused run.` |
+| `current` is a focused run and `baseline` is a full run | 422 `A full run cannot be compared with a focused run. Select two full runs.` |
+| `baseline` is the same run as `current` | 422 `Select two different runs.` |
+| No `baseline` was sent and the target has no earlier finished run of the same scope | 404 `No earlier run of this target to compare with.` |
 | A run is not in the project | 404 `Scan not found.` |
 
-`current` can still be open, which lets you watch changes while a scan runs. The response then has `live: true`, and `headline` reads `Scan in progress` or `Scan paused`.
+A 422 has the reason in the form of a validation list, with `loc` `["query", "baseline"]`:
 
-`GET /api/v1/scans/{id}/comparable` returns `ComparableRun` items: `scan_id`, `engine_name`, `status`, `scope`, `started_at`, `duration_seconds`, `counts` of rows per dimension, the `dimensions` the run covered, `comparable` and the refusal `reason`, empty when the run compares.
+```json
+{
+  "detail": [
+    { "loc": ["query", "baseline"], "msg": "Select two different runs.", "type": "value_error" }
+  ]
+}
+```
 
-## Comparability
+The rows and diff operations answer in the same way. [Validation errors](errors.md#validation-errors) explains the form of the list.
 
-A change between two runs only means something if both runs looked the same way. The comparability verdict tells you whether they did, and if not, what differs:
+`current` does not have to be finished. If it is still open, the response has `live: true`, and `headline` reads `Scan in progress` or `Scan paused`.
+
+`GET /api/v1/scans/{id}/comparable` returns `ComparableRun` items. Each item has `scan_id`, `engine_name`, `status`, `scope`, `started_at`, `duration_seconds`, `counts` of rows for each dimension, and the `dimensions` that the run covered. It also has `comparable` and a `reason` that says why the run cannot be compared. The `reason` is empty when the run can be compared.
+
+## Comparability { #comparability }
+
+`comparability` is the verdict of reNgine on the two runs. The interface shows it with the labels in [Comparability verdicts](../../pentesters/compare-runs.md#comparability).
 
 | Value | Label | Cause |
 |---|---|---|
-| `like_for_like` | Comparable | No difference below |
+| `like_for_like` | Comparable | None of the differences below |
 | `settings_differ` | Settings differ | A stage that produces the dimension ran with different settings |
-| `quality_differs` | Runs differ in depth | The producing stage of the later run did not end `success`, or the measured coverage of the runs differs |
+| `quality_differs` | Runs differ in depth | In the later run, the stage that produces the dimension did not end `success`. Or the measured coverage of the two runs is different. |
 | `not_covered` | Coverage differs | One run did not scan the dimension |
 
-Each dimension carries its own verdict in `verdict.comparability`. The top-level `comparability` is the first of `not_covered`, `settings_differ`, `quality_differs` and `like_for_like` found among:
+Each dimension has its own verdict in `verdict.comparability`. For the top-level `comparability`, reNgine looks at the items in the list below. It takes the first of `not_covered`, `settings_differ`, `quality_differs` and `like_for_like` that it finds there.
 
-- the verdicts of the dimensions that either run scanned,
-- `settings_differ` when any stage setting or any material run setting differs,
-- `quality_differs` when a run ended `failed` or `cancelled`.
+- The verdicts of the dimensions that either run scanned.
+- `settings_differ`, when any stage setting or any material run setting is different.
+- `quality_differs`, when a run ended `failed` or `cancelled`.
 
-A dimension with `not_covered` reports zero changes and a `note`: `Not scanned in the earlier run.`, `Not scanned in the later run.` or `Neither run scanned this.` Its rows are not reported as appeared or disappeared, so a dimension one run skipped does not show up as everything new or everything gone.
+A dimension with `not_covered` reports zero changes and a `note`: `Not scanned in the earlier run.`, `Not scanned in the later run.` or `Neither run scanned this.` reNgine does not report its rows as appeared or disappeared.
 
 ## Response
 
-You get 200 with a `ScanComparison`:
+The response is 200 with a `ScanComparison`.
 
 | Field | Type | Description |
 |---|---|---|
 | `target_id`, `target_value`, `target_type` | | The target |
-| `baseline`, `current` | object | Each run: `scan_id`, `engine_name`, `context_name`, `intensity`, `scope`, `status`, `started_at`, `completed_at`, `duration_seconds`, `stages_ran`, `stages_planned` and `counts` of rows per dimension |
-| `dimensions[]` | array | One `DimensionDelta` per dimension |
-| `setting_diff[]` | array | Stage settings that differ: `stage`, `title`, `field`, `label`, `before`, `after` |
-| `settings_identical` | integer | Stage settings found equal in both runs |
-| `run_diff[]` | array | Run settings that differ: `key`, `label`, `baseline`, `current`, `material`. At most 12. |
-| `runs_between` | integer | Finished runs of the target and scope that started between the two |
+| `baseline`, `current` | object | The two runs. Each has `scan_id`, `engine_name`, `context_name`, `intensity`, `scope`, `status`, `started_at`, `completed_at`, `duration_seconds`, `stages_ran`, `stages_planned` and `counts` of rows for each dimension. |
+| `dimensions[]` | array | One `DimensionDelta` for each dimension |
+| `setting_diff[]` | array | The stage settings that are different: `stage`, `title`, `field`, `label`, `before`, `after` |
+| `settings_identical` | integer | The number of stage settings that are the same in both runs |
+| `run_diff[]` | array | The run settings that are different: `key`, `label`, `baseline`, `current`, `material`. At most 12. |
+| `runs_between` | integer | The number of finished runs of the target and scope that started between the two runs |
 | `comparability` | string | The overall verdict |
-| `headline`, `summary` | string | One-line description and summary of the comparison |
-| `changes_total` | integer | Appeared, changed, disappeared and unconfirmed rows over every dimension |
-| `live` | boolean | `current` is open |
-| `suggestion` | object or null | When the runs do not compare like for like, the nearest earlier completed run of the same scope with the same run and stage settings, as a `ComparableRun` |
-| `generated_at` | date-time | Time of the computation |
+| `headline`, `summary` | string | A one-line description and a summary of the comparison |
+| `changes_total` | integer | The number of appeared, changed, disappeared and unconfirmed rows in all dimensions |
+| `live` | boolean | `true` when `current` is still open |
+| `suggestion` | object or null | A run to compare with when the two runs cannot be compared fairly. It is the nearest earlier completed run of the same scope with the same run and stage settings, as a `ComparableRun`. |
+| `generated_at` | date-time | When reNgine worked out the comparison |
 
-Each entry of `dimensions[]` is a `DimensionDelta`. Its counts tell you how many rows changed in each way:
+Each entry of `dimensions[]` is a `DimensionDelta` with these fields. A watched field is a field that reNgine checks for changes.
 
 | Field | Description |
 |---|---|
 | `dimension`, `label`, `noun`, `noun_plural` | The dimension, such as `web_assets`, `Web assets`, `web asset`, `web assets` |
-| `total_baseline`, `total_current` | Rows in each run |
-| `appeared` | Rows only in `current` |
-| `changed` | Rows in both runs with a watched field that differs |
-| `disappeared` | Rows only in `baseline`, when the producing stage of `current` ended `success` |
-| `unconfirmed` | Rows only in `baseline`, when the producing stage of `current` did not end `success` |
-| `unchanged` | Rows in both runs with equal watched fields |
-| `intel_moved` | Vulnerabilities only: unchanged findings whose exploit intelligence differs, such as KEV or EPSS |
+| `total_baseline`, `total_current` | The number of rows in each run |
+| `appeared` | Rows that are only in `current` |
+| `changed` | Rows that are in both runs and have a watched field that is different |
+| `disappeared` | Rows that are only in `baseline`, when the stage that produces them ended `success` in `current` |
+| `unconfirmed` | Rows that are only in `baseline`, when the stage that produces them did not end `success` in `current` |
+| `unchanged` | Rows that are in both runs and have the same watched fields |
+| `intel_moved` | Vulnerabilities only. Unchanged findings with exploit intelligence that is different, such as KEV or EPSS. |
 | `verdict` | `comparability`, `covered_baseline`, `covered_current`, `compared`, `confirmed`, `note`, `stages`, `settings` and `coverage` |
 
-To tell whether a row is the same row in both runs, reNgine matches it by identity:
+reNgine matches the rows of the two runs by their identity. The identity is the key that tells one row from another. [How data is stored](../data-model.md#result-tables) lists it for each table.
 
 | Dimension | Identity |
 |---|---|
@@ -226,55 +241,61 @@ To tell whether a row is the same row in both runs, reNgine matches it by identi
 | `ips` | Address |
 | `vulnerabilities`, `software`, `secrets` | Fingerprint |
 
-`run_diff` compares the run settings. A material setting changes the verdict. These are material: engine, scan context, authentication, extra headers, intensity, proxy, HTTP protocol, excluded hosts, excluded paths, excluded addresses, included hosts and seed assets. The launch source, global rate limit, thread multiplier and timeout multiplier are reported with `material: false` and do not change the verdict. A proxy is compared as set or not set.
+`run_diff` compares the run settings. A material setting is one that changes the verdict. These settings are material: engine, scan context, authentication, extra headers, intensity, proxy, HTTP protocol, excluded hosts, excluded paths, excluded addresses, included hosts and seed assets. reNgine reports the launch source, global rate limit, thread multiplier and timeout multiplier with `material: false`, and they do not change the verdict. For a proxy, reNgine only compares whether one is set.
 
 ## Rows
 
-Read the rows to see exactly what changed in one dimension. `GET /api/v1/scans/compare/rows` returns `ChangeRows` for that dimension, and takes these parameters:
+`GET /api/v1/scans/compare/rows` returns `ChangeRows` for one dimension.
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
 | `project_id` | query | UUID | Yes | | Project of the runs |
 | `current` | query | UUID | Yes | | The later run |
 | `baseline` | query | UUID | No | The previous run | The earlier run |
-| `dimension` | query | string | Yes | | `web_assets`, `endpoints`, `services`, `ips`, `vulnerabilities`, `software` or `secrets` |
+| `dimension` | query | string, at most 40 characters | Yes | | `web_assets`, `endpoints`, `services`, `ips`, `vulnerabilities`, `software` or `secrets` |
 | `verb` | query | string, repeatable | No | Every change | `appeared`, `changed`, `disappeared`, `unconfirmed` or `unchanged` |
-| `page` | query | integer, at least 1 | No | `1` | Page number |
+| `page` | query | integer, 1 to 200 | No | `1` | Page number |
 | `size` | query | integer, 1 to 100 | No | `50` | Rows per page |
 
-Without `verb`, you get the `appeared`, `changed`, `disappeared` and `unconfirmed` rows. You get `unchanged` rows only when you ask for them. A row missing from `current` is `disappeared` when its producing stage ended `success`, and `unconfirmed` otherwise, since a stage that did not finish may have missed it. Asking for the other of the two verbs returns no rows.
+Without `verb`, the response has the `appeared`, `changed`, `disappeared` and `unconfirmed` rows. It has `unchanged` rows only when `verb` asks for them. A row that is missing from `current` is `disappeared` when the stage that produces it ended `success`. Otherwise it is `unconfirmed`. A request for the other one of these two verbs returns no rows.
 
-The response holds `dimension`, `items`, `total`, `page` and `size`. Rows are ordered by `rank`, then by identity, so the changes that matter most come first. Each item is a `ChangeRow`:
+The response has `dimension`, `items`, `total`, `page` and `size`. reNgine sorts the rows by `rank`, then by identity. Each item is a `ChangeRow` with these fields.
 
 | `ChangeRow` field | Description |
 |---|---|
-| `key` | Identity of the row |
+| `key` | The identity of the row |
 | `verb` | The change |
-| `signal`, `rank` | The named signal of the row and its rank. Lower ranks come first. `rank` 99 marks a row without a named signal. |
-| `title`, `subtitle` | Display name and detail, such as the host name and the page title |
-| `scan_id` | The run the row was read from: `baseline` for a missing row, `current` otherwise |
+| `signal`, `rank` | The signal of the row and its rank. A signal is the name of an important kind of change, such as `kev_appeared`. Rows with a lower rank come first. A row with `rank` 99 has no signal. |
+| `title`, `subtitle` | The display name and a detail, such as the host name and the page title |
+| `scan_id` | The run that reNgine read the row from. It is `baseline` for a missing row and `current` for every other row. |
 | `fields[]` | For a changed row: `field`, `label`, `before`, `after` and `tone` |
-| `severity`, `status`, `port`, `is_kev`, `sensitive` | Row facts |
-| `screenshots` | `baseline` and `current` screenshot paths, for web assets |
+| `severity`, `status`, `port`, `is_kev`, `sensitive` | Facts about the row |
+| `screenshots` | The screenshot paths for `baseline` and `current`, for web assets |
 
-These are the signals, from the first rank to the last: `kev_appeared`, `critical_appeared`, `sensitive_service_opened`, `auth_dropped`, `finding_appeared`, `severity_raised`, `cert_expired`, `posture_weakened`, `waf_gone`, `exposed_host_appeared`, `hosting_moved`, `host_woke`, `cdn_gone`, `service_opened`, `body_changed`, `host_appeared`, `address_appeared`, `endpoint_appeared`, `attributes_changed`, `finding_gone`, `service_closed`, `host_gone`, `asset_gone`.
+These are the signals, from the first rank to the last. [Which changes come first](../../pentesters/compare-runs.md#named-changes) lists their labels. The signals are `kev_appeared`, `critical_appeared`, `sensitive_service_opened`, `auth_dropped`, `finding_appeared`, `severity_raised`, `cert_expired`, `posture_weakened`, `waf_gone`, `exposed_host_appeared`, `hosting_moved`, `host_woke`, `cdn_gone`, `service_opened`, `body_changed`, `host_appeared`, `address_appeared`, `endpoint_appeared`, `attributes_changed`, `finding_gone`, `service_closed`, `host_gone`, `asset_gone`.
 
-An unknown `dimension` returns 404 `Unknown dimension '{dimension}'.`
+An unknown `dimension` gets 404 `Unknown dimension '{dimension}'.`
 
 ## Diff
 
-The diff gives you the whole comparison as text that a person can read, for a ticket, an email or a chat message. `GET /api/v1/scans/compare/diff` returns it as `text/plain`. It takes `project_id`, `current`, `baseline`, an optional `dimension` and repeatable `verb` values.
+`GET /api/v1/scans/compare/diff` returns the comparison as `text/plain`. It takes `project_id` and `current`. `baseline`, `dimension`, of at most 40 characters, and one or more `verb` values are optional.
 
-Each line starts with a marker that tells you what it holds:
+Each line starts with a marker.
 
 | Line | Content |
 |---|---|
-| `--- ` and `+++ ` | Engine, start time and row total of the earlier and the later run |
-| `# ` | Target, verdict label and summary, material run differences, runs between, per-dimension tally |
-| `@@ {dimension}  {before} → {after}  +{n} ~{n} -{n} ?{n} @@` | Start of a dimension |
+| `--- ` and `+++ ` | The engine, start time and row total of the earlier run and of the later run |
+| `# ` | The target, the verdict label and summary, the material run differences, the runs between, and the counts for each dimension |
+| `@@ {dimension}  {before} → {after}  +{n} ~{n} -{n} ?{n} @@` | The start of a dimension |
 | `+ ` | Appeared |
-| `~ ` | Changed, followed by one indented line per changed field |
+| `~ ` | Changed, followed by one indented line for each changed field |
 | `- ` | Disappeared |
 | `? ` | Unconfirmed |
 
-A dimension that one run did not scan is written as one `#` line with its note. The text stops at 5,000 lines with `# truncated at 5,000 lines`.
+If one run did not scan a dimension, the diff has one `#` line for it with its note. The text stops at 5,000 lines with `# truncated at 5,000 lines`.
+
+## Where to go next
+
+- [Read a timeline](timelines.md): one asset over many runs.
+- [Tripwires](../../pentesters/tripwires.md): alerts that reNgine sends when a run changes.
+- [Errors, limits and counts](errors.md#validation-errors): the form of the 422 answers above.

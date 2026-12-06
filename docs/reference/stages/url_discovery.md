@@ -1,30 +1,30 @@
 ---
-title: URL Discovery
-description: Collect the URLs and paths that exist on every live web asset. It sends traffic to your target.
+title: URL discovery
+description: Collect the URLs and paths that exist on every live web asset. The stage sends traffic to the target.
 sources:
-  - "stages/url_discovery/stage.py:60"
+  - "stages/url_discovery/stage.py:61"
   - stages/url_discovery/
   - stages/registry.py
 revised: 2026-10-03
 generated: scripts/gen_stages.py
 layout: reference
-nav_order: 524
+nav_order: 525
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_stages.py` writes it from `data/stages.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_stages.py` and it reads `data/stages.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
 <span class="rn-tag active">Active</span> <span class="rn-tag neutral">capability</span>
 
-Use this page to check when the stage runs, what it needs from earlier stages, what it adds to your results and which options you can set. To see how it fits with the other stages, go to [Stages](index.md).
+A stage is one step of a scan. This page lists when this stage runs, what it needs from earlier stages, what it adds to the results and its options. [Stages](index.md) lists all stages and the order they run in.
 
 | Property | Value |
 |---|---|
 | Key in the engine YAML | `url_discovery` |
 | Group | Endpoints |
-| Role | Capability: you select it in a scan engine or a custom scan |
+| Role | Capability. You select it in a scan engine or a custom scan |
 | Step | 6 of 8 |
-| Depends on | [HTTP Probe](http_probe.md) |
+| Depends on | [HTTP probe](http_probe.md) |
 | Input | `http_assets` |
 | Output | `endpoints` |
 | Adds results to | [Endpoints](../query/endpoints.md) |
@@ -42,7 +42,7 @@ What changes at passive intensity: Sources with touches_target (sitemap, crawl, 
 
 ## Request rate
 
-The stage runs `katana` with a timeout of 15 s. Its rate and threads depend on the intensity you choose.
+The stage runs `katana` with a timeout of 15 s. The rate and the number of threads depend on the intensity of the run.
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
@@ -52,7 +52,7 @@ The stage runs `katana` with a timeout of 15 s. Its rate and threads depend on t
 
 ## Options
 
-You set these options per stage: in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
+These options are set for each stage, in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
 
 | Option | Label | Type | Default | Values | Description |
 |---|---|---|---|---|---|

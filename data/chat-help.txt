@@ -20,7 +20,7 @@ Results
 
 Lookups
 /cve <cve> · CVE
-/dns <domain> · DNS records
+/dns <domain> · DNS records · confirm
 /http <target> · HTTP probe · confirm
 /ip <ip> · IP address
 /org <organization> · Domains by organization
@@ -36,7 +36,7 @@ Chat
 /unpair · Unpair
 
 Send /help <command> for its arguments.
------ utf16 length=792 messages=1 entities=[30]
+----- utf16 length=802 messages=1 entities=[30]
 ----- styled spans: ["bold:'reNgine commands'", "bold:'Targets'", "code:'/targets <contains>'", "code:'/target <target>'", "code:'/add <targets>'", "bold:'Scans'"] ...
 
 ===== /help start =====
@@ -87,7 +87,7 @@ Confirmed with the account's authenticator code.
 
 ===== /help targets =====
 /targets <contains> [key=value]
-The targets this token can reach, with project and type.
+The targets in scope, with project and type.
 
 Arguments
 • contains (string): Only targets whose value contains this text.
@@ -153,7 +153,7 @@ Arguments
 
 ===== /help cve =====
 /cve <cve>
-Exploitation likelihood, known-exploited status and published exploits.
+Exploitation likelihood, known exploited status and published exploits.
 
 Arguments
 • cve (string, required): CVE-2021-44228
@@ -163,7 +163,9 @@ Arguments
 Address, mail, nameserver, text and CAA records published for a domain.
 
 Arguments
-• domain (string, required): Domain name to resolve
+• domain (string, required): example.com
+
+Confirmed with the account's authenticator code.
 
 ===== /help http =====
 /http <target> [key=value]
@@ -171,8 +173,8 @@ Status, title, server, technologies, certificate and CDN for a host.
 
 Arguments
 • target (string, required): example.com · https://example.com/login · 93.184.216.34
-• follow_redirects (boolean, default true): Report the final response in the redirect chain
-• screenshot (boolean, default true): Render the page in a headless browser
+• follow_redirects (boolean, default true): Report the final response in the redirect chain.
+• screenshot (boolean, default true): Render the page in a headless browser.
 
 Confirmed with the account's authenticator code.
 
@@ -195,8 +197,8 @@ Arguments
 Hostnames for a domain from passive sources.
 
 Arguments
-• domain (string, required): Registrable domain to enumerate
-• sources (string[], default ['certificates', 'subfinder', 'assetfinder']): Passive sources to query
+• domain (string, required): example.com
+• sources (string[], default ['certificates', 'subfinder', 'assetfinder'])
 
 ===== /help whois =====
 /whois <query>

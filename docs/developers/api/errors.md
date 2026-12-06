@@ -1,6 +1,6 @@
 ---
 title: Errors, limits and counts
-description: See how the API tells your script that a call failed, that a query did not parse or that it hit a limit, so you can handle each case. This page also explains how to read counts, including when they are capped and when a missing count is not a zero.
+description: This page lists the status codes, error bodies, query errors, rate limits and body size limits of the reNgine API. It also has the count cap of 10,000 and the responses where no count was computed.
 sources:
   - api/app/main.py
   - api/app/core/validation_errors.py
@@ -30,66 +30,63 @@ sources:
   - shared/services/scan_scope.py
   - shared/utils/crypto.py
   - shared/sse.py
-revised: 2026-10-03
+  - api/app/services/scan_compare.py
+  - api/app/services/timeline.py
+  - api/app/api/v1/auth.py
+  - shared/models/scan.py
+  - api/app/api/access.py
+  - api/app/api/v1/projects.py
+  - shared/definitions/access_keys.py
+  - api/app/services/access_keys.py
+  - api/app/api/deps.py
+  - shared/utils/text.py
+revised: 2026-11-21
 ---
 
-Most failures come back as an HTTP status with a JSON `detail`. One case differs: a search whose query does not parse still returns 200, with an `error` object and no rows, so check `error` before you trust a search result.
+The reNgine API reports a problem in two ways. When it refuses a call, it returns an HTTP status and a JSON body with a `detail` key. When a search query cannot be parsed, it returns 200 with an `error` object and no rows. A search result is valid only when `error` is not set, and a count is exact only when `total_capped` is `false`. Queries use the [Query language](../../reference/query/index.md).
 
 ## Status codes
 
-Use this table to decide how your script reacts to each status.
-
-| Code | Use |
+| Code | When |
 |---|---|
-| 200 | Success. Also a search whose query did not parse or that the database refused. See [Query errors](#query-errors). |
-| 201 | Resource created |
-| 202 | Job queued: exports, reports, issue creation, interest judging, bounty report sync |
-| 204 | No body: deletions and `POST /api/v1/auth/refresh` |
-| 400 | A value is refused: an unrecognised target, an invalid stage override, a value longer than its column, a NUL byte in the query string |
-| 401 | No session, or an expired, revoked or wrong-type token. See [Sign in to the API](authentication.md). |
-| 403 | Inactive account, administrator-only operation, an engine or context that carries credentials, a feature of the other instance mode |
-| 404 | The resource does not exist in the project |
-| 409 | State conflict: a target that exists, a scan that is not running or not paused, too many exports running |
-| 413 | Request body over the size limit |
-| 422 | Request validation, a run comparison refusal, a result operation without a scope |
-| 424 | A ViewDNS lookup without a configured key |
-| 429 | Rate limit |
+| 200 | Success. A search also returns 200 when the query could not be parsed or the database refused it. See [Query errors](#query-errors). |
+| 201 | The resource was created |
+| 202 | A job was queued: exports, reports, issue creation, interest judging, bounty report sync |
+| 204 | Success with no body: deletions and `POST /api/v1/auth/refresh` |
+| 400 | The API refused a value: a target it does not recognise, an invalid stage override, a value longer than its column, a NUL byte in the query string |
+| 401 | There is no session, or the token is expired, revoked or of the wrong type. An access key that is unknown, expired or revoked, or whose owner is inactive, gets `Access key is invalid, expired or revoked.` See [Sign in to the API](authentication.md). |
+| 403 | The account is inactive, the operation is for administrators only, the scan engine or scan context has [credentials](../../pentesters/users.md#credential-launch-rule), or the feature belongs to the other [instance mode](../../pentesters/instance-modes.md). `POST /api/v1/projects` from an account that cannot create projects returns `This account cannot create projects.` An access key gets `Access keys cannot call this endpoint.` for an operation no key can call, and `Access key is read-only.` when a Read key calls an operation that needs Read and write. See [Answers to a key](authentication.md#key-answers). |
+| 404 | The resource does not exist in the project. A project, target, scan or other row of a project the account is not a member of returns the same 404 and body as an unknown id, for example `Project not found.` |
+| 409 | The state does not allow the call: a target that already exists, a scan that is not running or not paused, too many exports running |
+| 413 | The request body is over the size limit |
+| 422 | The request failed validation, a run comparison was refused, or a result operation has no scope |
+| 424 | A ViewDNS lookup when no key is configured |
+| 429 | The rate limit, a sign-in counter at its limit, or more than 20 event streams open for one user |
 | 502 | An upstream service failed: WHOIS refresh, ViewDNS lookup, issue tracker |
-| 503 | A dependency is unavailable: the rate limiter, the worker on resume, the event stream capacity, a stored secret that cannot be decrypted |
+| 503 | Something the API depends on is unavailable: the rate limiter, the worker on resume, the event stream capacity, a stored secret that cannot be decrypted, a database call that did not answer within 30 seconds |
 
 ## Error bodies
 
-Every error body is a JSON object with one key, `detail`. Its shape tells you what kind of error you got.
+Every error body is a JSON object with one key, `detail`.
 
-An application error carries a string:
-
-```json
-{ "detail": "Scan not found" }
-```
-
-A request validation error, 422, carries a list. Each item has `type`, `loc` and `msg`, so you can point at the field that was refused. The submitted value is not echoed back.
+For an application error, `detail` is a string:
 
 ```json
-{
-  "detail": [
-    { "type": "missing", "loc": ["query", "project_id"], "msg": "Field required" },
-    { "type": "value_error", "loc": ["body"], "msg": "Value error, Select at least one target." }
-  ]
-}
+{ "detail": "Scan not found." }
 ```
 
-A rule that spans several fields reports `loc` `["body"]` and a `msg` that starts with `Value error, `.
+For a 422, `detail` is a list. This is true when the request could not be parsed and also when the operation refused a value after parsing. [Validation errors](#validation-errors) explains the list.
 
-If you send a value the database cannot store, you get 400 with one of these messages:
+A value the database cannot store returns 400 with one of these messages:
 
 | `detail` | Cause |
 |---|---|
-| `A value in the request is longer than the field allows.` | A string over the column length |
-| `A number in the request is outside the range the field allows.` | A number over the column range |
-| `A value in the request contains a NUL byte.` | A NUL character in a stored string |
+| `A value in the request is longer than the field allows.` | A string is longer than its column |
+| `A number in the request is outside the range the field allows.` | A number is outside the range of its column |
+| `A value in the request contains a NUL byte.` | A stored string contains a NUL character |
 | `A value in the request is not valid for its field.` | Any other data exception |
 
-These errors concern the request as a whole:
+These errors are about the request as a whole:
 
 | Status | `detail` |
 |---|---|
@@ -97,10 +94,47 @@ These errors concern the request as a whole:
 | 413 | `The request body is larger than the 128 MB limit.` |
 | 413 | `The request body is larger than the 64 KB limit.` |
 | 503 | `{label} was sealed with a different SECRET_KEY and cannot be read. Restore the SECRET_KEY this instance was set up with, or enter the credential again.` |
+| 503 | `The database did not respond. Check that the db service is running.` |
+
+## Validation errors
+
+In every 422, `detail` is a list. Each item has `loc`, `msg` and `type`. The API does not send back the value you submitted.
+
+```json
+{
+  "detail": [
+    {
+      "loc": ["query", "project_id"],
+      "msg": "Pass scan_id for one run, or project_id for the whole project.",
+      "type": "value_error"
+    }
+  ]
+}
+```
+
+A 422 has two possible causes. Both use the same format:
+
+| Cause | `type` | `msg` |
+|---|---|---|
+| The request model refuses the request before the operation runs. A field is missing, a value is outside its limit, or the request breaks a rule written in the model. | pydantic's type, such as `missing`, or `value_error` for a rule in the model | pydantic's text. For a rule in the model, the text is `Value error, ` followed by the sentence, for example `Value error, Select at least one target.` with `loc` `["body"]`. |
+| The operation refuses a value after parsing. It does this through `validation_detail(loc, msg)` in `api/app/core/validation_errors.py`. | `value_error` | The sentence only, with no prefix |
+
+In both cases `loc[0]` is `query`, `body` or `path`. The parts after it give the parameter or field. When a rule applies to several fields, `loc` is `["body"]` only.
+
+This table lists the refusals that the pages in this section mention, with the `loc` of each one:
+
+| Refusal | `loc` | `msg` |
+|---|---|---|
+| A result operation with neither `scan_id` nor `project_id` | `["query", "project_id"]` | `Pass scan_id for one run, or project_id for the whole project.` |
+| A run comparison of two runs that cannot be compared | `["query", "baseline"]` | The refusal, such as `Select two different runs.` See [Which runs you can compare](compare-runs.md#which-runs-you-can-compare). |
+| An export with `filters` that the dimension does not accept, a `q` that does not compile, or a filter that holds a NUL byte | `["body", "filters"]` | `Export filter {field} is not valid.`, for example `Export filter q is not valid.` See [Export results](export.md#errors). |
+| A new password that the password rule refuses | `["body", "new_password"]` | The rule, such as `Password must be at least 10 characters.` See [Sign in to the API](authentication.md#errors). |
+| A timeline read where `scan_id` is a focused run | `["query", "scan_id"]` | `Timeline reads census runs. This run is focused.` |
+| A DNS, infostealer or BGP refresh on a target type that the lookup does not work with | `["path", "target_id"]` | `DNS lookup applies to domain and URL targets only.`, `Infostealer lookup applies to domain and URL targets only.` or `BGP enrichment applies to IP, IP range and ASN targets only.` |
 
 ## Query errors
 
-When your query has a mistake, the search tells you where it is and how to fix it. The dimension search operations, `POST /api/v1/<dimension>/search`, return a query language error as 200 with an `error` object, an empty `items` list and `total` 0. When `error` is set, `total` is not a match count.
+A dimension is one kind of scan result, such as web assets or endpoints. Each dimension has a search operation, `POST /api/v1/<dimension>/search`. When a query has a query language error, the search returns 200 with an `error` object, an empty `items` list and `total` 0. When `error` is set, `total` is not a match count.
 
 ```json
 {
@@ -116,16 +150,16 @@ When your query has a mistake, the search tells you where it is and how to fix i
 }
 ```
 
-This response answers `{"q": "status:200 and (tech:nginx"}`. The `error` object holds these fields, which you can use to underline the faulty part of the query:
+This is the response to `{"q": "status:200 and (tech:nginx"}`. The `error` object has these fields:
 
 | Field | Type | Description |
 |---|---|---|
 | `message` | string | What is wrong |
 | `hint` | string or null | How to correct it |
-| `start` | integer | Offset of the first character of the faulty part in `q` |
-| `end` | integer | Offset after the last character of the faulty part. `start` and `end` are 0 when the database refused the query. |
+| `start` | integer | Position in `q` of the first character of the part that is wrong |
+| `end` | integer | Position after the last character of the part that is wrong. `start` and `end` are 0 when the database refused the query. |
 
-A query can also parse and then fail while the database runs it. You then get one of these:
+A query can also be parsed correctly and then fail while the database runs it. The `error` object then has one of these:
 
 | `message` | `hint` |
 |---|---|
@@ -135,35 +169,33 @@ A query can also parse and then fail while the database runs it. You then get on
 | `A value has the wrong type.` | |
 | `A search term is too long to index.` | |
 
-The grammar and the field list of each dimension are in [Query language](../../reference/query/index.md).
-
 ### Query limits
 
-Keep your queries inside these limits. The last column shows what you get when one is exceeded.
+This table lists the limits on a query. The last column is the response over the limit.
 
-| Limit | Value | Outcome |
+| Limit | Value | Over the limit |
 |---|---|---|
 | Length of `q` | 2,000 characters | 422 on the search body |
 | Parts of one query | 40 | `The query has too many parts.` |
 | Free-text words | 8 | `Too many free-text words.` with `Use at most 8, or narrow with a field.` |
 | Length of a regular expression | 200 characters | `The regular expression is too long.` |
 | Statement time | 20 seconds | `The search timed out.` |
-| Queries in one `POST /api/v1/<dimension>/search/counts` | 32 | 422 |
+| Queries in one `POST /api/v1/<dimension>/search/counts` | 32 | 422 with `loc` `["body", "queries"]` |
 
 ## Global rate limit
 
-Every user, or client address when there is no valid session, gets one budget of requests per minute. If your script sends many requests, pace them or retry after the time the API gives you.
+reNgine limits how many requests each user can send per minute. When there is no valid session, the limit applies to the client address.
 
 | Item | Value |
 |---|---|
-| Limit | `GLOBAL_RATE_LIMIT_PER_MINUTE`, default 600 requests |
-| Window | The calendar minute |
-| Key | The user named by a valid access token, from the bearer header or the `access_token` cookie. Otherwise the client address. |
-| Exempt | `OPTIONS` requests, paths under `/api/v1/events` and `/api/v1/media` |
-| Disabled | A limit of 0 or less |
-| Redis unreachable | The limit is not applied |
+| Limit | `GLOBAL_RATE_LIMIT_PER_MINUTE`, default 600 requests. See [Configuration variables](../../reference/configuration.md). |
+| Window | One calendar minute |
+| Who is counted | The user that a valid access token belongs to. reNgine reads the token from the bearer header or the `access_token` cookie. An access key counts toward its owner. reNgine keeps the owner of a key in Redis for 5 minutes after it records a use of the key, and a key request outside that time counts toward the client address. Without a valid token or key, reNgine counts the client address. |
+| Not counted | `OPTIONS` requests, paths under `/api/v1/events` and `/api/v1/media` |
+| Turned off | When the limit is 0 or less |
+| Redis unreachable | reNgine does not apply the limit |
 
-A request over the limit gets this answer:
+A request over the limit gets this response:
 
 ```http
 HTTP/1.1 429 Too Many Requests
@@ -173,65 +205,67 @@ Content-Type: application/json
 {"detail": "Rate limit exceeded. Try again in a minute."}
 ```
 
-`Retry-After` holds the seconds left in the current minute, so wait that long before you retry.
+`Retry-After` is the number of seconds left in the current minute.
 
 ### Operation limits
 
-Some operations have limits of their own, on top of the global one:
+Some operations have their own limits, in addition to the global one:
 
 | Operation | Limit | Response |
 |---|---|---|
 | Sign-in and second factor | See [Sign-in limits](authentication.md#sign-in-limits) | 429 `Too many attempts. Try again in {n} seconds.` |
+| Requests with an access key that is invalid, expired or revoked | 50 failures per client address in 15 minutes | 429 `Too many attempts. Try again in {n} seconds.` |
 | `POST /api/v1/mcp` with an unknown token | 20 failures per client address in 15 minutes | 429 `Too many attempts. Try again in {n} seconds.` |
 | Connector operations with an unknown token | 20 failures per client address in 15 minutes | 429 `Too many attempts. Try again in {n} seconds.` |
 | Toolbox runs | 30 per user per minute | 429 `Too many toolbox runs. Try again in a minute.` |
 | ViewDNS lookups | 30 per user and lookup kind per minute | 429 `Too many attempts. Try again in {n} seconds.` |
-| `POST /api/v1/scans/batch` | 500 targets | 422 `Value error, Select at most 500 targets.` |
+| `POST /api/v1/scans/batch` | 500 targets | 422, `msg` `Value error, Select at most 500 targets.` with `loc` `["body"]` |
 | `POST /api/v1/exports` | 3 queued or running exports per project | 409 `{n} exports are running. Wait for one to finish.` |
-| `GET /api/v1/events/stream` | 1,000 streams per api process | 503 `Too many event streams` |
+| `GET /api/v1/events/stream` | 1,000 streams per api process | 503 `Too many event streams.` |
+| `GET /api/v1/events/stream` | 20 streams per user | 429 `Too many event streams for this user.` |
+
+The sign-in, access key, MCP, connector and ViewDNS counters return only `Too many attempts.` when the counter has no remaining time to report.
 
 ## Body size limits
 
-These limits apply to the size of what you send:
+The API refuses a request body that is too large. The limit depends on the path:
 
 | Path | Limit | Response |
 |---|---|---|
 | Under `/api/v1/auth/` | 64 KB | 413 `The request body is larger than the 64 KB limit.` |
 | Every other path | 128 MB | 413 `The request body is larger than the 128 MB limit.` |
-| `POST /api/v1/targets/import/csv` file | 10 MB | 400 `The CSV file is larger than the 10 MB limit.` |
+| `POST /api/v1/targets/import/csv` file | 10 MB | 413 `The CSV file is larger than the 10 MB limit.` |
 
-Caddy applies the same 128 MB limit to `/api/*` on the interface origin.
+Caddy is the web server in front of reNgine. It applies the same 128 MB limit to `/api/*` on the interface origin.
 
 ## Counts
 
-Counts tell you how many rows match before you page through them. Read them with the rules below, so a capped count or a missing count does not mislead your script.
-
 ### The cap
 
-Search counts stop at 10,000. Two fields tell you whether the count is exact:
+Search counts stop at 10,000. This limit is called the cap. Two fields report whether the count is exact:
 
 | Field | Value |
 |---|---|
 | `total` | The number of matching rows, or 10,000 when more match |
 | `total_capped` | `true` when more than 10,000 rows match |
 
-Lead, tab and count operations apply the same cap to each count and return a `capped` flag beside it. These counts use the scope, the filter and the query compiler of the search they open, so a count equals the rows the matching search returns, up to the cap.
+Lead, tab and count operations, such as [Count several queries at once](search-counts.md), apply the same cap to each count. They return a `capped` flag next to it. reNgine computes these counts with the same scope, filter and query compiler as the search they open, so a count equals the number of rows that search returns, up to the cap.
 
 ### Counts that were not computed
 
-An empty or missing count is not a zero. These cases tell you that no count was computed:
+An empty or missing count does not mean zero. In these cases no count was computed:
 
 | Response | Meaning |
 |---|---|
-| `QueryCounts` or `QueryLeads` with `computed: false` | No count was computed. The query did not compile or the database refused it. The empty `counts` is not a zero count. |
-| A query absent from `counts` in `POST /api/v1/<dimension>/search/counts` | That query did not compile |
+| `QueryCounts` or `QueryLeads` with `computed: false` | No count was computed. The query did not compile or the database refused it. The empty `counts` does not mean zero. |
+| A query that is missing from `counts` in `POST /api/v1/<dimension>/search/counts` | That query did not compile |
 | `error` set on a search response | `total` is not a match count |
 
 ### Not scanned and zero
 
-"Nothing found" and "never looked" are different answers, and the API keeps them apart. A dimension that no run produced is reported as not scanned, not as zero. A run covers a dimension when a stage that produces it succeeded or when the run wrote rows for it.
+When no run produced a dimension, the API reports it as not scanned and not as zero. The interface does the same in [Your attack surface](../../pentesters/attack-surface.md#counts). A run covers a dimension when a stage that produces it succeeded or when the run wrote rows for it.
 
-This is how each response tells the two cases apart:
+This table shows how each response reports the two cases:
 
 | Response | Not scanned | Scanned, nothing found |
 |---|---|---|
@@ -243,4 +277,10 @@ In the target summary, `previous` and `delta` are null when only one run covered
 
 ### New rows
 
-`is:new` and the `new` body filter show what appeared since earlier runs, so they need an earlier run to compare with, a baseline. A row is new when an earlier run of its target recorded rows of the dimension and none of the earlier runs recorded that row. The first run of a target reports no row as new.
+`is:new` and the `new` body filter match new rows. A row is new when an earlier run of its target recorded rows of the dimension and none of the earlier runs recorded that row. In the first run of a target, no row is new. [Your attack surface](../../pentesters/attack-surface.md#new-rows-and-the-baseline) shows the same rule in the tables.
+
+## Where to go next
+
+- [Sign in to the API](authentication.md): the 401 and 429 responses of the session calls.
+- [Count several queries at once](search-counts.md): the counts operation and its `computed` and `capped` fields.
+- [Search web assets](search-web-assets.md): the search response that contains the `error` object.

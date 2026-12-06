@@ -1,6 +1,6 @@
 ---
 title: Pinned tool versions
-description: "The exact version of every scanning tool, runtime and base image in reNgine 3.0.0. Use it to find out which version of a tool ran your scan, or to check a tool against a known issue."
+description: "This page lists the exact version of every scanning tool, runtime and base image in reNgine 3.0.0."
 sources:
   - worker/Dockerfile
   - api/Dockerfile
@@ -11,14 +11,14 @@ generated: scripts/gen_ops.py
 layout: reference
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_ops.py` writes it from `data/repo.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_ops.py` and it reads `data/repo.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-Each version is pinned in a Dockerfile or in the compose file, so every install of 3.0.0 runs the same scanning tools.
+A pinned version is fixed in a file and does not change from one build to the next. reNgine pins each version in a Dockerfile or in the compose file. Every install of 3.0.0 runs the same scanning tools.
 
 ## Scanning tools
 
-The scanning tools in the worker image, each built or installed at the version below.
+These are the scanning tools in the worker image. Each one is built or installed at the version in this table.
 
 | Tool | Version | Source | Pinned in |
 |---|---|---|---|
@@ -43,7 +43,7 @@ The scanning tools in the worker image, each built or installed at the version b
 
 ## Build toolchain
 
-The toolchain the worker image uses to build the scanning tools.
+The worker image uses these tools to build the scanning tools.
 
 | Tool | Version | Pinned in |
 |---|---|---|
@@ -51,20 +51,20 @@ The toolchain the worker image uses to build the scanning tools.
 
 ## System packages
 
-The images also install these packages from the Debian archive of their base image. They are not pinned, so you get the version the archive holds when the image is built: `chromium`, `libpcap0.8t64`, `libpango-1.0-0`, `libpangoft2-1.0-0`, `libharfbuzz-subset0`, `fontconfig`.
+The images also install these packages from the Debian archive of their base image. These packages are not pinned. An image gets the version that is in the archive when it is built. The packages are `chromium`, `libpcap0.8t64`, `libpango-1.0-0`, `libpangoft2-1.0-0`, `libharfbuzz-subset0`, `fontconfig`.
 
 ## Base images
 
-The images that each reNgine image is built on, and the images that the compose file runs directly.
+This table lists the images that each reNgine image is built on, and the images that the compose file runs directly.
 
 | Image | File | Stage |
 |---|---|---|
 | `python:3.13-slim` | api/Dockerfile | base |
-| `node:22-slim` | frontend/Dockerfile | build |
-| `node:22-slim` | frontend/Dockerfile | production |
+| `node:22.23-slim` | frontend/Dockerfile | build |
+| `node:22.23-slim` | frontend/Dockerfile | production |
 | `node:22-slim` | frontend/Dockerfile.dev |  |
 | `python:3.13-slim` | worker/Dockerfile | base |
-| `caddy:2-alpine` | docker-compose.prod.yml |  |
-| `postgres:16-alpine` | docker-compose.prod.yml |  |
-| `redis:8-alpine` | docker-compose.prod.yml |  |
+| `caddy:2.11-alpine` | docker-compose.prod.yml |  |
+| `postgres:16.15-alpine` | docker-compose.prod.yml |  |
+| `redis:8.10-alpine` | docker-compose.prod.yml |  |
 

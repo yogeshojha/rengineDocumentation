@@ -1,0 +1,191 @@
+<style>
+/* Connectors page, Burp Suite receiving. Follows routes/(app)/connectors/+page.svelte, link-card.svelte, queue-panel.svelte and selection-action-bar.svelte */
+.n-burp-back { aspect-ratio: 16 / 10; height: auto; }
+@media (max-width: 60em) { .n-burp-back { aspect-ratio: 5 / 4; } }
+.n-burp-back .bb { display: flex; flex-direction: column; gap: 1.5em; max-width: 67em; height: 100%; padding: 1.5em; overflow: hidden; }
+.n-burp-back .bb svg, .n-burp-back .bb-bar svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-burp-back .bb-h1 { margin: 0; color: var(--x-fg); font-size: 1.5em; font-weight: 600; letter-spacing: -.025em; line-height: 1.333; }
+.n-burp-back .bb-desc { margin-top: .286em; color: var(--x-m); font-size: .875em; line-height: 1.43; }
+.n-burp-back .bb-card { flex: none; border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--x-shade) 25%, transparent); overflow: hidden; }
+
+/* link card */
+.n-burp-back .bb-link { display: flex; flex-wrap: wrap; align-items: center; gap: 1em 1.5em; padding: 1em 1.25em; }
+.n-burp-back .bb-link__id { display: flex; align-items: center; gap: .875em; flex: 1 0 auto; }
+.n-burp-back .bb-link__ico { width: 2.5em; height: 2.5em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .5em; background: color-mix(in oklab, var(--x-mute) 40%, transparent); color: var(--x-m); }
+.n-burp-back .bb-link__ico svg { width: 1.25em; height: 1.25em; }
+.n-burp-back .bb-link__row { display: flex; align-items: center; gap: .75em; white-space: nowrap; }
+.n-burp-back .bb-link__row b { color: var(--x-fg); font-size: 1em; font-weight: 600; line-height: 1.5; }
+.n-burp-back .bb-state { display: inline-flex; align-items: center; gap: .43em; color: var(--x-fg); font-size: .875em; }
+.n-burp-back .bb-state i { width: .57em; height: .57em; border-radius: 50%; background: var(--x-ok); }
+.n-burp-back .bb-ext { font: .75em var(--md-code-font-family); color: var(--x-m); }
+.n-burp-back .bb-facts { margin-top: .143em; color: var(--x-m); font-size: .875em; line-height: 1.43; }
+.n-burp-back .bb-link__acts { display: flex; gap: .5em; flex: none; }
+.n-burp-back .bb-btn { display: inline-flex; align-items: center; gap: .43em; height: 2.286em; padding: 0 .857em; border: 1px solid var(--x-input); border-radius: .43em; background: var(--x-bg); color: var(--x-fg); font-size: .875em; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--x-shade) 25%, transparent); }
+.n-burp-back .bb-btn svg { width: 1.143em; height: 1.143em; }
+.n-burp-back .bb-btn--danger { color: var(--x-crit); }
+
+/* count tabs */
+.n-burp-back .bb-tabs { display: flex; height: 2.5em; padding: 0 .5em; border-bottom: 1px solid var(--x-line); }
+.n-burp-back .bb-tabs span { position: relative; display: inline-flex; align-items: center; gap: .43em; padding: 0 .857em; color: var(--x-m); font-size: .875em; font-weight: 500; white-space: nowrap; }
+.n-burp-back .bb-tabs small { font-size: .857em; font-weight: 400; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-burp-back .bb-tabs .is-on { color: var(--x-fg); }
+.n-burp-back .bb-tabs .is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--x-a); }
+
+/* queue toolbar */
+.n-burp-back .bb-tools { display: flex; align-items: center; gap: .5em; padding: .75em 1em; border-bottom: 1px solid var(--x-line); }
+.n-burp-back .bb-in { display: flex; align-items: center; gap: .57em; height: 2.57em; padding: 0 .857em; border: 1px solid var(--x-input); border-radius: .43em; background: var(--x-bg); color: var(--x-m); font-size: .875em; white-space: nowrap; box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--x-shade) 25%, transparent); }
+.n-burp-back .bb-in svg { width: 1.143em; height: 1.143em; }
+.n-burp-back .bb-in--grow { flex: 1; min-width: 13em; }
+.n-burp-back .bb-in--sel { justify-content: space-between; color: var(--x-fg); }
+.n-burp-back .bb-in--sel svg { color: var(--x-m); opacity: .6; }
+.n-burp-back .bb-count { color: var(--x-m); font-size: .75em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.n-burp-back .bb-live { display: inline-flex; align-items: center; gap: .5em; color: var(--x-fg); font-size: .75em; white-space: nowrap; }
+.n-burp-back .bb-live i { width: .5em; height: .5em; border-radius: 50%; background: var(--x-ok); }
+
+/* table */
+.n-burp-back .bb-tr { min-width: 47.5em; display: grid; grid-template-columns: 2.5em 4em minmax(17em, 1fr) 8em 4em 3em 5em 5em 6em; align-items: start; border-bottom: 1px solid var(--x-line); }
+.n-burp-back .bb-tr > span { padding: .5em .75em; min-width: 0; line-height: 1.25em; }
+.n-burp-back .bb-tr > span:first-child { padding-right: 0; }
+.n-burp-back .bb-th { align-items: center; height: 2em; background: color-mix(in oklab, var(--x-mute) 20%, transparent); }
+.n-burp-back .bb-th > span { padding-block: 0; color: var(--x-m); font-size: .6875em; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; white-space: nowrap; }
+.n-burp-back .bb-th > span:first-child { padding-left: 1.09em; font-size: 1em; }
+.n-burp-back .bb-r { text-align: right; }
+.n-burp-back .bb-tr.is-sel { background: color-mix(in oklab, var(--x-a) 5%, transparent); }
+.n-burp-back .bb-cb { display: grid; place-items: center; width: 1em; height: 1em; margin-top: .125em; border: 1px solid var(--x-input); border-radius: .25em; background: var(--x-bg); box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--x-shade) 25%, transparent); }
+.n-burp-back .bb-th .bb-cb { margin-top: 0; }
+.n-burp-back .bb-cb svg { width: .75em; height: .75em; stroke-width: 3; color: var(--x-afg); display: none; }
+.n-burp-back .bb-cb.is-on { background: var(--x-a); border-color: var(--x-a); }
+.n-burp-back .bb-cb.is-on svg { display: block; }
+.n-burp-back .bb-cb.is-mix { background: var(--x-a); border-color: var(--x-a); }
+.n-burp-back .bb-cb.is-mix::after { content: ""; width: .5em; height: 2px; border-radius: 1px; background: var(--x-afg); }
+.n-burp-back .bb-method { font-family: var(--md-code-font-family); color: var(--x-m); white-space: nowrap; }
+.n-burp-back .bb-method, .n-burp-back .bb-params, .n-burp-back .bb-dimc { font-size: .6875em; }
+.n-burp-back .bb-tr > .bb-method, .n-burp-back .bb-tr > .bb-params, .n-burp-back .bb-tr > .bb-dimc { padding: .727em 1.09em; line-height: 1.818em; }
+.n-burp-back .bb-shape__top { display: flex; align-items: center; gap: .375em; min-width: 0; }
+.n-burp-back .bb-shape__top svg { width: .75em; height: .75em; color: var(--x-m); }
+.n-burp-back .bb-path { font: .75em/1.667 var(--md-code-font-family); color: var(--x-fg); }
+.n-burp-back .bb-new { color: var(--x-info); font-size: .6875em; font-weight: 500; }
+.n-burp-back .bb-shape__sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .727em; margin-top: .18em; font-size: .6875em; line-height: 1.5; white-space: nowrap; }
+.n-burp-back .bb-shape__sub .h { font-family: var(--md-code-font-family); color: var(--x-m); }
+.n-burp-back .bb-shape__sub .i { color: var(--x-info); }
+.n-burp-back .bb-shape__sub .w { color: var(--x-warn); }
+.n-burp-back .bb-shape__sub .d { color: var(--x-crit); }
+.n-burp-back .bb-params { font-family: var(--md-code-font-family); color: var(--x-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-burp-back .bb-params.is-none { font-family: var(--md-text-font-family); color: var(--x-m); opacity: .4; }
+.n-burp-back .bb-dimc { color: var(--x-m); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.n-burp-back .bb-status { font: .75em/1.667 var(--md-code-font-family); font-variant-numeric: tabular-nums; }
+.n-burp-back .bb-tr > .bb-status { padding: .667em 1em; }
+.n-burp-back .bb-status.s2 { color: var(--x-ok); }
+.n-burp-back .bb-status.s4 { color: var(--x-warn); }
+.n-burp-back .bb-status.s5 { color: var(--x-crit); }
+.n-burp-back .bb-tr > .bb-acts { display: flex; justify-content: flex-end; align-items: center; gap: .125em; height: 2.5em; padding: .375em .5em; color: var(--x-fg); }
+.n-burp-back .bb-acts i { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: .375em; }
+.n-burp-back .bb-acts svg { width: .875em; height: .875em; }
+.n-burp-back .bb-foot { padding: .75em 1em; background: color-mix(in oklab, var(--x-mute) 20%, transparent); color: var(--x-m); font-size: .75em; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.n-burp-back .bb-foot span { display: block; padding: 0; }
+.n-burp-back .bb-list > .bb-tr:last-of-type { border-bottom: 1px solid var(--x-line); }
+
+/* selection bar: fixed to the middle of the window in the app */
+.n-burp-back .bb-bar { position: absolute; left: max(50% - 6.69em, 20.5em); bottom: 1.45em; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: .125em; padding: .375em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); color: var(--x-fg); white-space: nowrap; box-shadow: 0 4px 6px -1px color-mix(in oklab, var(--x-shade) 45%, transparent), 0 2px 4px -2px color-mix(in oklab, var(--x-shade) 45%, transparent); }
+.n-burp-back .bb-bar__n { padding: .5em .833em; color: var(--x-m); font-size: .75em; font-weight: 500; font-variant-numeric: tabular-nums; }
+.n-burp-back .bb-bar__sep { width: 1px; height: 1em; margin: 0 .125em; background: var(--x-line); }
+.n-burp-back .bb-bar__b { display: inline-flex; align-items: center; gap: .43em; height: 2.286em; padding: 0 .857em; border-radius: .43em; font-size: .875em; font-weight: 500; }
+.n-burp-back .bb-bar__b svg { color: var(--x-m); }
+.n-burp-back .bb-bar__b--narrow { width: 2em; padding: 0; justify-content: center; }
+.n-burp-back .bb-bar__b--x { width: 2.286em; padding: 0; justify-content: center; color: var(--x-m); }
+.n-burp-back .bb-bar__grp { display: inline-flex; }
+</style>
+{% call shell.app(active="integrations", crumbs=["Integrations", "Connectors"], cls="n-burp-back") %}
+<div class="bb">
+  <div>
+    <div class="bb-h1">Connectors</div>
+    <div class="bb-desc">Proxy traffic from Burp Suite, compared with what scans found</div>
+  </div>
+
+  <div class="bb-card">
+    <div class="bb-link">
+      <div class="bb-link__id">
+        <span class="bb-link__ico"><svg viewBox="0 0 24 24"><use href="#rni-plug"/></svg></span>
+        <div>
+          <div class="bb-link__row"><b>Burp Suite</b><span class="bb-state"><i></i>Receiving</span><span class="bb-ext">extension 0.1.0</span></div>
+          <div class="bb-facts">Last request just now · 1,284 requests</div>
+        </div>
+      </div>
+      <div class="bb-link__acts">
+        <span class="bb-btn"><svg viewBox="0 0 24 24"><use href="#rni-pause"/></svg>Pause</span>
+        <span class="bb-btn"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Setup</span>
+        <span class="bb-btn"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Settings</span>
+        <span class="bb-btn bb-btn--danger"><svg viewBox="0 0 24 24"><path d="m19 5 3-3"/><path d="m2 22 3-3"/><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/></svg>Disconnect</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bb-card bb-list">
+    <div class="bb-tabs">
+      <span class="is-on">Missed by scans <small>6</small></span>
+      <span>Flagged <small>9</small></span>
+      <span>Out of scope <small>2</small></span>
+      <span>All requests <small>148</small></span>
+      <span>New domains <small>3</small></span>
+    </div>
+    <div class="bb-tools">
+      <span class="bb-in bb-in--grow"><svg viewBox="0 0 24 24"><use href="#rni-search"/></svg>Filter by URL</span>
+      <span class="bb-in bb-in--sel" style="width:18.286em">All hosts · 2<svg viewBox="0 0 24 24"><use href="#rni-down"/></svg></span>
+      <span class="bb-in bb-in--sel" style="width:10.286em">Any state<svg viewBox="0 0 24 24"><use href="#rni-down"/></svg></span>
+      <span class="bb-count">6 requests</span>
+      <span class="bb-live"><i></i>Live</span>
+    </div>
+
+    <div class="bb-tr bb-th">
+      <span><i class="bb-cb is-mix"></i></span><span>Method</span><span>Shape</span><span>Parameters</span><span class="bb-r">Status</span><span class="bb-r">Hits</span><span>Source</span><span class="bb-r">Seen</span><span></span>
+    </div>
+
+    {% macro acts() %}<span class="bb-acts"><i><svg viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M21 12h-8"/><path d="M21 6H8"/><path d="M21 18h-8"/><path d="M3 6v4c0 1.1.9 2 2 2h3"/><path d="M3 10v6c0 1.1.9 2 2 2h3"/></svg></i><i><svg viewBox="0 0 24 24"><use href="#rni-link"/></svg></i></span>{% endmacro %}
+    {% macro lock() %}<svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>{% endmacro %}
+    {% macro cb(on=false) %}<span><i class="bb-cb{% if on %} is-on{% endif %}"><svg viewBox="0 0 24 24"><use href="#rni-check"/></svg></i></span>{% endmacro %}
+
+    <div class="bb-tr is-sel">
+      {{ cb(true) }}<span class="bb-method">GET</span>
+      <span><div class="bb-shape__top">{{ lock() }}<span class="bb-path">/api/users/{id}</span><span class="bb-new">New</span></div><div class="bb-shape__sub"><span class="h">shop.example.com</span><span class="i">Not found by any scan</span></div></span>
+      <span class="bb-params">id</span><span class="bb-status bb-r s2">200</span><span class="bb-dimc bb-r">14</span><span class="bb-dimc">Proxy</span><span class="bb-dimc bb-r">just now</span>{{ acts() }}
+    </div>
+    <div class="bb-tr is-sel">
+      {{ cb(true) }}<span class="bb-method">POST</span>
+      <span><div class="bb-shape__top">{{ lock() }}<span class="bb-path">/api/orders</span><span class="bb-new">New</span></div><div class="bb-shape__sub"><span class="h">shop.example.com</span><span class="i">Not found by any scan</span></div></span>
+      <span class="bb-params">sku qty coupon +2</span><span class="bb-status bb-r s2">201</span><span class="bb-dimc bb-r">3</span><span class="bb-dimc">Proxy</span><span class="bb-dimc bb-r">just now</span>{{ acts() }}
+    </div>
+    <div class="bb-tr">
+      {{ cb() }}<span class="bb-method">GET</span>
+      <span><div class="bb-shape__top">{{ lock() }}<span class="bb-path">/admin/export</span></div><div class="bb-shape__sub"><span class="h">shop.example.com</span><span class="w">Administrative interface</span><span class="i">Not found by any scan</span></div></span>
+      <span class="bb-params">format from to</span><span class="bb-status bb-r s4">403</span><span class="bb-dimc bb-r">2</span><span class="bb-dimc">Repeater</span><span class="bb-dimc bb-r">2m ago</span>{{ acts() }}
+    </div>
+    <div class="bb-tr">
+      {{ cb() }}<span class="bb-method">GET</span>
+      <span><div class="bb-shape__top">{{ lock() }}<span class="bb-path">/api/invoices/{id}/pdf</span></div><div class="bb-shape__sub"><span class="h">api.example.com</span><span class="i">Not found by any scan</span></div></span>
+      <span class="bb-params is-none">—</span><span class="bb-status bb-r s2">200</span><span class="bb-dimc bb-r">6</span><span class="bb-dimc">Proxy</span><span class="bb-dimc bb-r">9m ago</span>{{ acts() }}
+    </div>
+    <div class="bb-tr">
+      {{ cb() }}<span class="bb-method">PUT</span>
+      <span><div class="bb-shape__top">{{ lock() }}<span class="bb-path">/api/cart/items/{id}</span></div><div class="bb-shape__sub"><span class="h">shop.example.com</span><span class="i">Not found by any scan</span></div></span>
+      <span class="bb-params">qty</span><span class="bb-status bb-r s2">200</span><span class="bb-dimc bb-r"></span><span class="bb-dimc">Proxy</span><span class="bb-dimc bb-r">14m ago</span>{{ acts() }}
+    </div>
+    <div class="bb-tr">
+      {{ cb() }}<span class="bb-method">POST</span>
+      <span><div class="bb-shape__top"><span class="bb-path">/api/coupons/validate</span></div><div class="bb-shape__sub"><span class="h">api.example.com</span><span class="d">Server error</span><span class="i">Not found by any scan</span></div></span>
+      <span class="bb-params">code cart_id</span><span class="bb-status bb-r s5">500</span><span class="bb-dimc bb-r">4</span><span class="bb-dimc">Repeater</span><span class="bb-dimc bb-r">1h ago</span>{{ acts() }}
+    </div>
+    <div class="bb-foot">Showing 1–6 of 6 requests</div>
+  </div>
+</div>
+
+<div class="bb-bar">
+  <span class="bb-bar__n">2 requests selected</span>
+  <i class="bb-bar__sep"></i>
+  <span class="bb-bar__b"><svg viewBox="0 0 24 24"><use href="#rni-radar"/></svg>Scan 2</span>
+  <span class="bb-bar__grp"><span class="bb-bar__b"><svg viewBox="0 0 24 24" style="color:inherit"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Repeater</span><span class="bb-bar__b bb-bar__b--narrow"><svg viewBox="0 0 24 24" style="color:inherit"><use href="#rni-down"/></svg></span></span>
+  <span class="bb-bar__b"><svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy URLs</span>
+  <span class="bb-bar__b"><svg viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>Ignore</span>
+  <i class="bb-bar__sep"></i>
+  <span class="bb-bar__b bb-bar__b--x"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+</div>
+{% endcall %}

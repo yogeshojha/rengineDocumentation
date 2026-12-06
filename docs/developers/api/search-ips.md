@@ -1,6 +1,6 @@
 ---
 title: Search IP addresses
-description: "Search addresses with a query and get the matching rows with their total count. The interface runs the same search for its IP addresses table, so you can pull the same rows into your own scripts."
+description: "`POST /api/v1/ips/search` searches addresses with a query. It returns the matching rows and their count. The IP addresses table of the reNgine interface uses the same operation."
 sources:
   - api/app/api/v1/ip_addresses.py
   - shared/definitions/asset_query.py
@@ -11,7 +11,7 @@ layout: pane
 endpoint: POST /api/v1/ips/search
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_api.py` writes it from `data/openapi.json` and `data/query-schema.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_api.py` and it reads `data/openapi.json` and `data/query-schema.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
 <div class="rn-split" markdown>
@@ -19,7 +19,7 @@ This page is generated from the reNgine 3.0 source. `scripts/gen_api.py` writes 
 
 ## Query parameters
 
-These go in the URL. They decide which project, runs and targets the search covers.
+These parameters go in the URL. They set the project, runs and targets that reNgine searches.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
@@ -29,27 +29,27 @@ These go in the URL. They decide which project, runs and targets the search cove
 | `organization_id` | string (uuid) or null | No | Only targets of this organization. |
 | `tag_id` | string (uuid) or null | No | Only targets with this tag. |
 
-`project_id` scopes the search to one project. Add `scan_id` to search one run, or `target_id`, repeated for several, to search some targets. Any signed-in user can call this operation.
+`project_id` limits the search to one project. `scan_id` limits it to one run. `target_id` limits it to one target and can be repeated for several targets. Any signed-in user can call this operation.
 
 ## Request body
 
-Send a JSON body of type `IpGroupFilter`. Put your query in `q`. Most other fields are filters that the interface sets from its controls, and they combine with `q`. A field that is not listed here is refused with HTTP 422.
+The body is JSON of type `IpGroupFilter`. `q` holds the query. Most of the other fields are filters that the interface sets from its controls. reNgine applies them together with `q`. reNgine refuses a body that has a field not listed here, with HTTP 422.
 
 | Field | Type | Default | Limits | Description |
 |---|---|---|---|---|
-| `q` | string or null |  | At most 2,000 characters | Query in the [ip addresses grammar](../../reference/query/ips.md). Empty or null returns every row in scope. |
+| `q` | string or null |  | At most 2,000 characters | The query, in the [ip addresses query language](../../reference/query/ips.md). An empty or null value returns every row in scope. |
 | `ids` | array of string |  | At most 1,000 items | Only these row ids. |
-| `exposure` | array of string |  | At most 4 items | A filter the interface sets from its controls. Combined with `q`. |
-| `asns` | array of integer |  | At most 100 items | A filter the interface sets from its controls. Combined with `q`. |
-| `countries` | array of string |  | At most 100 items | A filter the interface sets from its controls. Combined with `q`. |
-| `ports` | array of integer |  | At most 200 items | A filter the interface sets from its controls. Combined with `q`. |
-| `services` | array of string |  | At most 200 items | A filter the interface sets from its controls. Combined with `q`. |
-| `cdn` | string | `any` | At most 10 characters | A filter the interface sets from its controls. Combined with `q`. |
-| `alive` | string | `any` | At most 10 characters | A filter the interface sets from its controls. Combined with `q`. |
-| `version` | integer | `0` | 0 to 6 | A filter the interface sets from its controls. Combined with `q`. |
-| `sensitive` | boolean | `false` |  | A filter the interface sets from its controls. Combined with `q`. |
-| `hosted` | boolean | `false` |  | A filter the interface sets from its controls. Combined with `q`. |
-| `open` | boolean | `false` |  | A filter the interface sets from its controls. Combined with `q`. |
+| `exposure` | array of string |  | At most 4 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `asns` | array of integer |  | At most 100 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `countries` | array of string |  | At most 100 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `ports` | array of integer |  | At most 200 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `services` | array of string |  | At most 200 items | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `cdn` | string | `any` | At most 10 characters | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `alive` | string | `any` | At most 10 characters | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `version` | integer | `0` | 0 to 6 | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `sensitive` | boolean | `false` |  | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `hosted` | boolean | `false` |  | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
+| `open` | boolean | `false` |  | A filter that the interface sets from its controls. reNgine applies it together with `q`. |
 | `sort` | string | `hosts` | At most 20 characters | Sort key: `ip`, `hosts`, `ports`, `assets`, `asn`, `country`. |
 | `order` | string | `desc` | At most 4 characters | `asc` or `desc`. |
 | `limit` | integer | `50` | 1 to 200 | Rows per page. |
@@ -57,16 +57,16 @@ Send a JSON body of type `IpGroupFilter`. Put your query in `q`. Most other fiel
 
 ## Response
 
-You get back a `IpGroupPage`.
+The response is a `IpGroupPage`.
 
 | Field | Type | Description |
 |---|---|---|
-| `items` | array of IpGroupRead | The rows, `IpGroupRead`. |
-| `total` | integer | Rows that match, up to the count cap. |
-| `total_capped` | boolean | `true` when the count stopped at the cap. The total is then a lower bound. |
-| `error` | QueryError or null | Set when the query does not parse. The rows are then empty. |
+| `items` | array of IpGroupRead | The rows. Each one is a `IpGroupRead`. |
+| `total` | integer | How many rows match, up to the count cap. |
+| `total_capped` | boolean | `true` when the count stopped at the cap. The real total is then this number or more. |
+| `error` | QueryError or null | Set when reNgine cannot read the query. `items` is then empty. |
 
-If reNgine cannot parse your query, you still get HTTP 200, with `error` set to `{message, hint, start, end}`. `start` and `end` are offsets into the query, so you can show where the problem is. A body that fails validation returns HTTP 422.
+When reNgine cannot read the query, the response is still HTTP 200. The `error` field is then set to `{message, hint, start, end}`. `start` and `end` are the positions of the problem in the query. A body that is not valid returns HTTP 422.
 
 ### Row fields
 
@@ -94,12 +94,13 @@ Each row in `items` is a `IpGroupRead` with 17 fields.
 
 ## Related operations
 
-You also find these operations under the same path.
+These operations start with the same path.
 
 | Operation | Summary |
 |---|---|
-| `POST /api/v1/ips/search/groups` | Ip Search Groups |
-| `POST /api/v1/ips/search/leads` | Ip Search Leads |
+| `POST /api/v1/ips/search/counts` | IP address counts for several queries |
+| `POST /api/v1/ips/search/groups` | IP addresses grouped by a field |
+| `POST /api/v1/ips/search/leads` | Suggested IP address queries with counts |
 | `POST /api/v1/ips/search/tabs` | Ip Search Tabs |
 
 </div>

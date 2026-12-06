@@ -25,9 +25,12 @@ def styled(lines):
     return out
 
 
+from shared.definitions.features import Feature
+
 # no __init__: _help and _usage read no instance state
 dispatcher = Dispatcher.__new__(Dispatcher)
-lines = dispatcher._help(None)
+held = frozenset(Feature)
+lines = dispatcher._help(None, held)
 messages = render.chunk(lines, SAFE_LIMIT)
 print("===== /help =====")
 print(text_of(lines))
@@ -37,10 +40,10 @@ print("----- styled spans:", styled(lines)[:6], "...")
 
 for name in commands.catalog():
     print(f"\n===== /help {name} =====")
-    print(text_of(dispatcher._help(name)))
+    print(text_of(dispatcher._help(name, held)))
 
 print("\n===== /help nosuch =====")
-print(text_of(dispatcher._help("no-such")))
+print(text_of(dispatcher._help("no-such", held)))
 
 print("\n===== bot command menu (setMyCommands) =====")
 for name, title in menu():

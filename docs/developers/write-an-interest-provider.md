@@ -1,6 +1,6 @@
 ---
 title: Write an exposure provider
-description: Teach reNgine a new reason to flag a web asset on the **Exposures** page, such as a pattern in your own estate or a check against another data source. You write one provider class that gives each web asset it flags a reason and a weight.
+description: An exposure provider is a Python class that adds a reason for reNgine to flag a web asset on the **Exposures** page. It returns a reason and a weight for each web asset it flags.
 layout: pane
 sources:
   - interest/base.py
@@ -21,24 +21,19 @@ sources:
   - frontend/src/lib/config/interest.ts
   - frontend/src/lib/types/interest.ts
   - tests/pipeline/test_exploited_software.py
-revised: 2026-10-03
+revised: 2026-11-09
 ---
+A provider is one `InterestProvider` subclass under `interest/providers/`. In the code, exposures are called interest.
 
-An exposure provider looks at the web assets of a run and says which ones deserve a closer look, and why. Write one when you want reNgine to flag web assets for a reason the shipped providers do not cover. In the code, exposures are called interest: the package is `interest/`, and a provider is an `InterestProvider` subclass in its own directory under `interest/providers/`.
+The registry finds the class and runs it with the other providers, sorted by `order`. A provider returns signals. A signal gives one web asset a reason and a weight. reNgine adds up the weights to get the exposure score of the web asset. [Exposures](../pentesters/exposures.md) explains the score from the user's side.
 
-A provider yields one signal for each web asset and reason it finds. Each signal gives the web asset a reason and a weight. The weights of a web asset's signals add up to its exposure score, from 0 to 100, and the score sets its band on the **Exposures** tab of a run and on the **Exposures** page. The `interest` package is mounted into the api and the worker, and evaluation runs on the worker.
-
-Three providers ship with reNgine. Read them before you write your own, since yours runs alongside them:
+reNgine comes with three providers.
 
 | Provider | Order | Sources | Signals |
 |---|---|---|---|
-| `rules` | 10 | `keyword`, `rule` | One per web asset matched by an enabled saved rule or keyword list, at most 500 per rule |
+| `rules` | 10 | `keyword`, `rule` | One for each web asset that matches an enabled saved rule or keyword list, at most 500 per rule |
 | `correlation` | 20 | `correlation` | Network outlier, rare technology, outside the edge, distinct application, known exploited software, and new as a booster |
-| `ai` | 30 | `ai` | A model's judgement of each answered web asset. Runs only when AI is configured and the feature is allowed. |
-
-You do not register a provider anywhere. The registry imports `interest.providers.<dir>` and `interest.providers.<dir>.provider` for every directory under `interest/providers/` whose name does not start with `_` or `.`, creates each concrete `InterestProvider` subclass that has a `name`, and sorts them by `order`, then `name`.
-
-These are the files you work with:
+| `ai` | 30 | `ai` | What a model thinks of each web asset that answered. It runs only when AI is set up and the feature is allowed. |
 
 | Path | Content |
 |---|---|
@@ -47,9 +42,9 @@ These are the files you work with:
 | `interest/base.py` | `InterestProvider`, `RawSignal` |
 | `interest/context.py` | `InterestContext`, `HostRow` |
 | `interest/registry.py` | Discovery: `providers()` |
-| `interest/presets.py` | The saved rules shipped with a fresh install, read by the `rules` provider |
-| `shared/definitions/interest.py` | Sources, kinds and their weights, bands and limits, mirrored by `frontend/src/lib/config/interest.ts` and `frontend/src/lib/types/interest.ts` |
-| `shared/services/interest.py` | `evaluate()`: runs the providers, prunes the signals, writes `interest_signals` and rolls up the score |
+| `interest/presets.py` | The saved rules that a fresh install comes with. The `rules` provider reads them. |
+| `shared/definitions/interest.py` | Sources, kinds and their weights, bands and limits. `frontend/src/lib/config/interest.ts` and `frontend/src/lib/types/interest.ts` repeat the same values. |
+| `shared/services/interest.py` | `evaluate()`, which runs the providers, removes the signals that should not be kept, writes `interest_signals` and adds up the score |
 | `worker/app/tasks/interest.py` | The tasks `evaluate_scan`, `evaluate_live` and `refresh_project` |
 
 <div class="rn-split" markdown>
@@ -57,16 +52,16 @@ These are the files you work with:
 
 ## Add a provider
 
-The pane follows the `correlation` provider at each step.
+The pane shows the `correlation` provider as the example for each step.
 
 1. **Create the directory.** Add `interest/providers/<name>/__init__.py` and `interest/providers/<name>/provider.py`. <span class="rn-ref" data-tab="Provider class">Shown in the pane</span>
-2. **Declare the source.** The source tells users which provider flagged a web asset. Add a member to `InterestSource` with its `SOURCE_LABELS` and `SOURCE_HELP` entries in `shared/definitions/interest.py`, and the same value to `INTEREST_SOURCE` in `frontend/src/lib/types/interest.ts`. A source is at most 16 characters. <span class="rn-ref" data-tab="Source and kind">Shown in the pane</span>
-3. **Declare the kinds.** The kind names the reason, such as **Outside the edge**, and carries its weight. Reuse an `InterestKind` when one fits. Otherwise add a member with a `KindSpec` of label, help, weight and tone, then add it to the `InterestKind` enum and `KIND_ICONS` in `frontend/src/lib/config/interest.ts`. <span class="rn-ref" data-tab="Source and kind">Shown in the pane</span>
-4. **Declare the provider.** Subclass `InterestProvider` and set `name`, `source`, `title` and `order`. Set `emits` if your provider writes more than one source, and `requires_ai` if it calls a model. <span class="rn-ref" data-tab="Provider class">Shown in the pane</span>
-5. **Write `evaluate`.** Read the run's web assets with `ctx.session`, filtered on `ctx.scan.id` and on `is_excluded` false. Yield one `RawSignal` per web asset and reason, weighted with `kind_weight(kind)`. If your provider needs something to run, such as a configured service, override `available(ctx)` to check it. <span class="rn-ref" data-tab="Provider class">Shown in the pane</span>
-6. **Restart and check the registry.** The api reloads by itself, but the worker that runs evaluations does not, so restart `worker-default`. Then print the registry to see your provider in the list. <span class="rn-ref" data-tab="Check">Shown in the pane</span>
-7. **Judge a run again.** You do not need a new scan to try your provider. `POST /api/v1/interest/scan/{scan_id}/judge` queues an evaluation of an existing run with every provider. Read the result with `POST /api/v1/interest/scan/{scan_id}`, filtered on your new source. <span class="rn-ref" data-tab="HTTP API">Shown in the pane</span>
-8. **Test it.** Seed a run, build an `InterestContext` and check the signals your provider yields. <span class="rn-ref" data-tab="Test">Shown in the pane</span>
+2. **Declare the source.** The source says which provider a signal came from. In `shared/definitions/interest.py`, add a member to `InterestSource` and add its `SOURCE_LABELS` and `SOURCE_HELP` entries. Add the same value to `INTEREST_SOURCE` in `frontend/src/lib/types/interest.ts`. A source is at most 16 characters. <span class="rn-ref" data-tab="Source and kind">Shown in the pane</span>
+3. **Declare the kinds.** A kind is the reason a web asset is flagged, such as **Outside the edge**. Each kind has a weight. [Exposures](../pentesters/exposures.md#reasons) lists the reasons that come with reNgine. Use an existing `InterestKind` when one fits. If none fits, add a member with a `KindSpec` that has a label, help, weight and tone. Then add it to the `InterestKind` enum and to `KIND_ICONS` in `frontend/src/lib/config/interest.ts`. <span class="rn-ref" data-tab="Source and kind">Shown in the pane</span>
+4. **Declare the provider.** Subclass `InterestProvider` and set `name`, `source`, `title` and `order`. Set `emits` if the provider writes more than one source, and `requires_ai` if it calls a model. <span class="rn-ref" data-tab="Provider class">Shown in the pane</span>
+5. **Write `evaluate`.** Read the web assets of the run with `ctx.session`. Filter on `ctx.scan.id` and on `is_excluded` false. Yield one `RawSignal` for each web asset and reason, and set its weight with `kind_weight(kind)`. Override `available(ctx)` when the provider needs something before it can run, such as a service that must be set up. <span class="rn-ref" data-tab="Provider class">Shown in the pane</span>
+6. **Restart and check the registry.** The api reloads by itself. The worker that runs evaluations does not, so restart `worker-default`. <span class="rn-ref" data-tab="Check">Shown in the pane</span>
+7. **Judge a run again.** `POST /api/v1/interest/scan/{scan_id}/judge` queues a new evaluation of an existing run with every provider. Read the result with `POST /api/v1/interest/scan/{scan_id}` and filter on your new source. <span class="rn-ref" data-tab="HTTP API">Shown in the pane</span>
+8. **Test it.** Add test data for a run, build an `InterestContext` and check the signals that the provider returns. <span class="rn-ref" data-tab="Test">Shown in the pane</span>
 
 </div>
 <div class="rn-pane" markdown>
@@ -92,7 +87,6 @@ from shared.definitions.interest import (
 )
 
 CAP = 300
-
 
 class CorrelationProvider(InterestProvider):
     name = "correlation"
@@ -170,7 +164,6 @@ class InterestSource(StrEnum):
     RULE = "rule"
     CORRELATION = "correlation"
     AI = "ai"
-
 
 SOURCE_LABELS: dict[str, str] = {
     ...
@@ -281,7 +274,6 @@ from shared.models.scan import Scan
 
 pytestmark = pytest.mark.pipeline
 
-
 async def _signals(estate, scan: str) -> list:
     def run(session):
         row = session.get(Scan, estate.scans[scan])
@@ -289,7 +281,6 @@ async def _signals(estate, scan: str) -> list:
         return list(CorrelationProvider()._exploited(ctx))
 
     return await estate.session.run_sync(run)
-
 
 async def test_a_catalogued_product_is_flagged(estate, now):
     await _seed(estate, now, [TOMCAT])
@@ -308,73 +299,76 @@ async def test_a_catalogued_product_is_flagged(estate, now):
 
 ## Provider attributes
 
-Use this table to decide what your provider sets. Only `evaluate` is required, but a provider without a `name` is ignored.
+Only `evaluate` is required, but reNgine ignores a provider without a `name`.
 
 | Attribute | Default | Meaning |
 |---|---|---|
-| `name` | `""` | The provider id. A class with an empty `name` is ignored. |
-| `source` | `""` | The `InterestSource` the provider writes |
-| `emits` | `()` | Every source the provider writes, when there is more than one. `sources()` returns `emits`, or `(source,)`. |
-| `title` | `""` | The label written on its signals |
-| `requires_ai` | `False` | The provider calls a model. Skipped when an evaluation runs without AI. |
-| `order` | `50` | Run order, ascending |
-| `available(ctx)` | `True` | `False` skips the provider for this evaluation |
+| `name` | `""` | The provider id. reNgine ignores a class with an empty `name`. |
+| `source` | `""` | The `InterestSource` that the provider writes |
+| `emits` | `()` | Every source that the provider writes, when there is more than one. `sources()` returns `emits`, or `(source,)`. |
+| `title` | `""` | The label that reNgine writes on its signals |
+| `requires_ai` | `False` | The provider calls a model. reNgine skips it when an evaluation runs without AI. |
+| `order` | `50` | The run order. Lower numbers run first. |
+| `available(ctx)` | `True` | When it returns `False`, reNgine skips the provider for this evaluation |
 | `evaluate(ctx)` | required | Yields `RawSignal` objects |
+| `warnings` | none | An optional `list[str]` on the instance. After `evaluate`, `_collect` in `shared/services/interest.py` reads it from every provider that ran and adds it to the evaluation result. When the list is not empty, the `evaluate_scan` task logs it as `interest evaluation partial`. The `rules` provider fills it when a rule matched more web assets than its cap of 500. The warning includes the name of the rule. |
 
 ## RawSignal
 
-Each signal your provider yields carries these fields. Users read the reason and the evidence when they open a flagged web asset on the **Exposures** tab of a run.
+Each signal that a provider returns is a `RawSignal`. It has these fields.
 
 | Field | Content |
 |---|---|
 | `subdomain_id` | The web asset row |
 | `host` | Its name |
 | `source` | An `InterestSource` value |
-| `key` | The reason's identity within the source. A web asset carries one signal per `(source, key)`. |
+| `key` | The id of the reason inside the source. A web asset has one signal for each `(source, key)`. |
 | `kind` | An `InterestKind` value |
-| `weight` | Points added to the score. `kind_weight(kind)` gives the kind's weight. |
+| `weight` | The points that the signal adds to the score. `kind_weight(kind)` returns the weight of the kind. |
 | `label` | A short label, stored up to 80 characters |
 | `reason` | One sentence |
 | `evidence` | The fact behind the reason, up to `MAX_EVIDENCE`, 300 characters |
 | `rule_id` | The saved rule, for the `rules` provider |
 | `model`, `prompt_version` | The model, for the `ai` provider |
-| `booster` | The signal adds weight but never flags a web asset on its own |
+| `booster` | When set, the signal adds weight but never flags a web asset by itself |
 
 ## The context
 
-`evaluate(ctx)` receives an `InterestContext`. It holds everything your provider can read:
+reNgine calls `evaluate(ctx)` with an `InterestContext`. The table lists its members. When the evaluation runs with AI, `ctx.ai` holds the configuration from [AI providers](../pentesters/ai-providers.md).
 
 | Member | Content |
 |---|---|
 | `ctx.session` | A sync `Session` on the worker |
-| `ctx.scan` | The run being judged |
+| `ctx.scan` | The run that reNgine is judging |
 | `ctx.rules` | The enabled saved rules of the instance and the project |
 | `ctx.ai` | The AI configuration, or `None` |
 | `ctx.now` | The evaluation time |
-| `ctx.answered_hosts` | The run's web assets with an HTTP status, excluded ones left out, as `HostRow(id, name, http_status, page_title, tech)` |
+| `ctx.answered_hosts` | The web assets of the run that have an HTTP status, without the excluded ones, as `HostRow(id, name, http_status, page_title, tech)` |
 | `ctx.judgeable()` | `answered_hosts` with at most 3 per response shape and at most 1,500 in all |
 
 ## When providers run
 
-reNgine evaluates a run at several moments. This table shows when, and which providers take part, so you know when your signals appear and when they are refreshed.
+The `interest` package is mounted into the api and the worker. Evaluation runs on the worker. The table lists the tasks that run providers, when each one runs and which providers it runs.
 
 | Task | When | Providers |
 |---|---|---|
 | `evaluate_live` | During a run, after web assets are written, at most once every 90 seconds | `keyword` and `rule` sources only |
 | `evaluate_scan` | When a run finishes, followed by the digest notification, and on `POST /api/v1/interest/scan/{scan_id}/judge` | Every provider, with AI |
-| `evaluate_scan` without AI | When a read of a finished run's exposures finds the saved rules changed since its last evaluation | Every provider except those with `requires_ai` |
+| `evaluate_scan` without AI | When someone reads the exposures of a finished run and the saved rules changed after its last evaluation | Every provider except those with `requires_ai` |
 | `refresh_project` | After a saved rule is created, changed or deleted, for the 25 most recent completed runs of the project whose rules changed | Every provider except those with `requires_ai` |
 
-`evaluate()` runs the providers in order. A provider whose `available(ctx)` is `False` is skipped. A provider that raises is logged as `interest provider failed` and skipped, and its earlier signals are kept, so one failing provider does not wipe its last good result. For every provider that ran, the run's earlier signals of its sources are deleted and the new ones written.
+`evaluate_live` starts each time a stage writes web assets, see [Write a stage](write-a-stage.md#writing-results). [Notifications](../pentesters/notifications.md) describes the digest that follows `evaluate_scan`.
 
-Before the write, reNgine prunes the signals:
+`evaluate()` runs the providers in order. It skips a provider when `available(ctx)` returns `False`. When a provider raises an error, reNgine logs `interest provider failed`, skips the provider and keeps its earlier signals. For every provider that ran, reNgine deletes the earlier signals of its sources for the run and writes the new ones.
 
-- A signal on a web asset and kind the user dismissed for the target is dropped, and so is every signal on a dismissed web asset.
-- A web asset with booster signals only is not flagged.
-- Per web asset, signals are kept by descending weight, one per `(source, key)`, at most 8.
-- A weight is clamped to 0 to 100.
+Before reNgine writes the signals, it removes some of them and limits the rest:
 
-The score of a web asset is the sum of its signal weights, capped at 100. The score decides the band:
+- reNgine drops a signal when the user dismissed that kind on that web asset for the target. It also drops every signal on a dismissed web asset.
+- reNgine does not flag a web asset that has only booster signals.
+- For each web asset, reNgine keeps one signal for each `(source, key)`, highest weight first, and at most 8 signals.
+- reNgine keeps every weight between 0 and 100.
+
+The score of a web asset is the sum of the weights of its signals, with a maximum of 100. The score decides the band. [Exposures](../pentesters/exposures.md#score-and-band) explains the bands.
 
 | Band | Score |
 |---|---|
@@ -384,7 +378,7 @@ The score of a web asset is the sum of its signal weights, capped at 100. The sc
 
 ## Kinds and weights
 
-Check these weights when you pick a kind for your signals. A kind of weight 30 alone puts a web asset in the High band, while lighter kinds need company to get there.
+One kind with a weight of 30 is enough to put a web asset in the High band.
 
 | Kind | Label | Weight |
 |---|---|---|
@@ -410,10 +404,16 @@ Check these weights when you pick a kind for your signals. A kind of weight 30 a
 | `other` | Other reason | 12 |
 | `newly_appeared` | New | 10 |
 
-`GET /api/v1/interest/catalog` returns the kinds, the sources, the bands and the score cap.
+`GET /api/v1/interest/catalog` returns the kinds, the sources, the bands and the maximum score.
 
-## Registration error
+## Provider discovery { #registration-error }
 
-If two classes share the same `name`, the registry raises `ProviderRegistrationError` with `Two providers claim the name '<name>'.` If your module fails to import, the registry skips it and logs `plugin module skipped`, so look for that line when your provider does not show up.
+A provider needs no registration call. The registry looks at every directory under `interest/providers/` whose name does not start with `_` or `.`. For each one it imports `interest.providers.<dir>` and `interest.providers.<dir>.provider`. It creates each concrete `InterestProvider` subclass that has a `name`. Then it sorts the providers by `order`, then by `name`.
 
-To see exposures from the user's side, read [Exposures](../pentesters/exposures.md).
+If two classes have the same `name`, the registry raises `ProviderRegistrationError` with `Two providers claim the name '<name>'.` If a module fails to import, the registry skips it and logs `plugin module skipped`.
+
+## Where to go next
+
+- [Write a stage](write-a-stage.md#writing-results): how a stage writes web assets, which starts the live evaluation.
+- [AI providers](../pentesters/ai-providers.md): the configuration that `ctx.ai` holds, for a provider that calls a model.
+- [Notifications](../pentesters/notifications.md): the digest that reNgine sends after an evaluation finishes.

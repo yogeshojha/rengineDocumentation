@@ -1,6 +1,6 @@
 ---
 title: Keyboard shortcuts
-description: "Work through targets, scans and findings without reaching for the mouse. This page lists the keyboard shortcuts of the reNgine interface, page by page."
+description: "This page lists the keyboard shortcuts of the reNgine interface, page by page."
 sources:
   - frontend/src/routes/(app)/targets/+page.svelte
   - frontend/src/lib/components/scans/scan-history-table.svelte
@@ -32,10 +32,10 @@ generated: scripts/gen_shortcuts.py
 layout: reference
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_shortcuts.py` writes it from `data/repo.json` and `data/shortcuts-extra.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_shortcuts.py` and it reads `data/repo.json` and `data/shortcuts-extra.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-On macOS, press <kbd>Cmd</kbd> wherever this page says <kbd>Ctrl</kbd>. Single-key shortcuts do not work while you are typing in a text field. Some pages also list their keys in a dialog, which you open with their **Keyboard shortcuts** button or with <kbd>?</kbd>.
+On macOS, press <kbd>Cmd</kbd> wherever this page says <kbd>Ctrl</kbd>. Single-key shortcuts do not work while you are typing in a text field. Some pages also list their keys in a dialog. To open it, use the **Keyboard shortcuts** button of the page or press <kbd>?</kbd>.
 
 ## Pages with a shortcut dialog
 
@@ -57,12 +57,12 @@ These pages show the same keys in their own dialog.
 
 | Keys | Action |
 |---|---|
-| <kbd>j</kbd> or <kbd>k</kbd> | Move between runs |
-| <kbd>o</kbd> | Expand or collapse the run brief |
+| <kbd>j</kbd> or <kbd>k</kbd> | Move between scans |
+| <kbd>o</kbd> | Expand or collapse the scan brief |
 | <kbd>1</kbd> to <kbd>4</kbd> | Switch brief tab |
 | <kbd>Enter</kbd> | Open results |
-| <kbd>x</kbd> | Select run |
-| <kbd>c</kbd> | Compare runs |
+| <kbd>x</kbd> | Select scan |
+| <kbd>c</kbd> | Compare scans |
 | <kbd>/</kbd> | Search |
 | <kbd>Esc</kbd> | Collapse or clear selection |
 
@@ -71,7 +71,7 @@ These pages show the same keys in their own dialog.
 | Keys | Action |
 |---|---|
 | <kbd>j</kbd> or <kbd>k</kbd> | Move between findings |
-| <kbd>e</kbd> | Expand or collapse the row |
+| <kbd>e</kbd> or <kbd>→</kbd> or <kbd>←</kbd> | Expand or collapse the row |
 | <kbd>1</kbd> to <kbd>5</kbd> | Switch row tab |
 | <kbd>Enter</kbd> | Open finding |
 | <kbd>x</kbd> | Select finding |
@@ -114,7 +114,7 @@ These pages show the same keys in their own dialog.
 
 ## Other shortcuts
 
-These shortcuts have no dialog in the interface, so this page is where you find them.
+The interface has no dialog for these shortcuts.
 
 ### Anywhere
 

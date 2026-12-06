@@ -1,30 +1,30 @@
 ---
-title: Port Scan
-description: Find listening TCP services on every address in scope. It sends traffic to your target.
+title: Port scan
+description: Find listening TCP services on every address in scope. The stage sends traffic to the target.
 sources:
-  - "stages/port_scan/stage.py:45"
+  - "stages/port_scan/stage.py:48"
   - stages/port_scan/
   - stages/registry.py
 revised: 2026-10-03
 generated: scripts/gen_stages.py
 layout: reference
-nav_order: 311
+nav_order: 312
 ---
 
-This page is generated from the reNgine 3.0 source. `scripts/gen_stages.py` writes it from `data/stages.json`. To change it, edit the script or refresh the data, not this page.
+A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_stages.py` and it reads `data/stages.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
 <span class="rn-tag active">Active</span> <span class="rn-tag neutral">capability</span>
 
-Use this page to check when the stage runs, what it needs from earlier stages, what it adds to your results and which options you can set. To see how it fits with the other stages, go to [Stages](index.md).
+A stage is one step of a scan. This page lists when this stage runs, what it needs from earlier stages, what it adds to the results and its options. [Stages](index.md) lists all stages and the order they run in.
 
 | Property | Value |
 |---|---|
 | Key in the engine YAML | `port_scan` |
 | Group | Services |
-| Role | Capability: you select it in a scan engine or a custom scan |
+| Role | Capability. You select it in a scan engine or a custom scan |
 | Step | 4 of 8 |
-| Depends on | [CDN and Cloud Attribution](cdn_check.md), [Passive Port Discovery](passive_ports.md) |
+| Depends on | [CDN and cloud attribution](cdn_check.md), [Passive port discovery](passive_ports.md) |
 | Input | `addresses` |
 | Output | `ports` |
 | Adds results to | [Services](../query/services.md), [IP addresses](../query/ips.md) |
@@ -40,7 +40,7 @@ What it stores in the database: Port rows with source naabu. IpAddress.scan_poli
 
 ## Request rate
 
-The stage runs `naabu` with a timeout of 3 s and 1 retry. Its rate and threads depend on the intensity you choose.
+The stage runs `naabu` with a timeout of 3 s and 1 retry. The rate and the number of threads depend on the intensity of the run.
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
@@ -50,12 +50,12 @@ The stage runs `naabu` with a timeout of 3 s and 1 retry. Its rate and threads d
 
 ## Options
 
-You set these options per stage: in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
+These options are set for each stage, in the engine editor, in the engine YAML, or in the stage settings of a custom scan.
 
 | Option | Label | Type | Default | Values | Description |
 |---|---|---|---|---|---|
 | `enabled` | Scan ports | boolean | `false` |  | Find listening TCP services on every address in scope. |
-| `profile` | Port set | string | `exposure` | `web` Web ports, `exposure` Web and sensitive, `top-100` Top 100, `top-1000` Top 1000, `full` All ports, `custom` Custom | Ports to probe. Web and sensitive covers the web surface plus administrative and datastore ports. |
+| `profile` | Port set | string | `exposure` | `web` Web ports, `exposure` Web and sensitive, `top-100` Top 100, `top-1000` Top 1000, `full` All ports, `custom` Custom | Ports to probe. Web and sensitive covers the web surface plus administrative and database ports. |
 | `ports` | Custom ports | string | `` | At most 2000 characters | Used only when the port set is Custom. A list or range like 80,443,8000-8100. |
 | `exclude_ports` (advanced) | Exclude ports | string | `` | At most 2000 characters | Ports excluded from every scan, as a list or range. |
 | `scan_type` (advanced) | Scan type | string | `connect` | `connect` Connect, `syn` SYN | Connect completes the TCP handshake. SYN needs raw sockets on the worker. |

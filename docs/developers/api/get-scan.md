@@ -1,6 +1,6 @@
 ---
 title: Follow a scan
-description: Check on a run from your script, with its status, its stages, the commands it ran and what it has found so far. Poll the run, or follow the event stream to react as soon as something changes.
+description: "GET /api/v1/scans/{id} returns the status, stages, commands and result counts of a run. GET /api/v1/events/stream sends scan events as server-sent events."
 layout: pane
 endpoint: GET /api/v1/scans/{id}
 sources:
@@ -19,28 +19,34 @@ sources:
   - shared/services/orchestrator/aggregate.py
   - shared/services/scan_resolve.py
   - shared/definitions/vulnerabilities.py
-revised: 2026-10-03
+  - shared/models/scan_tag.py
+  - shared/definitions/source_ip.py
+  - shared/definitions/activity.py
+  - shared/services/scan_admission.py
+  - shared/services/notification_sync.py
+  - shared/definitions/access_keys.py
+revised: 2026-11-21
 ---
+
+reNgine reports the result counts for each dimension, with what changed since the previous run. A dimension is one kind of result, such as web assets or endpoints. [Start a scan](start-scan.md) returns the run ids.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
 ## Read a run
 
-Use these calls to wait for a run to finish before you read its results, or to show its progress in your own tool. The Python tab polls a run until it settles.
-
-1. **Read the run.** `GET /api/v1/scans/{id}` with `project_id` returns `ScanRead`: the status, the counts per dimension and what changed since the last run. <span class="rn-ref" data-tab="curl" data-mark="get">Shown in the pane</span>
-2. **See each stage.** `GET /api/v1/scans/{id}/activities` returns one activity per stage with its status and figures. <span class="rn-ref" data-tab="curl" data-mark="activities">Shown in the pane</span>
-3. **See the commands, if you need to debug.** `GET /api/v1/scans/{id}/commands` lists the tool commands of the run. `GET /api/v1/scans/{id}/commands/{command_id}` adds the output.
-4. **Follow the run live.** Instead of polling, `GET /api/v1/events/stream?channels=project:<project_id>` streams the scan events of the project as they happen. <span class="rn-ref" data-tab="curl" data-mark="events">Shown in the pane</span>
-5. **Read the results.** Call the search operation of a dimension with `scan_id`. See [Search web assets](search-web-assets.md).
+1. Call `GET /api/v1/scans/{id}` with `project_id`. It returns a `ScanRead` object with the status, the counts for each dimension and what changed since the last run. <span class="rn-ref" data-tab="curl" data-mark="get">Shown in the pane</span>
+2. Call `GET /api/v1/scans/{id}/activities`. It returns one activity for each stage, with its status and figures. <span class="rn-ref" data-tab="curl" data-mark="activities">Shown in the pane</span>
+3. Optional. `GET /api/v1/scans/{id}/commands` lists the tool commands of the run. `GET /api/v1/scans/{id}/commands/{command_id}` also returns the output of one command.
+4. To follow the run without polling, open `GET /api/v1/events/stream?channels=project:<project_id>`. It sends the scan events of the project as they happen. <span class="rn-ref" data-tab="curl" data-mark="events">Shown in the pane</span>
+5. Call the search operation of a dimension with `scan_id`. See [Search web assets](search-web-assets.md).
 
 `GET /api/v1/scans/{id}` takes these parameters:
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
-| `id` | path | UUID | Yes | | Run identifier |
-| `project_id` | query | UUID | Yes | | Project of the run |
+| `id` | path | UUID | Yes | | The id of the run |
+| `project_id` | query | UUID | Yes | | The project the run belongs to |
 
 </div>
 <div class="rn-pane" markdown>
@@ -66,6 +72,7 @@ curl -b jar "$RENGINE/api/v1/scans/$SCAN?project_id=$PROJECT"
   "subdomains_found": 42,
   "http_assets_found": 31,
   "vulnerabilities_found": 7,
+  "secrets_found": 0,
   "error": null,
   "started_at": "2026-10-03T10:24:05.112840Z",
   "completed_at": "2026-10-03T10:51:47.903114Z",
@@ -79,7 +86,16 @@ curl -b jar "$RENGINE/api/v1/scans/$SCAN?project_id=$PROJECT"
     "covered": true,
     "scan_id": null
   },
+  "web_assets_ok": 29,
+  "tags": [{ "id": "b8d2f4a6-1c3e-4f5a-9b7d-2e4f6a8c0d1e", "name": "weekly" }],
   "queue_position": null,
+  "source_ip": {
+    "state": "measured",
+    "checks": [
+      { "phase": "start", "checked_at": "2026-10-03T10:24:05.311209Z",
+        "proxied": false, "ipv4": "198.51.100.23", "ipv6": null, "failure": null }
+    ]
+  },
   …
 }
 ```
@@ -119,7 +135,8 @@ curl -N -b jar \
 event: message
 data: {"channel": "project:9b2f…", "type": "scan", "data": {"kind": "stage_started", "scan_id": "6f1d…", "activity_id": "c2e4…", "stage": "http_probe", "title": "HTTP Probe"}, "ts": "2026-10-03T10:30:12.408211+00:00"}
 
-: heartbeat
+event: heartbeat
+data: {}
 ```
 ///
 
@@ -159,112 +176,121 @@ http_probe success 48.3
 
 ## Response
 
-You get 200 with a `ScanRead`. The launch, pause, resume and cancel operations and `GET /api/v1/scans` return the same model, so the fields below apply to all of them.
+The response is 200 with a `ScanRead` object. The launch, pause, resume and cancel operations and `GET /api/v1/scans` return the same model.
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | UUID | Run identifier |
-| `project_id`, `target_id` | UUID | Project and target of the run |
-| `engine_id` | UUID or null | Saved scan engine. Null for a run without one. |
-| `engine_name` | string | Engine name, or the name built from the stages of a run without an engine |
-| `context_id`, `context_name` | UUID, string, or null | Scan context of the run |
-| `schedule_id` | UUID or null | Schedule that launched the run |
+| `id` | UUID | The id of the run |
+| `project_id`, `target_id` | UUID | The project and the target of the run |
+| `engine_id` | UUID or null | The saved scan engine. Null when the run has none. |
+| `engine_name` | string | The name of the scan engine. For a run without an engine, reNgine builds a name from the stages of the run. |
+| `context_id`, `context_name` | UUID, string, or null | The scan context of the run |
+| `schedule_id` | UUID or null | The schedule that started the run |
 | `schedule_type` | string or null | `one_off`, `interval`, `daily_at` or `cron` |
 | `scope` | string | `full`, or `focused` for a focused rescan |
-| `parent_scan_id` | UUID or null | Focused rescans: the run the assets were chosen from |
-| `run_group_id` | UUID or null | Focused rescans: the runs launched by one request |
-| `seed_count` | integer | Seed assets in the run configuration |
-| `execution_config` | object | The resolved configuration: `target_value`, `target_type`, `intensity`, `stages`, `transports`, `per_tool_rate_limits`, exclusions and `overrides`. Header values, the proxy URL and tool options that carry credentials are masked. |
-| `auth_summary` | string | `None`, `Bearer ••••`, `Basic · {user}`, `Cookie ••••`, a header name, an API key name, or `{n} headers` |
+| `parent_scan_id` | UUID or null | For a focused rescan, the run its assets were chosen from |
+| `run_group_id` | UUID or null | For focused rescans, the group of runs that one request started |
+| `seed_count` | integer | The number of seed assets in the run configuration |
+| `execution_config` | object | The final configuration of the run: `target_value`, `target_type`, `intensity`, `stages`, `transports`, `per_tool_rate_limits`, exclusions and `overrides`. reNgine masks header values, the proxy URL and tool options that contain credentials. |
+| `auth_summary` | string | `None`, `Bearer ••••`, `Basic · {user}`, `Cookie ••••`, a header name, an API key name, `1 header` or `{n} headers` |
 | `status` | string | See [Statuses](#statuses) |
-| `subdomains_found`, `http_assets_found`, `endpoints_found`, `open_ports_found`, `ips_found`, `vulnerabilities_found` | integer | Counters of the run per dimension. The search operation of a dimension, called with `scan_id`, returns the rows. |
-| `error` | string or null | Reason of a failed or cancelled run |
-| `created_by`, `created_at` | UUID, date-time | Launching user and creation time |
-| `started_at`, `completed_at` | date-time or null | Start and end of the run |
-| `paused_at` | date-time or null | Start of the current pause |
-| `paused_seconds` | number | Time spent paused |
-| `duration_seconds` | number or null | Running time without paused time, to one decimal. An open run reports the time up to now. |
-| `new_subdomains` | integer or null | Web assets this run was the first to report for its target |
-| `gone_subdomains` | integer or null | Web assets of the previous completed run that this run did not report |
-| `prev_subdomains_found` | integer or null | For a completed full run, `subdomains_found` of the previous completed full run of the target. Null otherwise. |
-| `is_first_scan` | boolean or null | The run is the first full run of its target |
-| `rescans` | object or null | Focused rescans launched from this run: `total`, `running`, `failed` |
-| `recheck` | object or null | Focused runs: `assets`, `changed` and per-field counts |
-| `findings` | object or null | Open findings of the run with severity `critical`, `high` and `medium`, excluding findings a reviewer set aside, and `covered` |
-| `target_runs` | integer or null | Runs of the target. Set by `GET /api/v1/scans` with `latest=true`. |
-| `queue_position` | integer or null | Runs ahead of a `pending` run held by the instance limit on concurrent scans |
+| `subdomains_found`, `http_assets_found`, `endpoints_found`, `open_ports_found`, `ips_found`, `vulnerabilities_found`, `secrets_found` | integer | How many results the run has in each dimension. The search operation of a dimension returns the rows with `scan_id`. |
+| `error` | string or null | Why the run failed or was cancelled |
+| `created_by`, `created_at` | UUID, date-time | The user who started the run and when it was created |
+| `started_at`, `completed_at` | date-time or null | When the run started and ended |
+| `paused_at` | date-time or null | When the current pause started |
+| `paused_seconds` | number | How long the run was paused |
+| `duration_seconds` | number or null | How long the run ran, without the paused time, to one decimal. For an open run, this is the time up to now. |
+| `new_subdomains` | integer or null | Web assets that this run was the first to report for its target |
+| `gone_subdomains` | integer or null | Web assets that the previous completed run reported and this run did not |
+| `prev_subdomains_found` | integer or null | For a completed full run, the `subdomains_found` of the previous completed full run of the target. Null in every other case. |
+| `is_first_scan` | boolean or null | `true` when the run is the first full run of its target |
+| `rescans` | object or null | The focused rescans started from this run: `total`, `running`, `failed` |
+| `recheck` | object or null | For focused runs: `assets`, `changed` and counts for each field |
+| `findings` | object or null | The open findings of the run with severity `critical`, `high` and `medium`, and `covered`. Findings that a reviewer [set aside](../../pentesters/findings.md#review-states) are not counted. |
+| `web_assets_ok` | integer or null | Web assets of the run that answered with a 2xx status. Null when the run did not probe. |
+| `tags` | array | The run tags, each with `id` and `name`. See [Tag runs](scan-tags.md). |
+| `target_runs` | integer or null | The number of runs of the target. `GET /api/v1/scans` with `latest=true` and `GET /api/v1/scans/latest` set it. |
+| `queue_position` | integer or null | For a `pending` run that waits because of the instance limit on concurrent scans, the number of runs ahead of it. Only runs of projects the account opens are counted. |
+| `source_ip` | object or null | The [address the run scanned from](../../pentesters/run-a-scan.md#source-ip). It has `state`, which is `off` or `measured`, and `checks[]` with `phase` `start` or `end`, `checked_at`, `proxied`, `ipv4`, `ipv6` and `failure`. |
 
-Check `findings.covered` before you report zero findings. It is `true` when the run wrote findings or a stage that covers vulnerabilities ended `success` or `partial`. A run with `covered: false` did not look for vulnerabilities at all. See [Not scanned and zero](errors.md#not-scanned-and-zero).
+`findings.covered` is `true` when the run wrote findings, or when a stage that looks for vulnerabilities ended `success` or `partial`. A run with `covered: false` did not look for vulnerabilities, so its zero counts do not mean zero findings. See [Not scanned and zero](errors.md#not-scanned-and-zero).
 
-The launch, pause, resume and cancel operations leave out the delta fields: `new_subdomains`, `gone_subdomains`, `prev_subdomains_found`, `is_first_scan`, `rescans`, `recheck`, `findings` and `queue_position` are null there. Call `GET /api/v1/scans/{id}` to get them.
+The launch, pause, resume and cancel operations leave some fields empty. In their responses, `new_subdomains`, `gone_subdomains`, `prev_subdomains_found`, `is_first_scan`, `rescans`, `recheck`, `findings`, `web_assets_ok` and `queue_position` are null, and `tags` is empty. `GET /api/v1/scans/{id}` returns them.
 
 ## Statuses
 
-The status tells your script whether to keep waiting:
+The run page shows the same statuses, as [Read the run page](../../pentesters/run-a-scan.md#after-the-launch) describes.
 
 | Status | Meaning |
 |---|---|
-| `pending` | Created and queued. Waits for the worker, or for a slot under the instance limit on concurrent scans. |
-| `running` | Stages are executing |
-| `paused` | Stopped by `POST /api/v1/scans/{id}/pause`. `POST /api/v1/scans/{id}/resume` queues the stages left. |
+| `pending` | The run was created and is in the queue. It waits for the worker, or for a free slot under the instance limit on concurrent scans. |
+| `running` | Stages are running |
+| `paused` | `POST /api/v1/scans/{id}/pause` stopped the run. `POST /api/v1/scans/{id}/resume` queues the stages that are left. |
 | `completed` | Every stage ended `success`, `partial` or `skipped` |
 | `failed` | A stage failed, or the run could not be queued |
-| `cancelled` | Cancelled by `POST /api/v1/scans/{id}/cancel`, `error` `Cancelled by user.` |
+| `cancelled` | `POST /api/v1/scans/{id}/cancel` cancelled the run. `error` is `Cancelled by {username}.` |
 
-`pending`, `running` and `paused` are open statuses: the run can still produce rows. `completed`, `failed` and `cancelled` are final.
+`pending`, `running` and `paused` are open statuses. An open run can still produce rows. `completed`, `failed` and `cancelled` are final.
 
 ## Activities
 
-Activities show what each stage did, which helps you see why a run is `partial` or `failed`. `GET /api/v1/scans/{id}/activities?project_id=<project>` returns one `ScanActivityRead` per stage, ordered by creation.
+An activity is the record of one stage of a run.
+
+`GET /api/v1/scans/{id}/activities?project_id=<project>` returns one `ScanActivityRead` object for each stage, in the order they were created. Each one has these fields:
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | UUID | Activity identifier |
-| `scan_id` | UUID | Run |
-| `name` | string | Stage id. See [Stages](../../reference/stages/index.md). |
-| `title` | string | Stage title |
+| `id` | UUID | The id of the activity |
+| `scan_id` | UUID | The run |
+| `name` | string | The id of the stage. See [Stages](../../reference/stages/index.md). |
+| `title` | string | The title of the stage |
 | `status` | string | `pending`, `running`, `paused`, `success`, `partial`, `failed`, `skipped` or `aborted` |
-| `error` | string or null | Error text of the stage |
-| `result` | object | Stage result data |
-| `figures` | array | `key`, `value` and `label` of each figure the stage reports |
-| `created_at`, `started_at`, `completed_at` | date-time | Creation, start and end |
-| `duration_seconds` | number or null | End minus start, to one decimal |
+| `error` | string or null | The error message of the stage |
+| `result` | object | The result data of the stage |
+| `figures` | array | The numbers the stage reports. Each one has `key`, `value` and `label`. |
+| `created_at`, `started_at`, `completed_at` | date-time | When the activity was created, started and ended |
+| `duration_seconds` | number or null | The end time minus the start time, to one decimal |
 
 ## Commands
 
-Commands show the tool command lines a run started and their exit codes. Read them when a stage fails and you want to see what the tool did. `GET /api/v1/scans/{id}/commands?project_id=<project>` returns the tool commands of the run, ordered by start. `activity_id` limits the list to one stage.
+`GET /api/v1/scans/{id}/commands?project_id=<project>` returns the tool commands of the run, in the order they started. Add `activity_id` to get the commands of one stage only. [Troubleshooting](../../pentesters/troubleshooting.md#failure-modes) lists the messages of a failed stage. The run page shows the same commands in the stage dialog. See [Run a scan](../../pentesters/run-a-scan.md#after-the-launch).
+
+Each command has these fields:
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | UUID | Command identifier |
-| `activity_id` | UUID or null | Stage activity |
-| `tool` | string | Tool name |
-| `command` | string | The command line, with credentials redacted |
-| `status` | string | An activity status |
-| `return_code` | integer or null | Exit code |
-| `error` | string or null | Error text |
-| `started_at`, `completed_at`, `duration_seconds` | | Timing |
+| `id` | UUID | The id of the command |
+| `activity_id` | UUID or null | The activity of the stage |
+| `tool` | string | The name of the tool |
+| `command` | string | The command line, with credentials hidden |
+| `status` | string | One of the activity statuses |
+| `return_code` | integer or null | The exit code |
+| `error` | string or null | The error message |
+| `started_at`, `completed_at`, `duration_seconds` | | When the command started and ended, and how long it ran |
 
-`GET /api/v1/scans/{id}/commands/{command_id}?project_id=<project>` returns the same fields and `output`, with credentials redacted.
+`GET /api/v1/scans/{id}/commands/{command_id}?project_id=<project>` returns the same fields and also `output`, with credentials hidden.
 
 ## Event stream
 
-The event stream tells you about a run the moment something happens, so your script does not have to poll. `GET /api/v1/events/stream` streams server-sent events. It authenticates with the `access_token` cookie or a bearer header.
+`GET /api/v1/events/stream` sends server-sent events over one open HTTP connection. [How reNgine works](../architecture.md#live-updates) describes how reNgine publishes them. The stream authenticates with the `access_token` cookie or a bearer header. An access key cannot open it and gets 403 `Access keys cannot call this endpoint.` To follow a run with a key, poll `GET /api/v1/scans/{id}`.
+
+The stream takes one parameter:
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
-| `channels` | query | string | Yes | | Comma-separated channels: `project:<project_id>` for the events of a project, `broadcast` for notifications |
+| `channels` | query | string | Yes | | A list of channels separated by commas. Use `project:<project_id>` for the events and notifications of a project and `broadcast` for notifications of the whole instance. reNgine drops a project channel of a project the account does not open. |
 
-Each event arrives as one `message` frame whose `data` is a JSON object:
+Each event arrives as one `message` frame. Its `data` is a JSON object with these keys:
 
 | Key | Content |
 |---|---|
 | `channel` | The channel the event was published on |
 | `type` | `scan`, `activity` or `notification` |
 | `data` | The event payload |
-| `ts` | Publication time |
+| `ts` | When the event was published |
 
-An `activity` event carries an entry of the project activity log. A `notification` event is published on `broadcast`. A `scan` event carries `kind` and `scan_id` in `data`. Use `kind` to decide what to do, and read the fields that come with it:
+An `activity` event contains one entry of the project activity log. reNgine publishes a `notification` event on `project:<project_id>` for a notification of a project, and on `broadcast` for a notification of the whole instance. A `scan` event has `kind` and `scan_id` in `data`.
 
 | `kind` | Fields |
 |---|---|
@@ -282,29 +308,44 @@ An `activity` event carries an entry of the project activity log. A `notificatio
 | `scan_cancelled` | `status` |
 | `interest_ready` | `hosts`, `signals`, `bands`, `ai_used` |
 
-Your client has to handle these cases to keep the stream open:
+This table lists the cases a client of the stream has to handle:
 
-| Rule | Behaviour |
+| Case | What happens |
 |---|---|
-| Heartbeat | After 30 seconds without an event, the stream checks the token and sends `: heartbeat` |
+| Heartbeat | About every 30 seconds, the stream checks the token and sends the named event `event: heartbeat` with `data: {}`. An `EventSource` sends it to a listener for `heartbeat`. It does not send it to `onmessage`. |
+| Event id and replay | Frames have no `id:` line and the server does not read `Last-Event-ID`, so it does not send missed events again after a reconnect. After each reconnect, read the followed runs again with `GET /api/v1/scans/{id}`, or list them with `GET /api/v1/scans`. |
 | Expired or revoked token | The stream sends `event: unauthorized` and closes. Refresh the session and reconnect. |
-| Slow reader | A stream with 100 undelivered events is closed |
-| Capacity | 1,000 streams per api process |
-| Rate limit | The stream path is exempt from the global rate limit |
+| Slow reader | The server closes a stream that has 100 events waiting to be delivered |
+| Capacity | 1,000 streams per api process, then 503. 20 streams per user, then 429. |
+| Rate limit | The global rate limit does not apply to the stream path |
 
 ## List runs
 
-To find a run you did not launch yourself, list them. `GET /api/v1/scans?project_id=<project>` lists runs, newest start first, paged with `page` and `size`. Filters: `target_id` and `status`, repeatable, `engine`, `search`, `severity`, `short`, `added`, `started_from`, `started_to`, `include_focused` and `latest`. `sort_by` takes `started`, `duration`, `status`, `subdomains` or `vulnerabilities`, and `sort_dir` takes `asc` or `desc`.
+`GET /api/v1/scans?project_id=<project>` lists runs. The run that started last comes first. `page` and `size` select the page.
+
+These parameters filter and sort the list:
+
+- `target_id`, `status` and `tag`, which can be repeated. `tag` returns the runs that have any of the given run tags. See [Tag runs](scan-tags.md).
+- `engine`.
+- `search`, with at most 200 characters.
+- `severity`, `short`, `added`, `started_from`, `started_to`, `include_focused` and `latest`.
+- `sort_by`, which is `started`, `duration`, `status`, `subdomains` or `vulnerabilities`.
+- `sort_dir`, which is `asc` or `desc`.
 
 ## Errors
 
-If a call is refused, find its status and `detail` below.
-
 | Status | `detail` | What to do |
 |---|---|---|
-| 404 | `Scan not found` | Send a run of the project. |
-| 404 | `Command not found` | Send a command of the run. |
-| 400 | `At least one channel is required` | Send `channels`. |
-| 403 | `No valid channels in request` | Send `project:<project_id>` or `broadcast`. |
-| 503 | `Too many event streams` | Close unused streams. |
-| 422 | Validation list | Send `id` and `project_id` as UUIDs. |
+| 404 | `Scan not found.` | Send a run that belongs to the project. |
+| 404 | `Command not found.` | Send a command that belongs to the run. |
+| 400 | `At least one channel is required.` | Send `channels`. |
+| 403 | `No valid channels in request.` | Send `project:<project_id>` or `broadcast`. |
+| 429 | `Too many event streams for this user.` | Close one of the 20 streams your account has open. |
+| 503 | `Too many event streams.` | Close the streams you do not use. |
+| 422 | Validation list | Send `id` and `project_id` as UUIDs. See [Validation errors](errors.md#validation-errors). |
+
+## Where to go next
+
+- [Compare two runs](compare-runs.md): what changed between two runs.
+- [Search web assets](search-web-assets.md): the rows behind the counters, with `scan_id`.
+- [Errors, limits and counts](errors.md): the limit on streams and the validation list.

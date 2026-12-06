@@ -38,7 +38,8 @@ revised: 2026-10-03
 | Key | Use |
 |---|---|
 | `title` | The page title. The template renders it as the H1. A page body has no `# ` heading. |
-| `description` | One or two declarative sentences. Rendered as the lede under the title, used for `<meta name="description">` and for the entry in `llms.txt`. Backticks and `**bold**` render. Do not repeat it as the first paragraph. |
+| `description` | One or two declarative sentences. Rendered as the lede under the title and used for the entry in `llms.txt`. Backticks and `**bold**` render. Do not repeat it as the first paragraph. The whole, or its first sentence when the whole is longer than 160 characters, is the `<meta name="description">`. |
+| `summary` | Optional, at most 160 characters. The `<meta name="description">` and link preview text for a page whose description's first sentence is itself longer than 160 characters. The hook warns, and the strict build fails, on a page that needs one and has none. |
 | `sources` | Repository paths in `yogeshojha/rengine`, relative to the root. `path:line` and `path:start-end` link to lines. A path ending in `/` links to a directory. A path with the prefix `docs:` names a file of this documentation repository, for example `docs:hooks/rengine.py`. |
 | `revised` | The date of the last factual review, `YYYY-MM-DD`. |
 | `layout` | `pane` for a task page, an API operation page or an MCP page. Omit for every other page. `pane` hides the table of contents. |
@@ -58,10 +59,12 @@ revised: 2026-10-03
 
 ## Writing rules
 
-Write the way an experienced pentester explains reNgine to a colleague who is about to use it: plainly, directly, and with the purpose first. The reader is a person, not a parser.
+`VOICE.md` at the root of this repository is the voice of the site. Read it first. In short: say what the thing is in the first sentence, use short common words and short sentences, explain every special word, and keep every fact.
 
-- **Talk to the reader as "you".** The reader is a pentester, a security engineer, a developer, or someone connecting an AI agent to reNgine.
-- **Start with the purpose.** Every page, and every section that introduces something, opens with one or two sentences on what it lets you do and when you would want it. Then how to do it. Then the details.
+- **Talk to the reader as "you".** The reader may be new to security tools. Write so they understand every sentence the first time.
+- **Start with what the feature is.** A page opens with one short paragraph: what the feature is or what the page helps you do, why you would use it, with one small example, and where it is in reNgine, as a link. No scene-setting and no clever first line. `docs/pentesters/candidate-targets.md` is the model.
+- **Connect the page.** Link in prose to the page that produces this page's input and to the page the reader goes to next, where the reader needs them. End every page except a section landing page with `## Where to go next`: two to four bullets, `- [Page](path.md): what you do there next.`
+- **No tours.** A page exists for a feature with a purpose, not for a screen. The sidebar, the dashboard, the command palette and the target page have no page of their own; their labels are named where a task uses them.
 - **Use everyday words.** Use, run, set up, connect, find, send, check. Avoid machine words such as operate, drive, record, ingest, fold, surface, emit or ceiling, unless you explain them.
 - **Explain reNgine terms on first use.** Do it in plain words, for example: "A scan context holds the login headers, scope rules and rate limits for a target, so you set them once and every scan uses them."
 - **Say who does what.** Use the active voice and one idea per sentence: "reNgine sends the request to Burp", not "The request is sent".
@@ -96,7 +99,7 @@ Write the way an experienced pentester explains reNgine to a colleague who is ab
 | service | One `ip:port` | |
 | endpoint | A URL | |
 | finding | One result of a check on one asset | |
-| issue | Findings grouped by check | |
+| check | Findings grouped by the check that produced them, the **Checks** view | issue, for the group of findings |
 | exposure | A saved rule over the attack surface and the rows that match it | |
 | scan, run | A scan is launched. Each execution of it is a run. | |
 | scan engine | A saved stage selection with settings and an intensity | |
@@ -108,7 +111,7 @@ Write the way an experienced pentester explains reNgine to a colleague who is ab
 
 ## The pane
 
-A task page puts the prose on the left and a sticky dark pane on the right. The pane shows the same task on each surface: **Interface**, **HTTP API** and **MCP**, plus **rengine CLI** or **Telegram** where they apply. The first tab is the default surface of the section: Interface for Pentesters, HTTP API for Developers, MCP for Agents.
+A task page puts the prose on the left and a sticky dark pane on the right. The pane shows the same task as code, one tab per surface: **HTTP API** and **MCP**, plus **curl**, **Python** or **Telegram** where they apply. The pane holds code only. Do not draw the interface in it; the prose describes the interface with its bold labels.
 
 ```markdown
 <div class="rn-split" markdown>
@@ -117,20 +120,11 @@ A task page puts the prose on the left and a sticky dark pane on the right. The 
 ## Start a scan
 
 1. **Open the launch dialog.** Select **New scan** on the **Scans** page.
-2. **Add the targets.** Type a domain in **Targets**. <span class="rn-ref" data-tab="Interface" data-mark="targets">Shown in the pane</span>
+2. **Add the targets.** Type a domain in **Targets**. <span class="rn-ref" data-tab="HTTP API" data-mark="targets">Shown in the pane</span>
 
 </div>
 <div class="rn-pane" markdown>
 <div class="rn-pane-head"><b>Launch dialog</b><span>example.com</span></div>
-
-/// tab | Interface
-<div class="rn-ui" aria-label="New scan dialog with the target example.com">
-<span class="rn-ui-dlg">
-<span class="rn-ui-dlg__head"><b>New scan</b><span>1 target</span></span>
-<span class="rn-ui-fld" data-mark="targets"><span class="rn-ui-label">Targets</span><span class="rn-ui-in"><span class="rn-ui-chip">example.com</span></span></span>
-</span>
-</div>
-///
 
 /// tab | HTTP API
 <div class="rn-pane-label">request</div>
@@ -157,41 +151,9 @@ Rules:
 - The wrapper is `div.rn-split` holding `div.rn-prose` and `div.rn-pane`, each with the `markdown` attribute. A page may hold several splits, one per task.
 - Tabs use `pymdownx.blocks.tab`: `/// tab | Label` on its own line, the content, then `///`. Consecutive tabs form one tab set. The indented `===` syntax of `pymdownx.tabbed` cannot hold raw HTML and is not used.
 - An ordered list in `rn-prose` renders as numbered steps. The first `**bold**` run of a step is its title.
-- A step that refers to the pane ends with `<span class="rn-ref" data-tab="<tab label>" data-mark="<name>">Shown in the pane</span>`. Selecting or scrolling to the step selects that tab and highlights every element with `data-mark="<name>"` in it. `data-mark` takes several names separated by spaces.
+- A step that refers to the pane ends with `<span class="rn-ref" data-tab="<tab label>" data-mark="<name>">Shown in the pane</span>`. Selecting or scrolling to the step selects that tab.
 - `div.rn-pane-head` names the view and its scope. `div.rn-pane-label` labels a block inside a tab, such as `request` or `response · 200`.
 - On screens narrower than 1,056 pixels the pane stacks under the prose.
-
-### Interface recreations
-
-An interface recreation is HTML, not a screenshot. Its labels are verified against the frontend source. Examples use `example.com`, `asm.example.com`, `acme` and other reserved names, never data from a real instance.
-
-An interface recreation is exactly one `<div class="rn-ui" aria-label="...">` with inline elements only inside it: `span`, `b`, `i`, `em`, `small`, `code`, `kbd`, `svg`. A `<p>`, a nested `<div>` or a list inside it breaks the Markdown parser, and the build warns. The classes set the layout. The `aria-label` describes the view in one sentence and replaces the recreation in the Markdown copy of the page.
-
-| Class | Renders |
-|---|---|
-| `rn-ui-dlg`, `rn-ui-sheet` | A dialog or sheet frame |
-| `rn-ui-dlg__head` | Dialog title in `b`, scope in `span` |
-| `rn-ui-bar` | A sheet or page header row |
-| `rn-ui-fld` | A form field. Holds `rn-ui-label`, a control and an optional `rn-ui-help`. |
-| `rn-ui-in` | A text input or select. `is-placeholder` greys the text. `is-secret` for a masked value. |
-| `rn-ui-chip` | A chip inside an input |
-| `rn-ui-seg` | A segmented control. Set `style="--rn-n:3"` to the number of options. The selected option has class `on`. |
-| `rn-ui-toggle` with `rn-ui-switch` | A labelled switch. `rn-ui-switch on` is enabled. |
-| `rn-ui-check` | A checkbox row. `on` is checked. |
-| `rn-ui-foot` with `rn-ui-btn` | Dialog buttons. `pri` is the primary button, `danger` a destructive one. |
-| `rn-ui-qb` | The query bar. Holds an icon `svg`, a `rn-q` query with `f` field spans, and `rn-ui-qb__count`. |
-| `rn-ui-scope` | Scope chips above a table. `on` is selected. |
-| `rn-ui-tabs` | A row of tabs, with an optional `small` count. `on` is selected. |
-| `rn-ui-rows` with `rn-ui-rows__head` and `rn-ui-row` | A result table. Set columns with `style="--rn-cols: 1.4fr 3rem 1fr"`. |
-| `rn-ui-host`, `rn-ui-mono`, `rn-ui-status`, `rn-ui-title`, `rn-ui-text`, `rn-ui-muted`, `rn-ui-tech` | Cells. `rn-ui-status--3xx`, `--4xx`, `--5xx` colour a status. |
-| `rn-ui-list`, `rn-ui-item` | A list of rows with a `b` name, a `small` detail and a trailing control |
-| `rn-ui-kv` | Key and value pairs, alternating `span` elements |
-| `rn-ui-code` | A token or configuration value |
-| `rn-ui-chat`, `rn-ui-msg`, `rn-ui-msg out` | A chat transcript. `rn-ui-btns` holds inline buttons. |
-| `rn-ui-note` | A muted line |
-| `rn-ui-stack` | Stacks children with a gap |
-
-Severity chips and reach tags work inside recreations.
 
 ## Inline elements
 
@@ -226,7 +188,15 @@ Pages under `docs/reference/` that carry `generated:` front matter are written b
 
 ## Redirects
 
-`extra.redirects` in `mkdocs.yml` maps an old path to a page. The hook writes a page at the old path that sends the browser to the new one. The interface links to `/import/targets/`, `/import/json/` and `/import/csv/`, and the 2.x site used paths such as `/getting-started/`. Keep those entries.
+`extra.redirects` in `mkdocs.yml` maps an old path to a page. The hook writes a page at the old path that sends the browser to the new one. The interface links to `/import/targets/`, `/import/json/` and `/import/csv/`, and the 2.x site used paths such as `/getting-started/` and `/usage/subscan/`, and the reNgine README links to `/whats-new/3_0_0/`. Keep those entries. `overrides/404.html` catches every other old address.
+
+## Search metadata
+
+`overrides/main.html` writes, for every page, the browser title, the Open Graph and Twitter card tags, and a JSON-LD graph: `WebSite`, `Person` and, on the home page, `SoftwareApplication`; on every other page `TechArticle` with `dateModified` from `revised`, and `BreadcrumbList` from the sections that have an index page. The home title carries `extra.tagline`. Pages under `developers/api/` and `reference/stages/` carry their section in the title, so two pages never share one.
+
+`docs/assets/images/og.png` is the link preview image. `make og` renders it from `scripts/og_template.html`; run it after changing the template or the tagline. `docs/robots.txt` keeps the Markdown copies and `llms-full.txt` out of Google and Bing, so they never outrank the HTML pages; every other crawler reads everything, and `llms.txt` stays open to all. The hook rewrites `lastmod` in `sitemap.xml` from `revised`.
+
+The fonts are served from `docs/assets/fonts/`, declared in `docs/assets/stylesheets/fonts.css` with fallbacks that carry the same metrics, so no page requests Google Fonts and the swap moves nothing. `theme.font` stays `false`; the licence texts are in `docs/assets/fonts/OFL.txt`.
 
 ## Lint pragmas
 
@@ -242,3 +212,5 @@ The hook writes, for every page:
 - the files under `agent-files/` at `/agent-files/`, for example `/agent-files/AGENTS.md`.
 
 The Markdown copy is built from the page source: wrappers are removed, tabs become bold labels, interface recreations become their `aria-label`, callouts become block quotes, and links point at Markdown copies.
+
+Every page ends with a **For agents** block, rendered by `overrides/partials/agent-copy.html` under the page content and at the foot of the home page. It shows the page's Markdown address and offers **Copy as Markdown**, **Copy address** and **Open Markdown**, and links `llms.txt`, `llms-full.txt` and the MCP connect guide. The block is part of the template, not of the page source, so it does not appear in the Markdown copy. The copy buttons are bound in `docs/assets/javascripts/rengine.js` (`copyPage`); a button carries `data-md-url` to copy a page or `data-copy` to copy a literal string.

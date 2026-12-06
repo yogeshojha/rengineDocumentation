@@ -4,7 +4,7 @@
     "args": "<contains> [key=value]",
     "args_source": "registry",
     "capability": "read",
-    "description": "The targets this token can reach, with project and type.",
+    "description": "The targets in scope, with project and type.",
     "usage": "/targets <contains> [key=value]",
     "title": "List targets",
     "group": "targets",
@@ -457,7 +457,7 @@
     "args": "<cve>",
     "args_source": "registry",
     "capability": "read",
-    "description": "Exploitation likelihood, known-exploited status and published exploits.",
+    "description": "Exploitation likelihood, known exploited status and published exploits.",
     "usage": "/cve <cve>",
     "title": "CVE",
     "group": "lookups",
@@ -484,7 +484,7 @@
     "name": "dns",
     "args": "<domain>",
     "args_source": "registry",
-    "capability": "read",
+    "capability": "launch",
     "description": "Address, mail, nameserver, text and CAA records published for a domain.",
     "usage": "/dns <domain>",
     "title": "DNS records",
@@ -492,8 +492,8 @@
     "group_label": "Lookups",
     "source": "toolbox",
     "tool": "dns",
-    "touches_target": false,
-    "steps_up": false,
+    "touches_target": true,
+    "steps_up": true,
     "value_field": "domain",
     "takes_args": true,
     "presets": {},
@@ -502,7 +502,7 @@
         "name": "domain",
         "type": "string",
         "required": true,
-        "description": "Domain name to resolve",
+        "description": "example.com",
         "default": null,
         "options": []
       }
@@ -538,7 +538,7 @@
         "name": "follow_redirects",
         "type": "boolean",
         "required": false,
-        "description": "Report the final response in the redirect chain",
+        "description": "Report the final response in the redirect chain.",
         "default": "true",
         "options": []
       },
@@ -546,7 +546,7 @@
         "name": "screenshot",
         "type": "boolean",
         "required": false,
-        "description": "Render the page in a headless browser",
+        "description": "Render the page in a headless browser.",
         "default": "true",
         "options": []
       }
@@ -630,7 +630,7 @@
         "name": "domain",
         "type": "string",
         "required": true,
-        "description": "Registrable domain to enumerate",
+        "description": "example.com",
         "default": null,
         "options": []
       },
@@ -638,7 +638,7 @@
         "name": "sources",
         "type": "string[]",
         "required": false,
-        "description": "Passive sources to query",
+        "description": "",
         "default": "['certificates', 'subfinder', 'assetfinder']",
         "options": []
       }

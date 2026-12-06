@@ -11,23 +11,38 @@ SCRIPT = "scripts/gen_ops.py"
 # What each command runs, read from deploy/rengine.
 CLI_NOTES = {
     "start": ("`docker compose up -d`", ""),
-    "stop": ("`docker compose down`. Containers and the network are removed, volumes are kept.", ""),
+    "stop": ("`docker compose down`. It removes the containers and the network, and it keeps the volumes.", ""),
     "restart": ("`docker compose down`, then `docker compose up -d`", ""),
-    "status": ("`docker compose ps`, then a request to `<PUBLIC_ORIGIN>/api/v1/health/health`",
-               "`API answering at <origin>`, or `The API did not respond. Check that the api service is running.`"),
-    "logs": ("`docker compose logs -f --tail 200`, for every service or the named ones", ""),
+    "status": ("`docker compose ps`, then a request to `<PUBLIC_ORIGIN>/api/v1/health/health`. "
+               "On an install with its own certificate, it also reads the certificate in `tls/`",
+               "`API answering at <origin>`, or `The API did not respond. Check that the api service is running.` "
+               "With its own certificate, also `Certificate expires in <n> days.`, or `Certificate expired on <date>.` "
+               "followed by `Replace it with: rengine tls set <cert> <key>`, or `The certificate in <dir>/tls was not read.`"),
+    "logs": ("`docker compose logs -f --tail 200`, for every service or only for the services you name", ""),
     "scale": ("Writes `WORKER_SCANS_REPLICAS=<n>` to `.env`, then `docker compose up -d worker-scans`", "`error: usage: rengine scale <n>`"),
-    "update": ("Downloads the release, pulls its images, saves a database snapshot, stops the services that hold a database connection, "
-               "replaces the compose file, the CLI and the backup script, and starts the stack",
+    "update": ("Downloads the release and pulls its images. Saves a database snapshot. Stops the services that hold a database connection. "
+               "Replaces the compose file, the CLI and the backup script. Starts the stack",
                "`Already on <tag>.`, `Updated to <tag>.`, `Running scans: <n>. Stages in flight run again after the update.`"),
     "backup": ("`scripts/backup.sh dump`, into `./backups` or the directory given", ""),
     "restore": ("`scripts/backup.sh restore <archive>`", "`error: usage: rengine restore <archive>`"),
     "reset-password": ("`docker compose exec api /app/.venv/bin/python -m app.reset_password`. It asks for the new password "
-                       "inside the api container, or reads it from stdin, and the api service must be running",
+                       "inside the api container, or reads it from stdin. The api service must be running",
                        "`Password reset for <user>.`, `Sessions signed out.`, `Two-factor authentication removed.`, "
                        "`No user named <user>.`, `error: the api service is not running. Start it with: rengine start`"),
+    "tls show": ("Prints the mode from `TLS_MODE` in `.env`. With its own certificate, it also prints the subject, the issuer, "
+                 "the names, the expiry date and the days left of the certificate in `tls/`",
+                 "`warning: the certificate does not name <host>.`, "
+                 "`warning: the caddy container cannot read <dir>/tls/key.pem. Run rengine tls set again.`"),
+    "tls set": ("Checks the certificate and the key, copies them into `tls/` and recreates the `caddy` container alone. "
+                "When Caddy does not start with the new pair, it puts the previous pair back",
+                "`Certificate replaced. Caddy restarted.`, `Certificate replaced. It is served from the next start.`, "
+                "`error: caddy did not load the certificate. The previous certificate is restored. Check the logs: rengine logs caddy`, "
+                "`error: this install does not serve its own certificate. Run install.sh and choose Reconfigure to change the mode.`"),
+    "tls check": ("Runs the openssl checks of `tls set` and the host check. It does not have Caddy load the pair and copies nothing. "
+                  "It runs without an install. The host defaults to the host of `PUBLIC_ORIGIN`",
+                  "`Certificate valid for <n> days.`, `warning: the certificate does not name <host> in its subject alternative names.`"),
     "uninstall": ("Asks for confirmation, then `docker compose down --volumes --remove-orphans` and removes the `rengine` link",
-                  "`Containers and data volumes are removed. Backups and .env stay in <dir>.`"),
+                  "`Containers and data volumes are removed. Backups, .env and tls/ stay in <dir>.`"),
     "version": ("Prints `RENGINE_TAG` from `.env`", ""),
 }
 CLI_PAGES = {
@@ -39,32 +54,35 @@ CLI_PAGES = {
     "status": ("Troubleshooting", "../pentesters/troubleshooting.md"),
     "logs": ("Troubleshooting", "../pentesters/troubleshooting.md"),
     "scale": ("Troubleshooting", "../pentesters/troubleshooting.md"),
+    "tls show": ("Own certificate", "../pentesters/install.md#own-certificate"),
+    "tls set": ("Replace the certificate", "../pentesters/install.md#replace-the-certificate"),
+    "tls check": ("Own certificate", "../pentesters/install.md#own-certificate"),
 }
 
 
 def cli_page(repo: dict) -> str:
     cli = repo["cli"]
-    out = front_matter("rengine CLI", "Use the `rengine` command on your server to start and stop reNgine, check its health, read its logs, "
-                       f"update it, back it up or restore it, and reset a password. This page lists all {len(cli['commands'])} commands and what each one runs.",
+    out = front_matter("rengine CLI", "The `rengine` command manages a reNgine install on its server. It starts, stops, updates, backs up and restores reNgine, "
+                       f"checks its health, prints its logs and resets a password. This page lists all {len(cli['commands'])} commands and what each one runs.",
                        ["deploy/rengine", "scripts/backup.sh"], SCRIPT, layout="reference")
     out += gen_line(["repo.json"], SCRIPT)
-    out += ("The installer puts the command in `bin/rengine` inside the install directory and links it into `/usr/local/bin` or `~/.local/bin`. "
-            "It runs Docker Compose in the install directory and needs the `.env` file that the installer wrote. "
-            "If root owns the install directory, run it with `sudo`. "
+    out += ("The installer puts the command in `bin/rengine` inside the install directory. It also adds a link to it in `/usr/local/bin` or `~/.local/bin`. "
+            "The command runs Docker Compose in the install directory, and it needs the `.env` file that the installer wrote. `rengine tls check` runs without `.env`. "
+            "If root owns the install directory, run the command with `sudo`. "
             "When a command fails, it prints `error: <message>` and exits with status 1.\n\n")
     out += "Run `rengine` with no command, or `rengine help`, to print this summary:\n\n"
     out += "```text\n" + cli["help"] + "\n```\n\n"
     out += "## Commands\n\n"
-    out += "Each command, with a link to its details below.\n\n"
+    out += "This table lists each command. Each command links to its section.\n\n"
     rows = []
     for c in cli["commands"]:
         usage = f"rengine {c['name']}" + (f" {c['args']}" if c["args"] else "")
         opts = "".join(f" {code(o['flag'])}: {o['description']}." for o in c["options"])
-        rows.append([f"[{code(usage)}](#{c['name']})", sentence(upper_first(c["description"])) + opts])
+        rows.append([f"[{code(usage)}](#{c['name'].replace(' ', '-')})", sentence(upper_first(c["description"])) + opts])
     out += table(["Command", "What it does"], rows)
     for c in cli["commands"]:
         usage = f"rengine {c['name']}" + (f" {c['args']}" if c["args"] else "")
-        out += f"## {c['name']} {{ #{c['name']} }}\n\n"
+        out += f"## {c['name']} {{ #{c['name'].replace(' ', '-')} }}\n\n"
         out += f"```bash\n{usage}\n```\n\n"
         out += sentence(upper_first(c["description"])) + "\n\n"
         runs, msgs = CLI_NOTES.get(c["name"], ("", ""))
@@ -85,15 +103,15 @@ def installer_page(repo: dict) -> str:
     flags = [i for g in inst["groups"] if g["title"] != "Environment" for i in g["items"]]
     env_vars = [i for g in inst["groups"] if g["title"] == "Environment" for i in g["items"]]
     out = front_matter("Installer flags",
-                       "Every option of `install.sh`, the script that installs reNgine. Use it when you install without the guided questions, "
-                       f"for example from a provisioning script. It covers {len(flags)} flags and "
+                       "`install.sh` is the script that installs reNgine. "
+                       f"This page lists its {len(flags)} flags and "
                        + ("the one environment variable the installer reads." if len(env_vars) == 1
                           else f"the {len(env_vars)} environment variables the installer reads."),
                        ["install.sh", "README.md"], SCRIPT, layout="reference")
     out += gen_line(["repo.json"], SCRIPT)
-    out += ("Run the installer without flags and it asks you for each setting. "
-            "Give it a reachability flag and it runs without asking, which suits automated installs. "
-            "For a walkthrough, see [Install reNgine](../pentesters/install.md).\n\n")
+    out += ("Without flags, the installer asks for each setting. "
+            "With a reachability flag, it runs without asking, for example from a provisioning script. "
+            "[Install reNgine](../pentesters/install.md) is the step-by-step guide.\n\n")
     out += "Run `install.sh --help` to print this summary:\n\n"
     out += "```text\n" + inst["help"] + "\n```\n\n"
     mem, disk = inst.get("memory_gb"), inst.get("disk_gb")
@@ -103,12 +121,18 @@ def installer_page(repo: dict) -> str:
                 "`--force` skips these checks.\n\n")
     for g in inst["groups"]:
         title = g["title"].replace(", one of", "")
+        own_cert = title.startswith("Own certificate")
+        if own_cert:
+            title = "Own certificate"
         out += f"## {title}\n\n"
+        if own_cert:
+            out += ("Pass the two flags together, with `--domain` or `--ip` for the host. "
+                    "See [Own certificate](../pentesters/install.md#own-certificate).\n\n")
         if g["title"].endswith("one of"):
-            out += ("Reachability decides how people reach your instance: on a public domain, on the address of the server, "
-                    "or only from the machine itself. Pick one of these flags.\n\n")
+            out += ("Reachability is where the reNgine instance is served. It can be a public domain, the address of the server, "
+                    "or only the server itself. The installer takes one of these flags.\n\n")
         elif title == "Options":
-            out += "These set the ports, the first administrator, the install directory, the release and the other details of an install.\n\n"
+            out += "These flags set the ports, the first administrator, the install directory, the release and the other details of an install.\n\n"
         elif title == "Environment":
             out += "The installer also reads this from the environment.\n\n"
         rows = []
@@ -128,17 +152,17 @@ def configuration_page(repo: dict, notes: dict) -> str:
     env = repo["env"]
     out = front_matter(
         "Configuration variables",
-        f"The {env['count']} variables of `.env.example`, plus the ones an installed instance adds, with what each one does "
-        "and the value the installer writes. Use it when you tune an instance or troubleshoot one.",
+        f"This page lists the settings that reNgine reads from its environment files. It has the {env['count']} variables of `.env.example` "
+        "and the ones an installed instance adds. For each variable it shows what it does and the value the installer writes.",
         [".env.example", "shared/config.py", "api/app/config.py", "install.sh", "docker-compose.prod.yml"], SCRIPT, layout="reference")
     out += gen_line(["repo.json", "env-notes.json"], SCRIPT)
-    out += ("Your instance reads its settings from `.env` and `api.env` in the install directory. The installer writes both files. "
+    out += ("An installed instance reads its settings from `.env` and `api.env` in the install directory. The installer writes both files. "
             "`.env.example` in the repository is the template for the development stack. "
-            "After you change a value, run `rengine restart` so that the services pick it up.\n\n")
+            "The services read a changed value after `rengine restart`.\n\n")
     out += ("!!! danger \"SECRET_KEY\"\n    `SECRET_KEY` encrypts the credentials, tokens and two-factor secrets that reNgine stores. "
-            "Your backup archives contain it. If you replace it, reNgine can no longer read the stored secrets or the two-factor secrets.\n\n")
-    out += ("Each section below follows a section of `.env.example`. **Example value** is the value in `.env.example`, "
-            "**Installer** is the value the installer writes, and **Effect** is what the variable changes.\n\n")
+            "Backup archives contain it. After it is replaced, reNgine can no longer read the stored secrets or the two-factor secrets.\n\n")
+    out += ("Each section below matches a section of `.env.example`. **Example value** is the value in `.env.example`. "
+            "**Installer** is the value the installer writes. **Effect** is what the variable changes.\n\n")
     v = notes["variables"]
     for sec in env["sections"]:
         title = sec["title"].split(",")[0].split(":")[0]
@@ -153,7 +177,7 @@ def configuration_page(repo: dict, notes: dict) -> str:
             rows.append([f"{code(var['name'])}", code(var["default"]) if var["default"] else "Empty", n.get("installer", ""), n.get("note", sentence(upper_first(var["comment"])) if var["comment"] else "")])
         out += table(["Variable", "Example value", "Installer", "Effect"], rows)
     out += "## Variables outside .env.example\n\n"
-    out += "An installed instance also uses these variables, which `.env.example` does not list.\n\n"
+    out += "An installed instance also uses these variables. `.env.example` does not list them.\n\n"
     out += table(["Variable", "Where", "Effect"], [[code(e["name"]), e["where"], e["note"]] for e in notes["extra"]])
     missing = [var["name"] for sec in env["sections"] for var in sec["variables"] if var["name"] not in v]
     if missing:
@@ -164,24 +188,24 @@ def configuration_page(repo: dict, notes: dict) -> str:
 def tools_page(repo: dict) -> str:
     t = repo["tools"]
     out = front_matter("Pinned tool versions",
-                       "The exact version of every scanning tool, runtime and base image in reNgine 3.0.0. "
-                       "Use it to find out which version of a tool ran your scan, or to check a tool against a known issue.",
+                       "This page lists the exact version of every scanning tool, runtime and base image in reNgine 3.0.0.",
                        ["worker/Dockerfile", "api/Dockerfile", "frontend/Dockerfile", "docker-compose.prod.yml"], SCRIPT, layout="reference")
     out += gen_line(["repo.json"], SCRIPT)
-    out += ("Each version is pinned in a Dockerfile or in the compose file, so every install of 3.0.0 runs the same scanning tools.\n\n")
+    out += ("A pinned version is fixed in a file and does not change from one build to the next. "
+            "reNgine pins each version in a Dockerfile or in the compose file. Every install of 3.0.0 runs the same scanning tools.\n\n")
     out += "## Scanning tools\n\n"
-    out += "The scanning tools in the worker image, each built or installed at the version below.\n\n"
+    out += "These are the scanning tools in the worker image. Each one is built or installed at the version in this table.\n\n"
     rows = [[code(x["name"]), code(x["version"]), code(x["module"]) if x["kind"] == "go" else x["module"], x["source"]] for x in t["tools"] if x["kind"] != "build"]
     out += table(["Tool", "Version", "Source", "Pinned in"], rows)
     out += "## Build toolchain\n\n"
-    out += "The toolchain the worker image uses to build the scanning tools.\n\n"
+    out += "The worker image uses these tools to build the scanning tools.\n\n"
     out += table(["Tool", "Version", "Pinned in"], [[x["name"], code(x["version"]), x["source"]] for x in t["tools"] if x["kind"] == "build"])
     if t.get("apt_packages"):
         out += ("## System packages\n\nThe images also install these packages from the Debian archive of their base image. "
-                "They are not pinned, so you get the version the archive holds when the image is built: "
+                "These packages are not pinned. An image gets the version that is in the archive when it is built. The packages are "
                 + ", ".join(code(p) for p in t["apt_packages"]) + ".\n\n")
     out += "## Base images\n\n"
-    out += "The images that each reNgine image is built on, and the images that the compose file runs directly.\n\n"
+    out += "This table lists the images that each reNgine image is built on, and the images that the compose file runs directly.\n\n"
     out += table(["Image", "File", "Stage"], [[code(i["image"]), i["file"], i["stage"]] for i in t["images"]])
     return out
 

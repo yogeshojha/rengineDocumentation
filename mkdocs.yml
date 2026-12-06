@@ -5,7 +5,7 @@ site_description: >-
   Documentation for reNgine 3.0, a self-hosted attack surface management platform:
   install and operate an instance, query the attack surface, and use the HTTP API
   and the MCP server.
-copyright: reNgine by <a href="https://github.com/yogeshojha">yogeshojha</a> and <a href="https://github.com/yogeshojha/rengine/graphs/contributors">contributors</a>
+copyright: reNgine by <a href="https://github.com/yogeshojha">Yogesh Ojha</a> and <a href="https://github.com/yogeshojha/rengine/graphs/contributors">contributors</a> · GNU GPL v3 · <a href="/reference/about/">About the project</a>
 
 repo_url: https://github.com/yogeshojha/rengine
 repo_name: yogeshojha/rengine
@@ -16,9 +16,7 @@ theme:
   custom_dir: overrides
   language: en
   favicon: assets/images/favicon.svg
-  font:
-    text: DM Sans
-    code: JetBrains Mono
+  font: false
   icon:
     repo: fontawesome/brands/github
   palette:
@@ -54,6 +52,7 @@ theme:
 
 extra:
   rengine_version: 3.0.0
+  tagline: Open-source attack surface management
   source_base: https://github.com/yogeshojha/rengine/blob/master/
   docs_source_base: https://github.com/yogeshojha/rengineDocumentation/blob/master/
   generator: false
@@ -74,8 +73,25 @@ extra:
     update/: pentesters/update/
     uninstall/: pentesters/uninstall/
     security/: developers/security-reporting/
-    community/discord/: ""
-    community/blog-videos/: ""
+    community/discord/: reference/about/
+    community/blog-videos/: reference/about/
+    usage/targets/: pentesters/targets/
+    usage/projects/: pentesters/targets/#projects
+    usage/organization/: pentesters/targets/#organizations-and-tags
+    usage/scan_target/: pentesters/run-a-scan/
+    usage/subscan/: pentesters/focused-rescans/
+    usage/proxy/: pentesters/scan-contexts/
+    usage/interesting/: pentesters/exposures/
+    usage/notification/: pentesters/notifications/
+    usage/hackerone/: pentesters/bounty-hub/
+    usage/report/: pentesters/reports/
+    usage/roles_perms/: pentesters/users/
+    usage/settings/: pentesters/settings/
+    usage/tool_conf/: pentesters/arsenal/
+    usage/wordlist/: pentesters/arsenal/#wordlists
+    usage/external-tool/: developers/write-a-tool-wrapper/
+    whats-new/3_0_0/: reference/release-notes/
+    whats-new/2_2_0/: reference/release-notes/
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/yogeshojha/rengine
@@ -83,7 +99,9 @@ extra:
       link: https://discord.gg/H6WzebwX3H
 
 extra_css:
+  - assets/stylesheets/fonts.css
   - assets/stylesheets/rengine.css
+  - assets/stylesheets/home.css
 
 extra_javascript:
   - assets/javascripts/rengine.js
@@ -144,6 +162,7 @@ nav:
           - Install reNgine: pentesters/install.md
           - Sign in and set up: pentesters/first-sign-in.md
           - Bug bounty and corporate modes: pentesters/instance-modes.md
+          - The Toolbox: pentesters/toolbox.md
           - What reNgine can do: pentesters/capabilities.md
       - Scanning:
           - Projects and targets: pentesters/targets.md
@@ -152,15 +171,20 @@ nav:
           - Scan contexts: pentesters/scan-contexts.md
           - Schedule scans: pentesters/schedules.md
           - Focused rescans: pentesters/focused-rescans.md
+          - How the vulnerability scan picks its targets: pentesters/scan-surface.md
+          - Fuzzing and callbacks: pentesters/fuzzing.md
       - Results:
           - Your attack surface: pentesters/attack-surface.md
           - Search the attack surface: pentesters/query.md
           - Ask across your attack surface: pentesters/ask.md
+          - Investigate a finding: pentesters/investigate.md
           - Findings and triage: pentesters/findings.md
           - Exploit intelligence: pentesters/exploit-intelligence.md
           - Correlation: pentesters/correlation.md
+          - Candidate targets: pentesters/candidate-targets.md
           - Exposures: pentesters/exposures.md
           - Compare runs and What's new: pentesters/compare-runs.md
+          - Timeline: pentesters/timeline.md
           - Notes: pentesters/notes.md
           - Reports and exports: pentesters/reports.md
       - Detections:
@@ -169,6 +193,8 @@ nav:
           - Tripwires: pentesters/tripwires.md
           - AI detection: pentesters/ai-detection.md
           - Broken link hijacking: pentesters/broken-links.md
+          - Cloud storage buckets: pentesters/cloud-storage.md
+          - Infostealer infections: pentesters/infostealers.md
       - Integrations:
           - Burp Suite: pentesters/burp-suite.md
           - Control reNgine from Telegram: pentesters/telegram.md
@@ -180,12 +206,16 @@ nav:
           - Program watches: pentesters/program-watches.md
       - Administration:
           - Users and two-factor authentication: pentesters/users.md
+          - Access keys: pentesters/access-keys.md
           - Settings: pentesters/settings.md
+          - API keys: pentesters/api-keys.md
+          - Arsenal: pentesters/arsenal.md
           - Back up and restore: pentesters/backup.md
           - Update and roll back: pentesters/update.md
           - Uninstall reNgine: pentesters/uninstall.md
           - Troubleshooting: pentesters/troubleshooting.md
           - Security model: pentesters/security-model.md
+          - Run reNgine inside a private network: pentesters/private-network.md
   - Developers:
       - developers/index.md
       - Foundations:
@@ -204,11 +234,17 @@ nav:
           - Search vulnerabilities: developers/api/search-vulnerabilities.md
           - Search software: developers/api/search-software.md
           - Search secrets: developers/api/search-secrets.md
+          - Count several queries at once: developers/api/search-counts.md
+          - Read a timeline: developers/api/timelines.md
           - Add a target: developers/api/create-target.md
           - Start a scan: developers/api/start-scan.md
           - Follow a scan: developers/api/get-scan.md
           - Compare two runs: developers/api/compare-runs.md
           - Export results: developers/api/export.md
+          - Tag runs: developers/api/scan-tags.md
+          - Cloud storage buckets: developers/api/cloud-storage.md
+          - Investigate a finding: developers/api/investigate.md
+          - Ask about your scan results: developers/api/ask.md
       - Extend:
           - Write a stage: developers/write-a-stage.md
           - Write a tool wrapper: developers/write-a-tool-wrapper.md
@@ -231,6 +267,7 @@ nav:
           - Tools: agents/mcp/tools.md
           - Server instructions: agents/mcp/server-instructions.md
           - Limits and errors: agents/mcp/limits.md
+          - Secrets in agent answers: agents/mcp/secrets.md
           - Triage a target: agents/mcp/recipe-triage.md
           - Track what changed: agents/mcp/recipe-changes.md
           - Plan and launch a scan: agents/mcp/recipe-launch.md
@@ -264,6 +301,7 @@ nav:
           - Installer flags: reference/installer.md
           - Configuration variables: reference/configuration.md
           - Pinned tool versions: reference/tool-versions.md
-      - Glossary and release notes:
+      - Project:
           - Glossary: reference/glossary.md
           - Release notes 3.0.0: reference/release-notes.md
+          - About the project: reference/about.md

@@ -1,6 +1,6 @@
 ---
 title: Add a target
-description: Add a domain, IP address, CIDR range, URL or ASN to a project from your script, so you can scan it. reNgine cleans up the value, works out its type and starts looking up its WHOIS, DNS or BGP details.
+description: POST /api/v1/targets adds a domain, IP address, CIDR range, URL or ASN to a project. reNgine cleans up the value, works out its type and queues its WHOIS, DNS or BGP lookups.
 layout: pane
 endpoint: POST /api/v1/targets
 sources:
@@ -14,31 +14,29 @@ sources:
   - shared/enums/target.py
   - shared/enums/task_status.py
   - shared/definitions/constants.py
-revised: 2026-10-03
+revised: 2026-11-09
 ---
+
+A launch with `target_values` also creates the targets that do not exist yet. The Targets page accepts the same values, as [Projects and targets](../../pentesters/targets.md) shows.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
 ## Add a target
 
-Call this when your script brings in new scope, for example from an asset inventory or a bug bounty program. If you only want to scan values right away, you can skip this page: a launch with `target_values` creates missing targets itself.
-
-1. **Find the project slug.** `GET /api/v1/projects` lists the active projects with their `id` and `slug`. The target operations take the slug. <span class="rn-ref" data-tab="curl" data-mark="projects">Shown in the pane</span>
-2. **Check the value, if you want to.** `POST /api/v1/targets/validate` with `{"target_value": "..."}` tells you whether reNgine accepts the value, without storing anything. It returns `valid`, the `target_type`, the normalised `target_value` and an `error`. This step is optional.
-3. **Create the target.** Send `project_slug` and `target_value` to `POST /api/v1/targets`. You get 201 with the new target. <span class="rn-ref" data-tab="curl" data-mark="create">Shown in the pane</span>
-4. **Scan it.** Pass the target `id` in `target_ids` to [Start a scan](start-scan.md).
-
-The request body takes these fields. Only `project_slug` and `target_value` are required.
+1. Get the project slug from `GET /api/v1/projects`. It lists the active projects with their `id` and `slug`. The slug is the short name of the project in URLs, and the target operations take it. <span class="rn-ref" data-tab="curl" data-mark="projects">Shown in the pane</span>
+2. Optional. Send `{"target_value": "..."}` to `POST /api/v1/targets/validate`. It checks the value and saves nothing. It returns `valid`, the `target_type`, the cleaned-up `target_value` and an `error`.
+3. Send `project_slug` and `target_value` to `POST /api/v1/targets`. The response is 201 with the new target. <span class="rn-ref" data-tab="curl" data-mark="create">Shown in the pane</span>
+4. Send the `id` of the target in `target_ids` to [Start a scan](start-scan.md).
 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
-| `project_slug` | body | string | Yes | | Slug of the project |
+| `project_slug` | body | string | Yes | | The slug of the project |
 | `target_value` | body | string, at most 500 characters | Yes | | A domain, IP address, CIDR range, URL or ASN |
-| `display_name` | body | string or null, at most 200 characters | No | `null` | Display name of the target |
-| `organization_names` | body | array of strings | No | `[]` | Organizations to attach. A name that does not exist in the project is created. |
-| `tag_names` | body | array of strings | No | `[]` | Tags to attach. A name that does not exist in the project is created. |
-| `seeds` | body | array of strings, at most 5,000 | No | `[]` | Seed assets: host names, addresses or URLs stored against the target, which every scan of it starts from |
+| `display_name` | body | string or null, at most 200 characters | No | `null` | The display name of the target |
+| `organization_names` | body | array of strings, at most 50 | No | `[]` | The organizations to add the target to. If a name does not exist in the project, reNgine creates it. |
+| `tag_names` | body | array of strings, at most 50 | No | `[]` | The tags to add to the target. If a name does not exist in the project, reNgine creates it. |
+| `seeds` | body | array of strings, at most 5,000 | No | `[]` | Seed assets. These are host names, addresses or URLs that reNgine saves with the target. Every scan of the target starts from them. |
 
 </div>
 <div class="rn-pane" markdown>
@@ -84,6 +82,8 @@ curl -b jar -X POST "$RENGINE/api/v1/targets" \
   "dns_error": null,
   "dns_lookup_id": null,
   "dns": null,
+  "infostealer_status": "pending",
+  "infostealer_error": null,
   "organizations": [
     { "id": "71a0c3e5-2b4d-4e6f-8a9b-0c1d2e3f4a5b", "name": "Acme", "slug": "acme" }
   ],
@@ -123,7 +123,7 @@ print(target["id"], target["target_type"])
 
 ## Target values
 
-You do not send a type. reNgine works it out from the shape of the value, trying these types in order and taking the first that matches: CIDR range, IP address, URL, ASN, domain.
+The request has no type field. reNgine works out the type from the form of the value. It tries these types in order and takes the first one that matches: CIDR range, IP address, URL, ASN, domain. [Projects and targets](../../pentesters/targets.md#target-types) describes what a scan does with each type. The table shows an example of each type and how reNgine saves it.
 
 | `target_type` | Example | Stored as |
 |---|---|---|
@@ -133,79 +133,78 @@ You do not send a type. reNgine works it out from the shape of the value, trying
 | `asn` | `AS64500` | `as64500` |
 | `domain` | `*.Example.COM.` | `example.com` |
 
-reNgine also cleans up the value: it trims whitespace, removes a leading `*.`, removes a trailing `/` and `.` from values without a scheme, and lowercases the value. A URL keeps its path and has its host lowercased. A project holds one target per cleaned-up value, so `Example.COM` and `example.com` are the same target.
+reNgine also cleans up the value. It trims whitespace and removes a `*.` at the start. For values without a scheme, it removes a `/` and a `.` at the end. It makes the value lower case. For a URL, it keeps the path and makes the host lower case. A project has one target for each cleaned-up value, so `Example.COM` and `example.com` are the same target.
 
-These values are refused:
+reNgine refuses the values in this table. `POST /api/v1/targets` answers them with status 400 and the `detail` shown.
 
 | Value | `detail` |
 |---|---|
-| Not a recognised shape | `Unrecognised target: {value}. Enter a domain, IP address, CIDR range, URL or ASN.` |
-| Loopback, link-local, multicast or reserved address or range | `{value} is out of scope. Loopback, link-local, multicast and reserved address space are not scanned.` |
+| A value that reNgine does not recognise | `Unrecognised target "{value}". Enter a domain, IP address, CIDR range, URL or ASN.` reNgine cuts the value in the message at 120 characters. |
+| A loopback, link-local, multicast or reserved address or range | `{value} is out of scope. Loopback, link-local, multicast and reserved address space are not scanned.` |
 | A range with prefix length 0 | `{value} covers every address. Enter a narrower range.` |
 | An AS number outside 1 to 4294967295 | `{value} is out of range. An AS number runs from 1 to 4294967295.` |
 
 ## Seed assets
 
-Seed assets let you hand reNgine assets you already know about, so every scan of the target starts from them. A seed asset is one host name, IP address or URL stored against the target. Scans use them while `seed_scans` is `true`.
-
-Each target type accepts these seed assets:
+A seed asset is one host name, IP address or URL that reNgine saves with the target. [Start scans from known assets](../../pentesters/targets.md#seed-assets) describes them. Scans start from the seed assets while `seed_scans` is `true`.
 
 | Target type | Accepted seed assets |
 |---|---|
 | `domain` | Host names and URLs under the domain |
-| `url` | Host names and URLs on the URL's host |
+| `url` | Host names and URLs on the host of the URL |
 | `ip` | That address |
 | `ip_range` | Addresses inside the range |
-| `asn` | Addresses outside loopback, link-local, multicast and reserved space |
+| `asn` | Addresses that are not loopback, link-local, multicast or reserved |
 
-A seed line holds at most 2,000 characters. On create, reNgine drops the lines the target does not accept, and `seed_count` tells you how many seed assets it stored. To add seed assets to an existing target, send `PUT /api/v1/targets/{target_id}/seeds` with `{"values": [...], "replace": false}`. It returns `total`, `added`, `removed` and a `rejected` list with a `reason` for each refused line. A target holds at most 5,000 seed assets.
+A seed line can have at most 2,000 characters. When you create a target, reNgine drops the lines that the target does not accept. `seed_count` tells you how many seed assets it saved. To add seed assets to an existing target, send `PUT /api/v1/targets/{target_id}/seeds` with `{"values": [...], "replace": false}`. It returns `total`, `added`, `removed` and a `rejected` list with a `reason` for each line it refused. A target can have at most 5,000 seed assets.
 
 ## Response
 
-You get 201 with a `TargetRead`. Keep its `id`: the scan and result operations take it.
+The response is 201 with a `TargetRead`. The scan and result operations take its `id`.
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | UUID | Target identifier |
-| `target_value` | string | Normalised value |
+| `id` | UUID | The identifier of the target |
+| `target_value` | string | The cleaned-up value |
 | `target_type` | string | `domain`, `ip`, `ip_range`, `asn` or `url` |
-| `display_name` | string or null | Display name |
-| `project_id` | UUID | Project of the target |
-| `created_at`, `updated_at` | date-time | Creation and last change |
-| `created_by` | UUID | User who created the target |
-| `whois_status`, `dns_status`, `bgp_status` | string | Enrichment state: `pending`, `querying`, `success`, `failed`, `skipped` or `not_applicable` |
-| `whois`, `dns`, `bgp` | object or null | Enrichment summaries once available |
-| `whois_error`, `dns_error` | string or null | Enrichment error |
+| `display_name` | string or null | The display name |
+| `project_id` | UUID | The project of the target |
+| `created_at`, `updated_at` | date-time | When the target was created and last changed |
+| `created_by` | UUID | The user who created the target |
+| `whois_status`, `dns_status`, `bgp_status`, `infostealer_status` | string | The state of each lookup: `pending`, `querying`, `success`, `failed`, `skipped` or `not_applicable` |
+| `whois`, `dns`, `bgp` | object or null | A summary of each lookup, when it is available |
+| `whois_error`, `dns_error`, `infostealer_error` | string or null | The error of the lookup |
 | `organizations` | array | `id`, `name` and `slug` of each organization |
 | `tags` | array | `id`, `name`, `slug` and `color` of each tag |
-| `seed_scans` | boolean | Scans start from the seed assets. Default `true`. |
-| `new_checks` | boolean | Monitor against new checks. Default `false`. |
-| `seed_count` | integer or null | Stored seed assets |
+| `seed_scans` | boolean | `true` when scans start from the seed assets. Default `true`. |
+| `new_checks` | boolean | [Monitor against new checks](../../pentesters/run-a-scan.md#monitor-against-new-checks). Default `false`. |
+| `seed_count` | integer or null | The number of saved seed assets |
 
-When you create a target, reNgine queues a WHOIS lookup for it, a DNS lookup for `domain` and `url` targets, and BGP enrichment for `ip`, `ip_range` and `asn` targets. The `*_status` fields start at `pending`. Read the target again later to get the results.
+When you create a target, reNgine queues a WHOIS lookup for it. For `domain` and `url` targets, it also queues a DNS lookup. For `ip`, `ip_range` and `asn` targets, it queues a BGP lookup. It queues an infostealer lookup for every target, and the worker sets `infostealer_status` to `not_applicable` when the target has no domain. The infostealer lookup asks Hudson Rock for infected devices that had a login on the target. See [Infostealer infections](../../pentesters/infostealers.md). The `*_status` fields start at `pending`.
 
 ## Related operations
 
-To add many targets at once, check values in bulk, or manage existing targets, use these operations:
-
 | Operation | Use |
 |---|---|
-| `POST /api/v1/targets/bulk` | Up to 1,000 values in `targets` with one `project_slug`, `organization_names`, `tag_names` and `seeds`. Each new target keeps the seed lines inside its own scope. Returns 201 with `total`, `imported`, `failed`, `skipped_duplicates` and one result per value. |
-| `POST /api/v1/targets/validate/batch` | Up to 500 `values`. With `project_slug`, each valid result carries the `target_id` of an existing target. |
-| `POST /api/v1/targets/import/csv` | A CSV file of at most 10 MB and 500 targets, with `project_slug` in the query |
-| `GET /api/v1/targets` | Targets of a project, filtered by `project_slug`, `search`, `organization_ids`, `tag_ids`, `target_type` or `signal`. Paged with `page` and `size`. |
+| `POST /api/v1/targets/bulk` | Adds up to 1,000 values in `targets` with one `project_slug`, `organization_names`, `tag_names` and `seeds`. Each new target keeps the seed lines that are inside its own scope. Returns 201 with `total`, `imported`, `failed`, `skipped_duplicates` and one result for each value. |
+| `POST /api/v1/targets/validate/batch` | Checks up to 500 `values`. If you send `project_slug`, each valid result has the `target_id` of the existing target, when there is one. |
+| `POST /api/v1/targets/import/csv` | Imports a CSV file of at most 10 MB and 500 targets, with `project_slug` in the query. [File formats](../../pentesters/targets.md#import-formats) describes the columns. |
+| `GET /api/v1/targets` | Lists the targets of a project. You can filter by `project_slug`, `search`, `organization_ids`, `tag_ids`, `target_type` or `signal`, and page with `page` and `size`. |
 | `GET`, `PATCH`, `DELETE /api/v1/targets/{target_id}` | Read, change or delete one target |
 
-A bulk request returns 201 even when some values are refused, so check each result. A refused value has `success: false` and an `error`. A value that already exists in the project also carries `duplicate: true` and its `target_id`.
+A bulk request returns 201 even when reNgine refuses some values. A refused value has `success: false` and an `error`, such as `Target value is longer than 500 characters` or one of the messages above. A value that already exists in the project also has `duplicate: true` and its `target_id`.
 
 ## Errors
 
-If the call is refused, find its status and `detail` below.
-
 | Status | `detail` | What to do |
 |---|---|---|
-| 400 | `Unrecognised target: {value}. Enter a domain, IP address, CIDR range, URL or ASN.` | Send a supported value. |
-| 400 | `{value} is out of scope. Loopback, link-local, multicast and reserved address space are not scanned.` | Send a routable address or range. |
-| 404 | `Project not found` | Send the `slug` from `GET /api/v1/projects`. |
-| 409 | `Target exists in this project` | Use the existing target. `POST /api/v1/targets/validate/batch` with `project_slug` returns its id. |
-| 422 | Validation list | Send `project_slug` and `target_value` within their limits. |
+| 400 | One of the messages in [Target values](#target-values) | Send a value that reNgine accepts. |
+| 404 | `Project not found.` | Send the `slug` from `GET /api/v1/projects`. |
+| 409 | `Target exists in this project.` | Use the existing target. To get its id, call `POST /api/v1/targets/validate/batch` with `project_slug`. |
+| 422 | Validation list, for example `loc` `["body", "target_value"]` for a value longer than 500 characters | Send `project_slug` and `target_value` within their limits. See [Validation errors](errors.md#validation-errors). |
+
+## Where to go next
+
+- [Start a scan](start-scan.md): starts a scan on targets.
+- [Search web assets](search-web-assets.md): the web assets a run found.
+- [Errors, limits and counts](errors.md): the validation list and the body size limits behind the 422 and 413 responses.

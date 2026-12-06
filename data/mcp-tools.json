@@ -308,7 +308,7 @@
       "title": "List projects",
       "group": "Orient",
       "capability": "read",
-      "description": "The projects this token can reach.",
+      "description": "The projects in scope.",
       "touches_target": false,
       "traffic_note": "No. Reads or writes reNgine's own database.",
       "read_only_hint": true,
@@ -318,7 +318,7 @@
       "examples": [
         "list_projects"
       ],
-      "context_tokens": 59,
+      "context_tokens": 56,
       "params": [],
       "returns": "data[] of {id,name,slug} for each active project the token reaches. open_in_rengine: /dashboard.",
       "input_schema": {
@@ -332,7 +332,7 @@
       "title": "List targets",
       "group": "Orient",
       "capability": "read",
-      "description": "The targets this token can reach, with project and type.",
+      "description": "The targets in scope, with project and type.",
       "touches_target": false,
       "traffic_note": "No. Reads or writes reNgine's own database.",
       "read_only_hint": true,
@@ -343,7 +343,7 @@
         "list_targets",
         "list_targets contains=acme"
       ],
-      "context_tokens": 123,
+      "context_tokens": 120,
       "params": [
         {
           "name": "contains",
@@ -1663,14 +1663,14 @@
       "description": "Resolve what a scan would do: stages and their order, skipped stages and the reason, footprint and estimated duration. Nothing runs and the target is not contacted.",
       "touches_target": false,
       "traffic_note": "No. Nothing runs and the target is not contacted.",
-      "read_only_hint": false,
+      "read_only_hint": true,
       "destructive_hint": false,
       "chat_command": null,
       "chat_value_field": null,
       "examples": [
         "plan_scan target=example.com stages=['subdomain_discovery','vulnerability_scan']"
       ],
-      "context_tokens": 300,
+      "context_tokens": 299,
       "params": [
         {
           "name": "target",

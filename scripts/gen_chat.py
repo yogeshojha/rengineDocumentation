@@ -28,23 +28,25 @@ def page() -> str:
     helps = help_blocks()
     out = front_matter(
         "Remote control commands",
-        f"All {len(cmds)} commands you can send to reNgine from Telegram, with their arguments, the capability each one needs, "
-        "and which ones ask for your authenticator code. Use it when you run scans or check results from a chat.",
+        f"Remote control has {len(cmds)} Telegram commands. This page lists the arguments of each command, "
+        "the capability it needs, and whether it asks for an authenticator code.",
         ["channels/commands.py", "channels/dispatch.py", "channels/stepup.py", "mcp/tools/", "toolbox/"], SCRIPT, layout="reference")
     out += gen_line(["chat-commands.json", "chat-help.txt"], SCRIPT)
-    out += ("Once an administrator has paired your Telegram chat with your reNgine account, you send these commands to the bot. "
-            "Most of them run an [MCP tool](mcp-tools.md) or a toolbox lookup, within the capabilities granted to the chat. "
-            "A command that needs more than the read capability is marked **Second factor**: "
-            "the bot asks for the authenticator code of your account before it runs it. "
-            "If your account has no authenticator enrolled, the chat can run read commands only. "
-            "To set up the chat, see [Remote control over Telegram](../pentesters/telegram.md).\n\n")
-    out += ("Write the first argument as it is, and any further arguments as `key=value`, "
-            "for example `/scan example.com intensity=passive`.\n\n")
+    out += ("Remote control runs reNgine commands from a Telegram chat. A command is a message to the bot, such as `/scan example.com`. "
+            "An administrator must first pair the Telegram chat with a reNgine account. "
+            "[Remote control over Telegram](../pentesters/telegram.md) describes the setup.\n\n")
+    out += ("Most commands run an [MCP tool](mcp-tools.md) or a toolbox lookup. "
+            "A capability is a permission given to the chat, and a command runs only when the chat has the capability it needs. "
+            "A command that needs more than the read capability is marked **Second factor**. "
+            "The bot asks for the authenticator code of the account before it runs that command. "
+            "If the account has no authenticator set up, the chat can only run read commands.\n\n")
+    out += ("The first argument is written as it is. Any other argument is written as `key=value`, "
+            "as in `/scan example.com intensity=passive`.\n\n")
     if "_index" in helps:
-        out += "## The help reply\n\nSend `/help` and the bot replies with this list.\n\n```text\n" + helps["_index"] + "\n```\n\n"
+        out += "## Help reply { #the-help-reply }\n\nThe bot replies to `/help` with this list.\n\n```text\n" + helps["_index"] + "\n```\n\n"
     out += "## All commands\n\n"
-    out += ("**Runs** shows the MCP tool or toolbox lookup behind each command. "
-            "<span class=\"rn-tag active\">Active</span> marks a command that sends traffic to your target.\n\n")
+    out += ("This table lists every command. **Runs** shows the MCP tool or toolbox lookup that the command runs. "
+            "<span class=\"rn-tag active\">Active</span> means the command sends traffic to the target.\n\n")
     rows = []
     for g in GROUPS:
         for c in [c for c in cmds if c["group_label"] == g]:
@@ -60,16 +62,16 @@ def page() -> str:
             out += f"Capability\n:   `{c['capability']}`\n\n"
             out += f"Sends traffic to the target\n:   {reach(c)} {'Yes' if c['touches_target'] else 'No'}\n\n"
             if c["steps_up"]:
-                out += "Confirmation\n:   Asks for the authenticator code of your account before it runs\n\n"
+                out += "Confirmation\n:   Asks for the authenticator code of the account before it runs\n\n"
             if c.get("presets"):
                 out += "Fixed arguments\n:   " + ", ".join(f"{code(k)} = {code(v)}" for k, v in c["presets"].items()) + "\n\n"
             if c["arguments"]:
-                out += "It takes these arguments.\n\n"
+                out += "The command takes these arguments.\n\n"
                 rows = [[code(a["name"]), code(a["type"]), "Yes" if a["required"] else "No", code(a["default"]) if a.get("default") not in (None, "") else "",
                          sentence(a["description"]) if a["description"] else ""] for a in c["arguments"]]
                 out += table(["Argument", "Type", "Required", "Default", "Description"], rows)
             if c["name"] in helps:
-                out += f"The bot's reply to `/help {c['name']}`:\n\n"
+                out += f"The bot replies to `/help {c['name']}` with this text.\n\n"
                 out += "```text\n" + helps[c["name"]] + "\n```\n\n"
     return out
 
