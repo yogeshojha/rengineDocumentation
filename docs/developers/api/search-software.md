@@ -59,13 +59,14 @@ When reNgine cannot read the query, the response is still HTTP 200. The `error` 
 
 ### Row fields
 
-Each row in `items` is a `SoftwareCveRead` with 38 fields.
+Each row in `items` is a `SoftwareCveRead` with 39 fields.
 
 | Field | Type |
 |---|---|
 | `id` | string (uuid) |
 | `scan_id` | string (uuid) |
 | `target_id` | string (uuid) |
+| `fingerprint` | string |
 | `target_value` | string or null |
 | `cve` | string |
 | `name` | string |

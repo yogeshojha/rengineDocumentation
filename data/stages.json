@@ -1638,7 +1638,7 @@
    "id": "http_probe",
    "label": "HTTP probe",
    "description": "Probe every name and port for HTTP, technologies and titles.",
-   "source": "stages/http_probe/stage.py:146",
+   "source": "stages/http_probe/stage.py:149",
    "phase": "expansion",
    "level": 4,
    "step": 4,

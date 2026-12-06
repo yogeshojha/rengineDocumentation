@@ -2,7 +2,7 @@
 title: HTTP probe
 description: "Probe every name and port for HTTP, technologies and titles. The stage sends traffic to the target."
 sources:
-  - "stages/http_probe/stage.py:146"
+  - "stages/http_probe/stage.py:149"
   - stages/http_probe/
   - stages/registry.py
 revised: 2026-10-03

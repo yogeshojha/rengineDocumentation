@@ -784,7 +784,7 @@
  "shortcuts": [
   {
    "title": "Targets list",
-   "source": "frontend/src/routes/(app)/targets/+page.svelte:409",
+   "source": "frontend/src/routes/(app)/targets/+page.svelte:410",
    "rows": [
     [
      "j / k",
@@ -818,7 +818,7 @@
   },
   {
    "title": "Scans list",
-   "source": "frontend/src/lib/components/scans/scan-history-table.svelte:504",
+   "source": "frontend/src/lib/components/scans/scan-history-table.svelte:508",
    "rows": [
     [
      "j / k",
@@ -856,7 +856,7 @@
   },
   {
    "title": "Vulnerabilities table",
-   "source": "frontend/src/lib/components/scans/results/vulnerabilities-table.svelte:1382",
+   "source": "frontend/src/lib/components/scans/results/vulnerabilities-table.svelte:1383",
    "rows": [
     [
      "j / k",
@@ -898,7 +898,7 @@
   },
   {
    "title": "What's new, events",
-   "source": "frontend/src/lib/config/whats-new.ts:142",
+   "source": "frontend/src/lib/config/whats-new.ts:141",
    "rows": [
     [
      "j / k",
@@ -932,7 +932,7 @@
   },
   {
    "title": "What's new, visual changes",
-   "source": "frontend/src/lib/config/whats-new.ts:152",
+   "source": "frontend/src/lib/config/whats-new.ts:151",
    "rows": [
     [
      "j / k",
@@ -950,7 +950,7 @@
   },
   {
    "title": "Bounty reports",
-   "source": "frontend/src/routes/(app)/bounty-hub/[platform]/+page.svelte:378",
+   "source": "frontend/src/routes/(app)/bounty-hub/[platform]/+page.svelte:451",
    "rows": [
     [
      "j / k",

@@ -72,7 +72,7 @@ When reNgine cannot read the query, the response is still HTTP 200. The `error` 
 
 ### Row fields
 
-Each row in `items` is a `SubdomainRow` with 52 fields.
+Each row in `items` is a `SubdomainRow` with 53 fields.
 
 | Field | Type |
 |---|---|
@@ -126,6 +126,7 @@ Each row in `items` is a `SubdomainRow` with 52 fields.
 | `vuln_severity` | string or null |
 | `vuln_severities` | object |
 | `vuln_kev` | boolean |
+| `exposure_score` | integer |
 | `matched_in` | array of MatchEvidence |
 | `cross_links` | array of CrossLink |
 

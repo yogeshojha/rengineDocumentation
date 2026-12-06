@@ -70,13 +70,14 @@ When reNgine cannot read the query, the response is still HTTP 200. The `error` 
 
 ### Row fields
 
-Each row in `items` is a `IpGroupRead` with 17 fields.
+Each row in `items` is a `IpGroupRead` with 18 fields.
 
 | Field | Type |
 |---|---|
 | `ip` | string |
 | `version` | integer |
 | `targets` | array of string |
+| `target_ids` | array of string (uuid) |
 | `asn` | integer or null |
 | `asn_org` | string or null |
 | `country` | string or null |
