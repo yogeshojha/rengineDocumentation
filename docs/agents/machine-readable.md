@@ -5,9 +5,11 @@ sources:
   - docs:hooks/rengine.py
   - docs:overrides/partials/content.html
   - docs:docs/assets/javascripts/rengine.js
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 The address of a Markdown copy is the page URL with `.md` in place of the trailing slash.
+
+Each page has **Copy page** and **View as Markdown** at the top. **Copy page** copies the Markdown copy to the clipboard. The **For agents** box at the end of each page shows the address of the Markdown copy, with **Copy as Markdown**, **Copy address** and **Open Markdown**.
 
 `/llms.txt` lists each page with its description. The [agent files](files/agents-md.md) are published the same way.
 
@@ -33,12 +35,13 @@ Each copy starts with a header. The site builds the header from the front matter
 
 > The installer sets up reNgine on a Linux host as a Docker Compose stack and sizes it for the memory of the host. It runs from one command.
 
-Applies to reNgine 3.0.0. Sources: `install.sh`, `README.md`, `docker-compose.prod.yml`, `deploy/rengine`. Revised 2026-11-09.
+Applies to reNgine 3.0.0. Sources: `install.sh`, `README.md`, `docker-compose.prod.yml`, `deploy/rengine`, `scripts/backup.sh`. Revised 2026-12-06.
 ```
 
 | Header line | Comes from |
 |---|---|
 | `# <title>` | `title` |
+| `` `<method> <path>` `` | `endpoint`. Only the HTTP API operation pages have this line. |
 | `> <description>` | `description`. The line is left out when the field is empty. |
 | `Applies to reNgine <version>.` | The reNgine release the site documents |
 | `Sources:` | `sources`, as repository paths |
@@ -90,6 +93,7 @@ The site builds the Markdown copy from the page source, after it fills in the re
 | Inline HTML: `span`, `b`, `small`, `em` and similar | Removed. The text is kept. |
 | Attribute lists such as `{ .rn-q }` | Removed |
 | A link to another page | The absolute URL of that page's Markdown copy, with its anchor |
+| A line that is only an HTML comment | Removed |
 | A code block | Unchanged |
 
 Several blank lines in a row become one blank line.

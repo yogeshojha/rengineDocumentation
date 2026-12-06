@@ -21,7 +21,7 @@ sources:
   - shared/config.py
   - api/app/api/v1/mcp.py
   - install.sh
-revised: 2026-11-20
+revised: 2026-12-06
 ---
 An administrator creates the key on the **Agents** page under **Integrations**.
 
@@ -45,11 +45,12 @@ Each key sets [how much the agent can do](capabilities.md), which project it can
 
 In the interface, the token is called a **key**. The client that uses the key is called an **agent**.
 
-1. Select **Connect an agent** on the **Agents** page. Choose the client under **Client**. reNgine fills in **Name**, for example `claude-code`. The name can be changed and has up to 80 characters.
-2. For **Project**, choose **Every project** or one project. For **Access**, choose a level. The key gets that level and every capability below it, as long as the instance ceiling allows it. The default is **Plan**. With **Plan**, the agent reads results and plans scans, and it sends no traffic.
-3. Choose **Key expires**. The default is **In 30 days**.
-4. Select **Create key**. reNgine shows the key once. It also shows a configuration for each client, and the HTTP configuration under **Other**. Copy it before you select **Done**.
-5. If the sheet shows **Server stopped. Calls are refused.**, select **Start server**.
+1. If the **Agents** page shows **MCP server stopped**, select **Start server**. **Connect an agent** appears once the server runs.
+2. Select **Connect an agent** on the **Agents** page. Choose the client under **Client**. reNgine fills in **Name**, for example `claude-code`. The name can be changed and has up to 80 characters.
+3. For **Project**, choose **Every project** or one project. For **Access**, choose a level. The key gets that level and every capability below it, as long as the instance ceiling allows it. The default is **Plan**. With **Plan**, the agent reads results and plans scans, and it sends no traffic.
+4. Choose **Key expires**. The default is **In 30 days**.
+5. Select **Create key**. reNgine shows the key once. It also shows a configuration for each client, and the HTTP configuration under **Other**. Copy it before you select **Done**.
+6. If the sheet shows **Server stopped. Calls are refused.**, select **Start server**.
 
 **Settings** on the **Agents** page also starts and stops the server. To change the access of a key or turn the key off, see [Control what an agent can do](capabilities.md).
 
@@ -195,7 +196,7 @@ Each tool also has hints. `readOnlyHint` is true for the read tools and for `pla
 { "jsonrpc": "2.0", "id": 2, "method": "tools/list" }
 ```
 
-<div class="rn-pane-label">result, first entry</div>
+<div class="rn-pane-label">result, the resolve_target entry</div>
 
 ```json
 {
@@ -265,7 +266,7 @@ reNgine builds the endpoint from the first entry of `CORS_ORIGINS`. The installe
 | Install mode | Endpoint | TLS |
 |---|---|---|
 | Public domain | `https://<domain>/api/v1/mcp` | Let's Encrypt certificate |
-| Server address | `https://<address>/api/v1/mcp`, or `https://<address>:<UI port>/api/v1/mcp` when the UI port is not `443` | Certificate from Caddy's internal authority |
+| Server address | `https://<address>/api/v1/mcp`, or `https://<address>:<UI port>/api/v1/mcp` when the UI port is not `443` | Certificate from Caddy's internal authority. A client checks it against its trust store, so export the root certificate and add it there. See [Certificates](../../pentesters/private-network.md#certificates). |
 | Own certificate | `https://<host>/api/v1/mcp`, or `https://<host>:<UI port>/api/v1/mcp` when the UI port is not `443` | The certificate given to the installer. A client checks it against its trust store, which needs the issuing CA when that CA is private. See [Own certificate](../../pentesters/install.md#own-certificate). |
 | Local | `http://localhost:<UI port>/api/v1/mcp`. The UI port is `8080` by default. It also works over a tunnel from another machine. See [Reach a local install](../../pentesters/install.md#reach-a-local-install). | None |
 | Published API port | `http://127.0.0.1:<API port>/api/v1/mcp`. It works on the host only. | None |
@@ -280,12 +281,12 @@ reNgine builds the endpoint from the first entry of `CORS_ORIGINS`. The installe
 | `notifications/initialized` | No response. HTTP returns `200` with `{}`. |
 | `ping` | `{}` |
 | `tools/list` | The tools the key can call |
-| `tools/call` | A tool result, or a tool error with `isError: true` |
+| `tools/call` | A tool result, or a tool error with `isError: true`. A call that the key's capabilities or the account's features do not allow gets JSON-RPC error `-32002`. |
 | Any other method | Error `-32601`, `Unknown method '<name>'.` The server ignores an unknown notification. |
 
 The server has tools only. It has no prompts, resources or sampling, and it sends no notifications.
 
-reNgine needs a client name for each request. It uses `clientInfo.name` from `initialize`. For other HTTP requests, it uses the `User-Agent` header.
+reNgine records a client name for each request. It uses `clientInfo.name` from `initialize`. For other HTTP requests, it uses the `User-Agent` header. Without either, it records the transport, `http` or `stdio`.
 
 Every request that the server answers updates the **Last call** and the call count of the key. This includes `initialize`, `tools/list` and `ping`.
 
@@ -298,10 +299,12 @@ The connect sheet and the **Agents** table show the state of a connection.
 | Connect sheet | **Server stopped. Calls are refused.** | The server is off. Select **Start server** to start it. |
 | Connect sheet | **Waiting for the first call** | Nobody has used the key yet |
 | Connect sheet | **Connected · {client} {version}** | The server has answered a request made with the key. **First call** shows the first tool and its summary. |
-| **Agents** table | **Connected** | The agent sent a request in the last minute |
-| **Agents** table | **Idle** | The last request was between one and five minutes ago |
-| **Agents** table | **Offline** | The agent sent no request in the last five minutes |
+| **Agents** table | Coloured dot | The agent sent a request in the last minute |
+| **Agents** table | Faded coloured dot | The last request was between one and five minutes ago |
+| **Agents** table | Grey dot | The agent sent no request in the last five minutes |
 | **Agents** table | **Key expired**, **Key revoked** | reNgine refuses the key |
+
+Under the agent name, the row of a usable key shows the client name and version of its last request, or the key prefix when nobody has used the key.
 
 ## Connection errors { #if-your-agent-cannot-connect }
 
@@ -317,7 +320,7 @@ This table lists the messages for a failed connection and what to do for each. O
 | `The token's issuer is not an active administrator.` | Create a key as an active administrator. |
 | `The token's project was deleted.` | Select **Edit access** on the agent's row and choose another project or **Every project**. |
 
-If one client address sends 20 rejected keys within 15 minutes, the HTTP endpoint answers `429` with `Too many attempts. Try again in <n> seconds.` Calls that reNgine refuses because the server is stopped do not count toward this limit.
+If one client address sends 20 rejected keys within 15 minutes, the HTTP endpoint answers each further rejected key with `429` and `Too many attempts. Try again in <n> seconds.` A valid key from that address still works. Calls that reNgine refuses because the server is stopped do not count toward this limit.
 
 For the rate limit, capability errors and tool errors, see [Limits and errors](limits.md).
 

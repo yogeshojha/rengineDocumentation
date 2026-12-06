@@ -17,7 +17,7 @@ sources:
   - shared/definitions/access_keys.py
   - api/app/api/result_gates.py
   - shared/definitions/features.py
-revised: 2026-12-04
+revised: 2026-12-06
 ---
 
 Every tool result goes to a model provider outside the instance, so the server refuses the calls that would return secret values, such as API keys and passwords. A scan saves the values, and a signed-in person reads them on the [**Secrets** tab](../../pentesters/secret-mining.md).
@@ -101,7 +101,7 @@ curl -b jar -X POST \
     "kind": "aws_access_key", "kind_label": "AWS access key",
     "group": "cloud",
     "state": "exposed", "is_secret": true,
-    "value": "AKIA…",
+    "value": "AKIA••••••••",
     "host": "static.example.com",
     "url": "https://static.example.com/app.js",
     "source": "endpoint_body",

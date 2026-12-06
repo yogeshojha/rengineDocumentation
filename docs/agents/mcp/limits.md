@@ -20,7 +20,7 @@ sources:
   - api/app/api/v1/mcp.py
   - api/app/core/throttle.py
   - api/app/core/body_limit.py
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 
 A tool result has a one-line summary, the data, a link that opens the same rows in reNgine, and caveats. A caveat is a short note about what the answer does not state.
@@ -110,7 +110,7 @@ The [server instructions](server-instructions.md) have the same rule. The scanne
 | `Nothing ran.` | `plan_scan` |
 | `Traffic is being sent to the target.` or `Passive intensity. No traffic reaches the target.` | `start_scan` |
 | `Traffic is being sent to these assets.` | `focused_rescan` |
-| `Started by <name>.` The same form is used for `Paused by …`, `Resumed by …`, `Stopped by …`, `Recorded by …` and `Deleted by …`. The name is the name of the key. | Tools of `write` and `launch` |
+| `Started by <name>.` The same form is used for `Paused by …`, `Resumed by …`, `Stopped by …`, `Recorded by …` and `Deleted by …`. The name is the name of the key. | `start_scan`, `pause_scan`, `resume_scan`, `cancel_scan`, `record_triage` and `delete_target` |
 
 ## Row limits
 
@@ -199,6 +199,7 @@ A JSON-RPC error comes in the body of an HTTP `200` response. It looks like this
 | `-32001` | `The MCP server is stopped. Start it on the Agents page.` and the key errors | See [Connection errors](connect.md#if-your-agent-cannot-connect). |
 | `-32002` | `Rate limit exceeded. Retry in a minute.` | Wait until the window ends, or raise **Rate limit**. |
 | `-32002` | `This token lacks the <capability> capability.` | Give the key the capability with **Edit access**. The ceiling must allow it. |
+| `-32002` | `<value> is not a target in this project. Adding a target needs the write capability.` | `start_scan` named a value that is not a target in the project, and the key does not have `write`. Add the target first, or give the key `write`. The ceiling must allow it. |
 
 ## Tool errors
 
@@ -223,7 +224,6 @@ When a tool runs but cannot answer, the agent gets a normal result with `isError
 | `<field> must be a UUID, not '<value>'.` | An id argument is not a UUID |
 | `Unknown dimension '<key>'. Use one of: web_assets, endpoints, services, ips, vulnerabilities, secrets.` | `dimension` is not one of the six |
 | `offset must be a multiple of limit for endpoints.` | `query_assets` paging on endpoints |
-| `<value> is not a target in this project. Adding a target needs the write capability.` | `start_scan` on a new value without `write` |
 | `<tool title> did not complete. Error type: <exception class>.` | An unexpected failure. When the service refuses a call, you get the service's own message. |
 
 Some tools also have their own messages. The [MCP tools reference](../../reference/mcp-tools.md) lists them with each tool.

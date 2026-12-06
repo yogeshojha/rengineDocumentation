@@ -109,8 +109,8 @@ value fills window. Default 7d.
 
 1. **Choose the runs.** Call [`compare_runs`](../../reference/mcp-tools.md#compare_runs) with `target`. reNgine compares the two most recent full runs of the target that are not pending, running or paused. To choose the runs, send `current`, which is a scan id, and optionally `baseline`. Without `baseline`, reNgine uses the run before `current`. If the target has fewer than two such runs, the tool returns `<target> has fewer than two finished full runs.` <span class="rn-ref" data-tab="MCP" data-mark="runs">Shown in the pane</span>
 2. **Check that the two runs can be compared.** `comparability` has one value for the whole comparison and one for each dimension. `run_setup` lists the settings that are different. `runs_between` counts the runs of the target that happened between the two. <span class="rn-ref" data-tab="MCP" data-mark="verdict">Shown in the pane</span>
-3. **Read the counts.** Each entry of `dimensions` has `appeared`, `changed`, `disappeared`, `unconfirmed` and `unchanged`. It also has the totals `was` and `now`. If one of the runs did not scan a dimension, that dimension reports `covered: false`. <span class="rn-ref" data-tab="MCP" data-mark="counts">Shown in the pane</span>
-4. **List the changes.** Call the tool again with `dimension`, for example `vulnerabilities`. `changes` lists up to 25 rows. Each row has a verb, the asset, its location, the severity and the fields that changed. `changes_total` is the full count. <span class="rn-ref" data-tab="MCP" data-mark="rows">Shown in the pane</span>
+3. **Read the counts.** Each entry of `dimensions` has `appeared`, `changed`, `disappeared`, `unconfirmed` and `unchanged`. It also has the totals `was` and `now`. If one of the runs did not scan a dimension, that dimension reports `covered: false`. <span class="rn-ref" data-tab="MCP" data-mark="verdict">Shown in the pane</span>
+4. **List the changes.** Call the tool again with `dimension`, for example `vulnerabilities`. `changes` lists up to 25 rows. Each row has a verb, the asset, its location, the severity and the fields that changed. `changes_total` is the full count. <span class="rn-ref" data-tab="MCP" data-mark="verdict">Shown in the pane</span>
 
 `comparability` has one of the values in this table.
 
@@ -164,14 +164,14 @@ When the later run is still running, reNgine reports the rows that are missing f
 }
 ```
 
-<div class="rn-pane-label"><span data-mark="counts">by scan id</span></div>
+<div class="rn-pane-label"><span data-mark="runs">by scan id</span></div>
 
 ```json
 { "name": "compare_runs",
   "arguments": { "current": "8a1f…", "baseline": "51d2…" } }
 ```
 
-<div class="rn-pane-label"><span data-mark="rows">caveats</span></div>
+<div class="rn-pane-label">caveats</div>
 
 ```text
 The runs are not like for like. Read the per-dimension comparability.

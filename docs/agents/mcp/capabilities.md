@@ -28,7 +28,7 @@ sources:
   - mcp/tools/scan_runs.py
   - mcp/tools/focused_rescan.py
   - shared/definitions/features.py
-revised: 2026-12-04
+revised: 2026-12-06
 ---
 
 Each agent connects to reNgine with a key. A key has up to four capabilities, which are read, plan, write and launch.
@@ -76,7 +76,7 @@ Each `write` and `launch` tool also needs an account [feature](../../pentesters/
 
 In the HTTP API, `capabilities` is a list. reNgine stores any set of capabilities it receives. It adds `read` and removes names it does not know.
 
-**Edit access** on the agent's row changes **Project** and **Access**. The sheet does not change the name or the expiry of a key. A revoked key cannot be edited.
+**Edit access** on the agent's row changes **Project** and **Access**. The sheet does not change the name or the expiry of a key. A revoked or expired key has no **Edit access**.
 
 ## Instance ceiling { #instance-ceiling }
 
@@ -117,9 +117,11 @@ This table shows what reNgine does when a tool call mentions a target or a proje
 
 Each key acts for the administrator who created it, who is called the issuer. The key works only while the issuer's account is active and is still an administrator. If you deactivate that account or remove its administrator role, reNgine refuses the key with `The token's issuer is not an active administrator.` A password change does not affect the key.
 
+The **Issued by** column of the **Agents** table shows the issuer. When the issuer is no longer an active administrator, the name is grey and its hint reads `Not an active administrator. The key is refused.` When the account was deleted, the column reads **Deleted user**.
+
 When an agent uses a key to start a scan or a rescan, change a target or record a triage decision, reNgine records the issuer as the person who did it.
 
-The tool result shows the name of the key in a caveat, which is a short note in the result. One caveat is `Started by claude-code.` The others have the same form. They are `Paused by …`, `Resumed by …`, `Stopped by …`, `Recorded by …` and `Deleted by …`.
+The results of `start_scan`, `pause_scan`, `resume_scan`, `cancel_scan`, `record_triage` and `delete_target` show the name of the key in a caveat, which is a short note in the result. One caveat is `Started by claude-code.` The others have the same form. They are `Paused by …`, `Resumed by …`, `Stopped by …`, `Recorded by …` and `Deleted by …`.
 
 ## Key format
 
@@ -187,15 +189,17 @@ reNgine does not apply the limit while it cannot reach Redis. For the other limi
 
 ## The Agents table
 
-Each row of the table on the **Agents** page has a presence dot.
+Each row of the table on the **Agents** page starts with a presence dot. Under the agent name, a usable key shows the client name and version of its last request, or the key prefix when it is unused.
 
-| Presence | Meaning |
+This table lists what the dot and the line under the name mean.
+
+| What the row shows | Meaning |
 |---|---|
-| **Connected** | The agent sent a request in the last minute |
-| **Idle** | The last request was between one and five minutes ago |
-| **Offline** | The agent sent no request in the last five minutes |
-| **Key expired** | The key has expired |
-| **Key revoked** | Someone cut the access |
+| Coloured dot | The agent sent a request in the last minute |
+| Faded coloured dot | The last request was between one and five minutes ago |
+| Grey dot | The agent sent no request in the last five minutes |
+| **Key expired** under the name, and the row is grey | The key has expired |
+| **Key revoked** under the name, and the row is grey | Someone cut the access |
 
 The page refreshes every 10 seconds while it is visible.
 
@@ -230,7 +234,7 @@ The instance keeps the newest 200 tool calls in Redis. This one list holds the c
 
 ## Agent settings
 
-**Settings** on the **Agents** page opens **Agent settings**. It has the server switch, the ceiling and the rate limit. Stopping the server disconnects every agent.
+**Settings** on the **Agents** page opens **Agent settings**. It has **Start server** or **Stop server** under **Server**, the **Ceiling** switches and the **Rate limit**. Stopping the server disconnects every agent. When agents are connected, **Stop server** asks for confirmation first.
 
 ## HTTP API { #manage-agents-through-the-http-api }
 

@@ -15,7 +15,7 @@ sources:
   - shared/definitions/rescan.py
   - frontend/src/lib/components/agents/settings-sheet.svelte
   - channels/commands.py
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 
 Planning and launching are separate capabilities, which are permissions on an agent's key. With **Plan**, the agent gets the stages that would run, the rate settings and the estimated duration. Starting a scan needs **Launch**, which is off for the whole instance until an administrator allows it in [Agent settings](capabilities.md#instance-ceiling).
@@ -274,7 +274,7 @@ A rescan accepts these stages: `http_probe`, `port_scan`, `screenshot`, `secret_
 
 ```json
 {
-  "summary": "Rescanning 2 findings on example.com with …",
+  "summary": "Rescanning 2 web assets on example.com with …",
   "data": { "scan_id": "e93d…", "parent_scan_id": "8a1f…",
             "dimension": "vulnerabilities", "assets": 2,
             "stages": ["http_probe", "vulnerability_scan"],
