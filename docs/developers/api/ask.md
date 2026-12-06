@@ -208,7 +208,7 @@ reNgine writes only one answer in a thread at a time. A second question sent whi
 
 ## Blocks
 
-The model adds blocks with three tools: `show_rows`, `show_groups` and `show_cve`. It refers to them in the text as `[B1]`. An `AnswerBlock` is saved on a message and describes the query of the block.
+The model adds blocks with three tools: `show_rows`, `show_groups` and `show_cve`. It refers to them in the text as `[B1]`. `show_rows` and `show_groups` take `replaces` with the id of a block of the same answer that has no rows. The new block then takes that id, and the stream sends a second `block` event with the same id. An `AnswerBlock` is saved on a message and describes the query of the block.
 
 | `AnswerBlock` field | Description |
 |---|---|
@@ -221,6 +221,8 @@ The model adds blocks with three tools: `show_rows`, `show_groups` and `show_cve
 | `about` | The block or row that the question was about |
 | `edited` | The query was changed with `PUT …/query` |
 | `cause_key` | The group key whose largest group explains the set |
+| `sort`, `order` | For `rows`, the ranking and `desc` or `asc`. A block with no `sort` has the default order of the search. |
+| `top` | For `rows`, the number of rows that the block opens with, from 1 to 20. Without it, a block opens with 8 rows. |
 
 `BlockData` is the content of a block at the time it is read.
 
@@ -228,7 +230,8 @@ The model adds blocks with three tools: `show_rows`, `show_groups` and `show_cve
 |---|---|
 | `id`, `kind`, `dimension` | The same as on the block |
 | `total`, `capped` | The current count, capped at 10,000 |
-| `rows[]` | For `rows`, 8 rows in the form that the search of the dimension returns |
+| `rows[]` | For `rows`, 8 rows, or `top` rows, in the form that the search of the dimension returns. A row of a ranked block has the ranking value in `_ranked`. |
+| `ranked` | For a ranked block, `label`, `kind` (`number`, `date`, `bytes` or `percent`), `order` and `fixed`. `fixed` is true for a ranking that has one direction. |
 | `groups[]` | For `groups`, up to 12 `BlockGroup`: `value`, `label`, `count`, `query` |
 | `covered` | For `groups`, rows that have a value for the group key |
 | `record` | For `cve`, the CVE record |
