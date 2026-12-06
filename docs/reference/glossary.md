@@ -17,7 +17,9 @@ sources:
   - shared/models/scan_tag.py
   - shared/services/new_checks.py
   - mcp/capabilities.py
-revised: 2026-11-08
+  - shared/definitions/features.py
+  - frontend/src/lib/config/users.ts
+revised: 2026-12-06
 ---
 
 <!-- lint: retired nouns listed -->
@@ -73,7 +75,7 @@ These terms describe how scans are set up and run.
 | Scan tag | A label on runs, such as `q3-audit`. Tags are set in the launch dialog or on the **Scans** page, up to 20 tags per change with up to 50 characters each. The run list filters by tag. | | [Scan tags](../developers/api/scan-tags.md) |
 | Timeline | One dimension of a target across its census runs, with one cell per run. It shows when a web asset, a service or a finding appeared, changed and went away. The **Web assets** and **Services** tables offer a **Timeline view**. | | [Timelines](../pentesters/timeline.md) |
 | Investigation | An AI agent checks one finding against the stored evidence. It ends with a verdict saved on the finding: **Reproduced**, **Confirmed from evidence**, **Not reproduced**, **False positive** or **Needs a person**. The agent may propose to run the finding's own check again. That run happens only after you approve it. | | [Investigate a finding](../pentesters/investigate.md) |
-| Tripwire | A saved query with actions. When a result of a run matches the query, the tripwire sends a notification or starts a scan. | | [Tripwires](../pentesters/tripwires.md) |
+| Tripwire | A saved condition with actions. When a result of a run or a daily check matches it, the tripwire sends a notification or starts a scan. | | [Tripwires](../pentesters/tripwires.md) |
 
 ## Interface and integrations
 
@@ -81,8 +83,8 @@ These terms describe pages of the interface and integrations.
 
 | Term | Meaning | See |
 |---|---|---|
-| Arsenal | The page that holds the check library, wordlists, threat intelligence and the callback server. | [Settings](../pentesters/settings.md) |
-| Toolbox | Lookups that run outside a scan, such as WHOIS, DNS records and the subdomain finder. | [Remote control commands](remote-control-commands.md#group-lookups) |
+| Arsenal | The page that holds the check library, wordlists, threat intelligence and the callback server. | [Arsenal](../pentesters/arsenal.md) |
+| Toolbox | Lookups that run outside a scan, such as WHOIS, DNS records and the subdomain finder. | [The Toolbox](../pentesters/toolbox.md) |
 | What's new | The feed of changes across every target of a project. | [Compare runs and What's new](../pentesters/compare-runs.md) |
 | Connector | A link between reNgine and a proxy tool. Burp Suite is the connector in this release. | [Burp Suite](../pentesters/burp-suite.md) |
 | Remote control | Commands sent to reNgine from a paired Telegram chat. | [Control reNgine from Telegram](../pentesters/telegram.md) |
@@ -92,7 +94,8 @@ These terms describe pages of the interface and integrations.
 | Bounty Hub | The pages of bug bounty mode. They list HackerOne and Intigriti programs from the platform APIs, Bugcrowd, Intigriti and YesWeHack programs from the public Bounty Targets feed, and HackerOne reports. | [Bounty Hub](../pentesters/bounty-hub.md) |
 | Program watch | Continuous discovery for one bug bounty program. It monitors certificate transparency and runs scheduled scans inside the program scope. | [Program watches](../pentesters/program-watches.md) |
 | Instance mode | **Bug bounty** or **Corporate**, one per instance. | [Bug bounty and corporate modes](../pentesters/instance-modes.md) |
-| Administrator | One of the two privilege levels. The other is user. There are no roles and no per-project permissions. | [Users and two-factor authentication](../pentesters/users.md) |
+| Administrator | One of the two privilege levels. The other is standard user. An administrator holds every feature that the instance mode offers. For each standard user, an administrator sets the projects it opens and the features it holds in the **Access** dialog. | [Users and two-factor authentication](../pentesters/users.md) |
+| Feature | A permission that an administrator grants to a standard user, such as **Scanning**, **AI** or **Bounty Hub**. | [Features](../pentesters/users.md#features) |
 
 ## Reach tags
 
@@ -102,3 +105,9 @@ Reach tags show whether a stage, a tool or a command sends traffic to the target
 |---|---|
 | <span class="rn-tag passive">Passive</span> | A stage, a tool or a command that sends no traffic to the target |
 | <span class="rn-tag active">Active</span> | A stage, a tool or a command that sends traffic to the target |
+
+## Where to go next
+
+- [What reNgine can do](../pentesters/capabilities.md): every feature with a link to its guide.
+- [Search the attack surface](../pentesters/query.md): the query language over the seven dimensions.
+- [Stages](stages/index.md): what each stage of a scan does.

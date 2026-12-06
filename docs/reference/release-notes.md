@@ -12,7 +12,9 @@ sources:
   - api/app/core/validation_errors.py
   - shared/definitions/features.py
   - api/app/api/v1/access_keys.py
-revised: 2026-12-04
+  - .github/SECURITY.md
+  - shared/definitions/tripwires.py
+revised: 2026-12-06
 ---
 
 Each item links to its page. Earlier releases are listed in [`CHANGELOG.md`](https://github.com/yogeshojha/rengine/blob/master/CHANGELOG.md) on GitHub. [About the project](about.md) has the licence and the support channels.
@@ -21,6 +23,8 @@ Each item links to its page. Earlier releases are listed in [`CHANGELOG.md`](htt
 
 reNgine 3.0 cannot import a 2.x database. A move to 3.0 is a new instance from [the installer](../pentesters/install.md), with the targets added again.
 
+reNgine 2.x and earlier get no further fixes or security updates. Security fixes go to 3.0.x. See [Report a vulnerability](../developers/security-reporting.md).
+
 ## Platform
 
 This table shows what reNgine 3.0.0 runs on:
@@ -28,7 +32,7 @@ This table shows what reNgine 3.0.0 runs on:
 | Part | 3.0.0 |
 |---|---|
 | API | FastAPI on Python 3.13 |
-| Interface | SvelteKit 5 on Node.js 22 |
+| Interface | Svelte 5 and SvelteKit 2 on Node.js 22 |
 | Workers | Celery: worker-scans, worker-control, worker-default and worker-beat |
 | Database | PostgreSQL 16 |
 | Queues and cache | Two Redis 8 instances |
@@ -59,7 +63,7 @@ This table shows what reNgine 3.0.0 runs on:
 - Scan contexts for scope, authentication, rate limits and a proxy. See [Scan contexts](../pentesters/scan-contexts.md).
 - One-off, interval, daily and cron schedules. See [Schedule scans](../pentesters/schedules.md).
 - A limit on how many scans run at the same time, with a queue in launch order. Also tags on runs, and separate workers for scan stages, scan control and background jobs. See [Run a scan](../pentesters/run-a-scan.md).
-- API keys for 23 providers, including 16 keyed passive subdomain sources and Shodan banners without a port scan. See [API keys](../pentesters/api-keys.md).
+- API keys for 23 providers, including the 16 keyed subfinder sources, Netlas, and Shodan banners without a port scan. See [API keys](../pentesters/api-keys.md).
 - Arsenal for checks, wordlists and threat intelligence feeds. Also data retention windows for scan history, screenshots and stored responses. See [Arsenal](../pentesters/arsenal.md) and [Settings](../pentesters/settings.md).
 - Pause, resume and cancel for running scans, focused rescans of chosen assets, and daily runs that test targets against new checks. See [Focused rescans](../pentesters/focused-rescans.md).
 - The source IP of each run. reNgine checks it at the start and the end of the scan, through the scan's proxy. See [Match the scan to the target's logs](../pentesters/run-a-scan.md#source-ip).
@@ -85,7 +89,7 @@ This table shows what reNgine 3.0.0 runs on:
 
 - Secret mining in stored responses. See [Secret mining](../pentesters/secret-mining.md).
 - Lookalike domains. See [Lookalike domains](../pentesters/lookalike-domains.md).
-- Tripwires: saved queries that send a notification or start a scan when a result of a run matches. See [Tripwires](../pentesters/tripwires.md).
+- Tripwires: saved conditions that send a notification or start a scan when a result of a run matches. A **Daily** tripwire checks once a day and fires when an infostealer lookup adds leaked logins. See [Tripwires](../pentesters/tripwires.md).
 - AI detection on web assets and services. See [AI detection](../pentesters/ai-detection.md).
 - Broken link hijacking. See [Broken link hijacking](../pentesters/broken-links.md).
 - Exposed cloud storage buckets that a target references or that are named after it. See [Cloud storage buckets](../pentesters/cloud-storage.md).
@@ -109,7 +113,7 @@ Each release lists what changed in the HTTP API under this heading. 3.0.0 is the
 | Item | 3.0.0 |
 |---|---|
 | Version | One version, `/api/v1`, described by an OpenAPI 3.1 document with `info.version` `3.0.0`. See [Get started with the API](../developers/api/index.md#versioning). |
-| Validation list | Every 422 response has `detail` as a list of `loc`, `msg` and `type`. This is the same whether the request model refused the request or the operation refused a value after parsing. The response does not repeat the submitted value. See [Validation errors](../developers/api/errors.md#validation-errors). |
+| Validation list | Every 422 response has `detail` as a list of `loc`, `msg` and `type`. This is the same whether the request model refused the request or the operation refused a value after parsing. The items have no `input` field. Some messages name the refused value, such as `Unknown time zone {tz}.` See [Validation errors](../developers/api/errors.md#validation-errors). |
 
 ## Where to go next
 
