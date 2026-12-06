@@ -20,13 +20,15 @@ sources:
   - mcp/dimensions.py
   - channels/commands.py
   - shared/definitions/channels.py
+  - shared/definitions/features.py
   - api/app/services/ask/tools.py
+  - api/app/services/ask/estate/service.py
   - channels/dispatch.py
   - shared/services/tool_output.py
   - tests/api/test_mcp_telemetry.py
   - tests/api/test_security_mcp_ask.py
   - tests/channels/test_commands.py
-revised: 2026-11-20
+revised: 2026-12-06
 ---
 
 reNgine comes with {{ counts.mcp_tools }} tools. The registry imports each tool module and stores the tool under its `name`. The tool then shows up in three places:
@@ -46,7 +48,7 @@ The pane shows `domain_posture`, a `read` tool, as the example. It also shows `l
 
 1. **Create the module.** Add `mcp/tools/<name>.py`. `mcp/tools/_scope.py` holds the shared scope helpers. The registry does not look for tools in it. <span class="rn-ref" data-tab="Tool class">Shown in the pane</span>
 2. **Declare the input.** Subclass `ToolInput`. Its `model_json_schema()` becomes the `inputSchema` that the model reads to plan a call. The server checks every call against it before `run`. Give each field a `description`. The server refuses unknown arguments. <span class="rn-ref" data-tab="Tool class">Shown in the pane</span>
-3. **Declare the tool.** Set `name`, `title`, `description`, `capability`, `group` and `Input`. Write the description for the model. Say when to call the tool. Do not describe the arguments here, because each argument has its own description. <span class="rn-ref" data-tab="Tool class">Shown in the pane</span>
+3. **Declare the tool.** Set `name`, `title`, `description`, `capability`, `group` and `Input`. Set `feature` for a `write` or `launch` tool. Write the description for the model. Say when to call the tool. Do not describe the arguments here, because each argument has its own description. <span class="rn-ref" data-tab="Tool class">Shown in the pane</span>
 4. **Write `run`.** Import from `app.services` inside `run`, not at module level. Look up a target with the helpers in `mcp/tools/_scope.py`. They only read what the token is allowed to see, which is called the scope of the token. `find_target` returns the `Target` row. `resolve` also returns the scan that covers each dimension. A dimension is one type of result, such as secrets or vulnerabilities. When you read data for a whole project, pass `ctx.scoped_targets()`. When something is wrong, raise `ToolError` with a message that tells the model what to do next. <span class="rn-ref" data-tab="Tool class">Shown in the pane</span>
 5. **Return a `ToolResult`.** Set `summary`, `data` and `caveats`. When you report a count, also set `pivot`, a link that you build with `mcp/links.py`. Set `untrusted=True` when `data` holds text that a scanned system wrote. <span class="rn-ref" data-tab="Result">Shown in the pane</span>
 6. **Restart and check the registry.** Restart the api. For a chat command, restart `channels` too. <span class="rn-ref" data-tab="Check">Shown in the pane</span>
@@ -261,6 +263,7 @@ The `mcp` package is mounted into the api image only. It is a local package and 
 | `title` | required | The short label in the interface |
 | `description` | required | The text that the model reads |
 | `capability` | `read` | `read`, `plan`, `write` or `launch`. This is the permission a key needs to call the tool. |
+| `feature` | `None` | The account feature that a caller needs, a `Feature` value from `shared/definitions/features.py`. A `write` or `launch` tool must set it, and the registry refuses one without it. `invoke` checks it after the capability. A chat command inherits it. An agent token holds every feature. A chat or Ask identity holds the features of its account. [Features](../pentesters/users.md#features) lists them. |
 | `group` | `Interrogate` | `Orient`, `Interrogate`, `Explain` or `Act` |
 | `destructive` | `False` | The call destroys data. Sets `destructiveHint`. |
 | `command` | `None` | One short word for chat. With `None`, the tool is not available in chat. |
@@ -290,11 +293,12 @@ reNgine calls `run` with a `ToolContext`.
 | Member | Content |
 |---|---|
 | `ctx.session` | `AsyncSession` for `app.services.*` calls |
-| `ctx.token` | `TokenIdentity`: `id`, `name`, `project_id`, `capabilities`, `issued_by`, `targets`, `projects`. `projects` is the set of projects the acting user opens, or `None` for an administrator. |
+| `ctx.token` | `TokenIdentity`: `id`, `name`, `project_id`, `capabilities`, `issued_by`, `targets`, `projects`, `features`. `projects` is the set of projects the acting user opens, or `None` for an administrator. `features` is the set of features the acting user holds, or `None` for every feature. An agent token has `None`. |
 | `ctx.ui_base_url` | The origin of the interface, which you use to build links |
 | `ctx.client` | How the call arrived. The server sets it to `http`, `stdio`, `ask` or a channel kind. |
 | `ctx.agent` | The name that the caller gave. Use it for display only. |
 | `ctx.require(capability)` | Raises `CapabilityError` when the token does not have the capability |
+| `ctx.require_feature(feature)` | Raises `FeatureError` when the acting user does not hold the feature |
 | `ctx.scoped_projects()` | `[project_id]` when the token has a project the acting user opens, and `[]` when the user does not open it. Without a token project, the projects the user opens, or `None` for an administrator. |
 | `ctx.scoped_targets()` | A set of target ids, or `None` for every target of the scoped projects |
 | `ctx.check_project(project_id)` | Raises `ScopeError` for a project outside the token's scope |
@@ -345,9 +349,11 @@ Build the `pivot` with one of these link helpers.
 | Case | Reply |
 |---|---|
 | The token does not have the capability | JSON-RPC error `-32002`, `This token lacks the <capability> capability.` |
+| The account behind the token does not hold the feature of the tool | JSON-RPC error `-32002`, `<Feature> is not granted to this account.` An agent token holds every feature. |
 | Unknown tool | Tool error, `Unknown tool '<name>'. Available: <names>.` |
 | Arguments fail the `Input` model | Tool error, `Invalid arguments. <field>: <message>.` |
-| `run` raises `ToolError`, `ScopeError` or `CapabilityError` | Tool error with the message |
+| `run` raises `ToolError` or `ScopeError` | Tool error with the message |
+| `run` raises `CapabilityError` or `FeatureError` | JSON-RPC error `-32002` with the message. reNgine records the call as refused. |
 | `run` raises an `HTTPException` with a text detail | Tool error with the detail |
 | `run` raises any other exception | reNgine logs it. Tool error, `<title> did not complete. Error type: <type>.` |
 | `run` returns something else | Tool error, `<name> returned <type>, expected ToolResult.` |
@@ -375,6 +381,8 @@ When something in a tool class is wrong, the registry refuses the tool with one 
 |---|---|
 | ``<class> must set `<attribute>`.`` | `name`, `title` or `description` is empty |
 | `<class> declares unknown capability '<capability>'.` | `capability` is not a `Capability` value |
+| `<class> declares unknown feature '<feature>'.` | `feature` is not a `Feature` value |
+| ``<class> declares <capability> and must set `feature`.`` | A `write` or `launch` tool has no `feature` |
 | `<class> declares an invalid command '<command>'.` | `command` does not match `^[a-z][a-z0-9]{1,15}$` |
 | `<class>.value_field names no field of its Input.` | `value_field` is not the name of an `Input` field |
 | `<name> and <other> both answer to /<command>.` | Two tools declare the same `command` |
@@ -389,6 +397,7 @@ A tool is a chat command when it declares `command`. `value_field` is the `Input
 - Add the command to `EXPECTED` in `tests/channels/test_commands.py`.
 - No other MCP tool, toolbox tool or built-in command can use the same command.
 - The chat command needs the capability of the tool. For a capability above `read`, the user confirms the call with the authenticator code of the account.
+- The account also needs the `feature` of the tool and the **Remote control** feature. `/help`, `/start`, `/whoami` and `/unpair` need no feature. reNgine checks the features before the capability. Without **Remote control**, a command answers `Remote control is not granted to this account.` Without the feature of the tool, it answers `/<command> is not available. <Feature> is not granted to this account.` `/help` lists only the commands whose features the account holds.
 - The reply shows the `blocks` of the result. When a tool has no blocks, the reply shows `data` in a generic way.
 - `COMMAND_PRESETS` gives a tool a second command with fixed arguments. `/vulns` is `query_assets` with `dimension` set to `vulnerabilities`, and `/scans` is `scan_status`.
 - `tests/channels/test_guard.py` fails when `channels/telegram/` or `channels/dispatch.py` mentions a tool by name.
@@ -397,7 +406,7 @@ For the user's side of chat, see [Control reNgine from Telegram](../pentesters/t
 
 ## Ask
 
-[Ask](../pentesters/findings.md#ask) can use every `read` tool, except the names in `EXCLUDED` in `api/app/services/ask/tools.py`. That list contains `list_projects`. Ask calls a tool with a token that is limited to the target of the thread. A tool that reads rows passes `ctx.scoped_targets()` to the `app.services` class that it calls.
+[Ask](../pentesters/findings.md#ask) can use every `read` tool, except the names in `EXCLUDED` in `api/app/services/ask/tools.py`. That list contains `list_projects`. On the **Ask** tab of a sheet, Ask calls a tool with a token that is limited to the target of the record. On the [Ask page](../pentesters/ask.md), the token is limited to the targets in the scope of the question. There, `show_rows` and `show_groups` replace `query_assets` and `group_assets`. In a thread that reads one scan, the model does not get the tools in `ACROSS_RUNS` in `shared/definitions/ask.py`, such as `compare_runs` and `what_changed`. A tool that reads rows passes `ctx.scoped_targets()` to the `app.services` class that it calls.
 
 ## Checklist
 
@@ -409,6 +418,7 @@ Check these items before you open a pull request.
 | `description` | Written for the model. It says when to call the tool. |
 | `Input` | Every field has a `description` |
 | `capability` | `launch` when the tool sends traffic to a target, `write` when it writes |
+| `feature` | Set for a `write` or `launch` tool, such as `Feature.SCANS` for a tool that starts scans |
 | `destructive` | Set it when the call destroys data. `run` refuses the call unless the caller confirms it. |
 | `pivot` | Set it every time you report a count |
 | `untrusted` | `True` every time you return text that a target wrote |

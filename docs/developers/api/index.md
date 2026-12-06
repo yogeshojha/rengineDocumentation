@@ -30,9 +30,9 @@ sources:
   - frontend/src/routes/(app)/profile/+page.svelte
   - frontend/src/lib/config/routes.ts
   - frontend/src/lib/config/api-reference.ts
-revised: 2026-11-21
+revised: 2026-12-06
 ---
-There is one version of the API, and an OpenAPI 3.1 document describes it, with `info.version` 3.0.0. Every call except the health check needs an access key or a session, as [Sign in to the API](authentication.md) describes. A script sends an access key as `Authorization: Bearer rngkey_…`. When the API refuses a call, the response follows the formats in [Errors, limits and counts](errors.md).
+There is one version of the API, and an OpenAPI 3.1 document describes it, with `info.version` 3.0.0. Every call needs an access key or a session, as [Sign in to the API](authentication.md) describes. The exceptions are the [health requests](#check-that-the-api-is-up) `GET /api/v1/health/health` and `GET /` on the API port, and the sign-in calls `POST /api/v1/auth/login`, `/auth/2fa/login`, `/auth/refresh` and `/auth/logout`. Connectors and MCP clients use their own tokens, as [Other tokens](authentication.md#other-tokens) describes. A script sends an access key as `Authorization: Bearer rngkey_…`. When the API refuses a call, the response follows the formats in [Errors, limits and counts](errors.md).
 
 ## Base URL { #find-your-base-url }
 
@@ -63,7 +63,7 @@ These requests report whether the api is up:
 |---|---|---|
 | `GET /api/v1/health/health` | Anyone | `{"status": "healthy"}` |
 | `GET /` on the API port | Anyone | `{"message": "reNgine API"}` |
-| `GET /api/v1/about` | A signed-in user | `version`, `release_url`, `mode`, the `postgres` and `redis` versions and the `tools` installed in the instance |
+| `GET /api/v1/about` | A signed-in user | `version`, `release_url`, `mode`, `architecture`, the `postgres` and `redis` versions, `check_library`, the `tools` installed in the instance, `documentation_url` and `issue_url` |
 | `GET /api/v1/health/queues` | An administrator | `responded`, and for each queue its `name`, `label`, `service` and number of `workers` |
 
 ## Versioning
@@ -92,7 +92,7 @@ The api service serves the OpenAPI document and two viewers at its own root.
 | `/docs` | Swagger UI | Served | 404 |
 | `/redoc` | ReDoc | Served | 404 |
 
-The installer writes `DEBUG=false`, so an installed instance does not serve them. The development stack runs with `DEBUG=true` and serves the document at `http://127.0.0.1:8000/openapi.json`. These paths are not under `/api/`, so the interface address does not serve them. An installed instance serves the [API reference](#api-reference) instead. This site publishes the 3.0.0 copy at <https://rengine.wiki/developers/api/openapi.json>, and [All paths](../../reference/http-api.md) lists every path.
+The installer writes `DEBUG=false`, and `.env.example` sets the same value, so an instance does not serve them. With `DEBUG=true` in `.env`, the development stack serves the document at `http://127.0.0.1:8000/openapi.json`. These paths are not under `/api/`, so the interface address does not serve them. An installed instance serves the [API reference](#api-reference) instead. This site publishes the 3.0.0 copy at <https://rengine.wiki/developers/api/openapi.json>, and [All paths](../../reference/http-api.md) lists every path.
 
 ## API reference { #api-reference }
 
@@ -120,7 +120,7 @@ curl "$RENGINE/api/v1/reference" -H "Authorization: Bearer $RENGINE_KEY"
 |---|---|
 | Request body | JSON, with `Content-Type: application/json`. `POST /api/v1/targets/import/csv` needs `multipart/form-data`. |
 | Response body | JSON, except for the files and streams below |
-| Event streams | `GET /api/v1/events/stream`, `POST /api/v1/ask/threads/{thread_id}/messages` and `POST /api/v1/ask/estate/threads/{thread_id}/messages` return `text/event-stream` |
+| Event streams | `GET /api/v1/events/stream`, `POST /api/v1/ask/threads/{thread_id}/messages`, `POST /api/v1/ask/estate/threads/{thread_id}/messages` and `POST /api/v1/investigate/run` return `text/event-stream` |
 | Plain text | `GET /api/v1/scans/compare/diff` returns `text/plain` |
 | Files | Export and report downloads, screenshots under `/api/v1/media`, the connector client jar |
 | Timestamps | UTC `date-time` strings, for example `2026-10-01T09:12:44.512031Z` |

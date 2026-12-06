@@ -12,7 +12,8 @@ sources:
   - shared/services/scan_scope.py
   - shared/enums/scan.py
   - api/app/core/validation_errors.py
-revised: 2026-11-09
+  - api/app/api/result_gates.py
+revised: 2026-12-06
 ---
 
 Only the later run is required, and reNgine picks the earlier run when none is sent. [Compare runs and What's new](../../pentesters/compare-runs.md) shows the same comparison in the interface.
@@ -25,7 +26,7 @@ Only the later run is required, and reNgine picks the earlier run when none is s
 Pick the later run from the run list, as [Follow a scan](get-scan.md#list-runs) shows. It can also be one of the runs that a [schedule](../../pentesters/schedules.md#scheduled-runs) started.
 
 1. **List the comparable runs.** `GET /api/v1/scans/{id}/comparable` returns up to 40 other runs of the same target, newest first. Each run has `comparable` and a `reason`. <span class="rn-ref" data-tab="curl" data-mark="comparable">Shown in the pane</span>
-2. **Compare.** Call `GET /api/v1/scans/compare` with `current` set to the later run. Without `baseline`, reNgine uses the newest finished run of the same target and scope that started before `current`. <span class="rn-ref" data-tab="curl" data-mark="compare">Shown in the pane</span>
+2. **Compare.** Call `GET /api/v1/scans/compare` with `current` set to the later run. Without `baseline`, reNgine uses the newest finished run of the same target and scope that started before `current` and ran at least one stage. <span class="rn-ref" data-tab="curl" data-mark="compare">Shown in the pane</span>
 3. **Check `comparability`.** `like_for_like` means both runs finished, scanned the same dimensions and ran with the same settings. Any other value says what is different between the runs, and `suggestion` has an earlier run that can be compared fairly.
 4. **Read the changed rows.** `GET /api/v1/scans/compare/rows` returns the changed rows of one dimension, sorted by rank. <span class="rn-ref" data-tab="curl" data-mark="rows">Shown in the pane</span>
 5. **Get a text diff.** `GET /api/v1/scans/compare/diff` returns the comparison as plain text in the layout of a unified diff. <span class="rn-ref" data-tab="curl" data-mark="diff">Shown in the pane</span>
@@ -158,8 +159,9 @@ The table lists the responses for pairs of runs that reNgine cannot compare. [Fo
 | `baseline` is `pending`, `running` or `paused` | 422 `This run has not finished.` |
 | `current` is a full run and `baseline` is a focused run | 422 `A focused run is compared with its parent run only. Open the focused run.` |
 | `current` is a focused run and `baseline` is a full run | 422 `A full run cannot be compared with a focused run. Select two full runs.` |
+| `baseline` ran no stages | 422 `This run ran no stages.` |
 | `baseline` is the same run as `current` | 422 `Select two different runs.` |
-| No `baseline` was sent and the target has no earlier finished run of the same scope | 404 `No earlier run of this target to compare with.` |
+| No `baseline` was sent and the target has no earlier finished run of the same scope that ran a stage | 404 `No earlier run of this target to compare with.` |
 | A run is not in the project | 404 `Scan not found.` |
 
 A 422 has the reason in the form of a validation list, with `loc` `["query", "baseline"]`:
@@ -186,7 +188,7 @@ The rows and diff operations answer in the same way. [Validation errors](errors.
 |---|---|---|
 | `like_for_like` | Comparable | None of the differences below |
 | `settings_differ` | Settings differ | A stage that produces the dimension ran with different settings |
-| `quality_differs` | Runs differ in depth | In the later run, the stage that produces the dimension did not end `success`. Or the measured coverage of the two runs is different. |
+| `quality_differs` | Runs differ in depth | In the later run, a stage that decides the dimension did not end `success`, or none of them ran. Or the measured coverage of the two runs is different. |
 | `not_covered` | Coverage differs | One run did not scan the dimension |
 
 Each dimension has its own verdict in `verdict.comparability`. For the top-level `comparability`, reNgine looks at the items in the list below. It takes the first of `not_covered`, `settings_differ`, `quality_differs` and `like_for_like` that it finds there.
@@ -225,11 +227,13 @@ Each entry of `dimensions[]` is a `DimensionDelta` with these fields. A watched 
 | `total_baseline`, `total_current` | The number of rows in each run |
 | `appeared` | Rows that are only in `current` |
 | `changed` | Rows that are in both runs and have a watched field that is different |
-| `disappeared` | Rows that are only in `baseline`, when the stage that produces them ended `success` in `current` |
-| `unconfirmed` | Rows that are only in `baseline`, when the stage that produces them did not end `success` in `current` |
+| `disappeared` | Rows that are only in `baseline`, when at least one stage that decides the dimension ran in `current` and every one of them that ran ended `success` |
+| `unconfirmed` | Rows that are only in `baseline`, when no stage that decides the dimension ran in `current`, or one of them did not end `success` |
 | `unchanged` | Rows that are in both runs and have the same watched fields |
 | `intel_moved` | Vulnerabilities only. Unchanged findings with exploit intelligence that is different, such as KEV or EPSS. |
 | `verdict` | `comparability`, `covered_baseline`, `covered_current`, `compared`, `confirmed`, `note`, `stages`, `settings` and `coverage` |
+
+The stages that decide a dimension are its [covering stages](../../pentesters/attack-surface.md#stages-that-produce-each-dimension) that apply to the target type of the run. When none of them applies, reNgine reads the stages that write the dimension and apply to the target type. reNgine leaves out a skipped stage and reads the latest attempt of a stage that ran again.
 
 reNgine matches the rows of the two runs by their identity. The identity is the key that tells one row from another. [How data is stored](../data-model.md#result-tables) lists it for each table.
 
@@ -257,7 +261,7 @@ reNgine matches the rows of the two runs by their identity. The identity is the 
 | `page` | query | integer, 1 to 200 | No | `1` | Page number |
 | `size` | query | integer, 1 to 100 | No | `50` | Rows per page |
 
-Without `verb`, the response has the `appeared`, `changed`, `disappeared` and `unconfirmed` rows. It has `unchanged` rows only when `verb` asks for them. A row that is missing from `current` is `disappeared` when the stage that produces it ended `success`. Otherwise it is `unconfirmed`. A request for the other one of these two verbs returns no rows.
+Without `verb`, the response has the `appeared`, `changed`, `disappeared` and `unconfirmed` rows. It has `unchanged` rows only when `verb` asks for them. A row that is missing from `current` is `disappeared` when at least one stage that decides the dimension ran and every one that ran ended `success`. Otherwise it is `unconfirmed`. A request for the other one of these two verbs returns no rows.
 
 The response has `dimension`, `items`, `total`, `page` and `size`. reNgine sorts the rows by `rank`, then by identity. Each item is a `ChangeRow` with these fields.
 
@@ -266,9 +270,9 @@ The response has `dimension`, `items`, `total`, `page` and `size`. reNgine sorts
 | `key` | The identity of the row |
 | `verb` | The change |
 | `signal`, `rank` | The signal of the row and its rank. A signal is the name of an important kind of change, such as `kev_appeared`. Rows with a lower rank come first. A row with `rank` 99 has no signal. |
-| `title`, `subtitle` | The display name and a detail, such as the host name and the page title |
+| `title`, `subtitle` | The display name and a detail, such as the host name and the page title. For `secrets`, `title` is `••••••••` when the account does not hold **Secret values**. |
 | `scan_id` | The run that reNgine read the row from. It is `baseline` for a missing row and `current` for every other row. |
-| `fields[]` | For a changed row: `field`, `label`, `before`, `after` and `tone` |
+| `fields[]` | For a changed row: `field`, `label`, `before`, `after` and `tone`. For the field `extracted_results`, a `before` or `after` that is not empty is `••••••••` when the account does not hold **Secret values**. |
 | `severity`, `status`, `port`, `is_kev`, `sensitive` | Facts about the row |
 | `screenshots` | The screenshot paths for `baseline` and `current`, for web assets |
 
@@ -292,7 +296,7 @@ Each line starts with a marker.
 | `- ` | Disappeared |
 | `? ` | Unconfirmed |
 
-If one run did not scan a dimension, the diff has one `#` line for it with its note. The text stops at 5,000 lines with `# truncated at 5,000 lines`.
+For `secrets`, a line shows `••••••••` in place of the title when the account does not hold **Secret values**. If one run did not scan a dimension, the diff has one `#` line for it with its note. The text stops at 5,000 lines with `# truncated at 5,000 lines`.
 
 ## Where to go next
 

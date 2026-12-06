@@ -6,6 +6,7 @@ sources:
   - tools/runner/executor.py
   - tools/runner/models.py
   - tools/runner/abort.py
+  - tools/runner/pacing.py
   - tools/runner/fieldmap.py
   - tools/cdncheck/client.py
   - tools/cdncheck/__init__.py
@@ -26,7 +27,7 @@ sources:
   - tests/pipeline/test_tool_abort.py
   - tests/pipeline/test_tool_aliases.py
   - tests/pipeline/test_tool_proxy.py
-revised: 2026-11-20
+revised: 2026-12-06
 ---
 The wrapper is the only code that has the flags and the output format of its tool. The runner finds the binary, kills the process when the scan stops and records each command on the run. The binaries exist only in the worker image, so a wrapper is called from a [stage](write-a-stage.md) or from a queued [toolbox tool](write-a-toolbox-tool.md).
 
@@ -39,6 +40,7 @@ The wrapper is the only code that has the flags and the output format of its too
 | `tools/runner/executor.py` | `CLIToolRunner`, `merge_extra_args`, `failure_excerpt`, `tool_path` |
 | `tools/runner/models.py` | `OutputFormat`, `ToolResult`, `StreamOutcome`, the `CommandRecorder` protocol |
 | `tools/runner/abort.py` | `StageAbortedError` and the abort check that is connected to the running stage |
+| `tools/runner/pacing.py` | `Pacer`, which spaces the start of each process at the rate of the stage, for a tool with no rate flag |
 | `tools/runner/fieldmap.py` | `F` and `parse_record`, a way to declare which record key goes to which field |
 | `tools/data/` | Bundled wordlists: `content.txt`, `subdomains.txt`, `vhosts.txt` |
 
@@ -101,6 +103,7 @@ from tools.runner.models import CommandRecorder
 
 CDNCHECK_BINARY = "cdncheck"
 DEFAULT_TIMEOUT = 120
+CDNCHECK_ALIASES: dict[str, str] = {"-j": "-jsonl", "-o": "-output"}
 
 class CdncheckError(Exception):
     """cdncheck is not installed or failed."""
@@ -116,7 +119,9 @@ class CdncheckClient:
         self.extra_args = extra_args or []
         try:
             self._runner = CLIToolRunner(
-                CDNCHECK_BINARY, default_timeout=DEFAULT_TIMEOUT
+                CDNCHECK_BINARY,
+                default_timeout=DEFAULT_TIMEOUT,
+                aliases=CDNCHECK_ALIASES,
             )
         except ToolNotFoundError as e:
             raise CdncheckError(str(e)) from e
@@ -334,7 +339,7 @@ The runner handles the tasks in this table for every client. [Follow a scan](api
 | Binary lookup | It looks in `/usr/local/bin` first, then in `PATH`, when the runner is created |
 | Environment | It uses the worker's environment without `SECRET_KEY`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `POSTGRES_PASSWORD`, `FLOWER_PASSWORD` and `REDIS_PASSWORD` |
 | Process | It starts the process in its own session. On a timeout or a halt, it kills the whole process group. |
-| Halt | When the scan is paused or cancelled, it kills the tool and raises `StageAbortedError` |
+| Halt | When the scan is paused or cancelled, it kills the tool. `run` raises `StageAbortedError`. `stream_json` sets `stopped` on the outcome and returns. The stage runner records the halt when the stage's `run()` returns. |
 | Decoding | It decodes stdout and stderr with `errors="replace"` |
 | Logging | It logs the command with credentials masked |
 | Command log | With a recorder, it records each command on the run with its tool name, masked command line, return code, output up to 200,000 characters, error and duration. It also sends `command_started` and `command_finished`. |
@@ -374,6 +379,7 @@ reNgine refuses tool args with one of these messages.
 | `'<tool>' does not take custom arguments. Tools that do: <tools>.` | The tool has no `ToolSpec` in `SCAN_TOOLS` |
 | `<tool> options may not exceed 1000 characters.` | The argument string is longer than `MAX_TOOL_OPTION_LEN` |
 | `<tool> options carry a masked value. Enter the value again.` | The string contains a masked value |
+| `<tool> options must not contain control characters.` | The string contains a control character |
 | `<tool> options are not valid shell arguments: <error>` | The string cannot be split as shell arguments |
 | `<tool> does not take <flag>.` | The string contains a flag that is in `DENIED_FLAGS` |
 | `Tool arguments require administrator access.` | A user who is not an administrator changes them |
@@ -397,7 +403,7 @@ The table lists flag behaviour per tool. Each row was checked against the tool i
 | alterx | It reads seeds on stdin. `-l <file>` answers `no input found`. |
 | julius | It ignores `-f` without a positional target. Send targets on stdin with `-`. It has no proxy flag and reads `HTTPS_PROXY`. |
 | naabu | `-proxy` takes socks5 only, as `host:port`, with `-proxy-auth user:pass`. `-passive` is an HTTPS call to Shodan and follows the proxy environment. |
-| wafw00f | It takes headers as a file, `-H <path>`, with one `Name: Value` per line. It drops a header whose value contains a colon. It has no rate flag and no thread flag. |
+| wafw00f | It takes headers as a file, `-H <path>`, with one `Name: Value` per line. It drops a header whose value contains a colon. It has no rate flag and no thread flag. The client splits the web assets into shards of about one second of the rate, at most 25 web assets each. It starts each process through `Pacer` and counts 14 requests per web asset. |
 
 The flag that sends a custom header is different for each tool, so each client keeps its own flag as `HEADER_FLAG`. `tests/pipeline/test_tool_header_flags.py` checks the values in this table that are marked Yes:
 

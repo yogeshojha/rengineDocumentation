@@ -21,7 +21,7 @@ sources:
   - frontend/src/lib/config/interest.ts
   - frontend/src/lib/types/interest.ts
   - tests/pipeline/test_exploited_software.py
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 A provider is one `InterestProvider` subclass under `interest/providers/`. In the code, exposures are called interest.
 
@@ -60,7 +60,7 @@ The pane shows the `correlation` provider as the example for each step.
 4. **Declare the provider.** Subclass `InterestProvider` and set `name`, `source`, `title` and `order`. Set `emits` if the provider writes more than one source, and `requires_ai` if it calls a model. <span class="rn-ref" data-tab="Provider class">Shown in the pane</span>
 5. **Write `evaluate`.** Read the web assets of the run with `ctx.session`. Filter on `ctx.scan.id` and on `is_excluded` false. Yield one `RawSignal` for each web asset and reason, and set its weight with `kind_weight(kind)`. Override `available(ctx)` when the provider needs something before it can run, such as a service that must be set up. <span class="rn-ref" data-tab="Provider class">Shown in the pane</span>
 6. **Restart and check the registry.** The api reloads by itself. The worker that runs evaluations does not, so restart `worker-default`. <span class="rn-ref" data-tab="Check">Shown in the pane</span>
-7. **Judge a run again.** `POST /api/v1/interest/scan/{scan_id}/judge` queues a new evaluation of an existing run with every provider. Read the result with `POST /api/v1/interest/scan/{scan_id}` and filter on your new source. <span class="rn-ref" data-tab="HTTP API">Shown in the pane</span>
+7. **Judge a run again.** `POST /api/v1/interest/scan/{scan_id}/judge` queues a new evaluation of an existing run with every provider. The endpoint needs the **AI** feature. Without it, it answers `403` with `AI is not granted to this account.` Read the result with `POST /api/v1/interest/scan/{scan_id}` and filter on your new source. <span class="rn-ref" data-tab="HTTP API">Shown in the pane</span>
 8. **Test it.** Add test data for a run, build an `InterestContext` and check the signals that the provider returns. <span class="rn-ref" data-tab="Test">Shown in the pane</span>
 
 </div>
@@ -353,8 +353,9 @@ The `interest` package is mounted into the api and the worker. Evaluation runs o
 | Task | When | Providers |
 |---|---|---|
 | `evaluate_live` | During a run, after web assets are written, at most once every 90 seconds | `keyword` and `rule` sources only |
-| `evaluate_scan` | When a run finishes, followed by the digest notification, and on `POST /api/v1/interest/scan/{scan_id}/judge` | Every provider, with AI |
+| `evaluate_scan` | When a run completes, followed by the digest notification. reNgine does not run it at the end of a focused run or a failed run. Also on `POST /api/v1/interest/scan/{scan_id}/judge`. | Every provider, with AI |
 | `evaluate_scan` without AI | When someone reads the exposures of a finished run and the saved rules changed after its last evaluation | Every provider except those with `requires_ai` |
+| `evaluate_scan` without AI | When a dismissed exposure is restored, on the newest completed run of its target that is not a focused run | Every provider except those with `requires_ai` |
 | `refresh_project` | After a saved rule is created, changed or deleted, for the 25 most recent completed runs of the project whose rules changed | Every provider except those with `requires_ai` |
 
 `evaluate_live` starts each time a stage writes web assets, see [Write a stage](write-a-stage.md#writing-results). [Notifications](../pentesters/notifications.md) describes the digest that follows `evaluate_scan`.

@@ -15,10 +15,12 @@ sources:
   - shared/services/credential_access.py
   - shared/models/instance_settings.py
   - shared/definitions/access_keys.py
-revised: 2026-11-21
+  - api/app/api/features.py
+  - shared/definitions/features.py
+revised: 2026-12-06
 ---
 
-Investigate is an AI agent in reNgine that checks whether one finding is real. The stored evidence is the request, the response and the matcher of the finding. To send traffic to a host, the agent makes a plan, and every plan waits for approval through `POST /api/v1/investigate/approve`. Investigate needs an AI provider, set up under [AI providers](../../pentesters/ai-providers.md). Every route under `/api/v1/investigate` needs a session. An access key gets 403 `Access keys cannot call this endpoint.`, as [Sign in to the API](authentication.md#refused) lists.
+Investigate is an AI agent in reNgine that checks whether one finding is real. The stored evidence is the request, the response and the matcher of the finding. To send traffic to a host, the agent makes a plan, and every plan waits for approval through `POST /api/v1/investigate/approve`. Investigate needs an AI provider, set up under [AI providers](../../pentesters/ai-providers.md). Every route needs the **AI** feature, and approve also needs **Scanning**. See [Features](../../pentesters/users.md#features). Without a feature it needs, a route answers 403 with `AI is not granted to this account.` or `Scanning is not granted to this account.` Every route under `/api/v1/investigate` needs a session. An access key gets 403 `Access keys cannot call this endpoint.`, as [Sign in to the API](authentication.md#refused) lists.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
@@ -282,18 +284,18 @@ An `InvestigationRead` has these fields:
 
 ## Errors
 
-The run route reports problems inside the stream. A refusal before the stream starts and a failure during it both arrive as one `error` event, and then the stream ends. The other HTTP routes return a status and a `detail`. For a 422, `detail` is a list in the request validation format.
+Before the stream starts, the run route checks the request body, the project, the run and the **AI** feature. A refusal from these checks is a status and a `detail`, as on the other HTTP routes. It is 422 for the body, 404 `Project not found.` or `Scan not found.`, or 403 `AI is not granted to this account.` The other refusals of the run and every failure during it arrive as one `error` event, and then the stream ends. For a 422, `detail` is a list in the request validation format.
 
 | Where | `message` or `detail` | What to do |
 |---|---|---|
 | `error` event | `AI is switched off.`, `No AI provider is in use.`, `No AI provider key is set.`, `The AI provider is not supported.`, `Investigate is switched off in AI settings.` | Set up a provider and turn Investigate on. See [AI providers](../../pentesters/ai-providers.md). |
 | `error` event | `Too many investigations. Wait a minute.` | This user started more than 6 runs in a minute. Wait a minute. |
 | `error` event | `Finding not found in that scan.` | Send the fingerprint of a finding that is in `scan_id`. |
-| `error` event | `Investigate did not complete. Check the api log.` | The run failed. The same message is sent when `scan_id` is not in the project. |
+| `error` event | `Investigate did not complete. Check the api log.` | The run failed. Look at the log of the api service. |
 | `error` event | A provider error message | The AI provider refused or failed. |
-| 404 | `No plan found.` | None of the `plan_ids` exists. |
-| 404 | `Investigation not found.` | The investigation of the plans is not in `project_id`. |
-| 404 | `Scan not found.` | The investigated run no longer exists. On the brief, it means `scan_id` is unknown or not in `project_id`. |
+| 404 | `Investigation not found.` | None of the `plan_ids` is a plan of an investigation in `project_id`. |
+| 404 | `Scan not found.` | On the run and the brief, `scan_id` is unknown or not in `project_id`. The run answers this before the stream starts. On approve, the investigated run no longer exists. |
+| 403 | `AI is not granted to this account.`, `Scanning is not granted to this account.` | The account does not hold a feature the route needs. Every route needs **AI**, and approve also needs **Scanning**. Ask an administrator to grant it. |
 | 403 | `Context {name} carries credentials. Its creator or an administrator can launch with it.` | The scan context of the run has credentials that the user is not allowed to launch with. This is the [credential launch rule](../../pentesters/users.md#credential-launch-rule). Ask its creator or an administrator to approve. |
 | 422 | Validation list | A body field that is not in the schema, a `fingerprint` shorter than 1 or longer than 500 characters, or `plan_ids` that is empty or has more than 64 ids. `loc` has the field. |
 

@@ -22,7 +22,7 @@ sources:
   - api/app/services/report.py
   - worker/app/tasks/reports.py
   - tests/api/test_report_config.py
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 
 reNgine comes with 30 sections. A section is one `Section` subclass and one HTML template under `reports/sections/`. The registry imports it, and the section appears in the report builder with a form that reNgine builds from the section's config model. The worker renders the section in the Celery task `app.tasks.reports.generate`. [Reports and exports](../pentesters/reports.md) describes the builder.
@@ -339,7 +339,7 @@ The renderer reads four keys of the returned dict. It removes them before the te
 - `bare` set to `True` outputs the body without the wrapper.
 - `flow` set to `True` continues on the same page, like `page_break = "flow"` does. **Custom text** uses this for its **Start on a new page** switch, with `"flow": not cfg.new_page`.
 
-The anchor of a section is `s<index>-<name>`.
+The anchor of a section is `s<index>-<slug>`. `<index>` is the position of the entry in the section list, from 0, counting disabled entries. `<slug>` is the section name with `_` replaced by `-`. The **Addresses** section at position 5 has the anchor `s5-ip-addresses`.
 
 reNgine renders PDF and HTML from the sections. It writes Markdown and JSON from the brief, so a new section does not appear in them.
 
@@ -353,7 +353,7 @@ A template can use these filters.
 | `date`, `at` | `03 October 2026`, or `03 Oct 2026, 09:12 UTC` |
 | `clip(n)` | The text, cut at `n` characters |
 | `sev`, `svc` | The labels of a severity and of a service class |
-| `plural(word)` | The word with `s`, unless the count is 1 |
+| `plural(word, suffix)` | The word, with `suffix` added when the count is not 1. `suffix` is `s` by default, so `total|plural('address', 'es')` writes `addresses` when `total` is not 1. |
 | `md` | Markdown rendered to HTML. Images that are not data URIs are removed. |
 | `shot` | A screenshot path as a data URI |
 | `pairs` | `(name, count)` pairs for a chart |

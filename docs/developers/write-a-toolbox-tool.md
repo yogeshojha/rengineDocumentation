@@ -16,6 +16,7 @@ sources:
   - shared/definitions/toolbox.py
   - shared/definitions/tone.py
   - shared/definitions/channels.py
+  - shared/definitions/features.py
   - api/app/api/v1/toolbox.py
   - worker/app/tasks/toolbox.py
   - channels/commands.py
@@ -23,7 +24,7 @@ sources:
   - frontend/src/lib/components/toolbox/toolbox-menu.svelte
   - tests/toolbox/
   - tests/channels/test_commands.py
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 
 The registry imports the module and builds the form of the tool from its `Input` model. The tool is then available in the **Toolbox** dialog, over `POST /api/v1/toolbox/run`, and as a chat command in the **Lookups** group. [The Toolbox](../pentesters/toolbox.md) shows the dialog as a user sees it.
@@ -62,7 +63,7 @@ The tool code is in these files:
 The pane shows `dns`, a queued tool, for each step. It shows `ip` as an inline tool.
 
 1. **Create the module.** Add `toolbox/tools/<name>.py`. reNgine does not import a module whose name starts with `_`. <span class="rn-ref" data-tab="Tool class">Shown in the pane</span>
-2. **Declare the input.** Subclass `ToolInput`. Give each field `title`, `description` and `max_length=MAX_INPUT_LENGTH`. The tools that come with reNgine put an example value in `description`, such as `example.com`. The form shows it under the field. Add a validator that normalises the value, or raises `ValueError` with the message the user reads. reNgine refuses unknown fields. <span class="rn-ref" data-tab="Tool class">Shown in the pane</span>
+2. **Declare the input.** Subclass `ToolInput`. Give each field `title`, `description` and `max_length=MAX_INPUT_LENGTH`. The tools that come with reNgine put an example value in `description`, such as `example.com`. The chat help, `/help <command>`, lists each field with its `description`. The dialog shows `placeholder` in the input and `examples` under the form. Add a validator that normalises the value, or raises `ValueError` with the message the user reads. reNgine refuses unknown fields. <span class="rn-ref" data-tab="Tool class">Shown in the pane</span>
 3. **Declare the tool.** Set `name`, `title`, `description`, `group`, `icon`, `execution`, `order`, `value_field`, `placeholder`, `examples` and `Input`. Set `touches_target = True` when the tool sends traffic to the value. <span class="rn-ref" data-tab="Tool class">Shown in the pane</span>
 4. **Write `run`.** An `inline` tool implements `async def run` and uses the `AsyncSession` of the api. A `queued` tool implements `def run` and uses the sync `Session` of the worker. Only a queued tool can call a tool binary, and it does so through a [tool wrapper](write-a-tool-wrapper.md). To report a problem, raise `ToolError`. The user sees its message word for word. <span class="rn-ref" data-tab="Tool class">Shown in the pane</span>
 5. **Build the result.** Return a `ToolOutcome`. It has a one-line `summary`, `blocks` built with the helpers in `toolbox/base.py`, `caveats`, a `pivot` that links to the matching target, and the machine-readable `raw` payload. <span class="rn-ref" data-tab="Result">Shown in the pane</span>
@@ -247,9 +248,17 @@ curl -b jar -X POST "$RENGINE/api/v1/toolbox/run" \
   "label": "example.com",
   "input": {"domain": "example.com"},
   "status": "queued",
+  "summary": null,
   "blocks": [],
   "caveats": [],
-  "queued_at": "2026-10-03T09:12:04+00:00"
+  "pivot": null,
+  "raw": null,
+  "error": null,
+  "project_id": "9b2f6d4e-1c3a-4f5b-8e7d-0a1b2c3d4e5f",
+  "queued_at": "2026-10-03T09:12:04+00:00",
+  "started_at": null,
+  "finished_at": null,
+  "duration_ms": null
 }
 ```
 
@@ -340,6 +349,8 @@ The api image has no tool binaries, so a tool that runs a binary must be `queued
 
 A tool that connects to the value calls `require_public(value)` from `toolbox/guard.py` before it sends a request. It resolves the value and checks that every address is publicly routable. `dns` and `http` set `touches_target = True`. `http` requests the URL and calls `require_public` first. `dns` resolves the domain with dnsx and does not call it.
 
+A run needs the **Toolbox** feature of the account. A tool with `touches_target = True` also needs **Scanning**. `GET /api/v1/toolbox/catalog` lists only the tools the account can run. reNgine checks the features again when the worker starts a queued run. A chat command also needs **Remote control**. [Features](../pentesters/users.md#features) lists the features.
+
 In chat, a tool with `touches_target = True` needs the `launch` capability and the authenticator code of the account, as [Control reNgine from Telegram](../pentesters/telegram.md#capabilities) describes. Every other toolbox command needs `read`.
 
 ## Result blocks
@@ -379,7 +390,10 @@ When reNgine refuses a run, or a run fails, the user sees one of these messages:
 
 | Message | Cause |
 |---|---|
+| `Toolbox is not granted to this account.` | 403. The account does not hold **Toolbox**. A queued run fails with the same message when the account lost the feature before the worker started the run. |
+| `Project not found.` | 404. `project_id` names a project the account does not open. A queued run fails with it when the account no longer opens the project. |
 | `No tool called '<tool>'.` | 404. The `tool` is not registered. |
+| `Scanning is not granted to this account.` | 403. The tool has `touches_target = True` and the account does not hold **Scanning**. A queued run fails with the same message when the account lost the feature before the worker started the run. |
 | `Too many toolbox runs. Try again in a minute.` | 429. More than 30 runs in a minute. |
 | `The tool input is larger than 16 KB.` | 422. The input is larger than `MAX_TOOL_INPUT_BYTES`. |
 | `<field>: <message>` | The input did not pass the checks. reNgine stores the run as `failed` with this `error`. |
@@ -411,7 +425,7 @@ When a class is declared wrong, the registry raises `ToolRegistrationError` with
 
 | Method and path | What it does |
 |---|---|
-| `GET /api/v1/toolbox/catalog` | Returns the groups and tools with their form fields |
+| `GET /api/v1/toolbox/catalog` | Returns the groups and the tools the account can run, with their form fields |
 | `POST /api/v1/toolbox/run` | Body `{"tool", "input", "project_id"}`. Returns the run. |
 | `GET /api/v1/toolbox/runs` | Returns the recent runs of the user |
 | `GET /api/v1/toolbox/runs/{run_id}` | Returns one run |

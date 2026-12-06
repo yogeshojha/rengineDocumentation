@@ -4,7 +4,7 @@ description: Security vulnerabilities in reNgine are reported in private through
 sources:
   - .github/SECURITY.md
   - README.md
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 Reports usually get an answer within 72 hours, and a confirmed vulnerability gets a CVE ID. [Security model](../pentesters/security-model.md) describes how an installed instance protects itself.
 
@@ -26,6 +26,7 @@ The fix is part of a release, and [Release notes](../reference/release-notes.md)
 | First answer | Reports are usually answered within 72 hours. |
 | Credit | A reporter who discloses responsibly is credited after the fix is released, or stays anonymous on request. |
 | CVE | A confirmed vulnerability gets a CVE ID. |
+| Supported versions | 3.0.x gets security fixes. 2.x and earlier get no fixes or security updates. |
 
 ## Policy files { #policy-files }
 
@@ -33,7 +34,7 @@ The policy is in two files in the repository. [Where the code lives](repository-
 
 | File | Content |
 |---|---|
-| `.github/SECURITY.md` | The reporting steps, the response time, the credit and CVE policy, and a list of past vulnerabilities by year with the people who reported them |
+| `.github/SECURITY.md` | The supported versions, the reporting steps, the response time, the credit and CVE policy, and a list of past vulnerabilities by year with the people who reported them |
 | `README.md` | The section Reporting Security Vulnerabilities, with the same steps |
 
 ## Where to go next

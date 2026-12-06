@@ -18,10 +18,12 @@ sources:
   - shared/models/ask.py
   - api/app/services/ask/software_context.py
   - shared/definitions/access_keys.py
+  - api/app/api/features.py
+  - shared/definitions/features.py
 revised: 2026-12-06
 ---
 
-The routes are under `/api/v1/ask`, and the question is written in plain words. Ask only reads the scan results. The model runs queries on the scope of the thread, and each block has its query and its count. Ask needs an AI provider, which is set up under [AI providers](../../pentesters/ai-providers.md). Every route under `/api/v1/ask` needs a session. An access key gets 403 `Access keys cannot call this endpoint.`, as [Sign in to the API](authentication.md#refused) lists.
+The routes are under `/api/v1/ask`, and the question is written in plain words. Ask only reads the scan results. The model runs queries on the scope of the thread, and each block has its query and its count. Ask needs an AI provider, which is set up under [AI providers](../../pentesters/ai-providers.md). Opening a thread, asking, editing a block and deleting threads need the **AI** feature. See [Features](../../pentesters/users.md#features). Without it, these routes answer 403 with `AI is not granted to this account.` before any stream starts. Every route under `/api/v1/ask` needs a session. An access key gets 403 `Access keys cannot call this endpoint.`, as [Sign in to the API](authentication.md#refused) lists.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
@@ -281,7 +283,7 @@ The table lists the limits of Ask over the API. [Ask across your attack surface]
 
 ## Errors
 
-When reNgine refuses a question, it sends one `error` event and the stream ends. The other routes answer with a status and a `detail`. A 422 `detail` is a list in the same form as a request validation error.
+When reNgine refuses a question after the stream starts, it sends one `error` event and the stream ends. Before the stream starts, and on the other routes, reNgine answers with a status and a `detail`. A 422 `detail` is a list in the same form as a request validation error.
 
 | Where | `message` or `detail` | What to do |
 |---|---|---|
@@ -293,6 +295,7 @@ When reNgine refuses a question, it sends one `error` event and the stream ends.
 | `error` event | `The model returned no answer.` | Ask again. |
 | `error` event | `Ask did not complete. Check the api log.` | The answer failed. Look at the log of the api service. |
 | `error` event | A provider error message | The AI provider refused or failed. |
+| 403 | `AI is not granted to this account.` | Ask an administrator to grant **AI**. On the routes that stream an answer, reNgine sends it before the stream starts. |
 | 404 | `Project not found.`, `Thread not found.`, `Block not found.`, `Target not found.`, `Finding not found.`, `Web asset not found.` | Send a thread of the caller, a block of the thread, or an asset of the project. |
 | 409 | `Thread limit of 300 reached. Delete a thread to start another.` | Delete a project-wide thread. For one finding, the limit is 12. |
 | 422 | `[{"loc": ["body", "scope"], "msg": "The scan in the scope is not in this project.", "type": "value_error"}]` | The message can also be `A target in the scope is not in this project.`, `The organization in the scope is not in this project.` or `The tag in the scope is not in this project.` On `GET /starters` the `loc` is `["query"]`. |

@@ -26,6 +26,8 @@ sources:
   - alembic/versions/2026_11_20_a1b2c3d4e5f6_notification_uid.py
   - alembic/versions/2026_11_20_b2c3d4e5f6a7_access_keys.py
   - alembic/versions/2026_11_21_c3d4e5f6a7b8_schedule_created_with_key.py
+  - alembic/versions/2026_11_23_d4e5f6a7b8c9_user_features.py
+  - shared/services/features.py
   - shared/models/access_key.py
   - shared/models/scan_schedule.py
   - shared/services/scan_scope.py
@@ -38,7 +40,7 @@ sources:
   - shared/services/secret_mining/record.py
   - stages/base.py
   - stages/sink.py
-revised: 2026-12-04
+revised: 2026-12-06
 ---
 Every result row belongs to one run of one target. A dimension is one kind of result, such as web assets, endpoints or vulnerabilities. Each dimension has a key that tells its rows apart, and the key is unique inside one run. The runs come from the pipeline in [How reNgine works](architecture.md#how-a-scan-runs).
 
@@ -52,7 +54,7 @@ The targets in [Make commands](make-targets.md#database-migrations) create the m
 | Primary keys | UUID, generated in Python with `uuid.uuid4` |
 | Time | Every datetime column is `timestamptz`, in UTC |
 | Lists and maps | JSON or JSONB columns |
-| Migrations | Alembic revisions in `alembic/versions/`, written by hand. The chain starts at the baseline `initial_schema`, revision `3f8b2d6c1a94`, which creates 110 tables. Twenty later revisions add tables such as `scan_tags`, `cloud_buckets`, `investigations`, `project_members` and `access_keys`, and also columns, indexes and storage parameters. |
+| Migrations | Alembic revisions in `alembic/versions/`, written by hand. The chain starts at the baseline `initial_schema`, revision `3f8b2d6c1a94`, which creates 110 tables. Twenty-one later revisions add tables such as `scan_tags`, `cloud_buckets`, `investigations`, `project_members` and `access_keys`, and also columns, indexes and storage parameters. |
 | Extensions | `pg_trgm`, `pg_stat_statements` |
 
 ## Ownership { #ownership }
@@ -94,7 +96,7 @@ Two references between result rows have no foreign key. `interest_signals.subdom
 
 | Table | What it stores | Relations |
 |---|---|---|
-| `users` | Accounts. `is_superuser` marks an administrator. `can_create_projects` lets a standard user create projects, false by default. | Unique `username` and `email` |
+| `users` | Accounts. `is_superuser` marks an administrator. `can_create_projects` lets a standard user create projects, false by default. `features` is the JSONB list of features an administrator granted to a standard user. An administrator holds every feature the instance mode offers. Revision `d4e5f6a7b8c9` gave every existing user the default features. | Unique `username` and `email` |
 | `projects` | Projects | Unique `slug` |
 | `project_members` | The projects a standard user opens. An administrator opens every project, with or without a row. `added_by` is the account that added the row. The revision `f0a1b2c3d4e5` made every existing user a member of every existing project. | Primary key `(project_id, user_id)`. Both columns cascade. `added_by` is set to null when that account is deleted. |
 | `targets` | The domains, IP addresses, CIDR ranges, URLs and ASNs that a user adds. `infostealer_status` and `infostealer_error` record the state of the infostealer lookup of a domain target. | `project_id`. Unique `(target_value, project_id)`. |
@@ -189,7 +191,7 @@ These rules decide which rows a page reads. [Your attack surface](../pentesters/
 
 `scans.scope` is `full` or `focused`. A full scan looks at everything in its target. A focused run tests only the assets you selected.
 
-A result page for the whole project reads one scan for each target and dimension. It picks the newest full scan that covers the dimension. A scan covers a dimension when it wrote rows for it, or when a stage that covers the dimension succeeded. The vulnerabilities dimension also reads the completed new-checks runs that started after that scan. When no scan of a target covers a dimension, the target is **Not scanned** for that dimension. This is different from a scan that ran and found zero rows.
+A result page for the whole project reads one scan for each target and dimension. It picks the newest full scan that covers the dimension. A scan covers a dimension when it wrote rows for it, or when a stage that covers the dimension succeeded. For vulnerabilities, rows with scanner `rengine`, written by reNgine's own stages, do not count. For software, a stage that succeeded counts only while the NVD feed in `threat_feeds` holds rows. The vulnerabilities dimension also reads the completed new-checks runs that started after that scan. When no scan of a target covers a dimension, the target is **Not scanned** for that dimension. This is different from a scan that ran and found zero rows.
 
 A page for one run reads the rows with that `scan_id`.
 

@@ -12,7 +12,8 @@ sources:
   - frontend/vite.config.ts
   - frontend/package.json
   - README.md
-revised: 2026-11-09
+  - api/app/api/v1/auth.py
+revised: 2026-12-06
 ---
 
 The file `docker-compose.yml` in the checkout starts the environment. It builds the images from their development stages, mounts the source code into the containers and publishes every port on 127.0.0.1 only. [Where the code lives](repository-layout.md) lists the directories that the containers mount.
@@ -79,7 +80,7 @@ If you change these variables later, an account that already exists does not cha
 | Redis | `127.0.0.1:6379` | `BIND_ADDR` |
 | Flower | `http://127.0.0.1:5555` | `BIND_ADDR`, `debug` profile |
 
-The `cache` service is not published. To reach the interface and the API from another machine, set `APP_BIND_ADDR=0.0.0.0`. To check that the api is up, call the health route. It needs no authentication. [Get started with the API](api/index.md#check-that-the-api-is-up) lists the other health routes.
+The `cache` service is not published. To reach the interface and the API from another machine, set `APP_BIND_ADDR=0.0.0.0`. With `DEBUG=false`, the session cookies have the `Secure` flag. Over plain HTTP, a browser keeps them only on `localhost` or `127.0.0.1`. To sign in from another machine, also set `DEBUG=true` in `.env`. To check that the api is up, call the health route. It needs no authentication. [Get started with the API](api/index.md#check-that-the-api-is-up) lists the other health routes.
 
 ```bash
 curl http://127.0.0.1:8000/api/v1/health/health

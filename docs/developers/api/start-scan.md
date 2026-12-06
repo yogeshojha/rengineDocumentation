@@ -20,7 +20,7 @@ sources:
   - shared/enums/scan.py
   - stages/config.py
   - frontend/src/lib/components/scans/launch/launch-state.svelte.ts
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 
 A run is one execution of a scan on a target. Each run starts with the status `pending`. The interface sends the same request from **Start scan**, as [Run a scan](../../pentesters/run-a-scan.md) shows.
@@ -222,9 +222,9 @@ This table lists the operations that pause, resume, cancel or delete a run. The 
 | `POST /api/v1/scans/{id}/resume` | `paused` | The run becomes `running`, and reNgine queues the stages that are left again. | 409 `The scan is not paused.` 503 `The scan was not resumed. Check that the worker service is running.` |
 | `POST /api/v1/scans/{id}/cancel` | `pending`, `running`, `paused` | The run becomes `cancelled` with `error` `Cancelled by {username}.`, where `{username}` is the account that cancelled it. Unfinished activities and commands become `aborted`. A run in any other status comes back unchanged. | |
 | `POST /api/v1/scans/cancel-all` | | Cancels every open run of the project. If you send `target_id` query values, which you can repeat, it cancels only the open runs of those targets. Returns `{"cancelled": n}`. | |
-| `DELETE /api/v1/scans/{id}` | Any status | Deletes the run and the rows it recorded. Returns 204. | |
+| `DELETE /api/v1/scans/{id}` | Any status | Deletes the run and the focused rescans started from it, with their rows, activity log entries, exports, export files, screenshots and stored responses. Returns 204. | |
 
-Each operation needs `project_id` in the query. Pause, resume and cancel return the updated `ScanRead`.
+Each operation needs `project_id` in the query. Pause, resume and cancel return the updated `ScanRead`. Pause, resume, cancel and cancel-all need the **Scanning** feature, and `DELETE /api/v1/scans/{id}` needs **Deletion**. Without the feature, the call returns 403 `{Feature} is not granted to this account.` See [Features](../../pentesters/users.md#features).
 
 ## Errors
 
@@ -235,6 +235,8 @@ Each operation needs `project_id` in the query. Pause, resume and cancel return 
 | 400 | `Target value is longer than 500 characters` | Send a shorter value in `target_values`. |
 | 400 | `Unknown stage '{name}' in run overrides.` | Use a stage id from [Stages](../../reference/stages/index.md). |
 | 400 | `Intensity must be one of passive, normal, aggressive.` | Send one of the three intensities. |
+| 403 | `Scanning is not granted to this account.` | An administrator grants **Scanning** in the **Access** dialog. See [Features](../../pentesters/users.md#features). |
+| 403 | `Target editing is not granted to this account.` | `target_values` holds a value that is not a target yet. Send `target_ids` of existing targets, or ask an administrator for **Target editing**. |
 | 403 | `Engine {name} carries credentials. Its creator or an administrator can launch with it.` | Launch as the creator of the engine or as an administrator. |
 | 403 | `Context {name} carries credentials. Its creator or an administrator can launch with it.` | Launch as the creator of the context or as an administrator. |
 | 404 | `Scan engine not found.` | Send an engine that belongs to the project. |
@@ -242,10 +244,11 @@ Each operation needs `project_id` in the query. Pause, resume and cancel return 
 | 404 | `{n} targets not found. Reload the target list.` | Send targets that belong to the project. For one target, `{n} targets` is `1 target`. |
 | 404 | `Project not found.` | Send a `project_id` that exists. |
 | 422 | `msg` `Value error, Select at least one target.`, `loc` `["body"]` | Send at least one target. |
-| 422 | `msg` `Value error, Select at most 500 targets.`, `loc` `["body"]` | Split the launch into several calls. |
+| 422 | `msg` `Value error, Select at most 500 targets.`, `loc` `["body"]` | `target_ids` and `target_values` together hold more than 500. Split the launch into several calls. |
+| 422 | `msg` `List should have at most 500 items after validation, not {n}`, `type` `too_long`, `loc` `["body", "target_ids"]` or `["body", "target_values"]` | One list holds more than 500 values. Split the launch into several calls. |
 | 422 | `msg` `Value error, Tag name is longer than 50 characters.` or `Value error, Tag name is empty.`, `loc` `["body", "tags"]` | Correct the tag name. |
 
-In every 422, `detail` is a list. [Validation errors](errors.md#validation-errors) explains the format. The two 403 responses follow the [credential launch rule](../../pentesters/users.md#credential-launch-rule).
+In every 422, `detail` is a list. [Validation errors](errors.md#validation-errors) explains the format. The credential 403 responses follow the [credential launch rule](../../pentesters/users.md#credential-launch-rule).
 
 ## Where to go next
 

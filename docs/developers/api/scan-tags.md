@@ -9,7 +9,9 @@ sources:
   - api/app/services/scan_tags.py
   - shared/models/scan_tag.py
   - shared/models/scan.py
-revised: 2026-11-09
+  - api/app/api/features.py
+  - shared/definitions/features.py
+revised: 2026-12-06
 ---
 Each tag name is unique in its project. `POST /api/v1/scans/batch` sets tags at launch. `POST /api/v1/scan-tags/assign` adds tags to runs that already exist. `GET /api/v1/scans` filters runs by tag. The scan list in the interface shows the same tags, as [Run a scan](../../pentesters/run-a-scan.md#tag-runs) describes.
 
@@ -31,6 +33,8 @@ This table lists the parameters of the assign call:
 | `scan_ids` | body | array of UUIDs, 1 to 500 | Yes | | The runs to change. Each one must be in the project. |
 | `add` | body | array of strings, at most 20 | No | `[]` | Tags to add to every run. If a tag does not exist yet, reNgine creates it. |
 | `remove` | body | array of strings, at most 20 | No | `[]` | Tags to remove from every run |
+
+The assign call needs the **Target editing** feature. See [Features](../../pentesters/users.md#features). Without it, the answer is 403 with `Target editing is not granted to this account.`
 
 reNgine normalizes every name before it stores or matches it. It removes whitespace at the start and the end, replaces each group of whitespace with a single space and makes the name lower case. After that, the name must have 1 to 50 characters. `Pre-release` and `pre-release` are the same tag. If a name appears twice in one request, reNgine uses it once.
 
@@ -147,6 +151,7 @@ This table lists the status and `detail` of each refusal. For a 422, `detail` is
 
 | Status | `detail` | What to do |
 |---|---|---|
+| 403 | `Target editing is not granted to this account.` | The assign call returns it. Ask an administrator to grant **Target editing**. |
 | 404 | `Scan not found.` | A run in `scan_ids` is not in the project. reNgine changes nothing. |
 | 422 | `[{"loc": ["body", "add"], "msg": "Value error, Tag name is empty.", "type": "value_error"}]` | A name is empty after normalizing. `remove` and `tags` in a launch body return the same error. |
 | 422 | `[{"loc": ["body", "add"], "msg": "Value error, Tag name is longer than 50 characters.", "type": "value_error"}]` | Use a shorter name. |

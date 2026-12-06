@@ -18,6 +18,7 @@ sources:
   - shared/definitions/stage_counts.py
   - shared/services/scan_resolve.py
   - shared/services/scan_scope.py
+  - shared/services/scope_filter.py
   - shared/enums/scan.py
   - worker/app/orchestrator/stage.py
   - api/app/services/scan_engine/catalog.py
@@ -27,7 +28,7 @@ sources:
   - tests/pipeline/test_execution_plan.py
   - tests/pipeline/test_stage_counts.py
   - tests/pipeline/test_check_severities.py
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 A stage is a `Stage` subclass in a directory under `stages/`. The registry imports the class, places it in the plan from `depends_on`, and builds its settings form. A result dimension is one kind of result, such as web assets. [How reNgine works](architecture.md#how-a-scan-runs) describes the {{ counts.stages }} stages and {{ counts.steps }} steps.
 
@@ -161,6 +162,7 @@ class WafDetectStage(Stage):
             return StageResult(counts={"waf": 0})
         try:
             client = Wafw00fClient(
+                rate=self.transport.rate,
                 proxy_url=net.proxy_url,
                 headers=net.headers,
                 concurrency=self.transport.threads,
@@ -280,11 +282,18 @@ curl -b jar "$RENGINE/api/v1/engines/catalog"
 {
   "name": "waf_detect",
   "title": "WAF detection",
+  "description": "Fingerprint web application firewalls in front of live web assets.",
   "phase": "expansion",
   "level": 5,
+  "applies_to": ["asn", "domain", "ip", "ip_range", "url"],
   "tools": ["wafw00f"],
+  "api_keys": [],
+  "api_key_names": [],
+  "requires_api_keys": false,
   "touches_target": true,
   "passive_capable": false,
+  "always_on": false,
+  "launch_fields": [],
   "group": "web",
   "role": "support",
   "consumes": ["http_assets"],
@@ -295,6 +304,8 @@ curl -b jar "$RENGINE/api/v1/engines/catalog"
     "threads": {"passive": 6, "normal": 6, "aggressive": 12},
     "timeout": 10
   },
+  "check_of": null,
+  "finding_severities": [],
   "defaults": {"enabled": true},
   "fields": [{"name": "enabled", "title": "Detect WAFs", "tier": "basic",
               "needs": null, "unavailable_reason": null, …}]
@@ -395,7 +406,7 @@ The second value is `needs`. Some fields do nothing until an administrator confi
 |---|---|
 | `scan_id`, `target_id`, `project_id` | The run, its target and its project |
 | `target_value`, `target_type` | The target as it was added, and its type |
-| `resolved` | `ResolvedScanConfig`: intensity, stage settings, headers, proxy, `tool_args(<tool>)`, `follow_redirects` |
+| `resolved` | `ResolvedScanConfig`: intensity, stage settings, headers, proxy, exclusions, `tool_args(<tool>)`, `follow_redirects` |
 | `activity_id` | The `scan_activities` row of this stage. `emit_progress()` writes its lines to this row. |
 | `stage_name` | The `name` of the stage |
 | `recorder` | The command recorder. Pass it to every tool client. The command log of the run is written through it. |
@@ -403,6 +414,8 @@ The second value is `needs`. Some fields do nothing until an administrator confi
 | `is_aborted` | A callable that the runner connects to the state of the scan. `self.aborted()` and `self._check_abort()` read it. `None` means the stage can never be stopped, as in a unit test. |
 
 `Stage.follow_redirects(default)` returns the answer of the scan context when the user set one. Otherwise it returns `default`. A client that follows redirects calls this method and does not read the config field.
+
+A stage that sends traffic skips what the [scan context](../pentesters/scan-contexts.md#scope) excludes. `self.ctx.resolved` holds `excluded_subdomains`, `excluded_paths` and `excluded_ips`. A stage that reads `subdomains` rows leaves out the rows where `Subdomain.is_excluded` is true. `shared/services/scope_filter.py` has `host_excluded`, `ip_excluded` and `addresses_excluded`. `self.hosts_on_excluded_addresses()` returns the host names of the run whose every resolved address is excluded.
 
 ## Execution order { #execution-order }
 
@@ -490,6 +503,9 @@ The runner opens a `scan_activities` row, runs the stage and records the outcome
 | `run()` returns with `partial=True` | `partial` | `counts`, and the warnings as the activity note |
 | `run()` raises | `failed` | The error and the traceback, with run secrets removed |
 | `StageAbortedError` | `aborted` or `paused` | The state of the scan decides which one |
+| `StageAbortedError` after reNgine dispatched the run again | `skipped` | `Superseded by a stage retry.` |
+| A new attempt of the stage starts, after a resume or a stall recovery | `skipped` on each older `running` or `paused` row of the stage | `Superseded by a stage retry.` |
+| The worker stopped twice during the stage | `failed` | `The worker stopped twice during this stage. Stage not run again.` |
 | The target type is not in `applies_to` | `skipped` | `Not applicable to this target type.` |
 | `should_run()` is `False` | `skipped` | `Not applicable to this target or configuration.` |
 
@@ -524,7 +540,7 @@ For a class that is declared wrong, the registry raises `StageRegistrationError`
 
 ## Vulnerability scan checks { #checks-inside-the-vulnerability-scan }
 
-A support stage that writes its own findings is a check of `vulnerability_scan`. To declare one, set `check_of = "vulnerability_scan"` and `finding_severities`. The severities that the user selects for the vulnerability scan then apply to the stage too. The engine builder lists it with the **Vulnerability Scan** stage. While `vulnerability_scan` runs, `Stage.selected_findings` drops the findings that are outside its selected severities. `takeover`, `zone_transfer`, `broken_links`, `name_ownership` and `origin_probe` are checks.
+A support stage that writes its own findings is a check of `vulnerability_scan`. To declare one, set `check_of = "vulnerability_scan"` and `finding_severities`. The severities that the user selects for the vulnerability scan then apply to the stage too. The engine builder lists it with the **Vulnerability scan** stage. While `vulnerability_scan` runs, `Stage.selected_findings` drops the findings that are outside its selected severities. `takeover`, `zone_transfer`, `broken_links`, `name_ownership` and `origin_probe` are checks.
 
 ## Registry tests { #tests-that-cover-every-stage }
 

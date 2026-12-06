@@ -16,7 +16,8 @@ sources:
   - shared/models/timeline.py
   - shared/models/asset_query.py
   - shared/services/asset_query/lead_cache.py
-revised: 2026-11-09
+  - shared/services/scan_scope.py
+revised: 2026-12-06
 ---
 The same data is in the interface under [Timeline](../../pentesters/timeline.md). The routes read the census runs of the target. A census run is a full run, one that looks at the whole target. A flag marks each row that is new, gone, changed or keeps changing.
 
@@ -181,7 +182,7 @@ Each column has an `observation`. It says how completely that run observed the d
 |---|---|
 | `observed` | Every observing stage ended with `success`. A missing row means the asset was gone. |
 | `partial` | Every observing stage of the run ended with `success` or `partial`, and at least one ended with `partial`. A missing row is `unconfirmed`. |
-| `unobserved` | No observing stage ran, or a required stage is missing from the run, or an observing stage ended with another status. The required stages are the observing stages that always run for web assets, plus `screenshot` for screenshots, and `port_scan` for services. Every cell is `unobserved`. |
+| `unobserved` | No observing stage ran, or a required stage is missing from the run, or an observing stage ended with another status. The required stages are the observing stages that always run for web assets, plus `screenshot` for screenshots, and `port_scan` for services. On the web assets and screenshots routes, a run in which no covering stage of web assets ran and that wrote no web asset row is also `unobserved`. Every cell is `unobserved`. |
 
 The interface shows a different label for `partial` on each route. For screenshots it is **Some screenshots missing**, for services **Port scan partial**, and for findings **Vulnerability scan incomplete**.
 

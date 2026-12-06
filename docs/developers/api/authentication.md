@@ -36,16 +36,16 @@ sources:
   - tests/api/test_access_keys_routes.py
   - frontend/src/lib/config/access-keys.ts
   - frontend/src/lib/components/access-keys/create-key-dialog.svelte
-revised: 2026-12-04
+revised: 2026-12-06
 ---
-An access key is a secret that a script sends in the `Authorization` header. It acts as the user who created it. Every user creates access keys on the **Profile** page, under **Access keys**, as [Access keys](../../pentesters/access-keys.md) shows. The other way in is a session: `POST /api/v1/auth/login` signs in, and reNgine sets two cookies. One is an access token for the calls. The other is a refresh token that gets a new access token when the old one expires. The sign-in answer does not include the tokens, so the script has to keep the cookies in a cookie jar. An administrator creates the accounts under [Users and two-factor authentication](../../pentesters/users.md).
+An access key is a secret that a script sends in the `Authorization` header. It acts as the user who created it. A user with the **API access** feature creates access keys on the **Profile** page, under **Access keys**, as [Access keys](../../pentesters/access-keys.md) shows. The other way in is a session: `POST /api/v1/auth/login` signs in, and reNgine sets two cookies. One is an access token for the calls. The other is a refresh token that gets a new access token when the old one expires. The sign-in answer does not include the tokens, so the script has to keep the cookies in a cookie jar. An administrator creates the accounts under [Users and two-factor authentication](../../pentesters/users.md).
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
 ## Call the API with an access key { #access-keys }
 
-1. **Create a key.** On the **Profile** page, open the **Access keys** tab and select **New key**. Enter a **Name**, choose **Access** and **Expires**, and select **Create key**. reNgine shows the key once, with the sentence `Shown once. Only a hash is stored.` and a first curl request. <span class="rn-ref" data-tab="curl" data-mark="key">Shown in the pane</span>
+1. **Create a key.** On the **Profile** page, open the **Access keys** tab and select **New key**. Enter a **Name**, choose **Access** and **Expires**, enter the **Current password** of the account, and select **Create key**. reNgine shows the key once, with the sentence `Shown once. Only a hash is stored.` and a first curl request. <span class="rn-ref" data-tab="curl" data-mark="key">Shown in the pane</span>
 2. **Send the key.** Put it in every request as `Authorization: Bearer rngkey_…`. The request needs no cookie and no sign-in call. <span class="rn-ref" data-tab="curl" data-mark="key-call">Shown in the pane</span>
 3. **Check who the key is.** `GET /api/v1/auth/me` returns the owner of the key. Through a key, `is_superuser` is always `false`. <span class="rn-ref" data-tab="curl" data-mark="key-me">Shown in the pane</span>
 
@@ -173,6 +173,8 @@ These are the answers that are specific to an access key:
 | 401 | `Access key is invalid, expired or revoked.` | The key is unknown, expired or revoked, or its owner is inactive. The response has the header `WWW-Authenticate: Bearer`. |
 | 403 | `Access keys cannot call this endpoint.` | The operation is in [What no key calls](#refused) |
 | 403 | `Access key is read-only.` | A Read key called an operation that needs Read and write |
+| 403 | `API access is not granted to this account.` | The owner of the key does not hold **API access**. reNgine does not revoke the key. It works again when an administrator grants the feature. |
+| 403 | `{Feature} is not granted to this account.` | The owner of the key does not hold the feature the operation needs, such as **Scanning**. See [Features](../../pentesters/users.md#features). |
 | 429 | `Too many attempts. Try again in {n} seconds.` | 50 failed key attempts from the client address in 15 minutes |
 | 503 | `The rate limiter is unavailable. Check that the redis service is running.` | reNgine cannot reach Redis. A request with a key gets this answer, valid or not. |
 
@@ -206,7 +208,7 @@ These operations manage keys. They need a session, as the section above says.
 | Operation | Who | What it does |
 |---|---|---|
 | `GET /api/v1/access-keys` | Any user | Lists the keys of the account that are not revoked, newest first |
-| `POST /api/v1/access-keys` | Any user | Creates a key and returns 201 |
+| `POST /api/v1/access-keys` | A user with **API access** | Creates a key and returns 201 |
 | `DELETE /api/v1/access-keys/{key_id}` | Any user | Revokes one key of the account and returns 204 |
 | `GET /api/v1/users/{user_id}/access-keys` | An administrator | Lists the keys of another account |
 | `DELETE /api/v1/users/{user_id}/access-keys/{key_id}` | An administrator | Revokes one key of another account and returns 204 |
@@ -220,16 +222,21 @@ An administrator cannot create a key for another account.
 | `name` | body | string, 1 to 80 characters | Yes | | The name of the key. Spaces at the start and end are removed. |
 | `access` | body | `read` or `write` | No | `read` | The access level |
 | `expires_in_days` | body | `30`, `90`, `365` or null | No | `90` | Days until the key expires. `null` means no expiry. |
+| `current_password` | body | string, at most 1,024 characters | Yes | | The password of the account that creates the key |
 
 The list returns `AccessKeyRead` objects with `id`, `name`, `prefix`, `access`, `expires_at`, `expired`, `last_used_at`, `last_used_ip`, `use_count` and `created_at`. The create call returns the same fields and two more: `key`, the full key, and `first_request`, a curl request to `POST /api/v1/subdomains/search` with the query `status:200`. The request and the `curl` of each operation in `GET /api/v1/reference` use the first entry of `CORS_ORIGINS` as the address of the instance. The full key is in this response only.
 
 | Status | `detail` | When |
 |---|---|---|
+| 400 | `Current password is required.` | `current_password` is empty |
+| 403 | `Current password is incorrect.` | The password is wrong. It counts toward the current-password limit in [Sign-in limits](#sign-in-limits). |
+| 403 | `API access is not granted to this account.` | The account does not hold **API access** |
 | 409 | `An account holds at most 20 access keys.` | The account already holds 20 keys that are not revoked and not expired |
 | 404 | `Access key not found.` | The key does not exist, belongs to another account or is already revoked |
 | 404 | `User not found.` | The administrator operations, for an unknown account |
 | 422 | `msg` `Value error, Enter a name.` | The name is only spaces |
 | 422 | `msg` `Value error, Choose an expiry: 30 days, 90 days, 1 year or No expiry.` | `expires_in_days` is not one of the four values |
+| 429 | `Too many attempts. Try again in {n} seconds.` | Five wrong passwords within 15 minutes |
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
@@ -289,7 +296,12 @@ curl -b jar "$RENGINE/api/v1/auth/me"
   "totp_enabled": false,
   "created_at": "2026-10-01T09:12:44.512031Z",
   "updated_at": null,
-  "project_ids": ["9b2f6d4e-1c3a-4f5b-8e7d-0a1b2c3d4e5f"]
+  "project_ids": ["9b2f6d4e-1c3a-4f5b-8e7d-0a1b2c3d4e5f"],
+  "features": ["scans", "scan_setup", "tripwires", "targets", "triage", "delete",
+               "secrets", "reporting", "issues", "burp", "toolbox", "api_access"],
+  "effective_features": ["scans", "scan_setup", "tripwires", "targets", "triage",
+                         "delete", "secrets", "reporting", "issues", "burp", "ai",
+                         "toolbox", "remote_control", "api_access"]
 }
 ```
 
@@ -439,7 +451,7 @@ The events in this table revoke tokens before they expire. [Security model](../.
 | Password change, `POST /api/v1/auth/change-password` | Every token of the account. The client that made the call gets new cookies. |
 | Turning on two-factor authentication, `POST /api/v1/auth/2fa/verify` | Every token of the account. The client that made the call gets new cookies. |
 | Turning off two-factor authentication, `POST /api/v1/auth/2fa/disable` | Every token of the account. The client that made the call gets new cookies. |
-| Changing `is_active`, `is_superuser` or `can_create_projects` of the account, `PATCH /api/v1/users/{user_id}` | Every token of the account |
+| Changing `is_active`, `is_superuser`, `can_create_projects` or `features` of the account, `PATCH /api/v1/users/{user_id}` | Every token of the account |
 | Changing the projects of the account, `PUT /api/v1/users/{user_id}/projects` | Every token of the account |
 | Using a refresh token again after the 30 seconds | Every token of the account |
 
@@ -469,7 +481,7 @@ The request limit for the whole instance also applies to every operation, except
 
 ## Administrator operations
 
-reNgine has two [privilege levels](../../pentesters/users.md#privilege-levels): user and administrator. Only administrators can call 93 of the operations. A user who calls one gets 403 `Administrator access is required.` An access key gets 403 `Access keys cannot call this endpoint.` for each of them, including an administrator's key. [All paths](../../reference/http-api.md) shows who can call each operation.
+reNgine has two [privilege levels](../../pentesters/users.md#privilege-levels): user and administrator. Only administrators can call 95 of the operations. A user who calls one gets 403 `Administrator access is required.` An access key gets 403 `Access keys cannot call this endpoint.` for each of them, including an administrator's key. [All paths](../../reference/http-api.md) shows who can call each operation.
 
 | Area | Administrator-only operations |
 |---|---|
@@ -481,7 +493,7 @@ reNgine has two [privilege levels](../../pentesters/users.md#privilege-levels): 
 | Out-of-band testing | `PATCH /api/v1/oast`, `POST /api/v1/oast/reset`, `POST /api/v1/oast/test` |
 | Check library | `POST /api/v1/vuln-templates/sync`, `POST /api/v1/vuln-templates/upload`, `PATCH` and `DELETE /api/v1/vuln-templates/{template_id}`, `PUT .../source` |
 | Threat intelligence and datasets | `PUT /api/v1/threat-intel/auto-sync`, `POST /api/v1/threat-intel/sync`, `POST /api/v1/datasets/{kind}/sync` |
-| Bug bounty | `PUT /api/v1/bounty-programs/settings`, `POST /api/v1/bounty-programs/sync`, `POST /api/v1/bounty-programs/sync-feed`, `POST /api/v1/bounty-programs/{platform}/{handle}/sync`, `POST /api/v1/bounty-reports/{platform}/sync` |
+| Bug bounty | `POST /api/v1/bounty-programs/events/seen`, `PUT /api/v1/bounty-programs/settings`, `POST /api/v1/bounty-programs/sync`, `POST /api/v1/bounty-programs/sync-feed`, `POST /api/v1/bounty-programs/{platform}/{handle}/sync` |
 | Wordlists | `POST /api/v1/wordlists`, `DELETE /api/v1/wordlists/{wordlist_id}` |
 | Reports | `POST /api/v1/reports/themes`, `DELETE /api/v1/reports/themes/{slug}`, `POST /api/v1/reports/fonts`, `DELETE /api/v1/reports/fonts/{slug}`, `PUT /api/v1/reports/defaults` |
 | AI | `PATCH /api/v1/ai/settings`, `POST /api/v1/ai/connections`, `PATCH` and `DELETE /api/v1/ai/connections/{connection_id}`, `POST .../use`, `POST .../test`, `POST /api/v1/ai/models`, `POST /api/v1/ai/test`, `DELETE /api/v1/ai/cache` |
@@ -491,7 +503,7 @@ reNgine has two [privilege levels](../../pentesters/users.md#privilege-levels): 
 
 `POST /api/v1/projects` accepts an administrator or an account with `can_create_projects` set. Any other account gets 403 `This account cannot create projects.` The account that creates a project becomes a member of it. A project created by a standard user gets a slug with a random suffix.
 
-`GET /api/v1/auth/me` and the users operations return `can_create_projects` and `project_ids`, the projects the account is a member of. An administrator opens every project, whatever `project_ids` holds.
+`GET /api/v1/auth/me` and the users operations return `can_create_projects` and `project_ids`, the projects the account is a member of. An administrator opens every project, whatever `project_ids` holds. They also return `features`, the features stored for the account, and `effective_features`, the features the account holds in the current instance mode. An administrator holds every feature the mode offers, whatever `features` holds. The `GET /api/v1/auth/me` example in [Sign in and call the API](#sign-in-and-call-the-api) is from corporate mode. In bug bounty mode, `effective_features` also has `bounty_hub` after `toolbox`.
 
 If a scan engine or scan context contains credentials, only its creator or an administrator can launch a scan with it. Another user gets 403 `Engine {name} carries credentials. Its creator or an administrator can launch with it.`, or the same sentence for a context.
 
@@ -510,7 +522,7 @@ An [access key](#access-keys) starts with `rngkey_` and works on the rest of the
 
 | Status | `detail` | What to do |
 |---|---|---|
-| 400 | `Current password is required.` | Send `current_password` with the password change. |
+| 400 | `Current password is required.` | Send `current_password` with a password change, a username change, two-factor setup or a new access key. |
 | 401 | `Not authenticated.` | Send an access key, the `access_token` cookie or a bearer header. |
 | 401 | `Invalid or expired token.` | Refresh the session, or sign in again. |
 | 401 | `Token has been revoked.` | Sign in again. |
@@ -519,7 +531,6 @@ An [access key](#access-keys) starts with `rngkey_` and works on the rest of the
 | 401 | `Invalid user ID in token.` | The account identifier in the token is not a UUID. Sign in again. |
 | 401 | `User not found.` | The account no longer exists. |
 | 401 | `Incorrect username or password.` | Check the username and password. |
-| 401 | `Current password is incorrect.` | Send the current password of the account with the password change. |
 | 401 | `Invalid or expired MFA token.` | Sign in again to get a new `mfa_token`. |
 | 401 | `MFA token has been used.` | Sign in again to get a new `mfa_token`. |
 | 401 | `Invalid verification code.` | Send the current code or an unused backup code. |
@@ -531,21 +542,25 @@ An [access key](#access-keys) starts with `rngkey_` and works on the rest of the
 | 403 | `Account is inactive.` | Ask an administrator to reactivate the account. |
 | 403 | `Access keys cannot call this endpoint.` | Call the operation with a session. See [What no key calls](#refused). |
 | 403 | `Access key is read-only.` | Use a key with **Read and write**. |
+| 403 | `Current password is incorrect.` | Send the current password of the account with the password change, username change, two-factor setup or new access key. |
+| 403 | `API access is not granted to this account.` | An administrator grants **API access** in the **Access** dialog. |
+| 403 | `{Feature} is not granted to this account.` | An administrator grants the feature in the **Access** dialog. See [Features](../../pentesters/users.md#features). |
+| 403 | `Secret values are masked for this account.` | An administrator grants **Secret values** in the **Access** dialog. Grouping secrets by value and downloading an export written unmasked need it. |
 | 403 | `Administrator access is required.` | Call with an administrator account. |
 | 403 | `This account cannot create projects.` | An administrator turns on **Can create projects** for the account, or creates the project. |
 | 413 | `The request body is larger than the 64 KB limit.` | Send a smaller body. |
 | 429 | `Too many attempts. Try again in {n} seconds.` | Wait until the time window ends. reNgine leaves out the second sentence when the counter has no time left to report. |
 | 503 | `The rate limiter is unavailable. Check that the redis service is running.` | Start the redis service. |
 
-Every 401 response has the header `WWW-Authenticate: Bearer`.
+Every 401 response in this table has the header `WWW-Authenticate: Bearer`, except `Invalid verification code.` and `The stored two-factor secret is unreadable. Use a backup code.` from `POST /api/v1/auth/2fa/login`.
 
 `POST /api/v1/auth/change-password` checks the new password against the password rule. If the password fails the rule, the call returns 422 with this `detail`:
 
 ```json
-[{ "loc": ["body", "new_password"], "msg": "Password must be at least 10 characters.", "type": "value_error" }]
+[{ "loc": ["body", "new_password"], "msg": "Value error, Password must be at least 10 characters.", "type": "value_error" }]
 ```
 
-The `msg` is one of `Password must be at least 10 characters.`, `Password must be at most 1024 characters.` or `Password is too weak. Use a longer password that is not a common word or pattern.` [Validation errors](errors.md#validation-errors) explains the list.
+The `msg` is `Value error, Password must be at least 10 characters.` or `Value error, Password is too weak. Use a longer password that is not a common word or pattern.` A password that is weak only because it contains the username or email address gets `Password is too weak. Use a longer password that is not a common word or pattern.` with no prefix. A new password longer than 1,024 characters gets `type` `string_too_long` with `msg` `String should have at most 1024 characters`. [Validation errors](errors.md#validation-errors) explains the list.
 
 ## Where to go next
 

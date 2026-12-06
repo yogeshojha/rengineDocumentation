@@ -15,7 +15,7 @@ sources:
   - api/app/services/about.py
   - alembic/versions/
   - dev-README.md
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 
 Three images are built from the repository. [How reNgine works](architecture.md#images) describes what each image runs.
@@ -29,7 +29,7 @@ The api and worker images both set `WORKDIR /app` and `PYTHONPATH=/app`.
 | `api/` | The FastAPI service. `app/` is the Python package `app` of the api image: `main.py`, `config.py`, `api/router.py` and the routers in `api/v1/`, `core/` for security, rate limits and database sessions, `services/` with one service class per area, `utils/`, and `reset_password.py`, the module that `rengine reset-password` runs. Also `Dockerfile`, `entrypoint.sh`, `pyproject.toml` and `uv.lock`. | api |
 | `worker/` | The Celery worker. `app/` is the Python package `app` of the worker image: `celery.py` with the queues, routes and beat schedule, `orchestrator/` with the canvas, stage runner and finalize, `tasks/`, `ct_stream/`. Also `Dockerfile`, `chrome.sh`, `pyproject.toml` and `uv.lock`. | worker |
 | `shared/` | Code that both images import: `config.py`, `models/`, `schemas/`, `definitions/`, `enums/`, `services/`, `utils/`, `plugins.py`, `sse.py`, `redis.py`, `http.py`, `logging.py`. Its `pyproject.toml` installs dependencies only. | api, worker |
-| `frontend/` | The SvelteKit 5 application. `src/routes/` has the pages and `src/lib/` has the API client, components, configuration mirrors, stores, types and utilities. Also `Dockerfile`, `Dockerfile.dev`, `vite.config.ts`, `vitest.config.ts`, `svelte.config.js`, `eslint.config.js`, `package.json`. | frontend |
+| `frontend/` | The SvelteKit 2 application, on Svelte 5. `src/routes/` has the pages and `src/lib/` has the API client, components, configuration mirrors, stores, types and utilities. Also `Dockerfile`, `Dockerfile.dev`, `vite.config.ts`, `vitest.config.ts`, `svelte.config.js`, `eslint.config.js`, `package.json`. | frontend |
 | `stages/` | Scan stages. One directory per stage with `stage.py` and `config.py`, plus `base.py`, `registry.py`, `config.py`, `presets.py` and `sink.py`. The registry discovers each directory. | api, worker |
 | `reports/` | PDF report generation: `base.py`, `registry.py`, `pipeline.py`, `presets.py`, `config.py`, `fonts.py`, `theme.py`, `theme_store.py`, one directory per section under `sections/` with `section.py` and `section.html`, `render/`, `charts/`, `narrate/`, `analysis/`, `data/`, `assets/`, `templates/`, `themes/`. | api, worker |
 | `interest/` | Exposure providers: `base.py`, `context.py`, `registry.py`, `presets.py`, and `providers/rules`, `providers/correlation`, `providers/ai`. | api, worker |
@@ -42,7 +42,7 @@ The api and worker images both set `WORKDIR /app` and `PYTHONPATH=/app`.
 | `deploy/` | `rengine`, the operator command installed with a release, and `seccomp-chromium.json`, the seccomp profile of the workers that start Chromium. | none |
 | `scripts/` | `backup.sh` for backup and restore, `connector_e2e.py` and `connector_journey.py` for connector checks over the HTTP API, `fetch_*.py` scripts that regenerate bundled data files, `probe_routes.py`, `stress_api.py` and `stress_filters.py` that send test requests to a running api, `seed_stress.py` that fills the development database with a large set of made-up data, and `e2e-filter-toolbar.mjs` that operates the filter toolbars of a running instance over the DevTools protocol. | none |
 | `tests/` | The pytest suite: `api/`, `channels/`, `deploy/`, `grammar/`, `hygiene/`, `investigate/`, `pipeline/`, `posture/`, `toolbox/`, `conftest.py`. Mounted into the api container in development. See [Tests and CI](tests-and-ci.md). | none |
-| `alembic/` | Migrations: `env.py`, `script.py.mako` and `versions/`. The chain starts at one baseline, `initial_schema`, revision `3f8b2d6c1a94`. 14 later revisions follow it, and the newest is dated 2026-11-08. | api |
+| `alembic/` | Migrations: `env.py`, `script.py.mako` and `versions/`. The chain starts at one baseline, `initial_schema`, revision `3f8b2d6c1a94`. 21 later revisions follow it, and the newest, `user_features` (`d4e5f6a7b8c9`), is dated 2026-11-23. | api |
 | `binaries/` | Built client files that the api serves: `rengine-connector-0.1.0.jar`. `clients/burp/build.sh` writes it. | api |
 | `research/` | Design research notes in a working checkout. Ignored by git and excluded from Docker builds. | none |
 | `scan_media/` | Screenshots, one directory per scan id. Ignored by git. Bind-mounted at `/app/scan_media` in the api and the workers. | mounted |

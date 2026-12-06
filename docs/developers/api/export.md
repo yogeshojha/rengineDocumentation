@@ -18,10 +18,13 @@ sources:
   - api/app/core/validation_errors.py
   - shared/utils/text.py
   - shared/definitions/access_keys.py
-revised: 2026-11-21
+  - shared/definitions/features.py
+  - api/app/api/result_gates.py
+  - shared/services/secret_values.py
+revised: 2026-12-06
 ---
 
-reNgine selects the rows of an export with the same filter a search uses. The interface makes the same exports, as [Reports and exports](../../pentesters/reports.md#export-table-rows) shows. A Read [access key](authentication.md#access-keys) can create, read and download exports. Rerun and delete need Read and write.
+reNgine selects the rows of an export with the same filter a search uses. The interface makes the same exports, as [Reports and exports](../../pentesters/reports.md#export-table-rows) shows. A Read [access key](authentication.md#access-keys) can create, read and download exports. Rerun and delete need Read and write. Every export route needs the **Reporting** feature. See [Features](../../pentesters/users.md#features). Without it, the answer is 403 with `Reporting is not granted to this account.` reNgine judges an access key by the features of its owner.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
@@ -203,6 +206,8 @@ A `txt` file has one value for each row.
 
 The file name is the dimension label followed by the subject, in lowercase with hyphens, such as `web-assets-example-com.csv` and `all-dimensions-acme.zip`. For a run or target scope, the subject is the target value. For a project scope, the subject is the project name.
 
+When the account that created the export does not hold **Secret values**, reNgine writes `••••••••` in place of each secret `value`, and in place of the secret values in `curl_command`, `request` and `response`. A rerun keeps the account that created the export.
+
 ## Columns
 
 CSV and JSON files have these columns, in this order:
@@ -293,6 +298,8 @@ The create, read and rerun operations return an `ExportRead` object with these f
 |---|---|---|
 | 400 | `'{dimension}' cannot be exported.` | Send a listed dimension or `bundle`. |
 | 400 | `'{format}' is not an export format.` | Send `csv`, `json` or `txt`. |
+| 403 | `Reporting is not granted to this account.` | Ask an administrator to grant **Reporting**. |
+| 403 | `Secret values are masked for this account.` | The account does not hold **Secret values**, and the file of a `secrets` or `bundle` export, or of a `vulnerabilities` export with `include_evidence`, is not masked. That is a file written for an account that holds **Secret values**, or an export that is not `completed` yet. Create the export again with this account, and download it when it is `completed`. |
 | 404 | `Scan not found.` | Send a run that belongs to the project. |
 | 404 | `Target not found.` | Send a target that belongs to the project. |
 | 404 | `Export not found.` | Send an export that belongs to the project. |

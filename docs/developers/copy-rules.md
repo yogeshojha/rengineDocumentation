@@ -9,7 +9,7 @@ sources:
   - frontend/src/lib/api/client.ts
   - frontend/src/lib/config/access-keys.ts
   - shared/definitions/access_keys.py
-revised: 2026-11-21
+revised: 2026-12-06
 ---
 
 The rules are stricter than the rules for this documentation. Product copy uses plain statements and does not say "you". It uses the terms from the product glossary for assets. Three vitest files in `frontend/src/lib` check some of these rules in CI, as [Tests and CI](tests-and-ci.md) shows.
@@ -147,7 +147,7 @@ These are the regular expressions that the checks use:
 
 ```ts
 const REGISTER =
-	/\b(seamless(ly)?|robust|powerful|leverage|unlock|elevate|comprehensive|effortless(ly)?|supercharge|streamline|cutting-edge|best-in-class|empower|holistic|dive in|at a glance)\b/i;
+	/\b(seamless(ly)?|robust|powerful|leverage|unlock|elevate|comprehensive|effortless(ly)?|supercharge|streamline|cutting-edge|best-in-class|empower|holistic|dive in|at a glance|simply|just)\b/i;
 const ADDRESS = /\b(you|your|you're|we|we'll|our|let's|please)\b/i;
 const SCOPE_NARRATION =
 	/\b(in this project|across all targets|of each target|from the latest (scan|run|covering run))\b/i;

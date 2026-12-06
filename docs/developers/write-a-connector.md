@@ -16,6 +16,8 @@ sources:
   - shared/models/connector.py
   - shared/services/proxy_sync.py
   - shared/services/credential_access.py
+  - shared/services/secret_values.py
+  - shared/definitions/features.py
   - api/app/api/v1/connectors.py
   - api/app/services/connector.py
   - frontend/src/lib/types/connector.ts
@@ -23,7 +25,7 @@ sources:
   - binaries/
   - clients/burp/
   - tests/api/test_connectors.py
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 reNgine saves the requests browsed in the proxy as endpoints of the target, and sends findings, web assets and endpoints to the proxy.
 
@@ -292,7 +294,7 @@ The client authenticates with a connector token. A project has one connection pe
 | Validity | The token works while the administrator who created the connection is active and is still an administrator |
 | Failed attempts | 20 in 15 minutes per client address, then `429` |
 
-`connectors/auth.py` defines the format with `TokenFormat("rngconn_")` from `shared/utils/bearer.py`. The MCP token uses the same format with `rngmcp_`. [Sign in to the API](api/authentication.md#other-tokens) describes both tokens next to user sessions.
+`connectors/auth.py` defines the format with `TokenFormat("rngconn_")` from `shared/utils/bearer.py`. The MCP token uses the same format with `rngmcp_`, and an access key with `rngkey_`. [Sign in to the API](api/authentication.md#other-tokens) describes these tokens next to user sessions.
 
 ## Client endpoints { #endpoints-your-client-calls }
 
@@ -358,7 +360,9 @@ The reply has these fields.
 
 ## Requests sent to the proxy
 
-A user sends a finding, web asset, endpoint or browsed shape to the proxy from the interface. `POST /api/v1/connectors/{id}/handoff` builds one raw request for each one and queues it as an action. Each action has these fields.
+A user sends a finding, web asset, endpoint or browsed shape to the proxy from the interface. `POST /api/v1/connectors/{id}/handoff` builds one raw request for each one and queues it as an action. The sender needs the **Burp Suite** feature. Without it, the endpoint answers `403` with `Burp Suite is not granted to this account.` When the sender does not hold **Secret values**, reNgine replaces secret values with `••••••••` in `request`, `response` and `notes`. It masks the values that scans of the project found on the host, and the other secrets that reNgine's detectors find in the text. [Features](../pentesters/users.md#features) lists the features.
+
+Each action has these fields.
 
 | Field | Content |
 |---|---|
@@ -379,11 +383,11 @@ A poll returns at most 50 actions, oldest first. reNgine deletes an action if th
 
 reNgine masks credential headers. The stored request of a finding or an endpoint has `••••••••` in place of each credential header value, and reNgine queues the action with that mask. When the connection's `restore_credentials` is on, `take_actions` unseals the headers of the run that sent the request. It calls `restore_headers` when the client collects the action, so the real values are put back only at collection.
 
-A hand-off keeps the run id for this restore only when the user who sends it is allowed to launch with the run's scan context and scan engine. An administrator is always allowed. Another user is allowed when the context and the engine that hold credentials are their own (`shared/services/credential_access.py`). [Users and two-factor authentication](../pentesters/users.md#credential-launch-rule) describes this rule. When the run's context or engine no longer exists, only the user who created the run is allowed. For every other sender, reNgine queues the action without a run id and the mask stays in place.
+A hand-off keeps the run id for this restore only when the sender is an administrator or the user who created the run. This applies to every run stored with header values, also when the sender created the run's scan context and scan engine (`_restorable` in `api/app/services/connector.py`). This is stricter than the [credential launch rule](../pentesters/users.md#credential-launch-rule). For every other sender, reNgine queues the action without a run id and the mask stays in place.
 
 ## Candidates { #review-what-the-proxy-browsed }
 
-Every shape the proxy sent is a candidate, a row on the connector page that the user queues for a scan or ignores. The endpoints below take a signed-in session and `project_id`. They do not take the connector token.
+Every shape the proxy sent is a candidate, a row on the connector page that the user queues for a scan or ignores. The endpoints below take a signed-in session and `project_id`. They do not take the connector token. Setting a state and dismissing a domain need the **Triage** feature. `/scan` needs **Scanning**. `/discovered/add` needs **Target editing**. Without the feature, the endpoint answers `403` with `<Feature> is not granted to this account.`
 
 | Method and path | What it does |
 |---|---|
@@ -398,8 +402,9 @@ A candidate has one of the `CandidateState` values: `new`, `queued`, `scanned` o
 
 1. It reads at most `MAX_QUEUE` (5,000) shapes in state `new`.
 2. While the connection's `scan_safe_methods_only` is on, it drops the shapes that have recorded methods and none of them is `GET`, `HEAD` or `OPTIONS`.
-3. It groups the shapes by the target that their host belongs to.
-4. It seeds at most `MAX_CANDIDATE_SCAN` (200) shapes into each target's run.
+3. It drops the shapes whose host a bug bounty program of the project lists as out of scope, and the shapes that have the `out_of_scope` notice. When every chosen shape is dropped this way, the endpoint answers `400` with `<host> is out of scope for <program>.` or `<host> is out of scope.`
+4. It groups the shapes by the target that their host belongs to.
+5. It seeds at most `MAX_CANDIDATE_SCAN` (200) shapes into each target's run.
 
 The shapes it seeds move to `queued` with the run's id. Each run is a focused run. [Focused rescans](../pentesters/focused-rescans.md#where-focused-runs-come-from) lists it with the other kinds of focused run. When there is nothing to scan, the endpoint answers `400` with `No queued shape belongs to a target in this project.`
 

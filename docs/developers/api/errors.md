@@ -40,7 +40,7 @@ sources:
   - api/app/services/access_keys.py
   - api/app/api/deps.py
   - shared/utils/text.py
-revised: 2026-11-21
+revised: 2026-12-06
 ---
 
 The reNgine API reports a problem in two ways. When it refuses a call, it returns an HTTP status and a JSON body with a `detail` key. When a search query cannot be parsed, it returns 200 with an `error` object and no rows. A search result is valid only when `error` is not set, and a count is exact only when `total_capped` is `false`. Queries use the [Query language](../../reference/query/index.md).
@@ -55,7 +55,7 @@ The reNgine API reports a problem in two ways. When it refuses a call, it return
 | 204 | Success with no body: deletions and `POST /api/v1/auth/refresh` |
 | 400 | The API refused a value: a target it does not recognise, an invalid stage override, a value longer than its column, a NUL byte in the query string |
 | 401 | There is no session, or the token is expired, revoked or of the wrong type. An access key that is unknown, expired or revoked, or whose owner is inactive, gets `Access key is invalid, expired or revoked.` See [Sign in to the API](authentication.md). |
-| 403 | The account is inactive, the operation is for administrators only, the scan engine or scan context has [credentials](../../pentesters/users.md#credential-launch-rule), or the feature belongs to the other [instance mode](../../pentesters/instance-modes.md). `POST /api/v1/projects` from an account that cannot create projects returns `This account cannot create projects.` An access key gets `Access keys cannot call this endpoint.` for an operation no key can call, and `Access key is read-only.` when a Read key calls an operation that needs Read and write. See [Answers to a key](authentication.md#key-answers). |
+| 403 | The account is inactive, the operation is for administrators only, the account does not hold the [feature](../../pentesters/users.md#features) the operation needs, the scan engine or scan context has [credentials](../../pentesters/users.md#credential-launch-rule), or the feature belongs to the other [instance mode](../../pentesters/instance-modes.md). A missing feature answers `{Feature} is not granted to this account.`, for example `Scanning is not granted to this account.` An access key is judged by the features of its owner. An account without **Secret values** that groups secrets by value, or downloads an export that was written unmasked, gets `Secret values are masked for this account.` A wrong `current_password` gets `Current password is incorrect.` `POST /api/v1/projects` from an account that cannot create projects returns `This account cannot create projects.` An access key gets `Access keys cannot call this endpoint.` for an operation no key can call, and `Access key is read-only.` when a Read key calls an operation that needs Read and write. See [Answers to a key](authentication.md#key-answers). |
 | 404 | The resource does not exist in the project. A project, target, scan or other row of a project the account is not a member of returns the same 404 and body as an unknown id, for example `Project not found.` |
 | 409 | The state does not allow the call: a target that already exists, a scan that is not running or not paused, too many exports running |
 | 413 | The request body is over the size limit |
@@ -63,7 +63,7 @@ The reNgine API reports a problem in two ways. When it refuses a call, it return
 | 424 | A ViewDNS lookup when no key is configured |
 | 429 | The rate limit, a sign-in counter at its limit, or more than 20 event streams open for one user |
 | 502 | An upstream service failed: WHOIS refresh, ViewDNS lookup, issue tracker |
-| 503 | Something the API depends on is unavailable: the rate limiter, the worker on resume, the event stream capacity, a stored secret that cannot be decrypted, a database call that did not answer within 30 seconds |
+| 503 | Something the API depends on is unavailable: the rate limiter, the worker on resume, the event stream capacity, a stored secret that cannot be decrypted, a database call that did not answer within 30 seconds, a query that Postgres stopped at its statement timeout |
 
 ## Error bodies
 
@@ -95,10 +95,11 @@ These errors are about the request as a whole:
 | 413 | `The request body is larger than the 64 KB limit.` |
 | 503 | `{label} was sealed with a different SECRET_KEY and cannot be read. Restore the SECRET_KEY this instance was set up with, or enter the credential again.` |
 | 503 | `The database did not respond. Check that the db service is running.` |
+| 503 | `The query timed out. Narrow the filter and try again.` |
 
 ## Validation errors
 
-In every 422, `detail` is a list. Each item has `loc`, `msg` and `type`. The API does not send back the value you submitted.
+In every 422, `detail` is a list. Each item has `loc`, `msg` and `type`, and no `input` field. Some messages name the refused value, such as `{cve} is not a CVE identifier.`
 
 ```json
 {
@@ -128,7 +129,7 @@ This table lists the refusals that the pages in this section mention, with the `
 | A result operation with neither `scan_id` nor `project_id` | `["query", "project_id"]` | `Pass scan_id for one run, or project_id for the whole project.` |
 | A run comparison of two runs that cannot be compared | `["query", "baseline"]` | The refusal, such as `Select two different runs.` See [Which runs you can compare](compare-runs.md#which-runs-you-can-compare). |
 | An export with `filters` that the dimension does not accept, a `q` that does not compile, or a filter that holds a NUL byte | `["body", "filters"]` | `Export filter {field} is not valid.`, for example `Export filter q is not valid.` See [Export results](export.md#errors). |
-| A new password that the password rule refuses | `["body", "new_password"]` | The rule, such as `Password must be at least 10 characters.` See [Sign in to the API](authentication.md#errors). |
+| A new password that the password rule refuses | `["body", "new_password"]` | The rule, such as `Value error, Password must be at least 10 characters.` See [Sign in to the API](authentication.md#errors). |
 | A timeline read where `scan_id` is a focused run | `["query", "scan_id"]` | `Timeline reads census runs. This run is focused.` |
 | A DNS, infostealer or BGP refresh on a target type that the lookup does not work with | `["path", "target_id"]` | `DNS lookup applies to domain and URL targets only.`, `Infostealer lookup applies to domain and URL targets only.` or `BGP enrichment applies to IP, IP range and ASN targets only.` |
 
@@ -219,7 +220,7 @@ Some operations have their own limits, in addition to the global one:
 | Connector operations with an unknown token | 20 failures per client address in 15 minutes | 429 `Too many attempts. Try again in {n} seconds.` |
 | Toolbox runs | 30 per user per minute | 429 `Too many toolbox runs. Try again in a minute.` |
 | ViewDNS lookups | 30 per user and lookup kind per minute | 429 `Too many attempts. Try again in {n} seconds.` |
-| `POST /api/v1/scans/batch` | 500 targets | 422, `msg` `Value error, Select at most 500 targets.` with `loc` `["body"]` |
+| `POST /api/v1/scans/batch` | 500 targets | 422, `msg` `Value error, Select at most 500 targets.` with `loc` `["body"]` when the two lists together hold more than 500. More than 500 in one list gets `type` `too_long` with `loc` `["body", "target_ids"]` or `["body", "target_values"]`. |
 | `POST /api/v1/exports` | 3 queued or running exports per project | 409 `{n} exports are running. Wait for one to finish.` |
 | `GET /api/v1/events/stream` | 1,000 streams per api process | 503 `Too many event streams.` |
 | `GET /api/v1/events/stream` | 20 streams per user | 429 `Too many event streams for this user.` |

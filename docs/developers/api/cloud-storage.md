@@ -10,7 +10,9 @@ sources:
   - shared/models/cloud_storage.py
   - shared/definitions/cloud_storage.py
   - stages/cloud_storage/stage.py
-revised: 2026-11-09
+  - api/app/api/result_gates.py
+  - shared/definitions/features.py
+revised: 2026-12-06
 ---
 The `cloud_storage` stage looks on six providers for buckets with a name based on a target, then checks without credentials what access each bucket allows. reNgine saves the review state for each target and applies it to later runs. [Cloud storage](../../reference/stages/cloud_storage.md) describes the stage.
 
@@ -157,7 +159,7 @@ Both read routes return a `CloudBucketSummary` with these fields.
 | `observed_at` | date-time or null | The newest `discovered_at` among the rows |
 | `candidates` | integer or null | The number of names the stage checked in the run, taken from the stage result |
 | `rows[]` | array | The buckets, as `CloudBucketRead`, at most 1,000. They are sorted by access (`listable`, `readable`, `protected`), then by source (`referenced`, `hostname`, `guessed`), then by provider and name. |
-| `access_counts` | object | The number of rows for each access: `listable`, `readable`, `protected`, `missing` |
+| `access_counts` | object | The number of rows for each access: `listable`, `readable`, `protected`, `missing`. It is `{}` when the run has no bucket rows. |
 | `provider_counts` | object | The number of rows for each provider. Every provider key is there, with `0` when it has no rows. |
 | `open_count` | integer | The number of rows with the access `listable` or `readable` |
 | `total` | integer | All rows of the run, even when `rows` stops at 1,000 |
@@ -201,6 +203,8 @@ reNgine saves a Cloudflare R2 bucket only when something refers to it. The stage
 
 `PATCH /api/v1/cloud-storage/triage` returns `{"updated": n}`. `n` is the number of different `[provider, name]` pairs that reNgine wrote. It counts them after it trims them, makes them lower case and drops the pairs with an empty part. If a pair already has a state, the new state replaces it. A state does not belong to one run. The same bucket has the same `state` in every run of the target. A bucket of another target is a different record. The interface sets the same states. See [Review states](../../pentesters/cloud-storage.md#review-states).
 
+The triage route needs the **Triage** feature. See [Features](../../pentesters/users.md#features). Without it, the answer is 403 with `Triage is not granted to this account.`
+
 ## Limits
 
 | Limit | Value |
@@ -216,10 +220,10 @@ The table lists each status and `detail` that reNgine returns when it refuses a 
 
 | Status | `detail` | What to do |
 |---|---|---|
+| 403 | `Triage is not granted to this account.` | The account does not hold **Triage**. The triage route returns it. Ask an administrator to grant **Triage**. |
+| 404 | `Scan not found.` | `scan_id` is not a run of `project_id`. `GET /api/v1/cloud-storage` returns it. |
 | 404 | `Target not found.` | `target_id` is not a target of `project_id`. The target route and triage return it. |
 | 422 | Validation list | `buckets` is empty or has more than 500 pairs, a pair is not two strings, or `state` is not `open`, `confirmed` or `ignored`. The `loc` has the field. |
-
-A `scan_id` of another project gets 200 with `covered` `false` and no rows.
 
 ## Where to go next
 

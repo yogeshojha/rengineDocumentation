@@ -25,7 +25,7 @@ sources:
   - shared/services/scan_admission.py
   - shared/services/notification_sync.py
   - shared/definitions/access_keys.py
-revised: 2026-11-21
+revised: 2026-12-06
 ---
 
 reNgine reports the result counts for each dimension, with what changed since the previous run. A dimension is one kind of result, such as web assets or endpoints. [Start a scan](start-scan.md) returns the run ids.
@@ -113,7 +113,7 @@ curl -b jar "$RENGINE/api/v1/scans/$SCAN/activities?project_id=$PROJECT"
   {
     "id": "c2e4a6b8-0d1f-4e3a-9b5c-7d9e1f3a5b7c",
     "name": "http_probe",
-    "title": "HTTP Probe",
+    "title": "HTTP probe",
     "status": "success",
     "duration_seconds": 48.3,
     "figures": [ … ],
@@ -133,7 +133,7 @@ curl -N -b jar \
 
 ```text
 event: message
-data: {"channel": "project:9b2f…", "type": "scan", "data": {"kind": "stage_started", "scan_id": "6f1d…", "activity_id": "c2e4…", "stage": "http_probe", "title": "HTTP Probe"}, "ts": "2026-10-03T10:30:12.408211+00:00"}
+data: {"channel": "project:9b2f…", "type": "scan", "data": {"kind": "stage_started", "scan_id": "6f1d…", "activity_id": "c2e4…", "stage": "http_probe", "title": "HTTP probe"}, "ts": "2026-10-03T10:30:12.408211+00:00"}
 
 event: heartbeat
 data: {}
@@ -212,11 +212,12 @@ The response is 200 with a `ScanRead` object. The launch, pause, resume and canc
 | `tags` | array | The run tags, each with `id` and `name`. See [Tag runs](scan-tags.md). |
 | `target_runs` | integer or null | The number of runs of the target. `GET /api/v1/scans` with `latest=true` and `GET /api/v1/scans/latest` set it. |
 | `queue_position` | integer or null | For a `pending` run that waits because of the instance limit on concurrent scans, the number of runs ahead of it. Only runs of projects the account opens are counted. |
+| `staged` | boolean or null | `true` when the run recorded at least one stage |
 | `source_ip` | object or null | The [address the run scanned from](../../pentesters/run-a-scan.md#source-ip). It has `state`, which is `off` or `measured`, and `checks[]` with `phase` `start` or `end`, `checked_at`, `proxied`, `ipv4`, `ipv6` and `failure`. |
 
 `findings.covered` is `true` when the run wrote findings, or when a stage that looks for vulnerabilities ended `success` or `partial`. A run with `covered: false` did not look for vulnerabilities, so its zero counts do not mean zero findings. See [Not scanned and zero](errors.md#not-scanned-and-zero).
 
-The launch, pause, resume and cancel operations leave some fields empty. In their responses, `new_subdomains`, `gone_subdomains`, `prev_subdomains_found`, `is_first_scan`, `rescans`, `recheck`, `findings`, `web_assets_ok` and `queue_position` are null, and `tags` is empty. `GET /api/v1/scans/{id}` returns them.
+The launch, pause, resume and cancel operations leave some fields empty. In their responses, `new_subdomains`, `gone_subdomains`, `prev_subdomains_found`, `is_first_scan`, `rescans`, `recheck`, `findings`, `web_assets_ok`, `queue_position` and `staged` are null, and `tags` is empty. `GET /api/v1/scans/{id}` returns them.
 
 ## Statuses
 

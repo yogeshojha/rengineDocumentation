@@ -14,10 +14,10 @@ sources:
   - shared/enums/target.py
   - shared/enums/task_status.py
   - shared/definitions/constants.py
-revised: 2026-11-09
+revised: 2026-12-06
 ---
 
-A launch with `target_values` also creates the targets that do not exist yet. The Targets page accepts the same values, as [Projects and targets](../../pentesters/targets.md) shows.
+`POST /api/v1/targets` adds one target to a project. The Targets page accepts the same values, as [Projects and targets](../../pentesters/targets.md) shows. A launch with `target_values` also creates the targets that do not exist yet.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
@@ -199,6 +199,7 @@ A bulk request returns 201 even when reNgine refuses some values. A refused valu
 | Status | `detail` | What to do |
 |---|---|---|
 | 400 | One of the messages in [Target values](#target-values) | Send a value that reNgine accepts. |
+| 403 | `Target editing is not granted to this account.` | An administrator grants **Target editing** in the **Access** dialog. See [Features](../../pentesters/users.md#features). `POST /api/v1/targets/bulk`, `/import/json` and `/import/csv` need the same feature. |
 | 404 | `Project not found.` | Send the `slug` from `GET /api/v1/projects`. |
 | 409 | `Target exists in this project.` | Use the existing target. To get its id, call `POST /api/v1/targets/validate/batch` with `project_slug`. |
 | 422 | Validation list, for example `loc` `["body", "target_value"]` for a value longer than 500 characters | Send `project_slug` and `target_value` within their limits. See [Validation errors](errors.md#validation-errors). |

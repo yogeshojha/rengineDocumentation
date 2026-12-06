@@ -17,6 +17,8 @@ sources:
   - frontend/src/lib/empty-state.test.ts
   - frontend/src/lib/overlay-size.test.ts
   - frontend/src/lib/page-width.test.ts
+  - frontend/src/lib/monospace.test.ts
+  - frontend/src/lib/secret-input.test.ts
   - .github/workflows/
   - .pre-commit-config.yaml
   - .github/CONTRIBUTING.md
@@ -24,7 +26,9 @@ sources:
   - Makefile
   - tests/api/test_access_keys_routes.py
   - shared/definitions/access_keys.py
-revised: 2026-12-05
+  - tests/api/test_feature_routes.py
+  - api/app/api/features.py
+revised: 2026-12-06
 ---
 The Python suite runs with pytest inside the api container and uses its own database. The frontend suite runs with vitest and also checks the source for rules about interface text, links and text sizes. `make test` runs both suites, and GitHub Actions runs the same checks on every push and pull request to `master` and the release branches. See [Make commands](make-targets.md).
 
@@ -46,16 +50,20 @@ The Python suite is in `tests/`. The api container mounts `tests/` and the root 
 
 `tests/api/test_access_keys_routes.py` pins every route the api serves, with the rule an access key gets for it: refused, read or write. A new route fails `test_every_served_route_is_pinned` until it is added to the pin. The rule comes from `key_rule` in `shared/definitions/access_keys.py`. A `POST` that only reads goes into `READING_POSTS` there, and a route no key may call goes into `REFUSED_PREFIXES` or `REFUSED_ROUTES`. An administrator route is refused for every key without an entry in that file, and it still needs its line in the pin. The test also fails when a route does not pass through `access_key_gate`.
 
+`tests/api/test_feature_routes.py` pins every route the api serves to the features it needs. A route that needs a feature has a `FeatureGate` dependency from `api/app/api/features.py`. Its line goes in the block of its features, such as `SCANS`, `SCAN_SETUP` or `AI_AND_SCANS`. A route that needs no feature goes in `OPEN`. A new route fails `test_every_served_route_is_pinned` in that file until it is added. `test_the_gate_matches_the_pin` fails when the gate and the pin differ. `test_every_gate_runs_after_the_project_check` fails when a gate runs before the project check. A route other than `GET` under `/cloud-storage`, `/lookalikes`, `/notes`, `/secrets` or `/surface` must be pinned to `TRIAGE` or `DELETION`, or be listed in `READS_SENT_AS_POST` when it only reads. Otherwise `test_every_result_write_is_triage_or_deletion` fails.
+
 `tests/channels/` has no `__init__.py`. Do not add one. With an `__init__.py` there, pytest loads `tests.channels` in place of the real `channels` package.
 
 `pyproject.toml` has the pytest settings. They are `testpaths = ["tests"]`, `asyncio_mode = "auto"`, `addopts = "-q --strict-markers --strict-config"`, and the seven markers above.
 
 ### Test database
 
-The tests do not use the development database. `tests/conftest.py` creates a separate database for each run, in these steps:
+The tests do not use the development database. `tests/conftest.py` creates a separate database for each run, named by `POSTGRES_TEST_DB`, default `rengine_test`. The name must end in `_test` and differ from `POSTGRES_DB`. Otherwise the run stops with `POSTGRES_TEST_DB must end in _test: <name>`.
+
+`tests/conftest.py` sets up the test database in these steps:
 
 1. Takes a Postgres advisory lock for the database name.
-2. Drops and creates `POSTGRES_TEST_DB`, default `rengine_test`.
+2. Ends the other connections to the test database, then drops and creates it.
 3. Runs `alembic upgrade head` against it.
 4. Gives each test one transaction and rolls it back.
 
@@ -85,7 +93,7 @@ The mirror tests in `tests/grammar/` check that the frontend configuration match
 
 `frontend/vitest.config.ts` runs every `src/**/*.test.ts` file in the Node environment. A unit test goes next to the module it tests, for example `src/lib/utilities/dates.test.ts`.
 
-Eleven tests in `src/lib/` read the source files and fail when a file breaks a project rule. Each one skips `lib/components/ui`. The table lists the files each test reads and what makes it fail.
+Thirteen tests in `src/lib/` read the source files and fail when a file breaks a project rule. Each one skips `lib/components/ui`. The table lists the files each test reads and what makes it fail.
 
 | Test | Reads | Fails on |
 |---|---|---|
@@ -98,8 +106,10 @@ Eleven tests in `src/lib/` read the source files and fail when a file breaks a p
 | `contrast.test.ts` | `.svelte` and `.ts` files, tests excluded | `text-muted-foreground` with an opacity step, such as `text-muted-foreground/70` |
 | `control-size.test.ts` | The pages under `routes/(app)` and the shared toolbars in its `TOOLBARS` list | A `Select.Trigger` without `size="sm"`, an `InputGroup.Root` without `h-7` or `h-8`, a `ToggleGroup.Root` with `size="lg"` |
 | `empty-state.test.ts` | `.svelte` files | An `EmptyState` tag with a `border`, `bg-` or `rounded` class |
-| `overlay-size.test.ts` | `.svelte` files | A `Sheet.Content` or `Dialog.Content` with no `size`, or with a width class beside the size |
+| `overlay-size.test.ts` | `.svelte` files | A `Sheet.Content` or `Dialog.Content` with no `size`, or with a width class beside the size. A `Dialog.Content` with a `max-h-*` class and `flex-col`. Sheets with `side="bottom"` are skipped. |
 | `page-width.test.ts` | The pages under `routes/(app)` and the `.svelte` files under `lib/components` | A `max-w-*` class on a page container, or a page section capped at `max-w-3xl` or wider |
+| `monospace.test.ts` | `.svelte` files | A count, time, size, score or amount formatter, such as `formatCount` or `relativeTime`, rendered inside a `font-mono` element |
+| `secret-input.test.ts` | `.svelte` files | A `type="password"` attribute, or a `type={...}` expression that contains `'password'`, outside `lib/components/password-field.svelte` |
 
 ### Run the frontend checks
 

@@ -36,7 +36,10 @@ sources:
   - api/app/api/deps.py
   - shared/definitions/access_keys.py
   - api/app/services/access_keys.py
-revised: 2026-11-21
+  - api/app/api/features.py
+  - shared/definitions/features.py
+  - worker/app/tasks/daily.py
+revised: 2026-12-06
 ---
 
 The api, the frontend and the workers share one PostgreSQL 16 database and two Redis instances. In production, Caddy serves the interface and the API on one address. [Where the code lives](repository-layout.md) shows which directory belongs to which service.
@@ -67,15 +70,16 @@ Compose runs every Python process through `uv run`. The worker services publish 
 
 ### Production container limits { #how-the-production-containers-are-confined }
 
-Every production service drops the Linux capabilities it does not need. The workers that start Chromium also load their own seccomp profile. The table shows the user, the capabilities and the other limits of each service.
+Every production service except `db`, `redis`, `cache` and `flower` drops the Linux capabilities it does not need. The workers that start Chromium also load their own seccomp profile. The table shows the user, the capabilities and the other limits of each service.
 
 | Services | User | Capabilities | Other |
 |---|---|---|---|
 | `api`, `migrate`, `channels`, `frontend` | `rengine`, uid 10001 | `cap_drop: [ALL]` | `no-new-privileges`. `channels` runs under `init: true`. |
 | `worker-default`, `worker-scans`, `worker-control`, `worker-beat`, `ct-stream` | `rengine`, uid 10001 | `cap_drop: [ALL]`, `cap_add: [NET_RAW]`. The naabu binary has the file capability `cap_net_raw+eip`, so a SYN scan works without root. | `init: true`, `oom_score_adj: 300`. `worker-scans` has `oom_score_adj: 500` and `shm_size: 512m`. `worker-default` and `worker-scans` load `deploy/seccomp-chromium.json`. |
 | `volume-init` | root, `user: "0:0"` | `cap_drop: [ALL]`, `cap_add: [CHOWN, DAC_READ_SEARCH]` | `network_mode: none`. Makes `rengine` the owner of the eight data directories, including `/app/beat-state` and `/app/ct-state`, then exits. |
-| `caddy` | Image default | `cap_drop: [ALL]`, `cap_add: [NET_BIND_SERVICE]` | `no-new-privileges`. Fixed address `172.29.0.253`, which is the address in `TRUSTED_PROXIES`. |
+| `caddy` | Image default | `cap_drop: [ALL]`, `cap_add: [NET_BIND_SERVICE]` | `no-new-privileges`. Address `.253` of the Docker subnet, `172.29.0.253` by default, which is the address in `TRUSTED_PROXIES`. |
 | `db`, `redis`, `cache` | Image default | Image default | |
+| `flower` | `rengine`, uid 10001 | Image default | Runs only under the `debug` profile. |
 
 `deploy/seccomp-chromium.json` is Docker's default profile with one more rule. The rule allows `chroot`, `clone` and `unshare`, which Chromium's namespace sandbox needs. When the api and worker images are built, they remove the setuid and setgid bits from every file.
 
@@ -127,7 +131,7 @@ A request from the browser goes through these steps. A request from a script goe
 1. The browser calls a relative URL under `/api/v1` with `credentials: 'include'`.
 2. In production, Caddy forwards `/api/*` to `api:8000` with `flush_interval -1` and a 128 MB request body limit. In development, the Vite dev server forwards `/api` to `http://api:8000`.
 3. The middleware runs in this order: CORS, NUL rejection, the global rate limit, the body size limit.
-4. The route dependency finds the user from the `Authorization: Bearer` header or the `access_token` cookie. A bearer value that starts with `rngkey_` is an access key. For a key, `access_key_gate`, a dependency of every route, checks the key and looks up the rule of the route in `shared/definitions/access_keys.py`. [Sign in to the API](api/authentication.md) shows where a script gets a key or a session.
+4. The route dependency finds the user from the `Authorization: Bearer` header or the `access_token` cookie. A bearer value that starts with `rngkey_` is an access key. For a key, `access_key_gate`, a dependency of every route, checks the key and looks up the rule of the route in `shared/definitions/access_keys.py`. [Sign in to the API](api/authentication.md) shows where a script gets a key or a session. A route that needs an account feature also has a `FeatureGate` dependency from `api/app/api/features.py`. When the account does not hold the feature, it answers 403 with a detail such as `Scanning is not granted to this account.` For an access key, reNgine checks the features of the key's owner. `access_key_gate` refuses a key whose owner does not hold **API access** with 403 `API access is not granted to this account.` [Features](../pentesters/users.md#features) lists the features.
 5. The handler gets an `AsyncSession` and calls a service class in `api/app/services/`.
 
 The api talks to PostgreSQL with async sessions on asyncpg. The workers use sync sessions on psycopg2.
@@ -205,7 +209,7 @@ Each worker updates the file `/tmp/worker-heartbeat` every 30 seconds while it t
 | `scan-schedule-tick` | `app.tasks.schedule.tick` | 60 seconds |
 | `scan-stall-reap` | `app.tasks.scan.reap_stalled` | 5 minutes |
 | `retention-enforce` | `app.tasks.retention.enforce` | 24 hours |
-| `daily-jobs` | `app.tasks.daily.run` | 24 hours |
+| `daily-jobs` | `app.tasks.daily.run` | 24 hours. Runs `library`, `new_checks`, `ai_prices` and `leaked_logins`, in that order. `library` updates the check library. `new_checks` starts follow-up runs with the checks the library gained, for the targets with **Monitor against new checks** on. `ai_prices` downloads the AI price list and updates the price of each saved AI provider. `leaked_logins` reads the infostealer report again for each target a daily tripwire watches, then runs the daily tripwires. |
 | `threat-intel-refresh` | `app.tasks.threat_intel.refresh` | 24 hours |
 | `certificate-recheck` | `app.tasks.freshness.certificates` | 4 hours |
 | `ip-range-refresh` | `app.tasks.ip_asn.refresh` | 7 days |
@@ -235,6 +239,7 @@ reNgine sends live updates to the interface as server-sent events (SSE), in thre
 |---|---|
 | Channels | `broadcast`, `project:<project id>`. The server drops a `project:` channel of a project the account does not open. |
 | Event types | `notification` on `broadcast` for a notification of the whole instance and on `project:<id>` for a notification of a project. `activity` and `scan` on `project:<id>`. |
+| Withheld notifications | The server does not send a `notification` of type `integration` or `watch` to an account without the **Bounty Hub** feature. |
 | Scan event kinds | `scan_started`, `scan_completed`, `scan_failed`, `scan_cancelled`, `scan_paused`, `scan_resumed`, `stage_started`, `stage_progress`, `stage_completed`, `command_started`, `command_finished`, `results_found`, `interest_ready` |
 | Frame | `event: message` with `data: {"channel", "type", "data", "ts"}` |
 | Heartbeat | After 30 seconds without a message, the server checks the token. It sends `event: heartbeat` with `data: {}`, or it sends `event: unauthorized` and closes the stream. Before each message, the server also checks whether the tokens of the account were revoked after the stream's token was issued, and sends `event: unauthorized` and closes the stream when they were. |
