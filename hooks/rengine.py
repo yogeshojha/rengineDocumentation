@@ -109,10 +109,18 @@ def on_files(files, config, **kwargs):
 
 
 def _href(src: str, link: str) -> str:
-    if link not in STATE["urls"]:
+    """The URL of a front matter link: a page's src path, optionally with a #fragment."""
+    page, _, frag = link.partition("#")
+    if page not in STATE["urls"]:
         log.warning(f"{src}: front matter links to '{link}', which is not a page")
         return link
-    return STATE["urls"][link] or "."
+    return (STATE["urls"][page] or ".") + (("#" + frag) if frag else "")
+
+
+def _md_href(link: str) -> str:
+    """The absolute URL of the Markdown copy of a front matter link, keeping its #fragment."""
+    page, _, frag = link.partition("#")
+    return STATE["site_url"] + STATE["md_paths"].get(page, page) + (("#" + frag) if frag else "")
 
 
 def on_nav(nav, config, files, **kwargs):
@@ -270,6 +278,18 @@ def _section_index(page: Page) -> str:
     return "\n".join(out)
 
 
+STEP_TITLE = re.compile(r"<li>(\s*(?:<p>\s*)?)<strong>")
+PANE_LABEL_MARK = re.compile(r'<(div|p) class="rn-pane-label" data-mark="([^"]*)">(.*?)</\1>')
+
+
+def on_page_content(html_text, page, config, files, **kwargs):
+    """Mark a list item that opens with bold text, so the step-title style applies only to a real lead-in and not to
+    a bold label in the middle of a sentence ("Select **Create key**."). Move a data-mark set on a pane label onto a
+    span around its text, so the marked label is highlighted like the labels that wrap their text themselves."""
+    html_text = STEP_TITLE.sub(r'<li class="rn-step--titled">\1<strong>', html_text)
+    return PANE_LABEL_MARK.sub(r'<\1 class="rn-pane-label"><span data-mark="\2">\3</span></\1>', html_text)
+
+
 def on_page_context(context, page, config, nav, **kwargs):
     sections = [a for a in reversed(page.ancestors) if isinstance(a, Section)]
     page.meta["crumbs"] = [a.title for a in sections]
@@ -369,7 +389,7 @@ def clean_markdown(text: str, page_src: str) -> str:
         if re.match(r"^<!--.*-->$", stripped):
             i += 1
             continue
-        m_lbl = re.match(r'^<(?:div|p) class="rn-pane-(?:label|note)">(.*?)</(?:div|p)>$', stripped)
+        m_lbl = re.match(r'^<(?:div|p) class="rn-pane-(?:label|note)"[^>]*>(.*?)</(?:div|p)>$', stripped)
         if m_lbl:
             out.append(f"*{html.unescape(re.sub(r'<[^>]+>', '', m_lbl.group(1)))}*")
             out.append("")
@@ -384,10 +404,16 @@ def clean_markdown(text: str, page_src: str) -> str:
             i += 1
             continue
         if re.match(r'^<div class="rn-pane-head"', stripped):
-            title = re.sub(r"<[^>]+>", " ", stripped)
-            title = re.sub(r"\s+", " ", title).strip()
-            if title:
-                out.append(f"**{title}**")
+            # the view name in <b>, its scope in <span>: "**Launch dialog** · example.com"
+            def text(tag: str) -> str:
+                m_t = re.search(rf"<{tag}\b[^>]*>(.*?)</{tag}>", stripped)
+                return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m_t.group(1)))).strip() if m_t else ""
+            name, scope = text("b"), text("span")
+            if not name:
+                name = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", stripped))).strip()
+                scope = ""
+            if name:
+                out.append(f"**{name}**" + (f" · {scope}" if scope else ""))
             i += 1
             continue
         m_tab = re.match(r"^/// tab \| (.+)$", stripped)
@@ -444,16 +470,28 @@ def _header(info: dict, version: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+# the "more" link under a home section, with the label home.html gives it
+HOME_SECTION_LINKS = {
+    "ask_points": ("ask_link", "Ask"),
+    "reports_points": ("reports_link", "Reports and exports"),
+    "burp": ("burp_link", "Burp Suite connector guide"),
+    "tg_points": ("tg_link", "Control reNgine from Telegram"),
+}
+
+
 def _home_markdown(info: dict, config) -> str:
     meta = info["meta"]
-    site = STATE["site_url"]
     out = []
+    if meta.get("hero_text"):
+        out += [meta["hero_text"], ""]
+    repo = config.repo_url.rstrip("/")
+    out += [f"reNgine {config.extra['rengine_version']} Sirius. License: [GNU GPL v3]({repo}/blob/master/LICENSE).", ""]
     for row in meta.get("audiences") or []:
-        out.append(f"- [{row['title']}]({site}{STATE['md_paths'].get(row['link'], row['link'])}): {row['text']}")
+        out.append(f"- [{row['title']}]({_md_href(row['link'])}): {row['text']}")
     for point in meta.get("hero_points") or []:
         out.append(f"- **{point['title']}** {point['text']}")
     for row in meta.get("strip") or []:
-        out.append(f"- [{row['title']}]({site}{STATE['md_paths'].get(row['link'], row['link'])}): {row['text']}")
+        out.append(f"- [{row['title']}]({_md_href(row['link'])}): {row['text']}")
     sections = (
         ("ask_title", "ask_text", "ask_points"),
         ("reports_title", "reports_text", "reports_points"),
@@ -481,11 +519,21 @@ def _home_markdown(info: dict, config) -> str:
         if key == "burp" and meta.get("burp_back_text"):
             out += [meta["burp_back_text"], ""]
         for item in items:
-            out.append(f"- [{item['title']}]({site}{STATE['md_paths'].get(item['link'], item['link'])}): {item['text']}" if item.get("link") else f"- **{item['title']}** {item['text']}")
+            out.append(f"- [{item['title']}]({_md_href(item['link'])}): {item['text']}" if item.get("link") else f"- **{item['title']}** {item['text']}")
             for point in item.get("points") or []:
                 out.append(f"  - {point['text']}")
+        link_key, label = HOME_SECTION_LINKS.get(key, (None, None))
+        if link_key and meta.get(link_key):
+            out += ["", f"[{label}]({_md_href(meta[link_key])})"]
+    if meta.get("reference"):
+        counts = config.extra["counts"]
+        out += ["", "## Reference", "", "Generated from the reNgine 3.0 source.", ""]
+        for row in meta["reference"]:
+            out.append(f"- [{row['title']}]({_md_href(row['link'])}): {counts[row['count']]:,}")
     if meta.get("install"):
         out += ["", "## Install", "", "```bash", meta["install"], "```"]
+        if meta.get("install_link"):
+            out += ["", f"[Install reNgine]({_md_href(meta['install_link'])})"]
     body = "\n".join(out)
     return body + "\n\n" + clean_markdown(info["markdown"], "index.md")
 

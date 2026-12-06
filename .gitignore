@@ -5,3 +5,6 @@ site/
 .venv/
 .study/
 __pycache__/
+
+# render scratch from review runs
+out/
