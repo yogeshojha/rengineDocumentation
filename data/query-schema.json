@@ -400,7 +400,7 @@
       ],
       "ui_columns": {
         "lead": [
-          "Host",
+          "Web asset",
           "Status",
           "Title"
         ],
@@ -958,7 +958,7 @@
           "facet": null,
           "unit": null,
           "sub_field": null,
-          "match": "value compared exactly (lowercased); ':' and '=' behave the same; '!=' negates",
+          "match": "hash",
           "note": "16 hex digits (optional 0x). Matches every render within 2 bits of the hash. Only the first value is read. source: compiler.py:322-324, values.py:84-88, predicates.py:306-311, shared/definitions/correlation.py:13",
           "source": "shared/definitions/asset_query.py:379"
         },
@@ -1407,8 +1407,8 @@
           "facet": null,
           "unit": null,
           "sub_field": null,
-          "match": "':' case-insensitive substring; '=' case-insensitive exact; '!=' not equal (rows with no value match); '~' / '!~' case-insensitive PostgreSQL regular expression",
-          "note": "",
+          "match": "value compared exactly (lowercased); ':' and '=' behave the same; '!=' negates",
+          "note": "source: compiler.py:312-328",
           "source": "shared/definitions/asset_query.py:523"
         },
         {
@@ -2567,28 +2567,77 @@
         "url"
       ],
       "ui_columns": {
-        "lead": [
-          "Status",
-          "Path"
+        "views": [
+          {
+            "label": "Web assets",
+            "opens_first": true,
+            "lead": [
+              "Web asset",
+              "Endpoints"
+            ],
+            "optional": [
+              "Input",
+              "API",
+              "Why",
+              "New",
+              "Found by"
+            ],
+            "default_visible": [
+              "Input",
+              "API",
+              "Why",
+              "New",
+              "Found by"
+            ],
+            "note": "Inside one web asset, the table lists its endpoints with the columns of the **Across web assets** view."
+          },
+          {
+            "label": "Across web assets",
+            "lead": [
+              "Path",
+              "Status"
+            ],
+            "optional": [
+              "Kind",
+              "Parameters",
+              "Title",
+              "Technology",
+              "Size",
+              "Found by",
+              "First seen"
+            ],
+            "default_visible": [
+              "Parameters",
+              "Size",
+              "Found by"
+            ]
+          },
+          {
+            "label": "List",
+            "lead": [
+              "Status",
+              "Path"
+            ],
+            "optional": [
+              "Web asset",
+              "Kind",
+              "Parameters",
+              "Title",
+              "Technology",
+              "Size",
+              "Found by",
+              "First seen"
+            ],
+            "default_visible": [
+              "Web asset",
+              "Kind",
+              "Parameters",
+              "Size",
+              "Found by"
+            ]
+          }
         ],
-        "optional": [
-          "Host",
-          "Kind",
-          "Parameters",
-          "Title",
-          "Technology",
-          "Size",
-          "Found by",
-          "First seen"
-        ],
-        "default_visible": [
-          "Host",
-          "Kind",
-          "Parameters",
-          "Size",
-          "Found by"
-        ],
-        "source": "frontend/src/lib/components/scans/results/endpoints/columns.ts:3-27"
+        "source": "frontend/src/lib/components/scans/results/endpoints/columns.ts:3-52; frontend/src/lib/components/scans/results/endpoints-table.svelte:175-178,278-311"
       },
       "ui_placeholder_hint": "is:param and is:live",
       "field_groups": [
@@ -2700,8 +2749,8 @@
           "facet": "dir",
           "unit": null,
           "sub_field": null,
-          "match": "':' case-insensitive substring; '=' case-insensitive exact; '!=' not equal (rows with no value match); '~' / '!~' case-insensitive PostgreSQL regular expression",
-          "note": "dir: matches the directory and everything below it; dir= only that directory. A leading and trailing '/' are added. source: endpoint_compiler.py:85-97",
+          "match": "dir",
+          "note": "dir: matches the directory and everything below it; dir= only that directory. A leading and trailing '/' are added. source: endpoint_compiler.py:86-98",
           "source": "shared/definitions/asset_query.py:2496"
         },
         {
@@ -5565,20 +5614,51 @@
         "matched_at"
       ],
       "ui_columns": {
-        "lead": [
-          "Finding",
-          "Location"
+        "views": [
+          {
+            "label": "Checks",
+            "opens_first": true,
+            "lead": [
+              "Check"
+            ],
+            "columns": [
+              "Affected",
+              "Risk",
+              "Review",
+              "First seen"
+            ]
+          },
+          {
+            "label": "Findings",
+            "lead": [
+              "Finding",
+              "Location"
+            ],
+            "optional": [
+              "Web asset",
+              "Related findings",
+              "Risk",
+              "Evidence",
+              "Review",
+              "Issue",
+              "Seen"
+            ],
+            "default_visible": [
+              "Web asset",
+              "Related findings",
+              "Risk",
+              "Evidence",
+              "Review",
+              "Issue",
+              "Seen"
+            ]
+          },
+          {
+            "label": "Timeline",
+            "note": "The **Timeline** view is only on the page of a full run."
+          }
         ],
-        "issue_view_lead": [
-          "Weakness"
-        ],
-        "issue_view_columns": [
-          "Affected",
-          "Risk",
-          "Review",
-          "First seen"
-        ],
-        "source": "frontend/src/lib/components/scans/results/vulnerabilities/columns.ts:3-32"
+        "source": "frontend/src/lib/components/scans/results/vulnerabilities/columns.ts:3-32; frontend/src/lib/components/scans/results/vulnerabilities/findings/prefs.svelte.ts:5-23; frontend/src/lib/utilities/vulns.ts:158-163; frontend/src/lib/components/scans/results/vulnerabilities-table.svelte:200,358"
       },
       "ui_placeholder_hint": "severity:critical and not is:cdn",
       "field_groups": [
@@ -6313,8 +6393,8 @@
           "facet": null,
           "unit": null,
           "sub_field": null,
-          "match": "':' case-insensitive substring; '=' case-insensitive exact; '!=' not equal (rows with no value match); '~' / '!~' case-insensitive PostgreSQL regular expression",
-          "note": "",
+          "match": "value compared exactly (lowercased); ':' and '=' behave the same; '!=' negates",
+          "note": "'-' and spaces are read as '_'. source: vuln_compiler.py:119-122",
           "source": "shared/definitions/asset_query.py:2175"
         },
         {

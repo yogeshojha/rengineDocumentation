@@ -5,7 +5,7 @@ sources:
   - "stages/target_enrichment/stage.py:40"
   - stages/target_enrichment/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 3

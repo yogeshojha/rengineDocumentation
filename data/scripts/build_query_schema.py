@@ -184,18 +184,40 @@ SORT = {
     },
 }
 
+# Copied by hand from the columns.ts files and the views of the tables. Check the labels against
+# frontend/src/lib/components/scans/results/ on every refresh. "views" lists every view of a table
+# that has more than one; "opens_first" marks the view a table opens in. "columns" are always shown.
 UI_COLUMNS = {
     "web_assets": {
-        "lead": ["Host", "Status", "Title"],
+        "lead": ["Web asset", "Status", "Title"],
         "optional": ["Tech", "IP / Network", "Ports", "Sources", "Hygiene", "First seen", "Size", "Time", "Screenshot"],
         "default_visible": ["Tech", "IP / Network", "Ports", "Screenshot"],
         "source": "frontend/src/lib/components/scans/results/web-assets/columns.ts:3-26",
     },
     "endpoints": {
-        "lead": ["Status", "Path"],
-        "optional": ["Host", "Kind", "Parameters", "Title", "Technology", "Size", "Found by", "First seen"],
-        "default_visible": ["Host", "Kind", "Parameters", "Size", "Found by"],
-        "source": "frontend/src/lib/components/scans/results/endpoints/columns.ts:3-27",
+        "views": [
+            {
+                "label": "Web assets",
+                "opens_first": True,
+                "lead": ["Web asset", "Endpoints"],
+                "optional": ["Input", "API", "Why", "New", "Found by"],
+                "default_visible": ["Input", "API", "Why", "New", "Found by"],
+                "note": "Inside one web asset, the table lists its endpoints with the columns of the **Across web assets** view.",
+            },
+            {
+                "label": "Across web assets",
+                "lead": ["Path", "Status"],
+                "optional": ["Kind", "Parameters", "Title", "Technology", "Size", "Found by", "First seen"],
+                "default_visible": ["Parameters", "Size", "Found by"],
+            },
+            {
+                "label": "List",
+                "lead": ["Status", "Path"],
+                "optional": ["Web asset", "Kind", "Parameters", "Title", "Technology", "Size", "Found by", "First seen"],
+                "default_visible": ["Web asset", "Kind", "Parameters", "Size", "Found by"],
+            },
+        ],
+        "source": "frontend/src/lib/components/scans/results/endpoints/columns.ts:3-52; frontend/src/lib/components/scans/results/endpoints-table.svelte:175-178,278-311",
     },
     "services": {
         "lead": ["Service", "Software"],
@@ -210,10 +232,25 @@ UI_COLUMNS = {
         "source": "frontend/src/lib/components/scans/results/ips/columns.ts:3-27",
     },
     "vulnerabilities": {
-        "lead": ["Finding", "Location"],
-        "issue_view_lead": ["Weakness"],
-        "issue_view_columns": ["Affected", "Risk", "Review", "First seen"],
-        "source": "frontend/src/lib/components/scans/results/vulnerabilities/columns.ts:3-32",
+        "views": [
+            {
+                "label": "Checks",
+                "opens_first": True,
+                "lead": ["Check"],
+                "columns": ["Affected", "Risk", "Review", "First seen"],
+            },
+            {
+                "label": "Findings",
+                "lead": ["Finding", "Location"],
+                "optional": ["Web asset", "Related findings", "Risk", "Evidence", "Review", "Issue", "Seen"],
+                "default_visible": ["Web asset", "Related findings", "Risk", "Evidence", "Review", "Issue", "Seen"],
+            },
+            {
+                "label": "Timeline",
+                "note": "The **Timeline** view is only on the page of a full run.",
+            },
+        ],
+        "source": "frontend/src/lib/components/scans/results/vulnerabilities/columns.ts:3-32; frontend/src/lib/components/scans/results/vulnerabilities/findings/prefs.svelte.ts:5-23; frontend/src/lib/utilities/vulns.ts:158-163; frontend/src/lib/components/scans/results/vulnerabilities-table.svelte:200,358",
     },
     "software": {
         "lead": ["CVE", "Software"],
@@ -271,7 +308,7 @@ NOTES = {
         "time": ("number", "Units ms, s, m, h. Stored in seconds. source: compiler.py:317-319, values.py:15"),
         "redirect": ("string", "Location header on the host's HTTP asset. source: compiler.py:362"),
         "favicon": ("string", "As free text the hash must equal the word exactly. source: compiler.py:321,380"),
-        "screenshot": ("exact", "16 hex digits (optional 0x). Matches every render within 2 bits of the hash. Only the first value is read. source: compiler.py:322-324, values.py:84-88, predicates.py:306-311, shared/definitions/correlation.py:13"),
+        "screenshot": ("hash", "16 hex digits (optional 0x). Matches every render within 2 bits of the hash. Only the first value is read. source: compiler.py:322-324, values.py:84-88, predicates.py:306-311, shared/definitions/correlation.py:13"),
         "body": ("text", "Full-text over the stored body: a single unquoted word is a prefix match, several words are a phrase, a quoted value is matched as whole words. source: compiler.py:108-119,365, values.py:135-140"),
         "header": ("text", "header:word is full-text over the headers; a quoted value is a substring of the raw header block; header.<name>:<value> is a substring of that one header (name lowercased, '-' read as '_'). source: compiler.py:122-130,366"),
         "ip": ("ip", "source: compiler.py:81-105"),
@@ -302,9 +339,10 @@ NOTES = {
         "exposure": ("exact", "source: compiler.py:227-231"),
         "flagged": ("exact", "source: compiler.py:234-238"),
         "exposure_band": ("exact", "source: compiler.py:241-243"),
+        "infostealer": ("exact", "source: compiler.py:312-328"),
     },
     "endpoints": {
-        "dir": ("string", "dir: matches the directory and everything below it; dir= only that directory. A leading and trailing '/' are added. source: endpoint_compiler.py:85-97"),
+        "dir": ("dir", "dir: matches the directory and everything below it; dir= only that directory. A leading and trailing '/' are added. source: endpoint_compiler.py:86-98"),
         "status": ("number", "Also accepts 2xx, 3xx, 4xx, 5xx and none. source: endpoint_compiler.py:100-114"),
         "length": ("number", "Units b, k/kb, m/mb, gb. source: endpoint_compiler.py:147-149"),
         "class": ("string", "Declared enum; compiled as a substring match. source: endpoint_compiler.py:140"),
@@ -372,6 +410,7 @@ NOTES = {
         "state": ("exact", "'-' and spaces are read as '_'. Defaults to open when nobody has decided. source: vuln_compiler.py:105-109, predicates.py:629-642"),
         "ticket": ("exact", "'-' and spaces are read as '_'. Matches findings held by a filed tracker issue in that category. source: vuln_compiler.py:112-115, predicates.py:609-626"),
         "evidence": ("exact", "proven, corroborated (and not proven), observed (and not corroborated). source: vuln_compiler.py:118-121, predicates.py:595-606"),
+        "verification": ("exact", "'-' and spaces are read as '_'. source: vuln_compiler.py:119-122"),
         "seen": ("date", "Past-facing. source: vuln_compiler.py:166-168"),
         "is": ("flag", "source: vuln_compiler.py:72-102"),
     },

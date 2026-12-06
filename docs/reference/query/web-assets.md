@@ -7,7 +7,7 @@ sources:
   - shared/definitions/notes.py
   - shared/models/subdomain.py
   - frontend/src/lib/components/scans/results/web-assets-table.svelte
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 0
@@ -161,7 +161,7 @@ The table always starts with its leading columns. The optional columns can be sh
 
 | Set | Columns |
 |---|---|
-| Leading columns | **Host**, **Status**, **Title** |
+| Leading columns | **Web asset**, **Status**, **Title** |
 | Optional columns | **Tech**, **IP / Network**, **Ports**, **Sources**, **Hygiene**, **First seen**, **Size**, **Time**, **Screenshot** |
 | Shown by default | **Tech**, **IP / Network**, **Ports**, **Screenshot** |
 | Export columns | `name`, `http_status`, `page_title`, `http_url`, `tech`, `webserver`, `resolved_ips`, `cname`, `is_cdn`, `cdn_name`, `waf`, `asn_org`, `ports`, `tls_expired` |
@@ -279,7 +279,7 @@ These queries are examples for this dimension.
 
 ## Field reference
 
-This section lists the type, the operators, the values and an example of each field.
+This section lists the type, the operators, the values, an example and the matching rules of each field.
 
 ### target { #f-target }
 
@@ -301,7 +301,7 @@ Example
 :   `target:acme.com`{ .rn-q }
 
 Matching
-:   Matches the target's value.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. Matches the target's value.
 
 ### host { #f-host }
 
@@ -325,6 +325,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### url { #f-url }
 
 Probed URL, or the final URL after redirects.
@@ -345,7 +348,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Matches the final URL after redirects, else the probed URL. As free text only the final URL is searched.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. Matches the final URL after redirects, else the probed URL. As free text only the final URL is searched.
 
 ### path { #f-path }
 
@@ -364,7 +367,7 @@ Example
 :   `path:/api/v1`{ .rn-q }
 
 Matching
-:   Read from the host's HTTP asset.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. Read from the host's HTTP asset.
 
 ### cname { #f-cname }
 
@@ -384,6 +387,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### source { #f-source }
 
@@ -405,7 +411,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Values are not validated.
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. Values are not validated.
 
 ### discovered { #f-discovered }
 
@@ -427,7 +433,7 @@ Example
 :   `discovered:<7d`{ .rn-q }
 
 Matching
-:   A relative age counts back from now.
+:   A calendar date or a relative age. See [Dates](index.md#dates). A relative age counts back from now.
 
 ### status { #f-status }
 
@@ -452,7 +458,7 @@ Example
 :   `status:>=500`{ .rn-q }
 
 Matching
-:   Also accepts 1xx-5xx classes and none (no HTTP response). '!=' also matches rows with no status.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Also accepts 1xx-5xx classes and none (no HTTP response). '!=' also matches rows with no status.
 
 ### title { #f-title }
 
@@ -472,6 +478,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### server { #f-server }
 
@@ -495,6 +504,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### tech { #f-tech }
 
 Technology fingerprinted on the response.
@@ -514,6 +526,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case.
+
 ### content_type { #f-content-type }
 
 Content-Type of the response.
@@ -532,6 +547,9 @@ Operators
 
 Example
 :   `content_type:json`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### size { #f-size }
 
@@ -553,7 +571,7 @@ Example
 :   `size:>500kb`{ .rn-q }
 
 Matching
-:   Units b, k/kb, m/mb, gb (1024-based).
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Units b, k/kb, m/mb, gb (1024-based).
 
 ### words { #f-words }
 
@@ -572,7 +590,7 @@ Example
 :   `words:<20`{ .rn-q }
 
 Matching
-:   Read from the host's HTTP asset.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Read from the host's HTTP asset.
 
 ### paths { #f-paths }
 
@@ -594,7 +612,7 @@ Example
 :   `paths:>50`{ .rn-q }
 
 Matching
-:   Count of endpoint rows on the host in scope.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Count of endpoint rows on the host in scope.
 
 ### lines { #f-lines }
 
@@ -613,7 +631,7 @@ Example
 :   `lines:>2000`{ .rn-q }
 
 Matching
-:   Read from the host's HTTP asset.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Read from the host's HTTP asset.
 
 ### time { #f-time }
 
@@ -635,7 +653,7 @@ Example
 :   `time:>3s`{ .rn-q }
 
 Matching
-:   Units ms, s, m, h. Stored in seconds.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Units ms, s, m, h. Stored in seconds.
 
 ### redirect { #f-redirect }
 
@@ -660,7 +678,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Location header on the host's HTTP asset.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. Location header on the host's HTTP asset.
 
 ### favicon { #f-favicon }
 
@@ -682,7 +700,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   As free text the hash must equal the word exactly.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. As free text the hash must equal the word exactly.
 
 ### screenshot { #f-screenshot }
 
@@ -778,6 +796,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   A CIDR range matches the addresses inside it. A full IPv4 address, or any value after `=`, matches exactly. Any other value matches as a substring.
+
 ### asn { #f-asn }
 
 Autonomous system number.
@@ -795,7 +816,7 @@ Example
 :   `asn:15169`{ .rn-q }
 
 Matching
-:   Accepts 13335 or AS13335. Maximum 4294967295.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Accepts 13335 or AS13335. Maximum 4294967295.
 
 ### org { #f-org }
 
@@ -819,6 +840,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### cdn { #f-cdn }
 
 CDN in front of the web asset. yes or no filters on presence.
@@ -839,7 +863,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Yes/true/1/any/present and no/false/0/none/absent filter on presence. Anything else matches the CDN name.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. Yes/true/1/any/present and no/false/0/none/absent filter on presence. Anything else matches the CDN name.
 
 ### waf { #f-waf }
 
@@ -861,7 +885,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Yes/no words filter on presence. Anything else matches the WAF name.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. Yes/no words filter on presence. Anything else matches the WAF name.
 
 ### port { #f-port }
 
@@ -880,7 +904,7 @@ Example
 :   `port:[22,3389]`{ .rn-q }
 
 Matching
-:   True when a resolved address has that port open in the row's scan.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. True when a resolved address has that port open in the row's scan.
 
 ### service { #f-service }
 
@@ -899,7 +923,7 @@ Example
 :   `service:ssh`{ .rn-q }
 
 Matching
-:   Matched against the service name of the port. Operators `:`, `=` and `!=`.
+:   `:` contains the value and `=` equals it, both in any case. It is compared with the service name of the port.
 
 ### hygiene { #f-hygiene }
 
@@ -924,7 +948,7 @@ Example
 :   `hygiene:cookie_no_secure`{ .rn-q }
 
 Matching
-:   Validated: an unknown value is an error. warning / info expand to every check of that tone, any = fails at least one, none = checked and failing none.
+:   `:` and `=` behave the same and match the whole value, in any case. Validated: an unknown value is an error. warning / info expand to every check of that tone, any = fails at least one, none = checked and failing none.
 
 ### posture { #f-posture }
 
@@ -949,7 +973,7 @@ Example
 :   `posture:dmarc_missing`{ .rn-q }
 
 Matching
-:   Validated like hygiene, over the checks of the host's zone.
+:   `:` and `=` behave the same and match the whole value, in any case. Validated like hygiene, over the checks of the host's zone.
 
 ### ai { #f-ai }
 
@@ -974,7 +998,7 @@ Example
 :   `ai:ollama`{ .rn-q }
 
 Matching
-:   A service key, a category (self_hosted, gateway, mcp, application, cloud, generic), or a yes/no word.
+:   `:` and `=` behave the same and match the whole value, in any case. A service key, a category (self_hosted, gateway, mcp, application, cloud, generic), or a yes/no word.
 
 ### ai.model { #f-ai-model }
 
@@ -993,7 +1017,7 @@ Example
 :   `ai.model~llama`{ .rn-q }
 
 Matching
-:   Yes/no words filter on presence.
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case. Yes/no words filter on presence.
 
 ### infostealer { #f-infostealer }
 
@@ -1017,6 +1041,9 @@ Values
 Example
 :   `infostealer:employee`{ .rn-q }
 
+Matching
+:   `:` and `=` behave the same and match the whole value, in any case.
+
 ### infostealer.credentials { #f-infostealer-credentials }
 
 Credentials for the web asset's logins found in infostealer logs.
@@ -1032,6 +1059,9 @@ Operators
 
 Example
 :   `infostealer.credentials>10`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### cert { #f-cert }
 
@@ -1053,7 +1083,7 @@ Example
 :   `cert:expired`{ .rn-q }
 
 Matching
-:   expired: flagged expired or not-after in the past. expiring: not expired and not-after within 30 days. self-signed. valid: not-after 30 days or more away and not self-signed.
+:   `:` and `=` behave the same and match the whole value, in any case. expired: flagged expired or not-after in the past. expiring: not expired and not-after within 30 days. self-signed. valid: not-after 30 days or more away and not self-signed.
 
 ### cert.cn { #f-cert-cn }
 
@@ -1074,6 +1104,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### cert.san { #f-cert-san }
 
 Subject alternative name on the certificate.
@@ -1092,6 +1125,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
 
 ### cert.issuer { #f-cert-issuer }
 
@@ -1113,7 +1149,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Searches issuer, issuer organisation and issuer common name.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. Searches issuer, issuer organisation and issuer common name.
 
 ### cert.expires { #f-cert-expires }
 
@@ -1132,7 +1168,7 @@ Example
 :   `cert.expires:<30d`{ .rn-q }
 
 Matching
-:   Future-facing: cert.expires:<30d is not-after earlier than 30 days from now (already expired certificates included).
+:   A calendar date or a relative age. See [Dates](index.md#dates). Future-facing: cert.expires:<30d is not-after earlier than 30 days from now (already expired certificates included).
 
 ### tls.version { #f-tls-version }
 
@@ -1149,6 +1185,9 @@ Operators
 
 Example
 :   `tls.version:tls10`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### content_hash { #f-content-hash }
 
@@ -1169,6 +1208,9 @@ Operators
 Example
 :   `content_hash:8f4e2a`{ .rn-q }
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### tracking { #f-tracking }
 
 Analytics, tag manager or advertising account ID.
@@ -1185,6 +1227,9 @@ Operators
 Example
 :   `tracking=UA-58851320`{ .rn-q }
 
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
+
 ### jarm { #f-jarm }
 
 JARM TLS fingerprint.
@@ -1200,6 +1245,9 @@ Operators
 
 Example
 :   `jarm:29d3fd00029d29d0`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### cert.fingerprint { #f-cert-fingerprint }
 
@@ -1220,6 +1268,9 @@ Operators
 Example
 :   `cert.fingerprint:9f2b1c`{ .rn-q }
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### header_hash { #f-header-hash }
 
 Hash of the response header set.
@@ -1235,6 +1286,9 @@ Operators
 
 Example
 :   `header_hash:3ab91c`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### is { #f-is }
 
@@ -1259,7 +1313,7 @@ Example
 :   `is:live`{ .rn-q }
 
 Matching
-:   is:interesting is accepted as an unlisted alias of is:exposed.
+:   One or more flag names. A list matches any of them. An unknown name is an error. is:interesting is accepted as an unlisted alias of is:exposed.
 
 ### vuln { #f-vuln }
 
@@ -1284,7 +1338,7 @@ Example
 :   `vuln:critical`{ .rn-q }
 
 Matching
-:   Severity of any finding in scope whose host is this hostname. Matched as a substring.
+:   `:` contains the value and `=` equals it, both in any case. Severity of any finding in scope whose host is this hostname.
 
 ### cve { #f-cve }
 
@@ -1303,7 +1357,7 @@ Example
 :   `cve:CVE-2021-44228`{ .rn-q }
 
 Matching
-:   CVE ids on any finding on this hostname.
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case. CVE ids on any finding on this hostname.
 
 ### exposure { #f-exposure }
 
@@ -1327,6 +1381,9 @@ Values
 Example
 :   `exposure:admin_interface`{ .rn-q }
 
+Matching
+:   `:` and `=` behave the same and match the whole value, in any case.
+
 ### flagged { #f-flagged }
 
 The source of the flag: a rule, a correlation, or AI.
@@ -1345,6 +1402,9 @@ Values
 
 Example
 :   `flagged:ai`{ .rn-q }
+
+Matching
+:   `:` and `=` behave the same and match the whole value, in any case.
 
 ### exposure_band { #f-exposure-band }
 
@@ -1367,6 +1427,9 @@ Values
 
 Example
 :   `exposure_band:critical`{ .rn-q }
+
+Matching
+:   `:` and `=` behave the same and match the whole value, in any case.
 
 ## Flag reference
 

@@ -7,7 +7,7 @@ sources:
   - channels/stepup.py
   - mcp/tools/
   - toolbox/
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_chat.py
 layout: reference
 ---
@@ -18,6 +18,8 @@ A script writes this page from the reNgine 3.0 source code. The script is `scrip
 Remote control runs reNgine commands from a Telegram chat. A command is a message to the bot, such as `/scan example.com`. An administrator must first pair the Telegram chat with a reNgine account. [Remote control over Telegram](../pentesters/telegram.md) describes the setup.
 
 Most commands run an [MCP tool](mcp-tools.md) or a toolbox lookup. A capability is a permission given to the chat, and a command runs only when the chat has the capability it needs. A command that needs more than the read capability is marked **Second factor**. The bot asks for the authenticator code of the account before it runs that command. If the account has no authenticator set up, the chat can only run read commands.
+
+The account paired with the chat also needs features. Every command except `/help`, `/start`, `/whoami` and `/unpair` needs the **Remote control** feature. Some commands need another feature as well, listed under **Features**. [Features](../pentesters/users.md#features) describes them.
 
 The first argument is written as it is. Any other argument is written as `key=value`, as in `/scan example.com intensity=passive`.
 
@@ -108,6 +110,9 @@ How to write it
 Capability
 :   `read`
 
+Features
+:   **Remote control**
+
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
@@ -139,6 +144,9 @@ How to write it
 Capability
 :   `read`
 
+Features
+:   **Remote control**
+
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
@@ -167,6 +175,9 @@ How to write it
 
 Capability
 :   `write`
+
+Features
+:   **Remote control**, **Target editing**
 
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
@@ -209,6 +220,9 @@ How to write it
 
 Capability
 :   `launch`
+
+Features
+:   **Remote control**, **Scanning**
 
 Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
@@ -254,6 +268,9 @@ How to write it
 Capability
 :   `read`
 
+Features
+:   **Remote control**
+
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
@@ -273,6 +290,9 @@ How to write it
 
 Capability
 :   `read`
+
+Features
+:   **Remote control**
 
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
@@ -306,6 +326,9 @@ How to write it
 
 Capability
 :   `launch`
+
+Features
+:   **Remote control**, **Scanning**
 
 Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
@@ -343,6 +366,9 @@ How to write it
 Capability
 :   `launch`
 
+Features
+:   **Remote control**, **Scanning**
+
 Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
 
@@ -378,6 +404,9 @@ How to write it
 
 Capability
 :   `launch`
+
+Features
+:   **Remote control**, **Scanning**
 
 Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
@@ -416,6 +445,9 @@ How to write it
 
 Capability
 :   `read`
+
+Features
+:   **Remote control**
 
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
@@ -457,6 +489,9 @@ How to write it
 Capability
 :   `read`
 
+Features
+:   **Remote control**
+
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
@@ -490,6 +525,9 @@ How to write it
 Capability
 :   `read`
 
+Features
+:   **Remote control**, **Toolbox**
+
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
@@ -518,6 +556,9 @@ How to write it
 
 Capability
 :   `launch`
+
+Features
+:   **Remote control**, **Toolbox**, **Scanning**
 
 Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
@@ -552,6 +593,9 @@ How to write it
 
 Capability
 :   `launch`
+
+Features
+:   **Remote control**, **Toolbox**, **Scanning**
 
 Sends traffic to the target
 :   <span class="rn-tag active">Active</span> Yes
@@ -591,6 +635,9 @@ How to write it
 Capability
 :   `read`
 
+Features
+:   **Remote control**, **Toolbox**
+
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
@@ -620,6 +667,9 @@ How to write it
 Capability
 :   `read`
 
+Features
+:   **Remote control**, **Toolbox**
+
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
@@ -648,6 +698,9 @@ How to write it
 
 Capability
 :   `read`
+
+Features
+:   **Remote control**, **Toolbox**
 
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
@@ -679,6 +732,9 @@ How to write it
 
 Capability
 :   `read`
+
+Features
+:   **Remote control**, **Toolbox**
 
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
@@ -751,6 +807,9 @@ How to write it
 Capability
 :   `read`
 
+Features
+:   **Remote control**
+
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No
 
@@ -770,6 +829,9 @@ How to write it
 
 Capability
 :   `read`
+
+Features
+:   **Remote control**
 
 Sends traffic to the target
 :   <span class="rn-tag passive">Passive</span> No

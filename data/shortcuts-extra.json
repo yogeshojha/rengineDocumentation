@@ -16,19 +16,19 @@
    ["?", "Open the syntax guide, in an empty query bar"]
   ], "sources": ["frontend/src/lib/components/scans/results/query-bar/query-bar.svelte"]},
   {"title": "Result tables", "rows": [
-   ["j / k or Down / Up", "Move between rows"],
-   ["Enter", "Open the row"],
-   ["Esc", "Clear the cursor"],
-   ["r", "Rescan the selection, in the web assets table"],
-   ["[ / ]", "Previous or next host, inside a host in the endpoints table"],
-   ["Backspace", "Leave the host, in the endpoints table"],
+   ["Down / Up", "Move between rows, the same as j and k"],
    ["1 to N", "Switch to the Nth tab of a run page or a target page"]
-  ], "sources": ["frontend/src/lib/components/scans/results/web-assets-table.svelte", "frontend/src/lib/components/scans/results/endpoints-table.svelte", "frontend/src/routes/(app)/scans/[id]/+page.svelte", "frontend/src/routes/(app)/targets/[id]/+page.svelte"]},
+  ], "sources": ["frontend/src/lib/components/scans/results/table/row-cursor.svelte.ts", "frontend/src/routes/(app)/scans/[id]/+page.svelte", "frontend/src/routes/(app)/targets/[id]/+page.svelte"]},
   {"title": "Detail sheets", "rows": [
    ["j or Down", "Next row"],
    ["k or Up", "Previous row"],
-   ["1 to 9", "Switch the tab of the finding detail sheet"]
-  ], "sources": ["frontend/src/lib/components/scans/results/sheet.ts", "frontend/src/lib/components/scans/results/vulnerability-detail-sheet.svelte"]},
+   ["1 to 9", "Switch the tab of the finding detail sheet"],
+   ["b", "Send the open web asset or endpoint to Burp Suite"]
+  ], "sources": ["frontend/src/lib/components/scans/results/sheet.ts", "frontend/src/lib/components/scans/results/vulnerability-detail-sheet.svelte", "frontend/src/lib/components/scans/results/web-asset-detail-sheet.svelte", "frontend/src/lib/components/scans/results/endpoint-detail-sheet.svelte", "frontend/src/lib/components/scans/results/endpoints/proxy-send.svelte", "frontend/src/lib/config/connectors.ts"]},
+  {"title": "Search and find", "rows": [
+   ["/", "Focus the search box, on the Notes and CVEs pages"],
+   ["Ctrl+F", "Find in a code block of 4 lines or more, when focus is inside it"]
+  ], "sources": ["frontend/src/routes/(app)/notes/+page.svelte", "frontend/src/routes/(app)/surface/cve/+page.svelte", "frontend/src/lib/components/code-block.svelte"]},
   {"title": "Compare runs", "rows": [
    ["j", "Open the first change, then the next"],
    ["k", "Previous change"],
@@ -41,12 +41,12 @@
    ["1 / 2 / 3", "Switch the view mode"]
   ], "sources": ["frontend/src/lib/components/whats-new/visual-compare-dialog.svelte"]},
   {"title": "Editors and dialogs", "rows": [
-   ["Ctrl+S", "Save, in the scan engine editor and the scan context editor"],
+   ["Ctrl+S", "Save, in the scan engine editor, the scan context editor and the report template editor"],
    ["Enter", "Start the scan, in the launch dialog"],
-   ["Ctrl+Enter", "Save a note, or send a request from the proxy request dialog"],
+   ["Ctrl+Enter", "Save a note"],
    ["Esc", "Cancel an edit of a note"],
    ["Enter", "Send a message in Ask. Shift+Enter adds a line."]
-  ], "sources": ["frontend/src/routes/(app)/automation/engines/[id]/+page.svelte", "frontend/src/routes/(app)/automation/contexts/[id]/+page.svelte", "frontend/src/lib/components/scans/launch/launch-dialog.svelte", "frontend/src/lib/components/notes/note-composer.svelte", "frontend/src/lib/components/scans/results/endpoints/proxy-request-dialog.svelte", "frontend/src/lib/components/scans/results/vulnerabilities/ask/ask-composer.svelte"]},
+  ], "sources": ["frontend/src/routes/(app)/automation/engines/[id]/+page.svelte", "frontend/src/routes/(app)/automation/contexts/[id]/+page.svelte", "frontend/src/lib/components/scans/launch/launch-dialog.svelte", "frontend/src/routes/(app)/reports/templates/[id]/+page.svelte", "frontend/src/lib/components/notes/note-composer.svelte", "frontend/src/lib/components/scans/results/vulnerabilities/ask/ask-composer.svelte"]},
   {"title": "Report preview", "rows": [
    ["Right or PageDown", "Next page"],
    ["Left or PageUp", "Previous page"],

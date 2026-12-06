@@ -5,7 +5,7 @@ sources:
   - shared/definitions/default_engine.py
   - api/app/services/scan_engine/service.py
   - stages/presets.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 ---

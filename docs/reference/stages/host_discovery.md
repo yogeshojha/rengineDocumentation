@@ -5,7 +5,7 @@ sources:
   - "stages/host_discovery/stage.py:19"
   - stages/host_discovery/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 109
@@ -44,7 +44,6 @@ The stage runs `naabu` with a timeout of 5 s and 1 retry. The rate and the numbe
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
-| Passive | 150 | 30 |
 | Normal | 150 | 30 |
 | Aggressive | 450 | 60 |
 

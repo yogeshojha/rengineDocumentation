@@ -114,11 +114,13 @@ def installer_page(repo: dict) -> str:
             "[Install reNgine](../pentesters/install.md) is the step-by-step guide.\n\n")
     out += "Run `install.sh --help` to print this summary:\n\n"
     out += "```text\n" + inst["help"] + "\n```\n\n"
-    mem, disk = inst.get("memory_gb"), inst.get("disk_gb")
+    mem, disk, build = inst.get("memory_gb"), inst.get("disk_gb"), inst.get("build_memory_swap_gb")
     if mem and disk:
         out += (f"The installer checks the host first. It stops if the host has less than {mem['minimum']} GB of memory "
                 f"or {disk['minimum']} GB of free disk. The recommended size is {mem['recommended']} GB of memory and {disk['recommended']} GB of disk. "
-                "`--force` skips these checks.\n\n")
+                + (f"With `--build`, it also stops if memory and swap together come to less than {build} GB. " if build else "")
+                + "`--force` skips these checks.\n\n")
+    home = inst.get("dir_default")
     for g in inst["groups"]:
         title = g["title"].replace(", one of", "")
         own_cert = title.startswith("Own certificate")
@@ -143,6 +145,8 @@ def installer_page(repo: dict) -> str:
                 part = re.sub(r"(?<![\w`])(--[a-z][\w-]*|[a-z0-9.-]+/[\w./-]+|127\.0\.0\.1|443)(?![\w`])", lambda m: code(m.group(1)), part)
                 part = upper_first(part.strip())
                 parts.append(part + "." if part and part[-1] not in ".:!?)" else part)
+            if i["flag"] == "--dir" and home:
+                parts.append(f"Default {code(home['root'])} as root, {code(home['other'])} otherwise.")
             rows.append([code(i["flag"] + (" " + i["arg"] if i["arg"] else "")), " ".join(parts)])
         out += table(["Flag" if title != "Environment" else "Variable", "What it does"], rows)
     return out
@@ -189,7 +193,8 @@ def tools_page(repo: dict) -> str:
     t = repo["tools"]
     out = front_matter("Pinned tool versions",
                        "This page lists the exact version of every scanning tool, runtime and base image in reNgine 3.0.0.",
-                       ["worker/Dockerfile", "api/Dockerfile", "frontend/Dockerfile", "docker-compose.prod.yml"], SCRIPT, layout="reference")
+                       ["worker/Dockerfile", "api/Dockerfile", "frontend/Dockerfile", "frontend/Dockerfile.dev", "docker-compose.prod.yml"],
+                       SCRIPT, layout="reference")
     out += gen_line(["repo.json"], SCRIPT)
     out += ("A pinned version is fixed in a file and does not change from one build to the next. "
             "reNgine pins each version in a Dockerfile or in the compose file. Every install of 3.0.0 runs the same scanning tools.\n\n")
@@ -197,16 +202,26 @@ def tools_page(repo: dict) -> str:
     out += "These are the scanning tools in the worker image. Each one is built or installed at the version in this table.\n\n"
     rows = [[code(x["name"]), code(x["version"]), code(x["module"]) if x["kind"] == "go" else x["module"], x["source"]] for x in t["tools"] if x["kind"] != "build"]
     out += table(["Tool", "Version", "Source", "Pinned in"], rows)
+    build = [x for x in t["tools"] if x["kind"] == "build"]
     out += "## Build toolchain\n\n"
-    out += "The worker image uses these tools to build the scanning tools.\n\n"
-    out += table(["Tool", "Version", "Pinned in"], [[x["name"], code(x["version"]), x["source"]] for x in t["tools"] if x["kind"] == "build"])
+    out += "The images use these tools when they are built."
+    if any(x["name"] == "Go toolchain" for x in build):
+        out += " Go builds the scanning tools in the worker image."
+    if any(x["name"] == "uv" for x in build):
+        out += " uv installs the Python packages of the api and worker images."
+    out += "\n\n"
+    out += table(["Tool", "Version", "Pinned in"], [[x["name"], code(x["version"]), x["source"]] for x in build])
     if t.get("apt_packages"):
-        out += ("## System packages\n\nThe images also install these packages from the Debian archive of their base image. "
+        out += ("## System packages\n\nThe worker image also installs these packages from the Debian archive of its base image. "
                 "These packages are not pinned. An image gets the version that is in the archive when it is built. The packages are "
                 + ", ".join(code(p) for p in t["apt_packages"]) + ".\n\n")
     out += "## Base images\n\n"
     out += "This table lists the images that each reNgine image is built on, and the images that the compose file runs directly.\n\n"
-    out += table(["Image", "File", "Stage"], [[code(i["image"]), i["file"], i["stage"]] for i in t["images"]])
+    out += table(["Image", "File", "Stage"], [[code(i["image"]), i["file"], i["stage"]] for i in t["images"] if not i.get("development")])
+    for i in t["images"]:
+        if i.get("development"):
+            out += (f"`{i['file']}` builds an image of the development stack on {code(i['image'])}. "
+                    "An install does not use it, and that base image is not pinned.\n\n")
     return out
 
 

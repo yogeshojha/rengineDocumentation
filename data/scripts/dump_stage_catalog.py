@@ -138,7 +138,7 @@ WRITES: dict[str, dict] = {
     },
     "dns_posture": {
         "dimensions": [],
-        "note": "domain_posture rows, one per zone, folded onto host rows. Not a surface dimension.",
+        "note": "domain_posture rows, one per zone, copied onto the host rows of the zone. Not a surface dimension.",
     },
     "takeover": {
         "dimensions": ["vulnerabilities"],
@@ -150,7 +150,7 @@ WRITES: dict[str, dict] = {
     },
     "ai_detection": {
         "dimensions": ["web_assets"],
-        "note": "AI service verdicts on HttpAsset rows, folded onto host rows.",
+        "note": "AI service verdicts on HttpAsset rows, copied onto host rows.",
     },
     "broken_links": {
         "dimensions": ["vulnerabilities"],

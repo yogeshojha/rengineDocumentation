@@ -6,7 +6,7 @@ sources:
   - shared/services/surface_query/endpoints.py
   - shared/definitions/notes.py
   - frontend/src/lib/components/scans/results/endpoints-table.svelte
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 1
@@ -128,11 +128,38 @@ This table lists the sort keys and the default order.
 
 The table always starts with its leading columns. The optional columns can be shown or hidden. An export of this dimension has the export columns.
 
+The table has the views **Web assets**, **Across web assets** and **List**. It opens in **Web assets**.
+
+### Web assets view
+
+| Set | Columns |
+|---|---|
+| Leading columns | **Web asset**, **Endpoints** |
+| Optional columns | **Input**, **API**, **Why**, **New**, **Found by** |
+| Shown by default | **Input**, **API**, **Why**, **New**, **Found by** |
+
+Inside one web asset, the table lists its endpoints with the columns of the **Across web assets** view.
+
+### Across web assets view
+
+| Set | Columns |
+|---|---|
+| Leading columns | **Path**, **Status** |
+| Optional columns | **Kind**, **Parameters**, **Title**, **Technology**, **Size**, **Found by**, **First seen** |
+| Shown by default | **Parameters**, **Size**, **Found by** |
+
+### List view
+
 | Set | Columns |
 |---|---|
 | Leading columns | **Status**, **Path** |
-| Optional columns | **Host**, **Kind**, **Parameters**, **Title**, **Technology**, **Size**, **Found by**, **First seen** |
-| Shown by default | **Host**, **Kind**, **Parameters**, **Size**, **Found by** |
+| Optional columns | **Web asset**, **Kind**, **Parameters**, **Title**, **Technology**, **Size**, **Found by**, **First seen** |
+| Shown by default | **Web asset**, **Kind**, **Parameters**, **Size**, **Found by** |
+
+### Export
+
+| Set | Columns |
+|---|---|
 | Export columns | `url`, `host`, `path`, `status_code`, `content_type`, `content_length`, `title`, `methods`, `param_count`, `endpoint_class`, `interest`, `primary_source`, `is_probed`, `is_new` |
 
 ## Examples
@@ -193,7 +220,7 @@ These queries are examples for this dimension.
 
 ## Field reference
 
-This section lists the type, the operators, the values and an example of each field.
+This section lists the type, the operators, the values, an example and the matching rules of each field.
 
 ### target { #f-target }
 
@@ -214,6 +241,9 @@ Operators
 Example
 :   `target:acme.com`{ .rn-q }
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### url { #f-url }
 
 Full URL.
@@ -233,6 +263,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### path { #f-path }
 
 Path, without the host or the query string.
@@ -251,6 +284,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### dir { #f-dir }
 
@@ -293,6 +329,9 @@ Operators
 Example
 :   `file:config.json`{ .rn-q }
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### ext { #f-ext }
 
 File extension.
@@ -311,6 +350,9 @@ Operators
 
 Example
 :   `ext:[bak,old,sql]`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### host { #f-host }
 
@@ -331,6 +373,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### port { #f-port }
 
 Port the endpoint is served on.
@@ -346,6 +391,9 @@ Operators
 
 Example
 :   `port:8443`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### scheme { #f-scheme }
 
@@ -367,7 +415,7 @@ Example
 :   `scheme:http`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### depth { #f-depth }
 
@@ -384,6 +432,9 @@ Operators
 
 Example
 :   `depth:>3`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### class { #f-class }
 
@@ -408,7 +459,7 @@ Example
 :   `class:api`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### param { #f-param }
 
@@ -429,6 +480,9 @@ Operators
 Example
 :   `param:redirect`{ .rn-q }
 
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
+
 ### params { #f-params }
 
 Number of parameters the endpoint accepts.
@@ -444,6 +498,9 @@ Operators
 
 Example
 :   `params:>2`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### interest { #f-interest }
 
@@ -464,6 +521,9 @@ Values
 Example
 :   `interest:open_redirect`{ .rn-q }
 
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case.
+
 ### status { #f-status }
 
 HTTP status the endpoint answered with. Empty until probed.
@@ -481,7 +541,7 @@ Example
 :   `status:200..299`{ .rn-q }
 
 Matching
-:   Also accepts 2xx, 3xx, 4xx, 5xx and none.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Also accepts 2xx, 3xx, 4xx, 5xx and none.
 
 ### type { #f-type }
 
@@ -502,6 +562,9 @@ Operators
 Example
 :   `type:json`{ .rn-q }
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### title { #f-title }
 
 Page title.
@@ -520,6 +583,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### length { #f-length }
 
@@ -541,7 +607,7 @@ Example
 :   `length:>100000`{ .rn-q }
 
 Matching
-:   Units b, k/kb, m/mb, gb.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Units b, k/kb, m/mb, gb.
 
 ### words { #f-words }
 
@@ -559,6 +625,9 @@ Operators
 Example
 :   `words:<10`{ .rn-q }
 
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
+
 ### tech { #f-tech }
 
 Technology fingerprinted on the response.
@@ -575,6 +644,9 @@ Operators
 Example
 :   `tech:django`{ .rn-q }
 
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
+
 ### method { #f-method }
 
 HTTP method the endpoint was seen with.
@@ -590,6 +662,9 @@ Operators
 
 Example
 :   `method:POST`{ .rn-q }
+
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
 
 ### source { #f-source }
 
@@ -610,6 +685,9 @@ Values
 Example
 :   `source:crawl`{ .rn-q }
 
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case.
+
 ### from { #f-from }
 
 The URL that linked to this one.
@@ -629,6 +707,9 @@ Operators
 Example
 :   `from:/sitemap.xml`{ .rn-q }
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### seen { #f-seen }
 
 When the endpoint was recorded.
@@ -646,7 +727,7 @@ Example
 :   `seen:<7d`{ .rn-q }
 
 Matching
-:   A relative age counts back from now.
+:   A calendar date or a relative age. See [Dates](index.md#dates). A relative age counts back from now.
 
 ### vuln { #f-vuln }
 
@@ -668,7 +749,7 @@ Example
 :   `vuln:critical`{ .rn-q }
 
 Matching
-:   A finding in scope on the endpoint's HTTP asset or on its host.
+:   `:` contains the value and `=` equals it, both in any case. A finding in scope on the endpoint's HTTP asset or on its host.
 
 ### cve { #f-cve }
 
@@ -685,6 +766,9 @@ Operators
 
 Example
 :   `cve:CVE-2024`{ .rn-q }
+
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
 
 ### is { #f-is }
 
@@ -704,6 +788,9 @@ Values
 
 Example
 :   `is:orphan`{ .rn-q }
+
+Matching
+:   One or more flag names. A list matches any of them. An unknown name is an error.
 
 ## Flag reference
 

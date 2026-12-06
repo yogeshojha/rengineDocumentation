@@ -5,7 +5,7 @@ sources:
   - mcp/registry.py
   - mcp/tools/
   - mcp/capabilities.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_mcp.py
 layout: reference
 summary: "The 26 reNgine MCP tools, with the capability each one needs, whether it sends traffic to the target, its parameters and what it returns."
@@ -14,9 +14,9 @@ summary: "The 26 reNgine MCP tools, with the capability each one needs, whether 
 A script writes this page from the reNgine 3.0 source code. The script is `scripts/gen_mcp.py` and it reads `data/mcp-tools.json`. To change the page, edit the script or refresh the data. Do not edit the page by hand.
 { .rn-gen }
 
-An AI agent works with reNgine through the tools of the reNgine MCP server. A tool is one action the agent can call, such as searching results or starting a scan. Each tool needs a capability, which is a permission on the token that the agent uses. An MCP client only sees and calls the tools that its token allows. [Capabilities and tokens](../agents/mcp/capabilities.md) describes how to set what a token can do.
+An AI agent works with reNgine through the tools of the reNgine MCP server. A tool is one action the agent can call, such as searching results or starting a scan. Each tool needs a capability, which is a permission on the key that the agent uses. An MCP client only sees and calls the tools that its key allows. [Control what an agent can do](../agents/mcp/capabilities.md) describes how to set what a key can do.
 
-The server is called `rengine`. Its endpoint is `<UI origin>/api/v1/mcp`, and it uses protocol version `2025-06-18`. A tool that also has a Telegram command lists it under **Telegram command**.
+The server is called `rengine`. Its endpoint is `<interface origin>/api/v1/mcp`, and it uses protocol version `2025-06-18`. A tool that also has a Telegram command lists it under **Telegram command**.
 
 ## All tools
 

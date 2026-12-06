@@ -4,6 +4,12 @@
     "args": "<contains> [key=value]",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control"
+    ],
+    "feature_labels": [
+      "Remote control"
+    ],
     "description": "The targets in scope, with project and type.",
     "usage": "/targets <contains> [key=value]",
     "title": "List targets",
@@ -40,6 +46,12 @@
     "args": "<target>",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control"
+    ],
+    "feature_labels": [
+      "Remote control"
+    ],
     "description": "For each of a target's result dimensions: whether it was scanned, what the most recent covering scan found, when, and the scan id other tools take. Call this first. covered=false means not scanned, not zero.",
     "usage": "/target <target>",
     "title": "Resolve target",
@@ -68,6 +80,14 @@
     "args": "<targets> [key=value]",
     "args_source": "registry",
     "capability": "write",
+    "features": [
+      "remote_control",
+      "targets"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Target editing"
+    ],
     "description": "Add targets to a project. Records each target and queues WHOIS, DNS and routing enrichment. Runs no scan. An existing value is reused.",
     "usage": "/add <targets> [key=value]",
     "title": "Add targets",
@@ -120,6 +140,14 @@
     "args": "<target> [key=value]",
     "args_source": "registry",
     "capability": "launch",
+    "features": [
+      "remote_control",
+      "scans"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Scanning"
+    ],
     "description": "Start a scan against a target in this token's project. Sends traffic to the target. Returns a scan id and a link. The scan runs in the background. Poll scan_status for progress.",
     "usage": "/scan <target> [key=value]",
     "title": "Start a scan",
@@ -188,6 +216,12 @@
     "args": "",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control"
+    ],
+    "feature_labels": [
+      "Remote control"
+    ],
     "description": "Scans running now.",
     "usage": "/scans",
     "title": "Running scans",
@@ -207,6 +241,12 @@
     "args": "<scan> [key=value]",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control"
+    ],
+    "feature_labels": [
+      "Remote control"
+    ],
     "description": "Status of a scan: stages finished, running and failed, and counts found so far. Pass a scan id, a target for its most recent run, or neither for every running scan.",
     "usage": "/progress <scan> [key=value]",
     "title": "Scan status",
@@ -251,6 +291,14 @@
     "args": "<scan> [key=value]",
     "args_source": "registry",
     "capability": "launch",
+    "features": [
+      "remote_control",
+      "scans"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Scanning"
+    ],
     "description": "Pause a running scan. Stages in flight stop and run again from the start when the scan resumes. Results written so far are kept.",
     "usage": "/pause <scan> [key=value]",
     "title": "Pause a scan",
@@ -287,6 +335,14 @@
     "args": "<scan> [key=value]",
     "args_source": "registry",
     "capability": "launch",
+    "features": [
+      "remote_control",
+      "scans"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Scanning"
+    ],
     "description": "Resume a paused scan. It restarts at its first unfinished stage. Stages that already succeeded are not run again.",
     "usage": "/resume <scan> [key=value]",
     "title": "Resume a scan",
@@ -323,6 +379,14 @@
     "args": "<scan> [key=value]",
     "args_source": "registry",
     "capability": "launch",
+    "features": [
+      "remote_control",
+      "scans"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Scanning"
+    ],
     "description": "Stop a running scan. Stages in flight are aborted. Results written so far are kept. Takes effect immediately.",
     "usage": "/cancel <scan> [key=value]",
     "title": "Cancel a scan",
@@ -359,6 +423,12 @@
     "args": "<target> [key=value]",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control"
+    ],
+    "feature_labels": [
+      "Remote control"
+    ],
     "description": "Findings on a target or across the selected project.",
     "usage": "/vulns <target> [key=value]",
     "title": "Findings",
@@ -421,6 +491,12 @@
     "args": "<window> [key=value]",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control"
+    ],
+    "feature_labels": [
+      "Remote control"
+    ],
     "description": "New web assets, services, endpoints, addresses and findings per target over a window, plus targets not scanned or stale. Counts items first reported in the window against an earlier baseline. A target's first scan reports nothing as new.",
     "usage": "/changes <window> [key=value]",
     "title": "What changed",
@@ -457,6 +533,14 @@
     "args": "<cve>",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control",
+      "toolbox"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Toolbox"
+    ],
     "description": "Exploitation likelihood, known exploited status and published exploits.",
     "usage": "/cve <cve>",
     "title": "CVE",
@@ -485,6 +569,16 @@
     "args": "<domain>",
     "args_source": "registry",
     "capability": "launch",
+    "features": [
+      "remote_control",
+      "toolbox",
+      "scans"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Toolbox",
+      "Scanning"
+    ],
     "description": "Address, mail, nameserver, text and CAA records published for a domain.",
     "usage": "/dns <domain>",
     "title": "DNS records",
@@ -513,6 +607,16 @@
     "args": "<target> [key=value]",
     "args_source": "registry",
     "capability": "launch",
+    "features": [
+      "remote_control",
+      "toolbox",
+      "scans"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Toolbox",
+      "Scanning"
+    ],
     "description": "Status, title, server, technologies, certificate and CDN for a host.",
     "usage": "/http <target> [key=value]",
     "title": "HTTP probe",
@@ -557,6 +661,14 @@
     "args": "<ip>",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control",
+      "toolbox"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Toolbox"
+    ],
     "description": "Network, operator, country and reverse DNS for an address, with its scan history.",
     "usage": "/ip <ip>",
     "title": "IP address",
@@ -585,6 +697,14 @@
     "args": "<organization>",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control",
+      "toolbox"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Toolbox"
+    ],
     "description": "Domains and networks registered to an organization, from certificate transparency, reverse WHOIS and the routing registry.",
     "usage": "/org <organization>",
     "title": "Domains by organization",
@@ -613,6 +733,14 @@
     "args": "<domain> [key=value]",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control",
+      "toolbox"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Toolbox"
+    ],
     "description": "Hostnames for a domain from passive sources.",
     "usage": "/subs <domain> [key=value]",
     "title": "Subdomain finder",
@@ -649,6 +777,14 @@
     "args": "<query>",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control",
+      "toolbox"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Toolbox"
+    ],
     "description": "Registration and allocation records for a domain, address block or autonomous system.",
     "usage": "/whois <query>",
     "title": "WHOIS",
@@ -677,6 +813,8 @@
     "args": "[command]",
     "args_source": "dispatcher",
     "capability": "read",
+    "features": [],
+    "feature_labels": [],
     "description": "The command list, or the usage of one command.",
     "usage": "/help",
     "title": "Help",
@@ -696,6 +834,8 @@
     "args": "",
     "args_source": "registry",
     "capability": "read",
+    "features": [],
+    "feature_labels": [],
     "description": "Pair this chat, or show its status once paired.",
     "usage": "/start",
     "title": "Start",
@@ -715,6 +855,12 @@
     "args": "[name]",
     "args_source": "dispatcher",
     "capability": "read",
+    "features": [
+      "remote_control"
+    ],
+    "feature_labels": [
+      "Remote control"
+    ],
     "description": "Show or switch the selected project.",
     "usage": "/project",
     "title": "Project",
@@ -734,6 +880,12 @@
     "args": "",
     "args_source": "registry",
     "capability": "read",
+    "features": [
+      "remote_control"
+    ],
+    "feature_labels": [
+      "Remote control"
+    ],
     "description": "The projects this account can select.",
     "usage": "/projects",
     "title": "Projects",
@@ -753,6 +905,8 @@
     "args": "",
     "args_source": "registry",
     "capability": "read",
+    "features": [],
+    "feature_labels": [],
     "description": "This chat's account, project and capabilities.",
     "usage": "/whoami",
     "title": "Who am I",
@@ -772,6 +926,8 @@
     "args": "",
     "args_source": "registry",
     "capability": "read",
+    "features": [],
+    "feature_labels": [],
     "description": "Remove this chat's access.",
     "usage": "/unpair",
     "title": "Unpair",

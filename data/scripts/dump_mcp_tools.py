@@ -154,7 +154,7 @@ out = {
         "protocol": s.PROTOCOL_VERSION,
         "supported_protocols": list(s.SUPPORTED_PROTOCOLS),
         "endpoint": s.HTTP_PATH,
-        "endpoint_url_shape": "<UI origin>" + s.HTTP_PATH,
+        "endpoint_url_shape": "<interface origin>" + s.HTTP_PATH,
         "stdio_command": s.stdio_command(),
         "default_rate_limit_per_minute": s.DEFAULT_RATE_LIMIT,
         "methods": sorted(str(m) for m in server._HANDLERS) + ["notifications/initialized"],

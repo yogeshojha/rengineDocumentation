@@ -5,7 +5,7 @@ sources:
   - "stages/cloud_storage/stage.py:61"
   - stages/cloud_storage/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 607
@@ -40,13 +40,7 @@ What it stores in the database: CloudBucket rows for the target (cloud_buckets t
 
 ## Request rate
 
-The stage runs `httpx` with a timeout of 10 s. The rate and the number of threads depend on the intensity of the run.
-
-| Intensity | Rate per second | Threads |
-|---|---|---|
-| Passive | 150 | 150 |
-| Normal | 150 | 150 |
-| Aggressive | 400 | 300 |
+The stage sends its requests itself, with no external tool. It sends at most 20 requests per second with at most 24 threads, whatever the intensity. Each request waits up to 10 s.
 
 ## Options
 

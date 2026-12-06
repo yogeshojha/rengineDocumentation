@@ -35,6 +35,18 @@ STATUS = {
     "skipped_not_applicable": "Not applicable",
     "skipped_no_input": "No input",
 }
+# Stages that take only part of their transport profile, checked in the reNgine code.
+# "rate": the stage uses the profile rate and threads, not its timeout or retries.
+# "fixed": the stage caps the rate and threads itself, so the intensity table does not apply.
+TRANSPORT_NOTES = {
+    # stages/waf_detect/stage.py:15,27-49; tools/wafw00f/client.py:23,35,37,67-71,104-117
+    "waf_detect": ("rate", "wafw00f sends up to 14 requests to each web asset. One wafw00f process checks up to 25 web assets, "
+                           "and no more than the rate divided by 14. The threads are the wafw00f processes that run "
+                           "at the same time. The stage checks up to 500 web assets, and each process can run for up to 600 s."),
+    # stages/cloud_storage/stage.py:202-206; stages/cloud_storage/config.py:14-15; shared/definitions/cloud_storage.py:16
+    "cloud_storage": ("fixed", "The stage sends its requests itself, with no external tool. It sends at most 20 requests per second "
+                              "with at most 24 threads, whatever the intensity. Each request waits up to 10 s."),
+}
 TARGET_TYPES = ["domain", "url", "ip", "ip_range", "asn"]
 TYPE_LABELS = {"domain": "Domain", "url": "URL", "ip": "IP address", "ip_range": "CIDR range", "asn": "ASN"}
 
@@ -67,6 +79,8 @@ def fmt_default(v) -> str:
         return ", ".join(code(x) for x in v[:12]) + (f", and {len(v) - 12} more" if len(v) > 12 else "")
     if isinstance(v, dict):
         return code(json.dumps(v))
+    if v == "":
+        return "Empty"
     return code(v)
 
 
@@ -132,15 +146,26 @@ def stage_page(st: dict, data: dict, labels: dict, total_steps: int, default_eng
     tr = st.get("transport")
     if tr:
         out += "## Request rate\n\n"
+        mode, extra = TRANSPORT_NOTES.get(st["id"], ("", ""))
         rows = []
         for level in data["intensity"]["levels"]:
+            if level == "passive" and st["passive_behaviour"] == "disabled":
+                continue
             rate = tr["rate"].get(level) if tr.get("rate") else None
             threads = tr["threads"].get(level) if tr.get("threads") else None
             rows.append([level.capitalize(), f"{rate:,}" if rate else "Not limited", threads or ""])
-        out += f"The stage runs `{tr['tool']}` with a timeout of {tr['timeout_seconds']} s"
-        out += f" and {tr['retries']} retry" if tr.get("retries") == 1 else (f" and {tr['retries']} retries" if tr.get("retries") else "")
-        out += ". The rate and the number of threads depend on the intensity of the run.\n\n"
-        out += table(["Intensity", "Rate per second", "Threads"], rows)
+        if mode == "fixed":
+            out += extra + "\n\n"
+        else:
+            if mode == "rate":
+                out += f"The stage bases its rate and threads on the `{tr['tool']}` profile"
+            else:
+                out += f"The stage runs `{tr['tool']}` with a timeout of {tr['timeout_seconds']} s"
+                out += f" and {tr['retries']} retry" if tr.get("retries") == 1 else (f" and {tr['retries']} retries" if tr.get("retries") else "")
+            out += ". The rate and the number of threads depend on the intensity of the run.\n\n"
+            if extra:
+                out += extra + "\n\n"
+            out += table(["Intensity", "Rate per second", "Threads"], rows)
 
     if st["fields"]:
         out += "## Options\n\n"
@@ -211,8 +236,11 @@ def index_page(data: dict, labels: dict) -> str:
             "Passive and Normal share one transport profile. At Passive intensity, the stages that send traffic do not run.\n\n")
     out += table(["Tool"] + [lv.capitalize() for lv in inten["levels"]] + ["Timeout"], rows)
     lim = inten["limits"]
-    out += (f"A custom transport accepts a rate of up to {lim['MAX_RATE']:,} a second, up to {lim['MAX_THREADS']:,} threads "
-            f"and a timeout of up to {lim['MAX_TIMEOUT']:,} seconds.\n\n")
+    out += (f"A custom transport sets the rate and the number of threads of {join_words([code(t) for t in inten['rate_tools_tunable']])}. "
+            f"reNgine lowers a rate above {lim['MAX_RATE']:,} a second to {lim['MAX_RATE']:,}, "
+            f"and a thread count above {lim['MAX_THREADS']:,} to {lim['MAX_THREADS']:,}. "
+            "A tool's timeout comes from its profile and the **Timeout multiplier** of the scan context, "
+            f"up to {lim['MAX_TIMEOUT']:,} seconds.\n\n")
     out += "### Stages at passive intensity\n\n"
     out += "This table shows what runs at Passive intensity.\n\n"
     out += table(["Behaviour", "Stages"], [

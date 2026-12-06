@@ -10,7 +10,16 @@ import json
 import sys
 
 from channels import commands
-from shared.definitions.channels import CHAT_GROUP_LABELS
+from shared.definitions.channels import CHAT_GROUP_LABELS, UNGATED_COMMANDS
+from shared.definitions.features import SPECS, Feature
+
+
+def needed_features(spec):
+    """The account features a command needs, in the order channels/commands.py missing_feature checks them."""
+    needed = list(spec.features)
+    if spec.name not in UNGATED_COMMANDS:
+        needed.insert(0, Feature.REMOTE_CONTROL.value)
+    return list(dict.fromkeys(needed))
 
 # Builtins carry no schema, so the registry reports no arguments for them. These two read a
 # bare argument in the dispatcher itself: channels/dispatch.py:456-458 (/help <command>) and
@@ -29,6 +38,9 @@ for group, specs in commands.by_group():
                 "args": DISPATCHER_ARGS.get(spec.name, from_registry),
                 "args_source": "dispatcher" if spec.name in DISPATCHER_ARGS else "registry",
                 "capability": spec.capability,
+                # account features (shared/definitions/features.py), checked before the command runs
+                "features": needed_features(spec),
+                "feature_labels": [SPECS[Feature(f)].label for f in needed_features(spec)],
                 "description": spec.description,
                 # ---- extra detail ----
                 "usage": usage,

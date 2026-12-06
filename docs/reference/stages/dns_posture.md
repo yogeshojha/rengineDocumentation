@@ -5,7 +5,7 @@ sources:
   - "stages/dns_posture/stage.py:58"
   - stages/dns_posture/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 619
@@ -36,7 +36,7 @@ A stage is one step of a scan. This page lists when this stage runs, what it nee
 | Sends traffic to the target | Yes |
 | At passive intensity | Runs, but skips what sends traffic to the target |
 
-What it stores in the database: domain_posture rows, one per zone, folded onto host rows. Not a surface dimension.
+What it stores in the database: domain_posture rows, one per zone, copied onto the host rows of the zone. Not a surface dimension.
 
 What changes at passive intensity: The MTA-STS policy file is not fetched (fetch_policy is False). DNS lookups run.
 

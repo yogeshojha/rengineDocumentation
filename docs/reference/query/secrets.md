@@ -6,7 +6,7 @@ sources:
   - shared/services/surface_query/secrets.py
   - shared/definitions/notes.py
   - frontend/src/lib/components/scans/results/secrets-table.svelte
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 6
@@ -100,8 +100,7 @@ The table always starts with its leading columns. An export of this dimension ha
 | Set | Columns |
 |---|---|
 | Leading columns | **Secret** |
-| Optional columns |  |
-| Shown by default |  |
+| Other columns | **Target (project view)**, **Kind**, **State**, **Web asset**, **Seen** |
 | Export columns | `value`, `kind`, `group`, `vendor`, `state`, `subject`, `host`, `url`, `source`, `sightings`, `hosts`, `is_secret` |
 
 ## Examples
@@ -137,7 +136,7 @@ These queries are examples for this dimension.
 
 ## Field reference
 
-This section lists the type, the operators, the values and an example of each field.
+This section lists the type, the operators, the values, an example and the matching rules of each field.
 
 ### secret { #f-secret }
 
@@ -162,7 +161,7 @@ Example
 :   `secret:aws_access_key`{ .rn-q }
 
 Matching
-:   Values are matched as substrings of the detector key.
+:   `:` contains the value and `=` equals it, both in any case. It is compared with the detector key.
 
 ### group { #f-group }
 
@@ -184,7 +183,7 @@ Example
 :   `group:cloud`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### vendor { #f-vendor }
 
@@ -201,6 +200,9 @@ Operators
 
 Example
 :   `vendor:stripe`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### subject { #f-subject }
 
@@ -221,6 +223,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### fingerprint { #f-fingerprint }
 
 Identity of one value across scans and targets.
@@ -236,6 +241,9 @@ Operators
 
 Example
 :   `fingerprint:3a9f`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### state { #f-state }
 
@@ -257,7 +265,7 @@ Example
 :   `state:exposed`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### source { #f-source }
 
@@ -279,7 +287,7 @@ Example
 :   `source:body`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### target { #f-target }
 
@@ -296,6 +304,9 @@ Operators
 
 Example
 :   `target:example.com`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### host { #f-host }
 
@@ -316,6 +327,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### url { #f-url }
 
 URL the value was read from.
@@ -334,6 +348,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### seen { #f-seen }
 
@@ -355,7 +372,7 @@ Example
 :   `seen:<24h`{ .rn-q }
 
 Matching
-:   A relative age counts back from now.
+:   A calendar date or a relative age. See [Dates](index.md#dates). A relative age counts back from now.
 
 ### is { #f-is }
 
@@ -378,6 +395,9 @@ Values
 
 Example
 :   `is:exposed`{ .rn-q }
+
+Matching
+:   One or more flag names. A list matches any of them. An unknown name is an error.
 
 ## Flag reference
 

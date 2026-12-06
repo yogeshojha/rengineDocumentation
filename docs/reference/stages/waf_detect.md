@@ -5,7 +5,7 @@ sources:
   - "stages/waf_detect/stage.py:18"
   - stages/waf_detect/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 517
@@ -40,11 +40,12 @@ What it stores in the database: HttpAsset.waf.
 
 ## Request rate
 
-The stage runs `httpx` with a timeout of 10 s. The rate and the number of threads depend on the intensity of the run.
+The stage bases its rate and threads on the `httpx` profile. The rate and the number of threads depend on the intensity of the run.
+
+wafw00f sends up to 14 requests to each web asset. One wafw00f process checks up to 25 web assets, and no more than the rate divided by 14. The threads are the wafw00f processes that run at the same time. The stage checks up to 500 web assets, and each process can run for up to 600 s.
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
-| Passive | 150 | 6 |
 | Normal | 150 | 6 |
 | Aggressive | 400 | 12 |
 

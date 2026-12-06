@@ -6,7 +6,7 @@ sources:
   - shared/services/asset_query/parser.py
   - shared/services/asset_query/values.py
   - shared/services/asset_query/terms.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_query.py
 layout: reference
 ---
@@ -20,7 +20,7 @@ A query is a line of text that selects results, such as `tech:nginx is:live`. re
 - The `q` field of the search operations of the HTTP API.
 - The `query` argument of the MCP tool `query_assets`.
 
-The rules are the same in all three. [Query the attack surface](../../pentesters/query.md) is the step-by-step introduction.
+The rules are the same in all three. [Search the attack surface](../../pentesters/query.md) is the step-by-step introduction.
 
 ## Dimensions
 
@@ -73,17 +73,17 @@ The operators that a field accepts depend on its type. Each dimension page gives
 
 | Type | Operators | Matching |
 |---|---|---|
-| `string` | `:` `=` `!=` `~` `!~` | ':' case-insensitive substring. '=' case-insensitive exact. '!=' not equal (rows with no value match). '~' / '!~' case-insensitive PostgreSQL regular expression. |
-| `enum` | `:` `=` `!=` |  |
-| `number` | `:` `=` `!=` `>` `>=` `<` `<=` | ':' and '=' equal. Accepts a list and an inclusive a..b range. '>' '>=' '<' '<=' compare. '!=' also matches rows with no value. |
-| `bytes` | `:` `=` `!=` `>` `>=` `<` `<=` |  |
-| `duration` | `:` `=` `!=` `>` `>=` `<` `<=` |  |
-| `date` | `:` `=` `!=` `>` `>=` `<` `<=` | Calendar date or relative age. See [Dates](#dates). |
-| `ip` | `:` `=` `!=` | CIDR is containment. A full IPv4 or '=' is exact. Anything else is a substring. '!=' negates. |
-| `text` | `:` `=` `!=` |  |
-| `flag` | `:` | One or more flag names. A list is any-of. Unknown names are an error. |
+| `string` | `:` `=` `!=` `~` `!~` | `:` contains the value and `=` equals it, both in any case. `!=` does not equal it, and also matches rows with no value. `~` and `!~` take a regular expression, in any case. |
+| `enum` | `:` `=` `!=` | Depends on the field. See the field reference of its dimension. |
+| `number` | `:` `=` `!=` `>` `>=` `<` `<=` | `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. `!=` also matches rows with no value. |
+| `bytes` | `:` `=` `!=` `>` `>=` `<` `<=` | `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. `!=` also matches rows with no value. |
+| `duration` | `:` `=` `!=` `>` `>=` `<` `<=` | `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. `!=` also matches rows with no value. |
+| `date` | `:` `=` `!=` `>` `>=` `<` `<=` | A calendar date or a relative age. See [Dates](#dates). |
+| `ip` | `:` `=` `!=` | A CIDR range matches the addresses inside it. A full IPv4 address, or any value after `=`, matches exactly. Any other value matches as a substring. `!=` matches the rows that the value does not match. |
+| `text` | `:` `=` `!=` | Depends on the field. See the field reference of its dimension. |
+| `flag` | `:` | One or more flag names. A list matches any of them. An unknown name is an error. |
 
-Text fields ignore upper and lower case. `!=` also matches rows that have no value. Some fields hold a list of values. Such a field matches when any value in the list matches, so `:` finds the text inside any of the values.
+Some fields hold a list of values. On such a field, `:` finds the value inside any item of the list, in any case, and `=` equals one item, with the same case. Some fields read related rows. For example, `vuln` reads the findings of a web asset, and `port` reads the ports of its addresses. In the web assets, services, IP addresses and vulnerabilities dimensions, `!=` on such a field matches a row that has at least one related row with another value. `vuln!=critical` finds web assets that have a finding that is not critical. The field reference of each dimension page gives the matching rules of each field.
 
 ## Connectors
 
@@ -125,7 +125,7 @@ This table has the rules for the value in a term.
 | Wildcards | None. *, % and _ are literal characters. |
 | Status classes | Status fields also accept `2xx`, `3xx`, `4xx`, `5xx`, `none`. |
 | Presence words | True: `1`, `any`, `present`, `true`, `yes`. False: `0`, `absent`, `false`, `no`, `none`. |
-| Case | Field names, connectors, flags and values ignore upper and lower case. On a field that holds a list, `=` matches when one value in the list is exactly equal. |
+| Case | Field names, connectors and flags ignore upper and lower case. Values do too, with two exceptions. `=` on a field that holds a list matches one item of the list exactly, with the same case. To find an item in any case, use `:`, for example `tech:nginx`. The `dir` field of endpoints keeps the case of the path. |
 
 ### Units
 

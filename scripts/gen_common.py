@@ -10,11 +10,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 DOCS = ROOT / "docs"
-REVISED = "2026-10-03"
+# used only when data/repo.json does not record the reNgine commit it was taken from
+REVISED_FALLBACK = "2026-12-06"
 
 
 def load(name: str):
     return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+
+def _revised() -> str:
+    """The commit date of the reNgine checkout the snapshots were taken from, as scripts/snapshot_repo.py records it."""
+    try:
+        return load("repo.json")["source_commit"]["date"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return REVISED_FALLBACK
+
+
+REVISED = _revised()
 
 
 def yaml_str(value: str) -> str:

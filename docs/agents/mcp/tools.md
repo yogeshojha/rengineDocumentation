@@ -1,11 +1,11 @@
 ---
 title: Tools
-description: The reNgine MCP server has 26 tools that an AI agent can call. This page lists them by the capability a token needs.
+description: The reNgine MCP server has 26 tools that an AI agent can call. This page lists them by the capability a key needs.
 sources:
   - mcp/registry.py
   - mcp/tools/
   - mcp/capabilities.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_mcp.py
 layout: pane
 ---
@@ -16,11 +16,11 @@ A script writes this page from the reNgine 3.0 source code. The script is `scrip
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
 
-A capability is a permission on a token. Each tool needs one capability, and a token only sees the tools for the capabilities it has. Every token has Read. The other capabilities are optional for each token. <span class="rn-tag passive">Passive</span> means a tool sends no traffic to the target. <span class="rn-tag active">Active</span> means it does.
+A capability is a permission on a key. Each tool needs one capability, and a key only sees the tools for the capabilities it has. Every key has Read. The other capabilities are optional for each key. <span class="rn-tag passive">Passive</span> means a tool sends no traffic to the target. <span class="rn-tag active">Active</span> means it does.
 
 ## Read
 
-Query assets, services, endpoints, findings and coverage. Every token has this capability.
+Query assets, services, endpoints, findings and coverage. Every key has this capability.
 
 | Tool | Reach | What it does |
 |---|---|---|
@@ -43,7 +43,7 @@ Query assets, services, endpoints, findings and coverage. Every token has this c
 
 ## Plan
 
-Resolve a scan plan without running it. The instance ceiling allows this capability on tokens by default.
+Resolve a scan plan without running it. The instance ceiling allows this capability on keys by default.
 
 | Tool | Reach | What it does |
 |---|---|---|
@@ -51,7 +51,7 @@ Resolve a scan plan without running it. The instance ceiling allows this capabil
 
 ## Write
 
-Add, change and delete targets. Record triage decisions. The instance ceiling allows this capability on tokens by default.
+Add, change and delete targets. Record triage decisions. The instance ceiling allows this capability on keys by default.
 
 | Tool | Reach | What it does |
 |---|---|---|
@@ -62,7 +62,7 @@ Add, change and delete targets. Record triage decisions. The instance ceiling al
 
 ## Launch
 
-Start, pause, resume and cancel scans and focused rescans. The instance ceiling does not allow this capability by default. An administrator must allow it before any token can use it.
+Start, pause, resume and cancel scans and focused rescans. The instance ceiling does not allow this capability by default. An administrator must allow it before any key can use it.
 
 | Tool | Reach | What it does |
 |---|---|---|
@@ -87,7 +87,7 @@ Start, pause, resume and cancel scans and focused rescans. The instance ceiling 
 }
 ```
 
-<div class="rn-pane-label">tools a read-only token sees</div>
+<div class="rn-pane-label">tools a read-only key sees</div>
 
 ```text
 describe_query_language

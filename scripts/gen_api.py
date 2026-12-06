@@ -57,6 +57,12 @@ COMMON_BODY = {
     "page": "Page number.",
     "size": "Rows per page.",
 }
+ROUTES = load("route-access.json")
+# FEATURES[(method, path)] = (features always needed, features needed for a live lookup only).
+# Empty until data/scripts/dump_route_access.py records the feature gates.
+FEATURES = {(r["method"].lower(), r["path"]): (r.get("feature_labels") or [], r.get("live_lookup_feature_labels") or [])
+            for r in ROUTES}
+HAS_FEATURES = any("feature_labels" in r for r in ROUTES)
 ACCESS = {
     "user": "Signed-in user",
     "administrator": "Administrator",
@@ -117,7 +123,7 @@ def default_of(schema: dict) -> str:
 
 def access_map() -> dict:
     out = {}
-    for r in load("route-access.json"):
+    for r in ROUTES:
         level = r["access"]
         if level == "none" and r["path"].startswith("/api/v1/connectors"):
             level = "connector"
@@ -144,9 +150,24 @@ def index_page(o: dict, access: dict) -> str:
             "An operation is one method on one path, such as `GET /api/v1/scans/{id}`. "
             "Every path is relative to the address of the reNgine interface.\n\n")
     out += ("The **Access** column shows what reNgine checks before it runs an operation. "
-            "It can be a signed-in user, an administrator, a connector token, an MCP token, or nothing. "
+            "It can be a signed-in user, an administrator, a connector token, or nothing. "
             "[Authentication](../developers/api/authentication.md) describes how a script signs in. "
             "[Errors, limits and counts](../developers/api/errors.md) describes error responses and limits.\n\n")
+    out += ("The MCP endpoint `POST /api/v1/mcp` is not in the OpenAPI document, so this page does not list it. "
+            "A request to it carries an MCP key in the `Authorization` header. "
+            "See [Connect your agent](../agents/mcp/connect.md).\n\n")
+    if HAS_FEATURES:
+        out += ("The **Feature** column names the [feature](../pentesters/users.md#features) a standard user needs. "
+                "Without it, the operation answers 403 with `{Feature} is not granted to this account.` "
+                "An administrator holds every feature the instance mode offers. "
+                "Some checks run inside the operation and are not in the column:\n\n"
+                "- `POST /api/v1/toolbox/run` also needs the features of the chosen tool.\n"
+                "- `POST /api/v1/scans/batch` needs **Target editing** when `target_values` names a target that does not exist yet.\n"
+                "- `PATCH /api/v1/targets/{target_id}` needs **Scanning** when it sets `new_checks`.\n"
+                "- `PUT /api/v1/targets/{target_id}/seeds` needs **Deletion** when `replace` is `true`.\n"
+                "- `POST /api/v1/tripwires` and `PATCH /api/v1/tripwires/{tripwire_id}` need **Scanning** "
+                "when the tripwire has a **Focused scan** action and the save adds or changes one, "
+                "changes the condition or the scope, or turns the tripwire on.\n\n")
     out += "This table counts the operations for each kind of access.\n\n"
     counts = {}
     for m, p, _ in ops:
@@ -167,9 +188,20 @@ def index_page(o: dict, access: dict) -> str:
                 path = f"[{path}](../developers/api/{dim_pages[p]}.md)"
             elif (m, p) in HAND_PAGES:
                 path = f"[{path}]({HAND_PAGES[(m, p)]})"
-            rows.append([f"`{m.upper()}`", path, op.get("summary", ""), ACCESS[access.get((m, p), "none")]])
-        out += table(["Method", "Path", "Summary", "Access"], rows)
+            row = [f"`{m.upper()}`", path, op.get("summary", ""), ACCESS[access.get((m, p), "none")]]
+            if HAS_FEATURES:
+                row.append(feature_cell(m, p))
+            rows.append(row)
+        out += table(["Method", "Path", "Summary", "Access"] + (["Feature"] if HAS_FEATURES else []), rows)
     return out
+
+
+def feature_cell(m: str, p: str) -> str:
+    always, live = FEATURES.get((m, p), ([], []))
+    parts = [", ".join(always)] if always else []
+    if live:
+        parts.append(", ".join(live) + " for a live lookup (`cached_only` false)")
+    return ". ".join(parts) or "None"
 
 
 def tag_id(t: str) -> str:
@@ -206,9 +238,12 @@ def search_page(dim_id: str, dim: dict, o: dict, access: dict) -> str:
         sch = p.get("schema", {})
         rows.append([code(p["name"]), type_of(sch, S), "Yes" if p.get("required") else "No", sentence(p.get("description") or sch.get("description") or "")])
     out += table(["Name", "Type", "Required", "Description"], rows)
-    who = {"user": "Any signed-in user can call this operation.",
+    who = {"user": "Any signed-in user can call this operation. A standard user searches only the projects it is a member of. "
+                   "A `project_id` or `scan_id` of another project answers 404.",
            "administrator": "Only an administrator can call this operation."}.get(
         access.get(("post", path), "user"), "Access: " + ACCESS[access.get(("post", path), "user")].lower() + ".")
+    if dim_id == "secrets":
+        who += " Without the **Secret values** feature, the values in the rows are masked."
     out += ("`project_id` limits the search to one project. `scan_id` limits it to one run. "
             "`target_id` limits it to one target and can be repeated for several targets. " + who + "\n\n")
 

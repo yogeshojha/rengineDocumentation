@@ -7,7 +7,7 @@ sources:
   - api/app/config.py
   - install.sh
   - docker-compose.prod.yml
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_ops.py
 layout: reference
 ---
@@ -93,14 +93,14 @@ Each section below matches a section of `.env.example`. **Example value** is the
 | Variable | Example value | Installer | Effect |
 |---|---|---|---|
 | `SECRET_KEY` | Empty | Generated, 64 hexadecimal characters, in `.env` | The key of the instance. It encrypts stored credentials, tokens and two-factor secrets. It is required. Outside `DEBUG` it must be at least 32 characters. |
-| `JWT_SECRET_KEY` | Empty | Generated, 64 hexadecimal characters, in `api.env` | Signs sessions. Only the api service reads it. It is required unless `DEBUG=true`. With `DEBUG=true`, reNgine derives an empty value from `SECRET_KEY`. It must be different from `SECRET_KEY`. |
+| `JWT_SECRET_KEY` | Empty | Generated, 64 hexadecimal characters, in `api.env` | Signs sessions. Only the api service reads it. It must differ from `SECRET_KEY`. Outside `DEBUG` it is required and must have at least 32 characters. With `DEBUG=true` and no value, reNgine derives a key from `SECRET_KEY`. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` | Not written, the default applies | How long an access token and its cookie last, in minutes. |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | `7` | Not written, the default applies | How long a refresh token and its cookie last, in days. |
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | `["<origin>"]` | JSON list of allowed origins. reNgine refuses `*`. reNgine also uses the first entry as the base URL of links to the interface. |
 | `API_RELOAD` | `true` | false | `true` runs one api process with reload. `false` runs `API_WORKERS` processes. |
 | `API_WORKERS` | `4` | Based on the memory of the server | Number of api processes when `API_RELOAD` is `false`. |
 | `GLOBAL_RATE_LIMIT_PER_MINUTE` | `600` | 600 | Requests a minute for each signed-in user, or for each client address when there is no valid session. `0` or less turns the limit off. `/api/v1/events` and `/api/v1/media` are not limited. Over the limit, the api answers 429 with `Retry-After`. |
-| `TRUSTED_PROXIES` | Empty | The Caddy address, `172.29.0.253` | Comma-separated CIDRs. reNgine reads the `X-Forwarded-For` header of requests that come from these addresses. |
+| `TRUSTED_PROXIES` | Empty | The value of `CADDY_ADDR`, the Caddy address | Comma-separated CIDRs. reNgine reads the `X-Forwarded-For` header of requests that come from these addresses. |
 
 ## First administrator
 
@@ -108,7 +108,7 @@ Each section below matches a section of `.env.example`. **Example value** is the
 |---|---|---|---|
 | `ADMIN_EMAIL` | `admin@rengine.local` | In `api.env` | Email of the first administrator. reNgine creates this account when no user exists. |
 | `ADMIN_USERNAME` | `rengine` | In `api.env` | Username of the first administrator. |
-| `ADMIN_PASSWORD` | Empty | In `api.env`, given or generated | Password of the first administrator. Outside `DEBUG`, when no user exists, the api refuses to start if this is the example value or has fewer than 10 characters. |
+| `ADMIN_PASSWORD` | Empty | In `api.env`, given or generated | Password of the first administrator. Outside `DEBUG`, when no user exists, the api refuses to start if this is empty, has fewer than 10 characters, or is `rengine@123`, the value reNgine uses when the variable is not set. |
 
 ## Published ports
 
@@ -132,7 +132,7 @@ Intel feeds, RDAP, RIPEstat.
 
 | Variable | Example value | Installer | Effect |
 |---|---|---|---|
-| `EGRESS_PROXY_URL` | Empty | Empty | Proxy for the outbound calls that the instance makes for itself. Scan traffic does not use it. These calls go to threat intelligence feeds, Hudson Rock, the callback server test, WHOIS and RDAP, subfinder and the keyed subdomain sources, notification channels, issue trackers and AI providers. An OpenAI-compatible server that is reached by its own URL does not use the proxy. |
+| `EGRESS_PROXY_URL` | Empty | Empty | Proxy for the outbound calls that the instance makes for itself. Scan traffic does not use it. These calls go to the threat intelligence feeds and CVE data (NVD, EPSS, KEV, the vulnerability templates and the ProjectDiscovery vulnerability API), WHOIS, RDAP, RIPEstat and ASN lookups, crt.sh, Shodan, ViewDNS, Hudson Rock, subfinder and the keyed subdomain sources, the bug bounty platforms, Telegram, notification channels, issue trackers, AI providers and their price list, and the key tests in Settings. The callback server test and an OpenAI-compatible server that is reached by its own URL do not use the proxy. |
 | `EGRESS_TIMEOUT` | `30` | 30 | Timeout of those calls, in seconds. |
 
 ## Variables outside .env.example
@@ -150,8 +150,8 @@ An installed instance also uses these variables. `.env.example` does not list th
 | `RENGINE_HOST` | Production `.env` | The domain when reNgine is installed in domain mode. Empty otherwise. |
 | `ACME_EMAIL` | Production `.env` | Let's Encrypt account email. |
 | `TLS_MODE` | Production `.env` | The exposure mode: `domain`, `ip`, `local` or `cert`. A redeploy reads it to write the `Caddyfile` again. An older `.env` without it gets the line when the installer runs again. |
-| `DOCKER_SUBNET` | Production `.env` | `172.29.0.0/24`. |
-| `CADDY_ADDR` | Production `.env` | `172.29.0.253`. |
+| `DOCKER_SUBNET` | Production `.env` | `172.29.0.0/24`, or the first free /24 from 172.29 to 172.31 when that one is in use. |
+| `CADDY_ADDR` | Production `.env` | Address .253 of `DOCKER_SUBNET`, `172.29.0.253` by default. |
 | `WORKER_SCANS_REPLICAS` | Production `.env`, written by `rengine scale` | Number of worker-scans containers, 1 by default. |
 | `EGRESS_USER_AGENT` | `shared/config.py` | User agent of the outbound calls that are not scan traffic. |
 | `RENGINE_ADMIN_PASSWORD` | `install.sh` | Administrator password for the installer. |

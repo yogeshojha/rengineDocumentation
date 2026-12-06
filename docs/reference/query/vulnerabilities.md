@@ -8,7 +8,7 @@ sources:
   - shared/services/surface_query/vulnerabilities.py
   - api/app/services/vulnerability.py
   - frontend/src/lib/components/scans/results/vulnerabilities-table.svelte
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 4
@@ -134,13 +134,31 @@ This table lists the sort keys and the default order.
 
 ## Columns
 
-The table always starts with its leading columns. An export of this dimension has the export columns.
+The table always starts with its leading columns. The optional columns can be shown or hidden. An export of this dimension has the export columns.
+
+The table has the views **Checks**, **Findings** and **Timeline**. It opens in **Checks**.
+
+### Checks view
+
+| Set | Columns |
+|---|---|
+| Leading columns | **Check** |
+| Other columns | **Affected**, **Risk**, **Review**, **First seen** |
+
+### Findings view
 
 | Set | Columns |
 |---|---|
 | Leading columns | **Finding**, **Location** |
-| Optional columns |  |
-| Shown by default |  |
+| Optional columns | **Web asset**, **Related findings**, **Risk**, **Evidence**, **Review**, **Issue**, **Seen** |
+| Shown by default | **Web asset**, **Related findings**, **Risk**, **Evidence**, **Review**, **Issue**, **Seen** |
+
+The **Timeline** view is only on the page of a full run.
+
+### Export
+
+| Set | Columns |
+|---|---|
 | Export columns | `fingerprint`, `template_id`, `template_name`, `severity`, `scanner`, `matched_at`, `host`, `ip`, `port`, `cve_ids`, `cvss_score`, `epss_score`, `is_kev`, `state`, `is_new`, `tags` |
 
 ## Examples
@@ -204,7 +222,7 @@ These queries are examples for this dimension.
 
 ## Field reference
 
-This section lists the type, the operators, the values and an example of each field.
+This section lists the type, the operators, the values, an example and the matching rules of each field.
 
 ### target { #f-target }
 
@@ -224,6 +242,9 @@ Operators
 
 Example
 :   `target:acme.com`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### name { #f-name }
 
@@ -247,6 +268,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### template { #f-template }
 
 Identifier of the check that fired.
@@ -268,6 +292,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### severity { #f-severity }
 
@@ -292,7 +319,7 @@ Example
 :   `severity:[critical,high]`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### type { #f-type }
 
@@ -317,7 +344,7 @@ Example
 :   `type:ssl`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### scanner { #f-scanner }
 
@@ -339,7 +366,7 @@ Example
 :   `scanner:nuclei`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### tag { #f-tag }
 
@@ -360,6 +387,9 @@ Operators
 Example
 :   `tag:takeover`{ .rn-q }
 
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
+
 ### matcher { #f-matcher }
 
 Named matcher inside the check that fired.
@@ -375,6 +405,9 @@ Operators
 
 Example
 :   `matcher:unauthenticated`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### extracted { #f-extracted }
 
@@ -396,7 +429,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Matches the extracted values as text.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. Matches the extracted values as text.
 
 ### author { #f-author }
 
@@ -413,6 +446,9 @@ Operators
 
 Example
 :   `author:pdteam`{ .rn-q }
+
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
 
 ### exploit { #f-exploit }
 
@@ -433,6 +469,9 @@ Operators
 Example
 :   `exploit:>=80`{ .rn-q }
 
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
+
 ### poc { #f-poc }
 
 Number of published proof-of-concept exploits.
@@ -451,6 +490,9 @@ Operators
 
 Example
 :   `poc:>0`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### signal { #f-signal }
 
@@ -471,6 +513,9 @@ Values
 Example
 :   `signal:ransom_path`{ .rn-q }
 
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case.
+
 ### cve { #f-cve }
 
 Published vulnerability identifier.
@@ -490,6 +535,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
+
 ### cwe { #f-cwe }
 
 Weakness class.
@@ -505,6 +553,9 @@ Operators
 
 Example
 :   `cwe:CWE-89`{ .rn-q }
+
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
 
 ### cvss { #f-cvss }
 
@@ -523,7 +574,7 @@ Example
 :   `cvss>=9`{ .rn-q }
 
 Matching
-:   Decimal value.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Decimal value.
 
 ### epss { #f-epss }
 
@@ -542,7 +593,7 @@ Example
 :   `epss>=0.5`{ .rn-q }
 
 Matching
-:   Decimal 0 to 1.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Decimal 0 to 1.
 
 ### host { #f-host }
 
@@ -566,6 +617,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### location { #f-location }
 
 Exact place the check matched.
@@ -588,6 +642,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### ip { #f-ip }
 
 Address behind the finding. Accepts a CIDR range.
@@ -607,6 +664,9 @@ Operators
 Example
 :   `ip:104.16.0.0/12`{ .rn-q }
 
+Matching
+:   A CIDR range matches the addresses inside it. A full IPv4 address, or any value after `=`, matches exactly. Any other value matches as a substring.
+
 ### port { #f-port }
 
 Port the finding is on.
@@ -622,6 +682,9 @@ Operators
 
 Example
 :   `port:8080`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### status { #f-status }
 
@@ -640,7 +703,7 @@ Example
 :   `status:200`{ .rn-q }
 
 Matching
-:   HTTP status of the asset the finding sits on.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. HTTP status of the asset the finding sits on.
 
 ### tech { #f-tech }
 
@@ -659,7 +722,7 @@ Example
 :   `tech:nginx`{ .rn-q }
 
 Matching
-:   Technology on the finding's HTTP asset or host.
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case. Technology on the finding's HTTP asset or host.
 
 ### asn { #f-asn }
 
@@ -677,6 +740,9 @@ Operators
 Example
 :   `asn:13335`{ .rn-q }
 
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
+
 ### country { #f-country }
 
 Two-letter country of the address.
@@ -692,6 +758,9 @@ Operators
 
 Example
 :   `country:DE`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### state { #f-state }
 
@@ -713,7 +782,7 @@ Example
 :   `state:false_positive`{ .rn-q }
 
 Matching
-:   '-' and spaces are read as '_'. Defaults to open when nobody has decided.
+:   `:` and `=` behave the same and match the whole value, in any case. '-' and spaces are read as '_'. Defaults to open when nobody has decided.
 
 ### ticket { #f-ticket }
 
@@ -735,7 +804,7 @@ Example
 :   `ticket:done`{ .rn-q }
 
 Matching
-:   '-' and spaces are read as '_'. Matches findings held by a filed tracker issue in that category.
+:   `:` and `=` behave the same and match the whole value, in any case. '-' and spaces are read as '_'. Matches findings held by a filed tracker issue in that category.
 
 ### verification { #f-verification }
 
@@ -755,6 +824,9 @@ Values
 
 Example
 :   `verification:reproduced`{ .rn-q }
+
+Matching
+:   `:` and `=` behave the same and match the whole value, in any case. '-' and spaces are read as '_'.
 
 ### evidence { #f-evidence }
 
@@ -776,7 +848,7 @@ Example
 :   `evidence:cross-checked`{ .rn-q }
 
 Matching
-:   Proven, corroborated (and not proven), observed (and not corroborated).
+:   `:` and `=` behave the same and match the whole value, in any case. Proven, corroborated (and not proven), observed (and not corroborated).
 
 ### seen { #f-seen }
 
@@ -798,7 +870,7 @@ Example
 :   `seen:<24h`{ .rn-q }
 
 Matching
-:   A relative age counts back from now.
+:   A calendar date or a relative age. See [Dates](index.md#dates). A relative age counts back from now.
 
 ### is { #f-is }
 
@@ -821,6 +893,9 @@ Values
 
 Example
 :   `is:kev`{ .rn-q }
+
+Matching
+:   One or more flag names. A list matches any of them. An unknown name is an error.
 
 ## Flag reference
 

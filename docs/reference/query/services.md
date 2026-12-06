@@ -6,7 +6,7 @@ sources:
   - shared/services/surface_query/services.py
   - shared/definitions/compare.py
   - frontend/src/lib/components/scans/results/services-table.svelte
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 2
@@ -180,7 +180,7 @@ These queries are examples for this dimension.
 
 ## Field reference
 
-This section lists the type, the operators, the values and an example of each field.
+This section lists the type, the operators, the values, an example and the matching rules of each field.
 
 ### target { #f-target }
 
@@ -201,6 +201,9 @@ Operators
 Example
 :   `target:acme.com`{ .rn-q }
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### port { #f-port }
 
 Port number. Accepts a list or a range.
@@ -216,6 +219,9 @@ Operators
 
 Example
 :   `port:[22,3389]`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### seen { #f-seen }
 
@@ -237,7 +243,7 @@ Example
 :   `seen:<7d`{ .rn-q }
 
 Matching
-:   A relative age counts back from now.
+:   A calendar date or a relative age. See [Dates](index.md#dates). A relative age counts back from now.
 
 ### service { #f-service }
 
@@ -257,6 +263,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### class { #f-class }
 
@@ -281,7 +290,7 @@ Example
 :   `class:database`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### protocol { #f-protocol }
 
@@ -303,7 +312,7 @@ Example
 :   `protocol:tcp`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### source { #f-source }
 
@@ -325,7 +334,7 @@ Example
 :   `source:naabu`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### product { #f-product }
 
@@ -346,6 +355,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### version { #f-version }
 
 Version reported by the service.
@@ -364,6 +376,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### banner { #f-banner }
 
@@ -385,7 +400,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Matched as a substring.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### ai { #f-ai }
 
@@ -409,6 +424,9 @@ Values
 Example
 :   `ai:ollama`{ .rn-q }
 
+Matching
+:   `:` and `=` behave the same and match the whole value, in any case.
+
 ### ai.model { #f-ai-model }
 
 Model an AI service on the port listed. yes or no filters on presence.
@@ -424,6 +442,9 @@ Operators
 
 Example
 :   `ai.model~llama`{ .rn-q }
+
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
 
 ### ip { #f-ip }
 
@@ -447,6 +468,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   A CIDR range matches the addresses inside it. A full IPv4 address, or any value after `=`, matches exactly. Any other value matches as a substring.
+
 ### asn { #f-asn }
 
 Autonomous system announcing the address.
@@ -464,7 +488,7 @@ Example
 :   `asn:13335`{ .rn-q }
 
 Matching
-:   Accepts AS13335.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Accepts AS13335.
 
 ### org { #f-org }
 
@@ -488,6 +512,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### country { #f-country }
 
 Two-letter country of the address.
@@ -505,7 +532,7 @@ Example
 :   `country:DE`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### cdn { #f-cdn }
 
@@ -527,7 +554,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Yes/no words filter on presence.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. Yes/no words filter on presence.
 
 ### host { #f-host }
 
@@ -552,7 +579,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   True when a hostname in scope resolving to the address matches.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. True when a hostname in scope resolving to the address matches.
 
 ### status { #f-status }
 
@@ -571,7 +598,7 @@ Example
 :   `status:200`{ .rn-q }
 
 Matching
-:   HTTP status on this port. No status classes here.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. HTTP status on this port. No status classes here.
 
 ### is { #f-is }
 
@@ -594,6 +621,9 @@ Values
 
 Example
 :   `is:sensitive`{ .rn-q }
+
+Matching
+:   One or more flag names. A list matches any of them. An unknown name is an error.
 
 ### vuln { #f-vuln }
 
@@ -618,7 +648,7 @@ Example
 :   `vuln:critical`{ .rn-q }
 
 Matching
-:   A finding in scope on the same address and port.
+:   `:` contains the value and `=` equals it, both in any case. A finding in scope on the same address and port.
 
 ### cve { #f-cve }
 
@@ -635,6 +665,9 @@ Operators
 
 Example
 :   `cve:CVE-2021-44228`{ .rn-q }
+
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
 
 ## Flag reference
 

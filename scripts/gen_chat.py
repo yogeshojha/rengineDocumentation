@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from gen_common import DATA, DOCS, code, front_matter, gen_line, load, sentence, table, write
+from gen_common import DATA, DOCS, code, front_matter, gen_line, join_words, load, sentence, table, write
 
 SCRIPT = "scripts/gen_chat.py"
 GROUPS = ["Targets", "Scans", "Results", "Lookups", "Chat"]
@@ -40,6 +40,12 @@ def page() -> str:
             "A command that needs more than the read capability is marked **Second factor**. "
             "The bot asks for the authenticator code of the account before it runs that command. "
             "If the account has no authenticator set up, the chat can only run read commands.\n\n")
+    if any("feature_labels" in c for c in cmds):
+        free = [c["name"] for c in cmds if "remote_control" not in (c.get("features") or [])]
+        out += ("The account paired with the chat also needs features. "
+                f"Every command except {join_words([code('/' + n) for n in free])} needs the **Remote control** feature. "
+                "Some commands need another feature as well, listed under **Features**. "
+                "[Features](../pentesters/users.md#features) describes them.\n\n")
     out += ("The first argument is written as it is. Any other argument is written as `key=value`, "
             "as in `/scan example.com intensity=passive`.\n\n")
     if "_index" in helps:
@@ -60,6 +66,8 @@ def page() -> str:
             out += f"{sentence(c['description'])}\n\n"
             out += f"How to write it\n:   {code(c['usage'] if c['name'] != 'help' else '/help [command]')}\n\n"
             out += f"Capability\n:   `{c['capability']}`\n\n"
+            if c.get("feature_labels"):
+                out += "Features\n:   " + ", ".join(f"**{f}**" for f in c["feature_labels"]) + "\n\n"
             out += f"Sends traffic to the target\n:   {reach(c)} {'Yes' if c['touches_target'] else 'No'}\n\n"
             if c["steps_up"]:
                 out += "Confirmation\n:   Asks for the authenticator code of the account before it runs\n\n"

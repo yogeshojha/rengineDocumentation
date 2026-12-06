@@ -4,7 +4,7 @@ description: "`install.sh` is the script that installs reNgine. This page lists 
 sources:
   - install.sh
   - README.md
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_ops.py
 layout: reference
 ---
@@ -52,7 +52,7 @@ Environment
   RENGINE_ADMIN_PASSWORD  administrator password, default a generated one
 ```
 
-The installer checks the host first. It stops if the host has less than 4 GB of memory or 10 GB of free disk. The recommended size is 8 GB of memory and 25 GB of disk. `--force` skips these checks.
+The installer checks the host first. It stops if the host has less than 4 GB of memory or 10 GB of free disk. The recommended size is 8 GB of memory and 25 GB of disk. With `--build`, it also stops if memory and swap together come to less than 8 GB. `--force` skips these checks.
 
 ## Reachability
 
@@ -86,7 +86,7 @@ These flags set the ports, the first administrator, the install directory, the r
 | `--admin-email <mail>` | Email of the first administrator. |
 | `--admin-password-stdin` | Read the administrator password from stdin. |
 | `--acme-email <mail>` | Let's Encrypt account email. |
-| `--dir <path>` | Install directory. |
+| `--dir <path>` | Install directory. Default `/opt/rengine` as root, `$HOME/rengine` otherwise. |
 | `--tag <tag>` | Release to install, default the latest. |
 | `--image <prefix>` | Image repository prefix, default `yogeshojha/rengine`. `ghcr.io/yogeshojha/rengine` holds the same images. |
 | `--build` | Build images from this checkout instead of pulling. |

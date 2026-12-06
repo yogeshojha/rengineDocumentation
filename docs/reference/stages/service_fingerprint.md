@@ -5,7 +5,7 @@ sources:
   - "stages/service_fingerprint/stage.py:27"
   - stages/service_fingerprint/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 516
@@ -44,7 +44,6 @@ The stage runs `banner` with a timeout of 4 s. The rate and the number of thread
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
-| Passive | Not limited | 32 |
 | Normal | Not limited | 32 |
 | Aggressive | Not limited | 64 |
 

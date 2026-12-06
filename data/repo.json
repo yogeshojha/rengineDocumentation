@@ -1,6 +1,10 @@
 {
  "generated_by": "scripts/snapshot_repo.py",
  "version": "3.0.0",
+ "source_commit": {
+  "hash": "6b7e7c994",
+  "date": "2026-12-06"
+ },
  "cli": {
   "source": "deploy/rengine",
   "usage": "Usage: rengine <command>",
@@ -241,6 +245,11 @@
   "disk_gb": {
    "minimum": 10,
    "recommended": 25
+  },
+  "build_memory_swap_gb": 8,
+  "dir_default": {
+   "root": "/opt/rengine",
+   "other": "$HOME/rengine"
   }
  },
  "env": {
@@ -604,6 +613,13 @@
     "source": "worker/Dockerfile"
    },
    {
+    "name": "uv",
+    "version": "0.12.13",
+    "module": "ghcr.io/astral-sh/uv",
+    "kind": "build",
+    "source": "api/Dockerfile, worker/Dockerfile"
+   },
+   {
     "name": "dnsx",
     "version": "v1.3.1",
     "module": "github.com/projectdiscovery/dnsx/cmd/dnsx",
@@ -742,42 +758,50 @@
    {
     "image": "python:3.13-slim",
     "file": "api/Dockerfile",
-    "stage": "base"
+    "stage": "base",
+    "development": false
    },
    {
     "image": "node:22.23-slim",
     "file": "frontend/Dockerfile",
-    "stage": "build"
+    "stage": "build",
+    "development": false
    },
    {
     "image": "node:22.23-slim",
     "file": "frontend/Dockerfile",
-    "stage": "production"
+    "stage": "production",
+    "development": false
    },
    {
     "image": "node:22-slim",
     "file": "frontend/Dockerfile.dev",
-    "stage": ""
+    "stage": "",
+    "development": true
    },
    {
     "image": "python:3.13-slim",
     "file": "worker/Dockerfile",
-    "stage": "base"
+    "stage": "base",
+    "development": false
    },
    {
     "image": "caddy:2.11-alpine",
     "file": "docker-compose.prod.yml",
-    "stage": ""
+    "stage": "",
+    "development": false
    },
    {
     "image": "postgres:16.15-alpine",
     "file": "docker-compose.prod.yml",
-    "stage": ""
+    "stage": "",
+    "development": false
    },
    {
     "image": "redis:8.10-alpine",
     "file": "docker-compose.prod.yml",
-    "stage": ""
+    "stage": "",
+    "development": false
    }
   ]
  },
@@ -855,6 +879,128 @@
    ]
   },
   {
+   "title": "Exposures table",
+   "source": "frontend/src/lib/components/scans/results/interesting/interesting-table.svelte:321",
+   "rows": [
+    [
+     "j / k",
+     "Move between web assets, also in the open sheet"
+    ],
+    [
+     "Enter",
+     "Open the exposure"
+    ],
+    [
+     "/",
+     "Filter by hostname"
+    ],
+    [
+     "Esc",
+     "Clear the highlight"
+    ]
+   ]
+  },
+  {
+   "title": "Web assets table",
+   "source": "frontend/src/lib/components/scans/results/web-assets-table.svelte:1164",
+   "rows": [
+    [
+     "j / k",
+     "Move between web assets, also in the open sheet"
+    ],
+    [
+     "Enter",
+     "Open the web asset"
+    ],
+    [
+     "r",
+     "Rescan the checked or highlighted rows"
+    ],
+    [
+     "/",
+     "Search"
+    ],
+    [
+     "Esc",
+     "Clear the highlight"
+    ]
+   ]
+  },
+  {
+   "title": "Endpoints table",
+   "source": "frontend/src/lib/components/scans/results/endpoints-table.svelte:1228",
+   "rows": [
+    [
+     "j / k",
+     "Move between endpoints or web assets, also in the open sheet"
+    ],
+    [
+     "Enter",
+     "Open the endpoint, or list a web asset's endpoints"
+    ],
+    [
+     "[ / ]",
+     "Previous or next web asset"
+    ],
+    [
+     "Backspace",
+     "Back to all web assets"
+    ],
+    [
+     "/",
+     "Search"
+    ],
+    [
+     "Esc",
+     "Clear the highlight"
+    ]
+   ]
+  },
+  {
+   "title": "Services table",
+   "source": "frontend/src/lib/components/scans/results/services-table.svelte:800",
+   "rows": [
+    [
+     "j / k",
+     "Move between services, also in the open sheet"
+    ],
+    [
+     "Enter",
+     "Open the service"
+    ],
+    [
+     "/",
+     "Search"
+    ],
+    [
+     "Esc",
+     "Clear the highlight"
+    ]
+   ]
+  },
+  {
+   "title": "IP addresses table",
+   "source": "frontend/src/lib/components/scans/results/ips-table.svelte:618",
+   "rows": [
+    [
+     "j / k",
+     "Move between addresses, also in the open sheet"
+    ],
+    [
+     "Enter",
+     "Open the address"
+    ],
+    [
+     "/",
+     "Search"
+    ],
+    [
+     "Esc",
+     "Clear the highlight"
+    ]
+   ]
+  },
+  {
    "title": "Vulnerabilities table",
    "source": "frontend/src/lib/components/scans/results/vulnerabilities-table.svelte:1383",
    "rows": [
@@ -893,6 +1039,50 @@
     [
      "Esc",
      "Collapse or clear"
+    ]
+   ]
+  },
+  {
+   "title": "Software table",
+   "source": "frontend/src/lib/components/scans/results/software-table.svelte:501",
+   "rows": [
+    [
+     "j / k",
+     "Move between software CVEs, also in the open sheet"
+    ],
+    [
+     "Enter",
+     "Open the software CVE"
+    ],
+    [
+     "/",
+     "Search"
+    ],
+    [
+     "Esc",
+     "Clear the highlight"
+    ]
+   ]
+  },
+  {
+   "title": "Secrets table",
+   "source": "frontend/src/lib/components/scans/results/secrets-table.svelte:503",
+   "rows": [
+    [
+     "j / k",
+     "Move between secrets, also in the open sheet"
+    ],
+    [
+     "Enter",
+     "Open the secret"
+    ],
+    [
+     "/",
+     "Search"
+    ],
+    [
+     "Esc",
+     "Clear the highlight"
     ]
    ]
   },

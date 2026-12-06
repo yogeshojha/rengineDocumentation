@@ -5,7 +5,7 @@ sources:
   - api/app/api/v1/vulnerabilities.py
   - shared/definitions/asset_query.py
   - shared/services/surface_query/
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_api.py
 layout: pane
 endpoint: POST /api/v1/vulnerabilities/search
@@ -29,7 +29,7 @@ These parameters go in the URL. They set the project, runs and targets that reNg
 | `organization_id` | string (uuid) or null | No | Only targets of this organization. |
 | `tag_id` | string (uuid) or null | No | Only targets with this tag. |
 
-`project_id` limits the search to one project. `scan_id` limits it to one run. `target_id` limits it to one target and can be repeated for several targets. Any signed-in user can call this operation.
+`project_id` limits the search to one project. `scan_id` limits it to one run. `target_id` limits it to one target and can be repeated for several targets. Any signed-in user can call this operation. A standard user searches only the projects it is a member of. A `project_id` or `scan_id` of another project answers 404.
 
 ## Request body
 

@@ -5,8 +5,9 @@ sources:
   - worker/Dockerfile
   - api/Dockerfile
   - frontend/Dockerfile
+  - frontend/Dockerfile.dev
   - docker-compose.prod.yml
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_ops.py
 layout: reference
 ---
@@ -43,15 +44,16 @@ These are the scanning tools in the worker image. Each one is built or installed
 
 ## Build toolchain
 
-The worker image uses these tools to build the scanning tools.
+The images use these tools when they are built. Go builds the scanning tools in the worker image. uv installs the Python packages of the api and worker images.
 
 | Tool | Version | Pinned in |
 |---|---|---|
 | Go toolchain | `1.25.7` | worker/Dockerfile |
+| uv | `0.12.13` | api/Dockerfile, worker/Dockerfile |
 
 ## System packages
 
-The images also install these packages from the Debian archive of their base image. These packages are not pinned. An image gets the version that is in the archive when it is built. The packages are `chromium`, `libpcap0.8t64`, `libpango-1.0-0`, `libpangoft2-1.0-0`, `libharfbuzz-subset0`, `fontconfig`.
+The worker image also installs these packages from the Debian archive of its base image. These packages are not pinned. An image gets the version that is in the archive when it is built. The packages are `chromium`, `libpcap0.8t64`, `libpango-1.0-0`, `libpangoft2-1.0-0`, `libharfbuzz-subset0`, `fontconfig`.
 
 ## Base images
 
@@ -62,9 +64,10 @@ This table lists the images that each reNgine image is built on, and the images 
 | `python:3.13-slim` | api/Dockerfile | base |
 | `node:22.23-slim` | frontend/Dockerfile | build |
 | `node:22.23-slim` | frontend/Dockerfile | production |
-| `node:22-slim` | frontend/Dockerfile.dev |  |
 | `python:3.13-slim` | worker/Dockerfile | base |
 | `caddy:2.11-alpine` | docker-compose.prod.yml |  |
 | `postgres:16.15-alpine` | docker-compose.prod.yml |  |
 | `redis:8.10-alpine` | docker-compose.prod.yml |  |
+
+`frontend/Dockerfile.dev` builds an image of the development stack on `node:22-slim`. An install does not use it, and that base image is not pinned.
 

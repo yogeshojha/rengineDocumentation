@@ -71,9 +71,9 @@ def reference_page(data: dict) -> str:
     out += gen_line([DATA], SCRIPT)
     out += ("An AI agent works with reNgine through the tools of the reNgine MCP server. "
             "A tool is one action the agent can call, such as searching results or starting a scan. "
-            "Each tool needs a capability, which is a permission on the token that the agent uses. "
-            "An MCP client only sees and calls the tools that its token allows. "
-            "[Capabilities and tokens](../agents/mcp/capabilities.md) describes how to set what a token can do.\n\n")
+            "Each tool needs a capability, which is a permission on the key that the agent uses. "
+            "An MCP client only sees and calls the tools that its key allows. "
+            "[Control what an agent can do](../agents/mcp/capabilities.md) describes how to set what a key can do.\n\n")
     out += (f"The server is called `{srv['name']}`. Its endpoint is `{srv['endpoint_url_shape']}`, "
             f"and it uses protocol version `{srv['protocol']}`. "
             "A tool that also has a Telegram command lists it under **Telegram command**.\n\n")
@@ -126,25 +126,25 @@ def overview_page(data: dict) -> str:
     out = front_matter(
         "Tools",
         f"The reNgine MCP server has {len(data['tools'])} tools that an AI agent can call. "
-        "This page lists them by the capability a token needs.",
+        "This page lists them by the capability a key needs.",
         ["mcp/registry.py", "mcp/tools/", "mcp/capabilities.py"], SCRIPT, layout="pane")
     out += gen_line([DATA], SCRIPT)
     caps = {c["id"]: c for c in data["capabilities"]}
     out += '<div class="rn-split" markdown>\n<div class="rn-prose" markdown>\n\n'
-    out += ("A capability is a permission on a token. Each tool needs one capability, "
-            "and a token only sees the tools for the capabilities it has. "
-            "Every token has Read. The other capabilities are optional for each token. "
+    out += ("A capability is a permission on a key. Each tool needs one capability, "
+            "and a key only sees the tools for the capabilities it has. "
+            "Every key has Read. The other capabilities are optional for each key. "
             "<span class=\"rn-tag passive\">Passive</span> means a tool sends no traffic to the target. "
             "<span class=\"rn-tag active\">Active</span> means it does.\n\n")
     for cap in CAP_ORDER:
         c = caps[cap]
         tools = [t for t in tools_sorted(data) if t["capability"] == cap]
         if c["always_granted"]:
-            ceiling = "Every token has this capability."
+            ceiling = "Every key has this capability."
         elif c["default_ceiling"]:
-            ceiling = "The instance ceiling allows this capability on tokens by default."
+            ceiling = "The instance ceiling allows this capability on keys by default."
         else:
-            ceiling = "The instance ceiling does not allow this capability by default. An administrator must allow it before any token can use it."
+            ceiling = "The instance ceiling does not allow this capability by default. An administrator must allow it before any key can use it."
         out += f"## {c['label']}\n\n{sentence(c['description'])} {ceiling}\n\n"
         rows = [[f"[{code(t['name'])}](../../reference/mcp-tools.md#{t['name']})", reach(t), sentence(t["description"].split(". ")[0])] for t in tools]
         out += table(["Tool", "Reach", "What it does"], rows)
@@ -154,7 +154,7 @@ def overview_page(data: dict) -> str:
     out += '<div class="rn-pane-label">request</div>\n\n'
     out += "```json\n" + json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, indent=2) + "\n```\n\n"
     read_tools = [t["name"] for t in tools_sorted(data) if t["capability"] == "read"]
-    out += '<div class="rn-pane-label">tools a read-only token sees</div>\n\n'
+    out += '<div class="rn-pane-label">tools a read-only key sees</div>\n\n'
     out += "```text\n" + "\n".join(read_tools) + "\n```\n"
     out += "///\n\n"
     out += "/// tab | Call\n"
@@ -187,11 +187,11 @@ def instructions_page(data: dict) -> str:
     out += "This table lists the connection details of the server.\n\n"
     out += table(["Property", "Value"], [
         ["Name", code(srv["name"])],
-        ["Endpoint", code(srv["endpoint_url_shape"])],
+        ["Endpoint", code(srv['endpoint_url_shape'])],
         ["Protocol version", code(srv["protocol"])],
         ["Accepted versions", ", ".join(code(v) for v in srv["supported_protocols"])],
         ["Methods", ", ".join(code(m) for m in srv["methods"])],
-        ["Rate limit", f"{srv['default_rate_limit_per_minute']} calls a minute for each token by default. The limit can be set from 1 to 10,000"],
+        ["Rate limit", f"{srv['default_rate_limit_per_minute']} calls a minute for each key by default. The limit can be set from 1 to 10,000"],
         ["stdio command", code(srv["stdio_command"])],
     ])
     out += ("If the client asks for one of the accepted versions, the server answers with that version. "

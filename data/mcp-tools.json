@@ -8,7 +8,7 @@
       "2025-03-26"
     ],
     "endpoint": "/api/v1/mcp",
-    "endpoint_url_shape": "<UI origin>/api/v1/mcp",
+    "endpoint_url_shape": "<interface origin>/api/v1/mcp",
     "stdio_command": "docker compose exec -T -e RENGINE_MCP_TOKEN api /app/.venv/bin/python -m mcp.stdio",
     "default_rate_limit_per_minute": 120,
     "methods": [

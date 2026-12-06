@@ -5,7 +5,7 @@ sources:
   - "stages/port_scan/stage.py:48"
   - stages/port_scan/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 312
@@ -44,7 +44,6 @@ The stage runs `naabu` with a timeout of 3 s and 1 retry. The rate and the numbe
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
-| Passive | 1,000 | 100 |
 | Normal | 1,000 | 100 |
 | Aggressive | 3,000 | 200 |
 
@@ -56,8 +55,8 @@ These options are set for each stage, in the engine editor, in the engine YAML, 
 |---|---|---|---|---|---|
 | `enabled` | Scan ports | boolean | `false` |  | Find listening TCP services on every address in scope. |
 | `profile` | Port set | string | `exposure` | `web` Web ports, `exposure` Web and sensitive, `top-100` Top 100, `top-1000` Top 1000, `full` All ports, `custom` Custom | Ports to probe. Web and sensitive covers the web surface plus administrative and database ports. |
-| `ports` | Custom ports | string | `` | At most 2000 characters | Used only when the port set is Custom. A list or range like 80,443,8000-8100. |
-| `exclude_ports` (advanced) | Exclude ports | string | `` | At most 2000 characters | Ports excluded from every scan, as a list or range. |
+| `ports` | Custom ports | string | Empty | At most 2000 characters | Used only when the port set is Custom. A list or range like 80,443,8000-8100. |
+| `exclude_ports` (advanced) | Exclude ports | string | Empty | At most 2000 characters | Ports excluded from every scan, as a list or range. |
 | `scan_type` (advanced) | Scan type | string | `connect` | `connect` Connect, `syn` SYN | Connect completes the TCP handshake. SYN needs raw sockets on the worker. |
 | `cdn_policy` (advanced) | CDN-fronted addresses | string | `web` | `full` Scanned in full, `web` Web ports only, `skip` Not scanned | Port set for addresses attributed to a CDN or WAF. |
 | `scan_cloud` (advanced) | Scan cloud addresses in full | boolean | `true` |  | Scan addresses attributed to a cloud provider with the full port set. |

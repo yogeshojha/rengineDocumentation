@@ -29,15 +29,55 @@ API = {
     "secrets": "/api/v1/secrets/search",
 }
 
+# "compiled as a substring match" in the data means string_match, which MATCH_TEXT already describes.
 NOTE_REWRITES = [
-    (r"Declared enum; compiled as a substring match on (?:a port's|the) (.+?)\.", r"Values are matched as substrings of the \1."),
-    (r"Declared enum; compiled as a substring match\.", "Values are matched as substrings."),
-    (r"Declared enum \(':' '=' '!=' only\) and compiled as a string match on the port's service name\.", "Matched against the service name of the port. Operators `:`, `=` and `!=`."),
-    (r"Declared text \(':' '=' '!=' only\); compiled as a substring match\.", "Matched as a substring."),
+    (r"Declared enum; compiled as a substring match on a port's (.+?)\.", r"It is compared with the \1 of each port."),
+    (r"Declared enum; compiled as a substring match on the (.+?)\.", r"It is compared with the \1."),
+    (r"Declared enum; compiled as a substring match\.", ""),
+    (r"Declared enum \(':' '=' '!=' only\) and compiled as a string match on the port's service name\.", "It is compared with the service name of the port."),
+    (r"Declared text \(':' '=' '!=' only\); compiled as a substring match\.", ""),
     (r"^Past-facing\.$", "A relative age counts back from now."),
     (r"^Decimal\.$", "Decimal value."),
-    (r"compiled as a substring match", "matched as a substring"),
+    (r"; compiled as a substring match\.", "."),
 ]
+
+
+# Plain sentences for the match kinds of build_query_schema.py MATCH, checked against
+# shared/services/asset_query/terms.py: (`:` and `=`, `!=`, `~` and `!~`). The regex part is added only
+# when the field accepts `~`. The `!=` part goes in the type table only: on a field that reads related
+# rows (vuln, cve, port, service, host, ...) `!=` matches a row with any related row of another value,
+# except vuln and cve of endpoints, which negate that again (endpoint_compiler.py _vuln_severity, _vuln_cve).
+MATCH_TEXT = {
+    "string": ("`:` contains the value and `=` equals it, both in any case.",
+               "`!=` does not equal it, and also matches rows with no value.",
+               "`~` and `!~` take a regular expression, in any case."),
+    "folded": ("`:` contains the value and `=` equals it, both in any case.",
+               "`!=` does not equal it, and also matches rows with no value.",
+               "`~` and `!~` take a regular expression, in any case."),
+    "list": ("The field holds a list. `:` finds the value inside any item of the list, in any case. "
+             "`=` equals one item, with the same case.",
+             "`!=` matches when no item contains the value.",
+             "`~` and `!~` take a regular expression, matched against each item, in any case."),
+    "number": ("`:` and `=` equal the value, and accept a list and an inclusive `a..b` range. "
+               "`>`, `>=`, `<` and `<=` compare.",
+               "`!=` also matches rows with no value.", ""),
+    "date": ("A calendar date or a relative age. See [Dates]({dates}).", "", ""),
+    "ip": ("A CIDR range matches the addresses inside it. A full IPv4 address, or any value after `=`, matches exactly. "
+           "Any other value matches as a substring.",
+           "`!=` matches the rows that the value does not match.", ""),
+    "exact": ("`:` and `=` behave the same and match the whole value, in any case.",
+              "`!=` matches the rows that the value does not match.", ""),
+    "flag": ("One or more flag names. A list matches any of them. An unknown name is an error.", "", ""),
+}
+# operators_by_type keys that have no match kind of their own
+TYPE_MATCH = {"bytes": "number", "duration": "number"}
+
+
+def match_text(kind: str, operators: list[str], dates: str, with_ne: bool = False) -> str:
+    """The matching sentence of a kind. `with_ne` adds the `!=` rule, which holds for the type table only."""
+    base, ne, regex = MATCH_TEXT.get(kind, ("", "", ""))
+    parts = [base, ne if with_ne and "!=" in operators else "", regex if "~" in operators else ""]
+    return " ".join(p for p in parts if p).replace("{dates}", dates)
 
 
 def note_text(raw: str | None) -> str:
@@ -146,15 +186,38 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
 
     out += "## Columns\n\n"
     ui = dim.get("ui_columns") or {}
+    views = ui.get("views") or []
+
+    def bold(cols: list[str]) -> str:
+        return ", ".join(f"**{c}**" for c in cols)
+
+    def column_rows(v: dict) -> list[list[str]]:
+        rows = [["Leading columns", bold(v.get("lead", []))], ["Other columns", bold(v.get("columns", []))],
+                ["Optional columns", bold(v.get("optional", []))], ["Shown by default", bold(v.get("default_visible", []))]]
+        return [r for r in rows if r[1]]
+
     out += ("The table always starts with its leading columns. "
-            + ("The optional columns can be shown or hidden. " if ui.get("optional") else "")
+            + ("The optional columns can be shown or hidden. " if any(v.get("optional") for v in views + [ui]) else "")
             + "An export of this dimension has the export columns.\n\n")
-    out += table(["Set", "Columns"], [
-        ["Leading columns", ", ".join(f"**{c}**" for c in ui.get("lead", []))],
-        ["Optional columns", ", ".join(f"**{c}**" for c in ui.get("optional", []))],
-        ["Shown by default", ", ".join(f"**{c}**" for c in ui.get("default_visible", []))],
-        ["Export columns", ", ".join(code(c) for c in dim.get("export_columns", []))],
-    ])
+    export = ["Export columns", ", ".join(code(c) for c in dim.get("export_columns", []))]
+    if not views:
+        out += table(["Set", "Columns"], column_rows(ui) + [export])
+    else:
+        first = next((v for v in views if v.get("opens_first")), views[0])
+        names = join_words(["**" + v["label"] + "**" for v in views])
+        out += f"The table has the views {names}. It opens in **{first['label']}**.\n\n"
+        for v in views:
+            rows = column_rows(v)
+            if not rows:
+                if v.get("note"):
+                    out += sentence(v["note"]) + "\n\n"
+                continue
+            out += f"### {v['label']} view\n\n"
+            out += table(["Set", "Columns"], rows)
+            if v.get("note"):
+                out += sentence(v["note"]) + "\n\n"
+        out += "### Export\n\n"
+        out += table(["Set", "Columns"], [export])
 
     if dim.get("examples"):
         out += "## Examples\n\n"
@@ -169,7 +232,8 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
             out += table(["Query", "Finds"], [[chip(ex["query"]), ex["description"]] for ex in groups[group]])
 
     out += "## Field reference\n\n"
-    out += "This section lists the type, the operators, the values and an example of each field.\n\n"
+    out += "This section lists the type, the operators, the values, an example and the matching rules of each field.\n\n"
+    match_kinds = {raw: kind for kind, raw in schema["grammar"]["match_semantics"].items()}
     for f in dim["fields"]:
         out += f"### {f['name']} {{ #{field_id(f['name'])} }}\n\n"
         out += sentence(f["description"]) + "\n\n"
@@ -188,7 +252,8 @@ def dimension_page(dim: dict, schema: dict, api_paths: set, mcp_dims: set) -> st
             facts.append(("Free text", "Yes. A bare word searches this field"))
         if f.get("sub_field"):
             facts.append(("Sub-fields", code(f["sub_field"])))
-        note = note_text(f.get("note"))
+        kind = match_kinds.get(f.get("match") or "", "")
+        note = " ".join(t for t in (match_text(kind, f["operators"], "index.md#dates"), note_text(f.get("note"))) if t)
         if note:
             facts.append(("Matching", note))
         for k, v in facts:
@@ -219,7 +284,7 @@ def grammar_page(schema: dict) -> str:
             "- The query bar of every result table.\n"
             "- The `q` field of the search operations of the HTTP API.\n"
             "- The `query` argument of the MCP tool `query_assets`.\n\n"
-            "The rules are the same in all three. [Query the attack surface](../../pentesters/query.md) is the step-by-step introduction.\n\n")
+            "The rules are the same in all three. [Search the attack surface](../../pentesters/query.md) is the step-by-step introduction.\n\n")
 
     out += "## Dimensions\n\n"
     out += ("A dimension is one of the seven types of result. Each dimension has its own fields and flags, listed on its page.\n\n")
@@ -249,13 +314,20 @@ def grammar_page(schema: dict) -> str:
     out += "### Operators by type\n\n"
     out += ("The operators that a field accepts depend on its type. Each dimension page gives the type of its fields. "
             "This table lists the operators of each type and how they match.\n\n")
+    def type_match(t: str, ops: list[str]) -> str:
+        kind = t if t in g["match_semantics"] else TYPE_MATCH.get(t, "")
+        return match_text(kind, ops, "#dates", with_ne=True) or "Depends on the field. See the field reference of its dimension."
+
     out += table(["Type", "Operators", "Matching"], [
-        [code(t), " ".join(code(o) for o in ops),
-         sentence(no_semicolons(g["match_semantics"].get(t, "")).rstrip(".")).replace("See grammar.dates.", "See [Dates](#dates).")]
-        for t, ops in g["operators_by_type"].items()])
-    out += ("Text fields ignore upper and lower case. `!=` also matches rows that have no value. "
-            "Some fields hold a list of values. Such a field matches when any value in the list matches, "
-            "so `:` finds the text inside any of the values.\n\n")
+        [code(t), " ".join(code(o) for o in ops), type_match(t, ops)] for t, ops in g["operators_by_type"].items()])
+    out += ("Some fields hold a list of values. On such a field, `:` finds the value inside any item of the list, in any case, "
+            "and `=` equals one item, with the same case. "
+            "Some fields read related rows. For example, `vuln` reads the findings of a web asset, "
+            "and `port` reads the ports of its addresses. "
+            "In the web assets, services, IP addresses and vulnerabilities dimensions, "
+            "`!=` on such a field matches a row that has at least one related row with another value. "
+            "`vuln!=critical` finds web assets that have a finding that is not critical. "
+            "The field reference of each dimension page gives the matching rules of each field.\n\n")
 
     out += "## Connectors\n\n"
     out += "Connectors combine terms. They require both terms, accept either term, exclude rows, or group parts of a query.\n\n"
@@ -285,7 +357,11 @@ def grammar_page(schema: dict) -> str:
         ["Wildcards", g["wildcards"]],
         ["Status classes", "Status fields also accept " + ", ".join(code(v) for v in g["status_classes"]["values"]) + "."],
         ["Presence words", "True: " + ", ".join(code(w) for w in g["presence_words"]["true"]) + ". False: " + ", ".join(code(w) for w in g["presence_words"]["false"]) + "."],
-        ["Case", "Field names, connectors, flags and values ignore upper and lower case. On a field that holds a list, `=` matches when one value in the list is exactly equal."],
+        # terms.py json_array_match (`=` is has_any), endpoint_compiler.py _dir_match (LIKE on dir_path)
+        ["Case", "Field names, connectors and flags ignore upper and lower case. Values do too, with two exceptions. "
+                 "`=` on a field that holds a list matches one item of the list exactly, with the same case. "
+                 "To find an item in any case, use `:`, for example " + code("tech:nginx") + ". "
+                 "The `dir` field of endpoints keeps the case of the path."],
     ])
 
     out += "### Units\n\n"

@@ -5,7 +5,7 @@ sources:
   - shared/definitions/asset_query.py
   - shared/services/surface_query/ips.py
   - frontend/src/lib/components/scans/results/ips-table.svelte
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 3
@@ -164,7 +164,7 @@ These queries are examples for this dimension.
 
 ## Field reference
 
-This section lists the type, the operators, the values and an example of each field.
+This section lists the type, the operators, the values, an example and the matching rules of each field.
 
 ### target { #f-target }
 
@@ -186,7 +186,7 @@ Example
 :   `target:acme.com`{ .rn-q }
 
 Matching
-:   True when any target the address serves matches.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. True when any target the address serves matches.
 
 ### ip { #f-ip }
 
@@ -210,6 +210,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   A CIDR range matches the addresses inside it. A full IPv4 address, or any value after `=`, matches exactly. Any other value matches as a substring.
+
 ### ptr { #f-ptr }
 
 PTR record for the address.
@@ -232,6 +235,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
+
 ### seen { #f-seen }
 
 When the address was recorded.
@@ -252,7 +258,7 @@ Example
 :   `seen:<7d`{ .rn-q }
 
 Matching
-:   A relative age counts back from now.
+:   A calendar date or a relative age. See [Dates](index.md#dates). A relative age counts back from now.
 
 ### asn { #f-asn }
 
@@ -271,7 +277,7 @@ Example
 :   `asn:13335`{ .rn-q }
 
 Matching
-:   Accepts AS13335.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Accepts AS13335.
 
 ### org { #f-org }
 
@@ -295,6 +301,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### country { #f-country }
 
 Two-letter registered country of the network block.
@@ -312,7 +321,7 @@ Example
 :   `country:DE`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### prefix { #f-prefix }
 
@@ -332,6 +341,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### cdn { #f-cdn }
 
@@ -353,7 +365,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Yes/no words filter on presence.
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case. Yes/no words filter on presence.
 
 ### port { #f-port }
 
@@ -370,6 +382,9 @@ Operators
 
 Example
 :   `port:[22,3389]`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### service { #f-service }
 
@@ -391,7 +406,7 @@ Free text
 :   Yes. A bare word searches this field
 
 Matching
-:   Values are matched as substrings of the service name.
+:   `:` contains the value and `=` equals it, both in any case. It is compared with the service name of each port.
 
 ### ports { #f-ports }
 
@@ -411,6 +426,9 @@ Operators
 
 Example
 :   `ports:>10`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### host { #f-host }
 
@@ -434,6 +452,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### hosts { #f-hosts }
 
 Number of hostnames resolving to the address.
@@ -453,6 +474,9 @@ Operators
 Example
 :   `hosts:>5`{ .rn-q }
 
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
+
 ### assets { #f-assets }
 
 Number of HTTP services probed on the address.
@@ -471,6 +495,9 @@ Operators
 
 Example
 :   `assets:>0`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### is { #f-is }
 
@@ -493,6 +520,9 @@ Values
 
 Example
 :   `is:sensitive`{ .rn-q }
+
+Matching
+:   One or more flag names. A list matches any of them. An unknown name is an error.
 
 ### vuln { #f-vuln }
 
@@ -517,7 +547,7 @@ Example
 :   `vuln:critical`{ .rn-q }
 
 Matching
-:   A finding in scope on the address.
+:   `:` contains the value and `=` equals it, both in any case. A finding in scope on the address.
 
 ### cve { #f-cve }
 
@@ -534,6 +564,9 @@ Operators
 
 Example
 :   `cve:CVE-2021-44228`{ .rn-q }
+
+Matching
+:   The field holds a list. `:` finds the value inside any item of the list, in any case. `=` equals one item, with the same case. `~` and `!~` take a regular expression, matched against each item, in any case.
 
 ## Flag reference
 

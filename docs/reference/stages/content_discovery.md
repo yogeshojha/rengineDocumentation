@@ -5,7 +5,7 @@ sources:
   - "stages/content_discovery/stage.py:41"
   - stages/content_discovery/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 524
@@ -44,7 +44,6 @@ The stage runs `ffuf` with a timeout of 8 s. The rate and the number of threads 
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
-| Passive | 50 | 40 |
 | Normal | 50 | 40 |
 | Aggressive | 133 | 80 |
 

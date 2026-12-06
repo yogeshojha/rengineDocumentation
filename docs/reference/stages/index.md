@@ -7,7 +7,7 @@ sources:
   - stages/config.py
   - stages/presets.py
   - shared/definitions/launch.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 ---
@@ -103,7 +103,7 @@ Each cell shows the rate per second and the number of threads a tool uses at tha
 | `dnsx` | not limited / 30 | not limited / 30 | not limited / 50 | 5 s |
 | `banner` | not limited / 32 | not limited / 32 | not limited / 64 | 4 s |
 
-A custom transport accepts a rate of up to 10,000 a second, up to 1,000 threads and a timeout of up to 3,600 seconds.
+A custom transport sets the rate and the number of threads of `httpx`, `naabu`, `nuclei`, `katana`, `ffuf` and `julius`. reNgine lowers a rate above 10,000 a second to 10,000, and a thread count above 1,000 to 1,000. A tool's timeout comes from its profile and the **Timeout multiplier** of the scan context, up to 3,600 seconds.
 
 ### Stages at passive intensity
 

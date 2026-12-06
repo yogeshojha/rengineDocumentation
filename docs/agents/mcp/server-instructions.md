@@ -6,7 +6,7 @@ sources:
   - mcp/protocol.py
   - mcp/transport.py
   - mcp/stdio.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_mcp.py
 layout: pane
 ---
@@ -36,11 +36,11 @@ This table lists the connection details of the server.
 | Property | Value |
 |---|---|
 | Name | `rengine` |
-| Endpoint | `<UI origin>/api/v1/mcp` |
+| Endpoint | `<interface origin>/api/v1/mcp` |
 | Protocol version | `2025-06-18` |
 | Accepted versions | `2026-07-28`, `2025-06-18`, `2025-03-26` |
 | Methods | `initialize`, `ping`, `tools/call`, `tools/list`, `notifications/initialized` |
-| Rate limit | 120 calls a minute for each token by default. The limit can be set from 1 to 10,000 |
+| Rate limit | 120 calls a minute for each key by default. The limit can be set from 1 to 10,000 |
 | stdio command | `docker compose exec -T -e RENGINE_MCP_TOKEN api /app/.venv/bin/python -m mcp.stdio` |
 
 If the client asks for one of the accepted versions, the server answers with that version. Otherwise it answers with `2025-06-18`.

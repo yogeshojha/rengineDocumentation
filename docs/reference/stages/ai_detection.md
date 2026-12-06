@@ -5,7 +5,7 @@ sources:
   - "stages/ai_detection/stage.py:61"
   - stages/ai_detection/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 622
@@ -36,7 +36,7 @@ A stage is one step of a scan. This page lists when this stage runs, what it nee
 | Sends traffic to the target | Yes |
 | At passive intensity | Skipped |
 
-What it stores in the database: AI service verdicts on HttpAsset rows, folded onto host rows.
+What it stores in the database: AI service verdicts on HttpAsset rows, copied onto host rows.
 
 ## Request rate
 
@@ -44,7 +44,6 @@ The stage runs `julius` with a timeout of 5 s. The rate and the number of thread
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
-| Passive | 150 | 20 |
 | Normal | 150 | 20 |
 | Aggressive | 400 | 40 |
 

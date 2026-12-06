@@ -5,7 +5,7 @@ sources:
   - "stages/origin_probe/stage.py:39"
   - stages/origin_probe/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 515
@@ -45,7 +45,6 @@ The stage runs `httpx` with a timeout of 10 s. The rate and the number of thread
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
-| Passive | 150 | 30 |
 | Normal | 150 | 30 |
 | Aggressive | 400 | 60 |
 

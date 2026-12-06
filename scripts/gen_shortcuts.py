@@ -41,7 +41,8 @@ def page() -> str:
     out += gen_line(["repo.json", "shortcuts-extra.json"], SCRIPT)
     out += ("On macOS, press <kbd>Cmd</kbd> wherever this page says <kbd>Ctrl</kbd>. "
             "Single-key shortcuts do not work while you are typing in a text field. "
-            "Some pages also list their keys in a dialog. To open it, use the **Keyboard shortcuts** button of the page or press <kbd>?</kbd>.\n\n")
+            "Some pages also list their keys in a dialog. To open it, press <kbd>?</kbd> or use **Keyboard shortcuts**, "
+            "which is a button or a menu item depending on the page.\n\n")
     out += "## Pages with a shortcut dialog\n\n"
     out += "These pages show the same keys in their own dialog.\n\n"
     for t in repo["shortcuts"]:

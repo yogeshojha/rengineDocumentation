@@ -6,7 +6,7 @@ sources:
   - shared/services/software_match.py
   - shared/services/surface_query/software.py
   - frontend/src/lib/components/scans/results/software-table.svelte
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 5
@@ -159,7 +159,7 @@ These queries are examples for this dimension.
 
 ## Field reference
 
-This section lists the type, the operators, the values and an example of each field.
+This section lists the type, the operators, the values, an example and the matching rules of each field.
 
 ### cve { #f-cve }
 
@@ -179,6 +179,9 @@ Example
 
 Free text
 :   Yes. A bare word searches this field
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### software { #f-software }
 
@@ -202,6 +205,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### product { #f-product }
 
 Product as NVD files it.
@@ -217,6 +223,9 @@ Operators
 
 Example
 :   `product:http_server`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### vendor { #f-vendor }
 
@@ -234,6 +243,9 @@ Operators
 Example
 :   `vendor:apache`{ .rn-q }
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### version { #f-version }
 
 Version the asset reported.
@@ -249,6 +261,9 @@ Operators
 
 Example
 :   `version:2.4.52`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### source { #f-source }
 
@@ -270,7 +285,7 @@ Example
 :   `source:banner`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### severity { #f-severity }
 
@@ -292,7 +307,7 @@ Example
 :   `severity:critical`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### cvss { #f-cvss }
 
@@ -311,7 +326,7 @@ Example
 :   `cvss>=9`{ .rn-q }
 
 Matching
-:   Decimal value.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Decimal value.
 
 ### epss { #f-epss }
 
@@ -330,7 +345,7 @@ Example
 :   `epss>=0.5`{ .rn-q }
 
 Matching
-:   Decimal value.
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare. Decimal value.
 
 ### rank { #f-rank }
 
@@ -347,6 +362,9 @@ Operators
 
 Example
 :   `rank>=40`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### confidence { #f-confidence }
 
@@ -368,7 +386,7 @@ Example
 :   `confidence:high`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### caveat { #f-caveat }
 
@@ -388,6 +406,9 @@ Values
 
 Example
 :   `caveat:backport`{ .rn-q }
+
+Matching
+:   `:` and `=` behave the same and match the whole value, in any case.
 
 ### evidence { #f-evidence }
 
@@ -409,7 +430,7 @@ Example
 :   `evidence:cross-checked`{ .rn-q }
 
 Matching
-:   Values are matched as substrings.
+:   `:` contains the value and `=` equals it, both in any case.
 
 ### target { #f-target }
 
@@ -426,6 +447,9 @@ Operators
 
 Example
 :   `target:example.com`{ .rn-q }
+
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
 
 ### host { #f-host }
 
@@ -446,6 +470,9 @@ Example
 Free text
 :   Yes. A bare word searches this field
 
+Matching
+:   `:` contains the value and `=` equals it, both in any case. `~` and `!~` take a regular expression, in any case.
+
 ### ip { #f-ip }
 
 Address running the software.
@@ -462,6 +489,9 @@ Operators
 Example
 :   `ip:203.0.113.10`{ .rn-q }
 
+Matching
+:   A CIDR range matches the addresses inside it. A full IPv4 address, or any value after `=`, matches exactly. Any other value matches as a substring.
+
 ### port { #f-port }
 
 Port the software answers on.
@@ -477,6 +507,9 @@ Operators
 
 Example
 :   `port:443`{ .rn-q }
+
+Matching
+:   `:` and `=` equal the value, and accept a list and an inclusive `a..b` range. `>`, `>=`, `<` and `<=` compare.
 
 ### seen { #f-seen }
 
@@ -498,7 +531,7 @@ Example
 :   `seen:<24h`{ .rn-q }
 
 Matching
-:   A relative age counts back from now.
+:   A calendar date or a relative age. See [Dates](index.md#dates). A relative age counts back from now.
 
 ### is { #f-is }
 
@@ -521,6 +554,9 @@ Values
 
 Example
 :   `is:kev`{ .rn-q }
+
+Matching
+:   One or more flag names. A list matches any of them. An unknown name is an error.
 
 ## Flag reference
 

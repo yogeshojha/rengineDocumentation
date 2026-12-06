@@ -5,7 +5,7 @@ sources:
   - "stages/dast_scan/stage.py:31"
   - stages/dast_scan/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 730
@@ -44,7 +44,6 @@ The stage runs `nuclei` with a timeout of 10 s and 1 retry. The rate and the num
 
 | Intensity | Rate per second | Threads |
 |---|---|---|
-| Passive | 50 | 25 |
 | Normal | 50 | 25 |
 | Aggressive | 133 | 50 |
 

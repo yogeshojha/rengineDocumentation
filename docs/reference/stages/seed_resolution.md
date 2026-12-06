@@ -5,7 +5,7 @@ sources:
   - "stages/seed_resolution/stage.py:23"
   - stages/seed_resolution/
   - stages/registry.py
-revised: 2026-10-03
+revised: 2026-12-06
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 2

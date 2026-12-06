@@ -2148,7 +2148,7 @@
    ],
    "produces": [],
    "writes": [],
-   "writes_note": "domain_posture rows, one per zone, folded onto host rows. Not a surface dimension.",
+   "writes_note": "domain_posture rows, one per zone, copied onto the host rows of the zone. Not a surface dimension.",
    "check_of": null,
    "finding_severities": [],
    "launch_fields": [],
@@ -2409,7 +2409,7 @@
    "writes": [
     "web_assets"
    ],
-   "writes_note": "AI service verdicts on HttpAsset rows, folded onto host rows.",
+   "writes_note": "AI service verdicts on HttpAsset rows, copied onto host rows.",
    "check_of": null,
    "finding_severities": [],
    "launch_fields": [],
