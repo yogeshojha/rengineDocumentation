@@ -9,14 +9,14 @@
 .n-hero .n-hero__pg svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .n-hero__back { display: flex; align-items: center; gap: .43em; height: 1.43em; font-size: .875em; color: var(--x-m); }
 .n-hero__back svg { font-size: 1em; }
-.n-hero__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1em; margin-top: 1.5em; }
+.n-hero__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1em; margin-top: 1.5em; }
 .n-hero__id { display: flex; align-items: flex-start; gap: .75em; min-width: 0; }
 .n-hero__ticon { width: 2.5em; height: 2.5em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .625em; background: color-mix(in oklab, var(--x-mute) 40%, transparent); color: var(--x-m); }
 .n-hero__ticon svg { font-size: 1.25em; }
 .n-hero__title { display: flex; align-items: center; gap: .5em; height: 2em; }
 .n-hero__h1 { font: 600 1.5em/1 var(--md-code-font-family); letter-spacing: -.025em; color: var(--x-fg); }
 .n-hero__type { display: inline-flex; align-items: center; height: 1.83em; padding: 0 .67em; border: 1px solid var(--x-line); border-radius: 999px; font-size: .75em; color: var(--x-m); }
-.n-hero__meta { display: flex; align-items: center; height: 1.43em; margin-top: .43em; font-size: .875em; color: var(--x-m); white-space: nowrap; }
+.n-hero__meta { display: flex; flex-wrap: wrap; align-items: center; row-gap: .29em; min-height: 1.43em; margin-top: .43em; font-size: .875em; color: var(--x-m); white-space: nowrap; }
 .n-hero__meta > span { display: inline-flex; align-items: center; gap: .43em; }
 .n-hero__meta > span + span::before { content: "·"; width: 1.14em; margin-right: -.43em; text-align: center; }
 .n-hero__status { display: inline-flex; align-items: center; gap: .33em; height: 1.67em; margin-right: .24em; padding: 0 .67em; border: 1px solid color-mix(in oklab, var(--x-ok) 25%, transparent); border-radius: 999px; background: color-mix(in oklab, var(--x-ok) 10%, transparent); font-size: .857em; color: var(--x-ok); }
@@ -31,10 +31,7 @@
 .n-hero__btn--icon svg { font-size: 1.14em; }
 .n-hero__tabs { display: flex; align-items: center; gap: .5em; height: 2.5em; margin: 1.5em -1.5em 0; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); }
 .n-hero__tablist { flex: 1; min-width: 0; display: flex; gap: .25em; height: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(to right, black calc(100% - 1.5em), transparent); mask-image: linear-gradient(to right, black calc(100% - 1.5em), transparent); }
-.n-hero__tab { position: relative; flex: none; display: inline-flex; align-items: center; gap: .43em; height: 100%; padding: 0 .857em; font-size: .875em; font-weight: 500; color: var(--x-m); white-space: nowrap; }
-.n-hero__tab small { font: 400 .857em var(--md-text-font-family); color: var(--x-m); font-variant-numeric: tabular-nums; }
-.n-hero__tab.is-on { color: var(--x-fg); }
-.n-hero__tab.is-on::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--x-a); }
+.n-hero .n-hero__pg .rn-x-tab > svg { width: 1.1429em; height: 1.1429em; }
 .n-hero__more { width: 2em; height: 2em; flex: none; display: grid; place-items: center; color: var(--x-m); }
 .n-hero__body { display: grid; gap: 1.25em; margin-top: 2.06em; }
 .n-hero__card { border: 1px solid var(--x-line); border-radius: .875em; background: var(--x-card); box-shadow: 0 .06em .13em color-mix(in oklab, var(--x-shade) 22%, transparent); overflow: hidden; }
@@ -47,10 +44,8 @@
 .n-hero__caption { display: flex; align-items: center; gap: .5em; height: 2em; font-size: .75em; color: var(--x-m); }
 .n-hero__caption svg { font-size: 1.17em; }
 .n-hero__kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-left: -1px; }
-.n-hero__kpi { display: grid; align-content: start; gap: .375em; padding: 1em 1.25em; border-top: 1px solid var(--x-line); border-left: 1px solid var(--x-line); }
-.n-hero__kpi span { font-size: .75em; line-height: 1.333; color: var(--x-m); }
-.n-hero__kpi b { font-size: 1.5em; line-height: 1; font-weight: 600; letter-spacing: -.025em; color: var(--x-fg); font-variant-numeric: tabular-nums; }
-.n-hero__kpi em { height: 1.333em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .75em; line-height: 1.333; font-style: normal; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-hero .n-hero__kpi { padding: 1em 1.25em; border-top: 1px solid var(--x-line); border-left: 1px solid var(--x-line); }
+.n-hero__sub { display: flex; flex-wrap: wrap; align-items: center; column-gap: .6667em; max-width: 100%; min-height: 1.3333em; font-size: .75em; line-height: 1.3333; color: var(--x-m); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .n-hero__phead { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5em; padding: 1em 1.25em; border-bottom: 1px solid var(--x-line); }
 .n-hero__phead b { font-size: 1em; line-height: 1.5; font-weight: 600; color: var(--x-fg); }
 .n-hero__phead > span { display: flex; align-items: center; gap: 1em; font-size: .75em; line-height: 1.333; color: var(--x-m); font-variant-numeric: tabular-nums; }
@@ -67,7 +62,7 @@
 .n-hero__tile b { font-size: 1.5em; line-height: 1; font-weight: 600; letter-spacing: -.025em; color: var(--x-fg); font-variant-numeric: tabular-nums; }
 .n-hero__tile em { font-size: .875em; line-height: 1.43; font-style: normal; color: var(--x-m); }
 .n-hero { --x-series: oklch(0.45 0.02 265); }
-[data-md-color-scheme="slate"] .n-hero { --x-series: oklch(0.75 0.02 265); }
+.n-hero:is([data-md-color-scheme="slate"] *) { --x-series: oklch(0.75 0.02 265); }
 .n-hero__split { display: grid; grid-template-columns: minmax(0, 1fr) 22em; }
 .n-hero__main { display: flex; flex-direction: column; min-width: 0; }
 .n-hero__main .n-hero__kpis { margin-top: auto; }
@@ -78,11 +73,12 @@
 .n-hero__chip--gone { border-style: dashed; color: var(--x-m); }
 .n-hero__chip--gone svg { color: var(--x-m); }
 .n-hero__chip small { font-size: 1em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+/* history-popover.svelte trigger: gap-2, a size-3 muted chevron */
+.n-hero__chip--hist { gap: .6667em; }
+.n-hero .n-hero__chip--hist svg { font-size: 1em; color: var(--x-m); }
 .n-hero__kpi { position: relative; }
-.n-hero__delta { display: inline-flex; align-items: center; gap: .5em; height: 1.333em; font-size: .75em; font-variant-numeric: tabular-nums; }
-.n-hero__delta span { display: inline-flex; align-items: center; color: var(--x-series); }
-.n-hero__delta span + span { color: var(--x-m); }
-.n-hero__delta svg { font-size: 1em; }
+.n-hero__sub > span { display: inline-flex; align-items: center; }
+.n-hero__sub > .n-hero__up { color: var(--x-series); }
 .n-hero .n-hero__pg svg.n-hero__spark { position: absolute; stroke: none; right: 1.25em; bottom: 1em; width: 5em; height: 2.25em; }
 .n-hero__geo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25em; padding: 1.25em; border-left: 1px solid var(--x-line); }
 .n-hero .n-hero__pg svg.n-hero__globe { width: 14em; height: 14em; overflow: visible; stroke: none; }
@@ -100,6 +96,18 @@
 .n-hero__cc > span small { font-size: 1em; color: var(--x-m); }
 .n-hero__cc .n-hero__flag { font-size: .9em; }
 .n-hero__all { display: inline-flex; align-items: center; gap: .25em; font-size: .75em; font-weight: 500; color: var(--x-a); }
+/* the app's breakpoints, read on the drawn app's width: sparklines and the 22rem geo column from xl, the geo column from lg */
+@container (max-width: 79.99em) {
+  .n-hero .n-hero__pg svg.n-hero__spark { display: none; }
+  .n-hero .n-hero__pg svg.n-hero__globe { width: 13em; height: 13em; }
+  .n-hero__split { grid-template-columns: minmax(0, 1fr) 19em; }
+  .n-hero__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 63.99em) {
+  .n-hero__split { grid-template-columns: minmax(0, 1fr); }
+  .n-hero__geo { border-left: 0; border-top: 1px solid var(--x-line); }
+  .n-hero__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 </style>
 {% call shell.app(active="scans", crumbs=["Scans", "example.com", "Scan · Nov 8, 2026"], cls="n-hero") %}
 <div class="n-hero__pg">
@@ -129,16 +137,16 @@
 
   <div class="n-hero__tabs">
     <div class="n-hero__tablist">
-      <span class="n-hero__tab is-on">Overview</span>
-      <span class="n-hero__tab">Exposures<small>13</small></span>
-      <span class="n-hero__tab">Web assets<small>148</small></span>
-      <span class="n-hero__tab">Endpoints<small>2,310</small></span>
-      <span class="n-hero__tab">Services<small>96</small></span>
-      <span class="n-hero__tab">IP addresses<small>41</small></span>
-      <span class="n-hero__tab">Vulnerabilities<small>37</small></span>
-      <span class="n-hero__tab">Software<small>64</small></span>
-      <span class="n-hero__tab">Secrets<small>3</small></span>
-      <span class="n-hero__tab">Correlation</span>
+      <span class="rn-x-tab is-on"><svg><use href="#rni-dashboard"/></svg>Overview</span>
+      <span class="rn-x-tab"><svg><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-globe"/></svg>Web assets <small>148</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-servercog"/></svg>Services <small>96</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-network"/></svg>IP addresses <small>41</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-shield"/></svg>Vulnerabilities <small>37</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-package"/></svg>Software <small>64</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-key"/></svg>Secrets <small>3</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-boxes"/></svg>Cloud storage</span>
     </div>
     <span class="n-hero__more"><svg><use href="#rni-more"/></svg></span>
   </div>
@@ -154,7 +162,7 @@
         <div class="n-hero__chips">
           <span class="n-hero__chip"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg><b>6</b>new</span>
           <span class="n-hero__chip n-hero__chip--gone"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7v10H7"/></svg><b>2</b>not seen</span>
-          <span class="n-hero__chip">Scan history<small>5</small><svg><use href="#rni-down"/></svg></span>
+          <span class="n-hero__chip n-hero__chip--hist">Scan history<small>5</small><svg><use href="#rni-down"/></svg></span>
         </div>
       </div>
       <div class="n-hero__ribbon">
@@ -164,14 +172,14 @@
         <span class="n-hero__caption">All 23 stages completed in 41m 12s<svg><use href="#rni-down"/></svg></span>
       </div>
       <div class="n-hero__kpis">
-        <div class="n-hero__kpi"><span>Web assets</span><b>148</b><span class="n-hero__delta"><span><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg>6</span><span><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7v10H7"/></svg>2</span></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,25.9 L40.0,21.7 L58.5,14.6 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,25.9 40.0,21.7 58.5,14.6 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
-        <div class="n-hero__kpi"><span>Resolved</span><b>131</b><em>89% of web assets</em></div>
-        <div class="n-hero__kpi"><span>Live web assets</span><b>97</b><em>87% of those answering HTTP</em></div>
-        <div class="n-hero__kpi"><span>Answering HTTP</span><b>112</b><em></em></div>
-        <div class="n-hero__kpi"><span>IP addresses</span><b>41</b><em></em><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,23.4 L40.0,23.4 L58.5,13.8 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,23.4 40.0,23.4 58.5,13.8 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
-        <div class="n-hero__kpi"><span>Open ports</span><b>96</b><em></em><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,27.0 L40.0,18.0 L58.5,18.0 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,27.0 40.0,18.0 58.5,18.0 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
-        <div class="n-hero__kpi"><span>Vulnerabilities</span><b>37</b><em></em><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,9.0 L21.5,15.0 L40.0,27.0 L58.5,21.0 L77.0,33.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,9.0 21.5,15.0 40.0,27.0 58.5,21.0 77.0,33.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
-        <div class="n-hero__kpi"><span>Endpoints</span><b>2,310</b><em></em><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,27.9 L40.0,17.7 L58.5,14.1 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,27.9 40.0,17.7 58.5,14.1 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Web assets</span><b class="rn-x-stat__v">148</b><span class="n-hero__sub"><span class="n-hero__up"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg>6</span><span><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7v10H7"/></svg>2</span></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,25.9 L40.0,21.7 L58.5,14.6 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,25.9 40.0,21.7 58.5,14.6 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Resolved</span><b class="rn-x-stat__v">131</b><span class="n-hero__sub"><span>89% of web assets</span></span></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Live web assets</span><b class="rn-x-stat__v">97</b><span class="n-hero__sub"><span>87% of those answering HTTP</span></span></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Answering HTTP</span><b class="rn-x-stat__v">112</b><span class="n-hero__sub"></span></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">IP addresses</span><b class="rn-x-stat__v">41</b><span class="n-hero__sub"></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,23.4 L40.0,23.4 L58.5,13.8 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,23.4 40.0,23.4 58.5,13.8 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Open ports</span><b class="rn-x-stat__v">96</b><span class="n-hero__sub"></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,27.0 L40.0,18.0 L58.5,18.0 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,27.0 40.0,18.0 58.5,18.0 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Vulnerabilities</span><b class="rn-x-stat__v">37</b><span class="n-hero__sub"></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,9.0 L21.5,15.0 L40.0,27.0 L58.5,21.0 L77.0,33.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,9.0 21.5,15.0 40.0,27.0 58.5,21.0 77.0,33.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Endpoints</span><b class="rn-x-stat__v">2,310</b><span class="n-hero__sub"></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,27.9 L40.0,17.7 L58.5,14.1 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,27.9 40.0,17.7 58.5,14.1 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
       </div>
       </div>
       <div class="n-hero__geo">

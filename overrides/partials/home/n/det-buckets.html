@@ -1,21 +1,24 @@
 <style>
-/* the Cloud storage tab (cloud-storage-tab.svelte): card header, count tabs and two rows */
+/* the Cloud storage tab (cloud-storage-tab.svelte): card header, count tabs and two rows; the access dot is the severity fill, the open label the ink */
 .n-det-buckets { aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center; overflow: hidden; background: var(--x-card); color: var(--x-fg); line-height: 1.5; }
+/* Material dims every <small> to .75; the app draws this text at full strength */
+.n-det-buckets.rn-x small { opacity: 1; }
 .n-det-buckets svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .n-det-buckets__z { font-size: .93em; min-width: 0; }
 .n-det-buckets__head { display: grid; gap: .125em; padding: .75em 1em; border-bottom: 1px solid var(--x-line); }
 .n-det-buckets__head b { font-size: 1em; line-height: 1.5; font-weight: 600; color: var(--x-fg); }
 .n-det-buckets__head small { font-size: .75em; color: var(--x-m); }
-.n-det-buckets__tabs { display: flex; height: 2.5em; padding: 0 1em; border-bottom: 1px solid var(--x-line); }
-.n-det-buckets__tabs span { display: flex; align-items: center; gap: .43em; padding: 0 .857em; font-size: .875em; font-weight: 500; color: var(--x-m); white-space: nowrap; }
+.n-det-buckets__tabs { display: flex; gap: .25em; height: 2.5em; padding: 0 1em; border-bottom: 1px solid var(--x-line); }
+.n-det-buckets__tabs span { display: flex; align-items: center; gap: .43em; padding: 0 .857em; font-size: .875em; font-weight: 500; color: color-mix(in srgb, var(--x-fg) 60%, transparent); white-space: nowrap; }
+.n-det-buckets:where([data-md-color-scheme="slate"] *) .n-det-buckets__tabs span { color: var(--x-m); }
 .n-det-buckets__tabs span.is-on { color: var(--x-fg); box-shadow: inset 0 -2px var(--x-a); }
-.n-det-buckets__tabs small { font-size: .857em; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--x-m); }
-.n-det-buckets__row { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) 5em auto; align-items: center; gap: 0 1em; padding: .625em 1em; }
+.n-det-buckets__tabs small { font-size: .857em; font-variant-numeric: tabular-nums; color: var(--x-m); }
+.n-det-buckets__row { display: grid; grid-template-columns: 7em minmax(0, 1fr) 8em auto; align-items: center; gap: 0 1em; padding: .625em 1em; }
 .n-det-buckets__row + .n-det-buckets__row { border-top: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); }
 .n-det-buckets__acc { display: inline-flex; align-items: center; gap: .5em; padding: .167em .667em; font-size: .75em; font-weight: 500; color: var(--x-m); white-space: nowrap; }
-.n-det-buckets__acc i { width: .667em; height: .667em; border-radius: 50%; background: var(--x-f); }
+.n-det-buckets__acc i { width: .667em; height: .667em; border-radius: 50%; background: var(--x-none-e); }
 .n-det-buckets__acc.is-open { color: var(--x-high); }
-.n-det-buckets__acc.is-open i { background: var(--x-high); }
+.n-det-buckets__acc.is-open i { background: var(--x-high-e); }
 .n-det-buckets__b { display: grid; min-width: 0; }
 .n-det-buckets__b b { display: flex; align-items: center; gap: .57em; font: 400 .875em/1.43 var(--md-code-font-family); color: var(--x-fg); min-width: 0; }
 .n-det-buckets__b em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

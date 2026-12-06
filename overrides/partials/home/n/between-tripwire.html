@@ -1,47 +1,39 @@
 <style>
-/* Tripwires page with no tripwire yet: the template grid. Follows routes/(app)/tripwires/+page.svelte and tripwires/template-grid.svelte */
+/* Tripwires page with no tripwire yet: the template grid. Follows routes/(app)/tripwires/+page.svelte, panel-head.svelte,
+   tripwires/template-grid.svelte and tripwires/query-chip.svelte. The grid steps like the app's sm:2 lg:3 xl:4 columns.
+   The fourth group, Daily (New leaked logins), is below the frame at every width, so it is not drawn. */
 .n-between-tripwire { aspect-ratio: 16 / 10; }
 .n-between-tripwire .tw { display: flex; flex-direction: column; gap: 1.5em; height: 100%; padding: 1.5em; overflow: hidden; }
-.n-between-tripwire .tw__head > div:first-child { min-width: 0; }
-.n-between-tripwire .tw__head { display: flex; align-items: flex-end; justify-content: space-between; gap: .75em; flex: none; }
-.n-between-tripwire .tw__h1 { color: var(--x-fg); font-size: 1.5em; font-weight: 600; letter-spacing: -.025em; line-height: 1.3334; }
-.n-between-tripwire .tw__sub { margin-top: .2857em; color: var(--x-m); font-size: .875em; line-height: 1.4286; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.n-between-tripwire .tw__actions { display: flex; gap: .5em; flex: none; }
-.n-between-tripwire .tw__btn { display: inline-flex; align-items: center; gap: .43em; height: 2.2857em; padding: 0 .7143em; border: 1px solid var(--x-line); border-radius: .43em; background: var(--x-bg); color: var(--x-fg); font-size: .875em; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
-.n-between-tripwire .tw__btn svg { width: 1.143em; height: 1.143em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.n-between-tripwire .tw__btn--p { background: var(--x-a); border-color: var(--x-a); color: var(--x-afg); }
-.n-between-tripwire .tw__card { flex: none; border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); box-shadow: 0 1px 3px rgba(0, 0, 0, .06); }
-.n-between-tripwire .tw__empty { display: flex; align-items: center; gap: .75em; padding: 1em 1.25em; border-bottom: 1px solid var(--x-line); }
-.n-between-tripwire .tw__ico { width: 2.25em; height: 2.25em; display: grid; place-items: center; border-radius: .5em; background: var(--x-mute); color: var(--x-m); }
-.n-between-tripwire .tw__ico svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.n-between-tripwire .tw__empty b { color: var(--x-fg); font-size: .875em; font-weight: 600; }
+.n-between-tripwire .tw__card { flex: none; overflow: hidden; }
 .n-between-tripwire .tw__body { display: flex; flex-direction: column; gap: 1.25em; padding: 1.25em; }
 .n-between-tripwire .tw__group { display: flex; flex-direction: column; gap: .5em; }
-.n-between-tripwire .tw__gh { color: var(--x-m); font-size: .6875em; font-weight: 600; letter-spacing: .025em; line-height: 1.5; text-transform: uppercase; }
-.n-between-tripwire .tw__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5em; }
-.n-between-tripwire .tw__tpl { display: flex; flex-direction: column; align-items: flex-start; gap: .375em; min-width: 0; padding: .75em; border: 1px solid var(--x-line); border-radius: .5em; }
-.n-between-tripwire .tw__tpl > b { color: var(--x-fg); font-size: .875em; font-weight: 500; line-height: 1.4286; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.n-between-tripwire .tw__tpl > small { color: var(--x-m); font-size: .6875em; line-height: 1.5; }
-.md-typeset .n-between-tripwire .tw__q { display: inline-block; max-width: 100%; padding: .1818em .5455em; border-radius: .3636em; background: var(--x-mute); color: var(--x-fg); font: 400 .6875em/1.8182 var(--md-code-font-family); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; box-shadow: none; }
-.n-between-tripwire .tw__q i { font-style: normal; margin-inline-end: .1818em; padding: .0909em .2727em; border-radius: .2727em; background: color-mix(in oklch, var(--x-a) 11%, transparent); color: var(--x-a); }
+.n-between-tripwire .tw__gh { color: var(--x-m); font-size: .6875em; font-weight: 600; letter-spacing: .025em; line-height: 1.4545; text-transform: uppercase; }
+.n-between-tripwire .tw__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em; }
+@container (min-width: 64em) { .n-between-tripwire .tw__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 80em) { .n-between-tripwire .tw__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.n-between-tripwire .tw__tpl { display: flex; flex-direction: column; align-items: flex-start; gap: .375em; min-width: 0; padding: .75em; border: 1px solid var(--x-line); border-radius: .625em; }
+.n-between-tripwire .tw__tpl > b { max-width: 100%; color: var(--x-fg); font-size: .875em; font-weight: 500; line-height: 1.4286; }
+.md-typeset .n-between-tripwire .tw__tpl > small { color: var(--x-m); font-size: .6875em; line-height: 1.4545; opacity: 1; }
+.n-between-tripwire .tw__neg { font-weight: 600; color: var(--x-kw); }
 </style>
 {% macro tpl(name, dim, parts) %}
-<div class="tw__tpl"><b>{{ name }}</b><small>{{ dim }}</small><code class="tw__q">{% for k, v in parts %}<i>{{ k }}</i>{{ v }}{% if not loop.last %} {% endif %}{% endfor %}</code></div>
+<div class="tw__tpl"><b>{{ name }}</b><small>{{ dim }}</small><span class="rn-x-q">{% for k, v in parts %}{% if k.startswith('-') %}<span class="tw__neg">-</span><span class="rn-x-q__k">{{ k[1:] }}</span>{% else %}<span class="rn-x-q__k">{{ k }}</span>{% endif %}{{ v }}{% if not loop.last %} {% endif %}{% endfor %}</span></div>
 {% endmacro %}
 {% call shell.app(active="tripwires", crumbs=["Tripwires"], cls="n-between-tripwire") %}
 <div class="tw">
-  <div class="tw__head">
+  <div class="rn-x-ph">
     <div>
-      <div class="tw__h1">Tripwires</div>
-      <div class="tw__sub">A saved query that notifies or starts a scan when a result matches it</div>
+      <div class="rn-x-h1">Tripwires</div>
+      <p class="rn-x-ph__d">A saved condition that notifies or starts a scan when a result or a daily check matches it</p>
     </div>
-    <div class="tw__actions">
-      <span class="tw__btn"><svg viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></svg>Templates</span>
-      <span class="tw__btn tw__btn--p"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>New tripwire</span>
+    <div class="rn-x-ph__a">
+      <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm rn-x-btn--icon"><svg><use href="#rni-refresh"/></svg></span>
+      <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></svg>Templates</span>
+      <span class="rn-x-btn rn-x-btn--primary rn-x-btn--sm"><svg><use href="#rni-plus"/></svg>New tripwire</span>
     </div>
   </div>
-  <div class="tw__card">
-    <div class="tw__empty"><span class="tw__ico"><svg viewBox="0 0 24 24"><use href="#rni-zap"/></svg></span><b>No tripwires</b></div>
+  <div class="rn-x-card tw__card">
+    <div class="rn-x-panelhead"><b>No tripwires</b></div>
     <div class="tw__body">
       <div class="tw__group">
         <div class="tw__gh">Appears</div>

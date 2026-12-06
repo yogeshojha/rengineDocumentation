@@ -11,9 +11,16 @@
 .md-typeset .rn-burp__stage .rn-burp__sheet {
   position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden;
   font-size: .55rem; line-height: 1.5; color: var(--x-fg);
-  background: var(--x-bg); border: 1px solid var(--x-line); border-radius: .7rem;
+  background: var(--x-card); border: 1px solid var(--x-line); border-radius: .7rem;
   box-shadow: 0 1.5rem 3.5rem -1.7rem var(--x-shade);
   transition: border-color .3s, box-shadow .3s;
+  /* outline controls (bg-background, dark bg-input/30) and the code block colours of app.css (--code-*) */
+  --nb-ob: color-mix(in srgb, var(--x-input) 30%, transparent);
+  --nb-c-surf: #111419; --nb-c-fg: #ced1d6; --nb-c-key: #0ec1e9; --nb-c-str: #53cb5d; --nb-c-fn: #fc8e05; --nb-c-meta: #a6a1fd; --nb-c-punct: #8a8f99;
+}
+[data-md-color-scheme="default"] .md-typeset .rn-burp__stage .rn-burp__sheet {
+  --nb-ob: var(--x-bg);
+  --nb-c-surf: #f8f9fc; --nb-c-fg: #3f424a; --nb-c-key: #077892; --nb-c-str: #058322; --nb-c-fn: #9f5700; --nb-c-meta: #6652d3; --nb-c-punct: #6a6f78;
 }
 .md-typeset .rn-burp__stage.is-captured .rn-burp__sheet { border-color: var(--x-ok); box-shadow: 0 0 0 1px var(--x-ok), 0 1.5rem 3.5rem -1.7rem var(--x-shade); }
 .md-typeset .rn-burp__stage .nb-i { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -48,12 +55,12 @@
 .md-typeset .rn-burp__stage .nb-triage > span.is-on { background: var(--x-mute); }
 .md-typeset .rn-burp__stage .nb-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25em; min-width: 0; }
 .md-typeset .rn-burp__stage .rn-burp__btn { display: inline-flex; align-items: center; gap: .5em; height: 2.6667em; padding: 0 .6667em; border: 0; border-radius: .5em; font-size: .75em; font-weight: 500; color: var(--x-fg); white-space: nowrap; }
-.md-typeset .rn-burp__stage .rn-burp__more { width: 2.6667em; padding: 0; justify-content: center; border: 1px solid var(--x-input); background: var(--x-bg); letter-spacing: 0; }
+.md-typeset .rn-burp__stage .rn-burp__more { width: 2.6667em; padding: 0; justify-content: center; border: 1px solid var(--x-input); background: var(--nb-ob); letter-spacing: 0; }
 .md-typeset .rn-burp__stage .rn-burp__more .nb-i { width: 1.3333em; height: 1.3333em; }
 .md-typeset .rn-burp__stage .rn-burp__send { position: relative; display: inline-flex; height: 2em; border: 0; border-radius: .5em; overflow: visible; font-size: 1em; font-weight: 500; color: var(--x-fg); white-space: nowrap; }
-.md-typeset .rn-burp__stage .rn-burp__sendmain { display: inline-flex; align-items: center; gap: .375em; padding: 0 .625em; border: 1px solid var(--x-input); border-radius: .5em 0 0 .5em; background: var(--x-bg); transition: background-color .15s, color .2s, transform .12s; }
+.md-typeset .rn-burp__stage .rn-burp__sendmain { display: inline-flex; align-items: center; gap: .375em; padding: 0 .625em; border: 1px solid var(--x-input); border-radius: .5em 0 0 .5em; background: var(--nb-ob); transition: background-color .15s, color .2s, transform .12s; }
 .md-typeset .rn-burp__stage .rn-burp__sendmain > span { font-size: .75em; }
-.md-typeset .rn-burp__stage .rn-burp__sendarrow { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; padding: 0; border: 1px solid var(--x-input); border-left: 0; border-radius: 0 .5em .5em 0; background: var(--x-bg); color: var(--x-fg); }
+.md-typeset .rn-burp__stage .rn-burp__sendarrow { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; padding: 0; border: 1px solid var(--x-input); border-left: 0; border-radius: 0 .5em .5em 0; background: var(--nb-ob); color: var(--x-fg); }
 .md-typeset .rn-burp__stage .rn-burp__dot { display: block; width: .75em; height: .75em; border-radius: 0; background: none; box-shadow: none; }
 .md-typeset .rn-burp__stage .rn-burp__check { display: none; width: .75em; height: .75em; color: inherit; stroke-width: 2; }
 .md-typeset .rn-burp__stage .rn-burp__sendarrow svg { width: .75em; height: .75em; stroke-width: 2; }
@@ -85,8 +92,8 @@
 .md-typeset .rn-burp__stage .nb-bars i:nth-child(3) { height: .5em; }
 .md-typeset .rn-burp__stage .nb-bars i:nth-child(4) { height: .625em; }
 .md-typeset .rn-burp__stage .nb-num { display: flex; align-items: baseline; gap: .375em; white-space: nowrap; }
-.md-typeset .rn-burp__stage .nb-num b { font: 600 1.25em/1.2 var(--md-code-font-family); color: var(--x-fg); font-variant-numeric: tabular-nums; }
-.md-typeset .rn-burp__stage .nb-num b.is-none { font-weight: 400; color: var(--x-m); }
+.md-typeset .rn-burp__stage .nb-num b { font: 600 1.25em/1.2 var(--md-text-font-family); color: var(--x-fg); font-variant-numeric: tabular-nums; }
+.md-typeset .rn-burp__stage .nb-num b.is-none { font-family: var(--md-code-font-family); font-weight: 400; color: var(--x-m); }
 .md-typeset .rn-burp__stage .nb-num span { font-size: .75em; color: var(--x-m); }
 
 /* tabs */
@@ -107,21 +114,26 @@
 .md-typeset .rn-burp__stage .rn-burp__dl { display: grid; grid-template-columns: 9.25em minmax(0, 1fr); gap: 0; margin: 0; padding: .5em 0; font-size: 1em; }
 .md-typeset .rn-burp__stage .rn-burp__dl > span { font-size: .75em; }
 .md-typeset .rn-burp__stage .rn-burp__dl > span:first-child { color: var(--x-m); }
-.md-typeset .rn-burp__stage .nb-cb { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--x-line); border-radius: .625em; overflow: hidden; background: var(--x-card); }
-.md-typeset .rn-burp__stage .nb-cb__bar { display: flex; align-items: center; gap: .5em; height: 2.25em; padding: 0 .375em 0 .75em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 20%, transparent); color: var(--x-m); white-space: nowrap; }
+.md-typeset .rn-burp__stage .nb-cb { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--x-line); border-radius: .625em; overflow: hidden; background: var(--nb-c-surf); color: var(--nb-c-fg); }
+.md-typeset .rn-burp__stage .nb-cb__bar { display: flex; align-items: center; gap: .5em; height: 2.25em; padding: 0 .375em 0 .75em; border-bottom: 1px solid var(--x-line); color: var(--x-m); white-space: nowrap; }
 .md-typeset .rn-burp__stage .nb-cb__bar .nb-i { width: .875em; height: .875em; }
-.md-typeset .rn-burp__stage .nb-cb__bar b { font-size: .75em; font-weight: 500; color: var(--x-fg); }
-.md-typeset .rn-burp__stage .nb-cb__bar > span { font-size: .75em; }
+.md-typeset .rn-burp__stage .nb-cb__bar b { font-size: .6875em; font-weight: 500; color: var(--nb-c-fg); }
+.md-typeset .rn-burp__stage .nb-cb__bar > span { font-size: .6875em; }
 .md-typeset .rn-burp__stage .nb-cb__tools { margin-left: auto; display: inline-flex; gap: .125em; font-size: 1em !important; }
 .md-typeset .rn-burp__stage .nb-cb__tools .nb-ib { color: var(--x-m); }
 .md-typeset .rn-burp__stage .nb-cb__tools .nb-ib.is-on { color: var(--x-fg); }
-.md-typeset .rn-burp__stage .rn-burp__code { margin: 0 !important; padding: .9em 1.1em !important; border: 0 !important; border-radius: 0; background: none !important; font: .75em/1.65 var(--md-code-font-family); color: var(--x-fg); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
-.md-typeset .rn-burp__stage .nb-t-m { color: var(--x-crit); font-weight: 600; }
-.md-typeset .rn-burp__stage .nb-t-p { color: var(--x-med); }
-.md-typeset .rn-burp__stage .nb-t-v { color: var(--x-ai); }
-.md-typeset .rn-burp__stage .nb-t-h { color: var(--x-a); font-weight: 600; }
-.md-typeset .rn-burp__stage .nb-t-s { color: var(--x-ok); }
-.md-typeset .rn-burp__stage .nb-t-d { color: var(--x-m); }
+.md-typeset .rn-burp__stage .rn-burp__code { margin: 0 !important; padding: .6667em 1.3333em .6667em 1.1667em !important; border: 0 !important; border-radius: 0; background: none !important; font: .75em/1.65 var(--md-code-font-family); color: var(--nb-c-fg); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+.md-typeset .rn-burp__stage .nb-t-m { color: var(--x-kw); font-weight: 500; }
+.md-typeset .rn-burp__stage .nb-t-p { color: var(--nb-c-fn); }
+.md-typeset .rn-burp__stage .nb-t-a { color: var(--nb-c-key); }
+.md-typeset .rn-burp__stage .nb-t-v { color: var(--nb-c-meta); }
+.md-typeset .rn-burp__stage .nb-t-h { color: var(--nb-c-key); font-weight: 600; }
+.md-typeset .rn-burp__stage .nb-t-s { color: var(--nb-c-str); }
+.md-typeset .rn-burp__stage .nb-t-d { color: var(--nb-c-punct); }
+.md-typeset .rn-burp__stage .nb-t-g { color: var(--x-kw); font-weight: 500; }
+.md-typeset .rn-burp__stage .nb-t-ok { color: var(--x-ok); font-weight: 600; }
+/* Proof: Reproduce (the curl command), then Request and Response side by side ("grid gap-2 xl:grid-cols-2") */
+.md-typeset .rn-burp__stage .nb-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em; align-items: start; }
 
 /* toast, bottom right as in the app */
 .md-typeset .rn-burp__stage .rn-burp__toast { left: auto; right: 1em; bottom: 1em; z-index: 3; gap: .5em; padding: 1em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); color: var(--x-fg); font-size: 1em; box-shadow: 0 .4em 1em -.2em var(--x-shade); }
@@ -172,6 +184,8 @@
 .md-typeset .rn-burp__stage .rn-burp__status { padding: .26rem .55rem; color: var(--b-tx); }
 @media screen and (max-width: 30em) {
   .md-typeset .rn-burp__stage .nb-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* on a phone the app stacks Request over Response (xl:grid-cols-2) */
+  .md-typeset .rn-burp__stage .nb-pair { grid-template-columns: minmax(0, 1fr); }
   .md-typeset .rn-burp__stage .nb-menu { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -215,12 +229,25 @@
               <div class="nb-sec">
                 <div class="rn-burp__sec"><svg class="nb-i" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg>Proof</div>
                 <div class="nb-cb">
-                  <div class="nb-cb__bar"><svg class="nb-i" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg><b>Request</b><span>5 lines</span><span class="nb-cb__tools"><span class="nb-ib"><svg class="nb-i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span class="nb-ib is-on"><svg class="nb-i" viewBox="0 0 24 24"><path d="m16 16-3 3 3 3M3 12h14.5a1 1 0 0 1 0 7H13M3 19h6M3 5h18"/></svg></span><span class="nb-ib"><svg class="nb-i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span></span></div>
-                  <div class="rn-burp__code"><span class="nb-t-m">GET</span> <span class="nb-t-p">/search?q=shoes%27%22%3E%3C38291%3E</span> <span class="nb-t-v">HTTP/1.1</span>
+                  <div class="nb-cb__bar"><svg class="nb-i" viewBox="0 0 24 24"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg><b>Reproduce</b><span class="nb-cb__tools"><span class="nb-ib is-on"><svg class="nb-i" viewBox="0 0 24 24"><path d="m16 16-3 3 3 3M3 12h14.5a1 1 0 0 1 0 7H13M3 19h6M3 5h18"/></svg></span><span class="nb-ib"><svg class="nb-i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span></span></div>
+                  <div class="rn-burp__code"><span class="nb-t-m">curl</span> <span class="nb-t-v">-X</span> <span class="nb-t-s">'GET'</span> <span class="nb-t-v">-d</span> <span class="nb-t-s">''</span> <span class="nb-t-v">-H</span> <span class="nb-t-s">'Accept: */*'</span> <span class="nb-t-v">-H</span> <span class="nb-t-s">'User-Agent: Mozilla/5.0 (X11; Linux x86_64)'</span> <span class="nb-t-s">'https://shop.example.com/search?q=shoes%27%22%3E%3C38291%3E'</span></div>
+                </div>
+                <div class="nb-pair">
+                  <div class="nb-cb">
+                    <div class="nb-cb__bar"><svg class="nb-i" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg><b>Request</b><span>5 lines</span><span class="nb-cb__tools"><span class="nb-ib"><svg class="nb-i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span class="nb-ib is-on"><svg class="nb-i" viewBox="0 0 24 24"><path d="m16 16-3 3 3 3M3 12h14.5a1 1 0 0 1 0 7H13M3 19h6M3 5h18"/></svg></span><span class="nb-ib"><svg class="nb-i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span></span></div>
+                    <div class="rn-burp__code"><span class="nb-t-m">GET</span> <span class="nb-t-p">/search</span><span class="nb-t-d">?</span><span class="nb-t-a">q</span><span class="nb-t-d">=</span><span class="nb-t-s">shoes%27%22%3E%3C38291%3E</span> <span class="nb-t-v">HTTP/1.1</span>
 <span class="nb-t-h">Host</span><span class="nb-t-d">:</span> <span class="nb-t-s">shop.example.com</span>
 <span class="nb-t-h">User-Agent</span><span class="nb-t-d">:</span> <span class="nb-t-s">Mozilla/5.0 (X11; Linux x86_64)</span>
 <span class="nb-t-h">Accept</span><span class="nb-t-d">:</span> <span class="nb-t-s">*/*</span>
 <span class="nb-t-h">Connection</span><span class="nb-t-d">:</span> <span class="nb-t-s">close</span></div>
+                  </div>
+                  <div class="nb-cb">
+                    <div class="nb-cb__bar"><svg class="nb-i" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg><b>Response</b><span>4 lines</span><span class="nb-cb__tools"><span class="nb-ib"><svg class="nb-i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span class="nb-ib is-on"><svg class="nb-i" viewBox="0 0 24 24"><path d="m16 16-3 3 3 3M3 12h14.5a1 1 0 0 1 0 7H13M3 19h6M3 5h18"/></svg></span><span class="nb-ib"><svg class="nb-i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span></span></div>
+                    <div class="rn-burp__code"><span class="nb-t-v">HTTP/1.1</span> <span class="nb-t-ok">200 OK</span>
+<span class="nb-t-h">Content-Type</span><span class="nb-t-d">:</span> <span class="nb-t-s">text/html; charset=utf-8</span>
+
+<span class="nb-t-d">&lt;</span><span class="nb-t-g">h1</span><span class="nb-t-d">&gt;</span>Results for shoes'"&gt;&lt;38291&gt;<span class="nb-t-d">&lt;/</span><span class="nb-t-g">h1</span><span class="nb-t-d">&gt;</span></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -269,7 +296,7 @@
 
       <ol class="rn-burp__steps">
         <li data-step="1"><b>1. A scan reports a finding</b><span>nuclei reports a reflected XSS on shop.example.com. reNgine stores the exact request that produced it.</span></li>
-        <li data-step="2"><b>2. Send it to Burp</b><span>Click <strong>Repeater</strong> on the finding, or press <kbd>b</kbd>. The request goes to Burp through the connector.</span></li>
+        <li data-step="2"><b>2. Send it to Burp</b><span>Click <strong>Repeater</strong> on the finding, or press <kbd>b</kbd>, then confirm with <strong>Send</strong>. The request goes to Burp through the connector.</span></li>
         <li data-step="3"><b>3. Burp opens it in Repeater</b><span>Burp opens a new Repeater tab, <code>reNgine reflected-xss</code>, with the request ready to edit.</span></li>
         <li data-step="4"><b>4. Edit and resend</b><span>Change the payload and send the request. reNgine saves the request as an endpoint.</span></li>
       </ol>

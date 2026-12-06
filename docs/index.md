@@ -26,8 +26,12 @@ sources:
 - shared/definitions/investigate.py
 - frontend/src/lib/components/targets/target-detail/
 - frontend/src/lib/components/scans/results/vulnerabilities/investigate/investigate-tab.svelte
+- mcp/tools/what_changed.py
+- shared/definitions/new_checks.py
+- shared/definitions/ask.py
+- shared/definitions/tripwires.py
 - docs:data/stages.json
-revised: '2026-11-10'
+revised: '2026-12-06'
 hide:
 - navigation
 - toc
@@ -88,13 +92,13 @@ joins:
   label: Origin probe
 - key: evidence
   title: Evidence levels
-  text: Every finding is marked Inferred, Observed, Cross-checked or Proven, depending on how much evidence backs it.
-  link: pentesters/exploit-intelligence.md
+  text: Every finding is marked Observed, Cross-checked or Proven, depending on how much evidence backs it. A software CVE is Inferred or Cross-checked.
+  link: pentesters/exploit-intelligence.md#the-evidence-ladder
   label: Evidence levels
 - key: software
   title: Software CVEs
   text: Detected software versions are checked against a local copy of the NVD, along with EPSS scores and the CISA KEV list.
-  link: pentesters/exploit-intelligence.md
+  link: pentesters/exploit-intelligence.md#software-cve-inference
   label: Exploit intelligence
 - key: replay
   title: Duplicate hosts
@@ -162,7 +166,7 @@ tg_points:
 - title: Scans
   text: Start, pause and stop scans.
 - title: Results
-  text: Read findings by severity and see what's new since the last scan.
+  text: Read findings by severity and see what's new over the last 7, 14 or 30 days.
 - title: Lookups
   text: Look up a CVE, a domain or an IP address.
 - title: Access
@@ -179,7 +183,7 @@ trust:
 - key: levels
   title: Finding sheet
   text: Shows the evidence level, the exploitation rank, the EPSS score and the web assets affected.
-  link: pentesters/exploit-intelligence.md
+  link: pentesters/exploit-intelligence.md#the-evidence-ladder
   label: Evidence levels
 - key: investigate
   title: Investigate
@@ -237,14 +241,14 @@ between:
   label: Program watches
 - key: tripwire
   title: Tripwires
-  text: A saved query that runs after every scan and notifies you when new rows match.
+  text: A saved condition that reNgine checks after or during a scan, or daily for leaked logins. It sends a notification or starts a scan when a result matches.
   link: pentesters/tripwires.md
   label: Tripwires
 - key: newchecks
   title: New checks
-  text: When nuclei gets new templates, run only those against a target's web assets.
-  link: pentesters/run-a-scan.md
-  label: Run a scan
+  text: With **Monitor against new checks** on, reNgine looks for new nuclei templates once a day and tests the target's web assets with those only.
+  link: pentesters/focused-rescans.md#monitor-against-new-checks
+  label: Focused rescans
 strip:
 - title: MCP server
   text: Connect Claude, Cursor or any other MCP client.
@@ -267,7 +271,7 @@ ask_text: Type a question about your scan results. reNgine answers with the quer
 ask_link: pentesters/ask.md
 ask_points:
 - title: Blocks
-  text: An answer has up to 6 blocks, each showing 8 rows and the full count.
+  text: An answer has up to 6 blocks. A block shows 8 rows, or up to 20 for a question such as the top 10, and the full count.
 - title: Queries
   text: Every number in an answer comes from a query you can edit and run again.
 - title: Starter questions

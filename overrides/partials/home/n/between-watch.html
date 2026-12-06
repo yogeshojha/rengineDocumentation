@@ -1,98 +1,96 @@
 <style>
 /* Bounty Hub, Watching tab, with the watch of one program open in its sheet.
-   Follows routes/(app)/bounty-hub/+page.svelte, bounty-hub/watching-tab.svelte, watch-sheet.svelte and watch-host-row.svelte.
-   State labels are HOST_STATE_LABELS in shared/definitions/watch.py. 1em = 16px of the app. */
+   Follows routes/(app)/bounty-hub/+page.svelte, bounty-hub/watching-tab.svelte, watch-sheet.svelte and watch-host-row.svelte
+   (a host is its name and state badge, the reason under it, then a labelled two-column list). State badge variants are
+   HOST_STATE_VARIANT in config/watch.ts; state labels are HOST_STATE_LABELS in shared/definitions/watch.py. Reasons are the
+   set_state() strings in worker/app/tasks/watch.py and shared/services/watch_sync.py: a Known host is "in the inventory",
+   an Unresolved one "no DNS answer" (after 48 hours "no DNS answer within 48 hours"). 1em = 16px of the app. */
 .n-between-watch { aspect-ratio: 16 / 10; }
 .n-between-watch .rn-app__inset { position: static; }
 .n-between-watch svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.n-between-watch .bw-mono { font-family: var(--md-code-font-family); }
 
 /* the page under the sheet */
 .n-between-watch .bw { display: flex; flex-direction: column; gap: 1.5em; height: 100%; padding: 1.5em; overflow: hidden; white-space: nowrap; }
-.n-between-watch .bw__head { display: flex; align-items: flex-end; justify-content: space-between; gap: .75em; }
-.n-between-watch .bw__h1 { color: var(--x-fg); font-size: 1.5em; font-weight: 600; letter-spacing: -.025em; line-height: 1.3334; }
-.n-between-watch .bw__sub { margin-top: .2857em; color: var(--x-m); font-size: .875em; line-height: 1.4286; }
-.n-between-watch .bw__actions { display: flex; gap: .5em; }
-.n-between-watch .bw-btn { display: inline-flex; align-items: center; gap: .43em; height: 2.2857em; padding: 0 .7143em; border: 1px solid var(--x-line); border-radius: .43em; background: var(--x-bg); color: var(--x-fg); font-size: .875em; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
-.n-between-watch .bw-btn svg { width: 1.143em; height: 1.143em; }
-.n-between-watch .bw-btn--sm svg { width: 1em; height: 1em; }
-.n-between-watch .bw-btn--ghost { border-color: transparent; background: none; color: var(--x-m); box-shadow: none; }
 .n-between-watch .bw__main { display: flex; flex-direction: column; gap: 1em; }
 .n-between-watch .bw-tabs { display: flex; gap: .25em; height: 2.5em; border-bottom: 1px solid var(--x-line); }
-.n-between-watch .bw-tabs > span { position: relative; display: inline-flex; align-items: baseline; gap: .43em; padding: 0 .857em; color: var(--x-m); font-size: .875em; font-weight: 500; line-height: 2.857; }
-.n-between-watch .bw-tabs small { font-size: .857em; font-weight: 400; color: var(--x-m); font-variant-numeric: tabular-nums; }
-.n-between-watch .bw-tabs .is-on { color: var(--x-fg); }
-.n-between-watch .bw-tabs .is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--x-a); }
+.n-between-watch .bw-tabs > span { position: relative; display: inline-flex; align-items: baseline; gap: .43em; padding: 0 .857em; color: color-mix(in srgb, var(--x-fg) 60%, transparent); font-size: .875em; font-weight: 500; line-height: 2.857; }
+[data-md-color-scheme="slate"] .n-between-watch .bw-tabs > span { color: var(--x-m); }
+.md-typeset .n-between-watch .bw-tabs small { font-size: .857em; font-weight: 400; color: var(--x-m); font-variant-numeric: tabular-nums; opacity: 1; }
+.n-between-watch .bw-tabs > .is-on, [data-md-color-scheme="slate"] .n-between-watch .bw-tabs > .is-on { color: var(--x-fg); }
+.n-between-watch .bw-tabs .is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--x-a); }
 .n-between-watch .bw__stream { display: flex; align-items: center; gap: 1em; margin-bottom: -.25em; color: var(--x-m); font-size: .75em; line-height: 1.6667; }
 .n-between-watch .bw__stream i { width: .6667em; height: .6667em; border-radius: 50%; background: var(--x-ok); }
-.n-between-watch .bw__card { border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); box-shadow: 0 1px 3px rgba(0, 0, 0, .06); overflow: hidden; }
+.n-between-watch .bw__card { overflow: hidden; }
 .n-between-watch .bw__tr { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr)) 8em; gap: .75em; align-items: center; padding: .75em 1em; }
-.n-between-watch .bw__th { padding-block: .5em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 20%, transparent); color: var(--x-m); }
-.n-between-watch .bw__th span { font-size: .6875em; font-weight: 500; letter-spacing: .025em; line-height: 1.4545; text-transform: uppercase; }
+.n-between-watch .bw__th { padding-block: .5em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 20%, transparent); }
 .n-between-watch .bw__prog { display: flex; align-items: center; gap: .75em; min-width: 0; }
-.n-between-watch .bw__av { width: 3.2727em; height: 3.2727em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .5455em; background: color-mix(in srgb, var(--x-mute) 50%, transparent); color: var(--x-m); font-size: .6875em; font-weight: 600; }
+.n-between-watch .bw__av { width: 3.2727em; height: 3.2727em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .7273em; background: color-mix(in srgb, var(--x-mute) 50%, transparent); color: var(--x-m); font-size: .6875em; font-weight: 600; }
 .n-between-watch .bw__prog b { display: block; color: var(--x-fg); font-size: .875em; font-weight: 500; line-height: 1.4286; }
-.n-between-watch .bw__prog small { display: block; margin-top: .1667em; color: var(--x-m); font-size: .75em; line-height: 1.3334; }
+.md-typeset .n-between-watch .bw__prog small { display: block; margin-top: .1667em; color: var(--x-m); font-size: .75em; line-height: 1.3334; opacity: 1; }
 .n-between-watch .bw__n { display: grid; line-height: 1.25; }
 .n-between-watch .bw__n b { justify-self: start; color: var(--x-fg); font-size: 1.125em; font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--x-fg) 25%, transparent); text-underline-offset: .2222em; }
-.n-between-watch .bw__n small { color: var(--x-m); font-size: .6875em; }
+.md-typeset .n-between-watch .bw__n small { color: var(--x-m); font-size: .6875em; opacity: 1; }
 .n-between-watch .bw__last { display: grid; line-height: 1.25; }
-.n-between-watch .bw__last span { color: var(--x-fg); font: .75em var(--md-code-font-family); }
-.n-between-watch .bw__last small { color: var(--x-m); font-size: .6875em; font-variant-numeric: tabular-nums; }
+.n-between-watch .bw__last span { color: var(--x-fg); font-size: .75em; font-variant-numeric: tabular-nums; }
+.md-typeset .n-between-watch .bw__last small { color: var(--x-m); font-size: .6875em; font-variant-numeric: tabular-nums; opacity: 1; }
 
-/* the watch sheet, over the whole app */
+/* the watch sheet (size lg, max-w-2xl), over the whole app */
 .n-between-watch .bw-shade { position: absolute; inset: 0; z-index: 4; background: rgba(0, 0, 0, .5); }
-.n-between-watch .bw-sheet { position: absolute; top: 0; right: 0; bottom: 0; z-index: 5; width: 42em; display: flex; flex-direction: column; border-left: 1px solid var(--x-line); background: var(--x-card); box-shadow: -.6em 0 1.5em -.6em rgba(0, 0, 0, .25); overflow: hidden; }
+.n-between-watch .bw-sheet { position: absolute; top: 0; right: 0; bottom: 0; z-index: 5; width: 42em; display: flex; flex-direction: column; border-left: 1px solid var(--x-line); background: var(--x-card); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1); overflow: hidden; }
 .n-between-watch .bw-sheet__x { position: absolute; top: 1em; right: 1em; width: 1em; height: 1em; color: var(--x-fg); opacity: .7; }
 .n-between-watch .bw-sheet__head { display: grid; gap: .5em; padding: 1em 3em 1em 1.25em; border-bottom: 1px solid var(--x-line); }
 .n-between-watch .bw-sheet__title { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; color: var(--x-fg); font-weight: 600; line-height: 1.5; }
-.n-between-watch .bw-badge { display: inline-flex; align-items: center; padding: .1667em .6667em; border: 1px solid transparent; border-radius: 999px; font-size: .75em; font-weight: 500; line-height: 1.3334; white-space: nowrap; }
-.n-between-watch .bw-badge--default { background: var(--x-a); color: var(--x-afg); }
-.n-between-watch .bw-badge--secondary { background: var(--x-mute); color: var(--x-fg); }
-.n-between-watch .bw-badge--outline { border-color: var(--x-line); color: var(--x-fg); }
-.n-between-watch .bw-badge--dim { border-color: var(--x-line); color: var(--x-m); }
-.n-between-watch .bw-badge--success { border-color: color-mix(in srgb, var(--x-ok) 25%, transparent); background: color-mix(in srgb, var(--x-ok) 10%, transparent); color: var(--x-ok); }
-.n-between-watch .bw-badge--info { border-color: color-mix(in srgb, var(--x-info) 25%, transparent); background: color-mix(in srgb, var(--x-info) 10%, transparent); color: var(--x-info); }
+.n-between-watch .bw-sheet__title .rn-x-badge--out { color: var(--x-m); }
 .n-between-watch .bw-sheet__desc { display: flex; flex-wrap: wrap; gap: .3334em 1em; color: var(--x-m); font-size: .75em; line-height: 1.3334; }
-.n-between-watch .bw-sheet__acts { display: flex; gap: .5em; padding-top: .25em; }
+.n-between-watch .bw-sheet__acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; padding-top: .25em; }
+.n-between-watch .bw-sheet__acts .rn-x-btn > svg { width: 1em; height: 1em; }
+.n-between-watch .bw-sheet__acts .bw-stop { color: var(--x-m); }
 .n-between-watch .bw-sheet .bw-tabs { flex: none; padding: 0 .5em; }
 .n-between-watch .bw-filters { display: flex; align-items: center; gap: .5em; padding: .5em 1.25em; border-bottom: 1px solid var(--x-line); }
-.n-between-watch .bw-filters > span { display: inline-flex; align-items: center; gap: .5em; height: 2.3334em; padding: 0 .8334em; border: 1px solid var(--x-input); border-radius: .5em; color: var(--x-fg); font-size: .75em; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
-.n-between-watch .bw-filters > span small { color: var(--x-m); font-size: .9167em; font-weight: 400; font-variant-numeric: tabular-nums; }
+.n-between-watch .bw-filters > span { display: inline-flex; align-items: center; gap: .5em; height: 2.3334em; padding: 0 .8334em; border: 1px solid var(--x-input); border-radius: .6667em; color: var(--x-fg); font-size: .75em; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+.md-typeset .n-between-watch .bw-filters > span small { color: var(--x-m); font-size: .9167em; font-weight: 400; font-variant-numeric: tabular-nums; opacity: 1; }
 .n-between-watch .bw-filters > .is-on { background: var(--x-mute); }
-.n-between-watch .bw-filters > em { margin-left: auto; display: inline-flex; align-items: center; width: 13.3334em; height: 2.3334em; padding: 0 1em; border: 1px solid var(--x-input); border-radius: .5em; color: var(--x-m); font-size: .75em; font-style: normal; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
-.n-between-watch .bw-host { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .75em; padding: .75em 1.25em; border-bottom: 1px solid var(--x-line); }
-.n-between-watch .bw-host > div:first-child { display: grid; gap: .25em; min-width: 0; }
-.n-between-watch .bw-host__n { display: flex; align-items: center; gap: .5em; }
+.n-between-watch .bw-filters > em { margin-left: auto; display: inline-flex; align-items: center; width: 13.3334em; height: 2.3334em; padding: 0 1em; border: 1px solid var(--x-input); border-radius: .6667em; background: var(--x-ob); color: var(--x-m); font-size: .75em; font-style: normal; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+
+/* watch-host-row.svelte */
+.n-between-watch .bw-host { padding: .75em 1.25em; border-bottom: 1px solid var(--x-line); }
+.n-between-watch .bw-host__top { display: flex; align-items: flex-start; gap: .75em; }
+.n-between-watch .bw-host__id { flex: 1; min-width: 0; }
+.n-between-watch .bw-host__n { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; min-width: 0; line-height: 1.25em; }
 .n-between-watch .bw-host__n > span:first-child { color: var(--x-fg); font: .875em/1.4286 var(--md-code-font-family); }
-.n-between-watch .bw-host__a { display: flex; gap: 1em; color: var(--x-m); font-size: .75em; line-height: 1.3334; white-space: nowrap; }
-.n-between-watch .bw-host__a b { color: var(--x-fg); font-weight: 400; }
-.n-between-watch .bw-host__m { display: flex; gap: 1.0909em; color: var(--x-m); font-size: .6875em; line-height: 1.4545; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.n-between-watch .bw-host__act { display: flex; gap: .25em; }
-.n-between-watch .bw-host__act span { width: 2em; height: 2em; display: grid; place-items: center; border-radius: .375em; color: var(--x-fg); }
-.n-between-watch .bw-host__act svg { width: 1em; height: 1em; }
+.n-between-watch .bw-host__n .rn-x-badge { height: 1.4545em; padding: 0 .5455em; font-size: .6875em; line-height: 1; }
+.md-typeset .n-between-watch .bw-host__r { margin: 0; color: var(--x-m); font-size: .75em; line-height: 1.3334; }
+.n-between-watch .bw-host__act { display: flex; align-items: center; gap: .25em; flex: none; margin: -.25em 0; }
+.n-between-watch .bw-host__dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1667em 2em; margin: .5em 0 0; color: var(--x-fg); font-size: .75em; line-height: 1.6667; }
+.n-between-watch .bw-host__dl > div { display: flex; gap: 1em; min-width: 0; }
+.n-between-watch .bw-host__dl dt { width: 7.3333em; flex: none; margin: 0; color: var(--x-m); font-weight: 400; }
+.n-between-watch .bw-host__dl dd { display: flex; align-items: baseline; gap: .6667em; min-width: 0; margin: 0; }
+.n-between-watch .bw-host__dl .bw-mono { font-family: var(--md-code-font-family); }
+.n-between-watch .bw-code { display: inline-flex; align-items: center; gap: .5em; flex: none; align-self: center; height: 1.6667em; font-family: var(--md-code-font-family); font-variant-numeric: tabular-nums; }
+.n-between-watch .bw-code > i { width: .5em; height: .5em; border-radius: 50%; background: var(--x-ok); }
+.n-between-watch .bw-code--3xx > i { background: var(--x-info); }
+.n-between-watch .bw-code--4xx > i { background: var(--x-warn); }
 </style>
-{% set scan_search %}<span><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg></span>{% endset %}
-{% set bell_off %}<span><svg viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></svg></span>{% endset %}
-{% set bell %}<span><svg viewBox="0 0 24 24"><use href="#rni-bell"/></svg></span>{% endset %}
-{% call shell.app(active="bounty-hub", crumbs=["Bounty Hub"], cls="n-between-watch") %}
+{% set scan_search %}<span class="rn-x-btn rn-x-btn--sm rn-x-btn--icon"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg></span>{% endset %}
+{% set bell_off %}<span class="rn-x-btn rn-x-btn--sm rn-x-btn--icon"><svg viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></svg></span>{% endset %}
+{% call shell.app(active="bounty-hub:programs", crumbs=["Bounty Hub"], cls="n-between-watch") %}
 <div class="bw">
-  <div class="bw__head">
+  <div class="rn-x-ph">
     <div>
-      <div class="bw__h1">Bounty Hub</div>
-      <div class="bw__sub">501 programs across 3 platforms · synced 53m ago · Every day</div>
+      <div class="rn-x-h1">Bounty Hub</div>
+      <p class="rn-x-ph__d">501 programs across 3 platforms · synced 53m ago · Every day</p>
     </div>
-    <div class="bw__actions">
-      <span class="bw-btn"><svg viewBox="0 0 24 24"><use href="#rni-news"/></svg>What's new</span>
-      <span class="bw-btn"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>Refresh all platforms</span>
-      <span class="bw-btn"><svg viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Settings</span>
+    <div class="rn-x-ph__a">
+      <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg><use href="#rni-news"/></svg>What's new</span>
+      <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg><use href="#rni-refresh"/></svg>Refresh all platforms</span>
+      <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg><use href="#rni-gear"/></svg>Settings</span>
     </div>
   </div>
   <div class="bw__main">
     <div class="bw-tabs"><span class="is-on">Watching <small>1</small></span><span>Programs <small>501</small></span><span>Updates <small>7</small></span></div>
     <div class="bw__stream"><i></i><span>Certificate stream connected · 3 apexes</span><span>Last certificate 4m ago</span></div>
-    <div class="bw__card">
-      <div class="bw__tr bw__th"><span>Program</span><span>New hosts</span><span>Alerts</span><span>Scope changes</span><span>Last certificate</span></div>
+    <div class="rn-x-card bw__card">
+      <div class="bw__tr bw__th rn-x-th"><span>Program</span><span>New hosts</span><span>Alerts</span><span>Scope changes</span><span>Last certificate</span></div>
       <div class="bw__tr">
         <div class="bw__prog"><span class="bw__av">A</span><span><b>Acme</b><small>HackerOne · 3 targets · Baseline 2d ago</small></span></div>
         <span class="bw__n"><b>4</b><small>total</small></span>
@@ -107,87 +105,104 @@
 <div class="bw-sheet">
   <svg class="bw-sheet__x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
   <div class="bw-sheet__head">
-    <div class="bw-sheet__title"><span>Acme</span><span class="bw-badge bw-badge--success">Watching</span><span class="bw-badge bw-badge--dim">Default · Weekly</span></div>
-    <div class="bw-sheet__desc"><span class="bw-mono">@acme</span><span>HackerOne</span><span>3 targets</span><span class="bw-mono">*.example.com · *.example.org · shop.example.net</span><span>Last certificate 4m ago</span><span>5 req/s</span></div>
+    <div class="bw-sheet__title"><span>Acme</span><span class="rn-x-badge rn-x-badge--ok">Watching</span><span class="rn-x-badge rn-x-badge--out">Default · Weekly</span></div>
+    <div class="bw-sheet__desc"><span class="rn-x-mono">@acme</span><span>HackerOne</span><span>3 targets</span><span class="rn-x-mono">*.example.com · *.example.org · shop.example.net</span><span>Last certificate 4m ago</span><span>5 req/s</span></div>
     <div class="bw-sheet__acts">
-      <span class="bw-btn bw-btn--sm"><svg viewBox="0 0 24 24"><use href="#rni-pause"/></svg>Pause</span>
-      <span class="bw-btn bw-btn--sm"><svg viewBox="0 0 24 24"><use href="#rni-settings"/></svg>Settings</span>
-      <span class="bw-btn bw-btn--sm bw-btn--ghost"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Stop watching</span>
+      <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>Pause</span>
+      <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg><use href="#rni-gear"/></svg>Settings</span>
+      <span class="rn-x-btn rn-x-btn--sm bw-stop"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Stop watching</span>
     </div>
   </div>
   <div class="bw-tabs"><span class="is-on">Hosts <small>18</small></span><span>Activity <small>9</small></span></div>
   <div class="bw-filters"><span class="is-on">All <small>18</small></span><span>Arrived <small>4</small></span><span>Alerted <small>2</small></span><span>Unresolved <small>1</small></span><span>Out of scope <small>1</small></span><em>Filter hosts</em></div>
   <div class="bw-host">
-    <div>
-      <div class="bw-host__n"><span>staging-api.example.com</span><span class="bw-badge bw-badge--info">Probing</span></div>
-      <div class="bw-host__a"><span class="bw-mono">203.0.113.61</span></div>
-      <div class="bw-host__m"><span>Seen 4m ago</span><span>Let's Encrypt</span><span class="bw-mono">*.example.com</span></div>
+    <div class="bw-host__top">
+      <div class="bw-host__id"><div class="bw-host__n"><span>staging-api.example.com</span><span class="rn-x-badge rn-x-badge--info">Probing</span></div></div>
+      <div class="bw-host__act">{{ scan_search }}{{ bell_off }}</div>
     </div>
-    <div class="bw-host__act">{{ scan_search }}{{ bell_off }}</div>
+    <dl class="bw-host__dl">
+      <div><dt>Addresses</dt><dd class="bw-mono">203.0.113.61</dd></div>
+      <div><dt>Scope</dt><dd class="bw-mono">*.example.com</dd></div>
+      <div><dt>Issuer</dt><dd>Let's Encrypt</dd></div>
+      <div><dt>First seen</dt><dd>4m ago</dd></div>
+    </dl>
   </div>
   <div class="bw-host">
-    <div>
-      <div class="bw-host__n"><span>billing.example.com</span><span class="bw-badge bw-badge--default">Alerted</span></div>
-      <div class="bw-host__a"><b>200 · Billing portal</b><span>Nginx, React, Stripe</span><span class="bw-mono">203.0.113.24</span></div>
-      <div class="bw-host__m"><span>Seen 38m ago</span><span>2 certificates</span><span>Let's Encrypt</span><span class="bw-mono">*.example.com</span><span>Alerted 36m ago</span></div>
+    <div class="bw-host__top">
+      <div class="bw-host__id"><div class="bw-host__n"><span>billing.example.com</span><span class="rn-x-badge">Alerted</span></div></div>
+      <div class="bw-host__act">{{ scan_search }}{{ bell_off }}</div>
     </div>
-    <div class="bw-host__act">{{ scan_search }}{{ bell_off }}</div>
+    <dl class="bw-host__dl">
+      <div><dt>Response</dt><dd><span class="bw-code"><i></i>200</span><span>Billing portal</span></dd></div>
+      <div><dt>Addresses</dt><dd class="bw-mono">203.0.113.24</dd></div>
+      <div><dt>Technologies</dt><dd>Nginx, React, Stripe</dd></div>
+      <div><dt>Scope</dt><dd class="bw-mono">*.example.com</dd></div>
+      <div><dt>Issuer</dt><dd>Let's Encrypt</dd></div>
+      <div><dt>Certificates</dt><dd class="rn-x-num">2</dd></div>
+      <div><dt>First seen</dt><dd>38m ago</dd></div>
+      <div><dt>Alerted</dt><dd>36m ago</dd></div>
+    </dl>
   </div>
   <div class="bw-host">
-    <div>
-      <div class="bw-host__n"><span>vpn.example.org</span><span class="bw-badge bw-badge--default">Alerted</span></div>
-      <div class="bw-host__a"><b>302 · Sign in</b><span>Citrix Gateway</span><span class="bw-mono">198.51.100.17</span></div>
-      <div class="bw-host__m"><span>Seen 3h ago</span><span>DigiCert Inc</span><span class="bw-mono">*.example.org</span><span>Alerted 3h ago</span></div>
+    <div class="bw-host__top">
+      <div class="bw-host__id"><div class="bw-host__n"><span>vpn.example.org</span><span class="rn-x-badge">Alerted</span></div></div>
+      <div class="bw-host__act">{{ scan_search }}{{ bell_off }}</div>
     </div>
-    <div class="bw-host__act">{{ scan_search }}{{ bell_off }}</div>
+    <dl class="bw-host__dl">
+      <div><dt>Response</dt><dd><span class="bw-code bw-code--3xx"><i></i>302</span><span>Sign in</span></dd></div>
+      <div><dt>Addresses</dt><dd class="bw-mono">198.51.100.17</dd></div>
+      <div><dt>Technologies</dt><dd>Citrix Gateway</dd></div>
+      <div><dt>Scope</dt><dd class="bw-mono">*.example.org</dd></div>
+      <div><dt>Issuer</dt><dd>DigiCert Inc</dd></div>
+      <div><dt>First seen</dt><dd>3h ago</dd></div>
+      <div><dt>Alerted</dt><dd>3h ago</dd></div>
+    </dl>
   </div>
   <div class="bw-host">
-    <div>
-      <div class="bw-host__n"><span>status.example.com</span><span class="bw-badge bw-badge--outline">Quiet</span></div>
-      <div class="bw-host__a"><b>404 · Not Found</b><span class="bw-mono">203.0.113.80</span><span>alert query did not match</span></div>
-      <div class="bw-host__m"><span>Seen 6h ago</span><span>Let's Encrypt</span><span class="bw-mono">*.example.com</span></div>
+    <div class="bw-host__top">
+      <div class="bw-host__id"><div class="bw-host__n"><span>status.example.com</span><span class="rn-x-badge rn-x-badge--out">Quiet</span></div><p class="bw-host__r">alert query did not match</p></div>
+      <div class="bw-host__act">{{ scan_search }}{{ bell_off }}</div>
     </div>
-    <div class="bw-host__act">{{ scan_search }}{{ bell_off }}</div>
+    <dl class="bw-host__dl">
+      <div><dt>Response</dt><dd><span class="bw-code bw-code--4xx"><i></i>404</span><span>Not Found</span></dd></div>
+      <div><dt>Addresses</dt><dd class="bw-mono">203.0.113.80</dd></div>
+      <div><dt>Scope</dt><dd class="bw-mono">*.example.com</dd></div>
+      <div><dt>Issuer</dt><dd>Let's Encrypt</dd></div>
+      <div><dt>First seen</dt><dd>6h ago</dd></div>
+    </dl>
   </div>
   <div class="bw-host">
-    <div>
-      <div class="bw-host__n"><span>api.example.com</span><span class="bw-badge bw-badge--outline">Known</span></div>
-      <div class="bw-host__a"></div>
-      <div class="bw-host__m"><span>Seen 1d ago</span><span>3 certificates</span><span>Let's Encrypt</span><span class="bw-mono">*.example.com</span></div>
+    <div class="bw-host__top">
+      <div class="bw-host__id"><div class="bw-host__n"><span>api.example.com</span><span class="rn-x-badge rn-x-badge--out">Known</span></div><p class="bw-host__r">in the inventory</p></div>
     </div>
-    <div class="bw-host__act"></div>
+    <dl class="bw-host__dl">
+      <div><dt>Scope</dt><dd class="bw-mono">*.example.com</dd></div>
+      <div><dt>Issuer</dt><dd>Let's Encrypt</dd></div>
+      <div><dt>Certificates</dt><dd class="rn-x-num">3</dd></div>
+      <div><dt>First seen</dt><dd>1d ago</dd></div>
+    </dl>
   </div>
   <div class="bw-host">
-    <div>
-      <div class="bw-host__n"><span>shop.example.net</span><span class="bw-badge bw-badge--outline">Known</span></div>
-      <div class="bw-host__a"></div>
-      <div class="bw-host__m"><span>Seen 1d ago</span><span>2 certificates</span><span>DigiCert Inc</span><span class="bw-mono">shop.example.net</span></div>
+    <div class="bw-host__top">
+      <div class="bw-host__id"><div class="bw-host__n"><span>shop.example.net</span><span class="rn-x-badge rn-x-badge--out">Known</span></div><p class="bw-host__r">in the inventory</p></div>
     </div>
-    <div class="bw-host__act"></div>
+    <dl class="bw-host__dl">
+      <div><dt>Scope</dt><dd class="bw-mono">shop.example.net</dd></div>
+      <div><dt>Issuer</dt><dd>DigiCert Inc</dd></div>
+      <div><dt>Certificates</dt><dd class="rn-x-num">2</dd></div>
+      <div><dt>First seen</dt><dd>1d ago</dd></div>
+    </dl>
   </div>
   <div class="bw-host">
-    <div>
-      <div class="bw-host__n"><span>old-intranet.example.com</span><span class="bw-badge bw-badge--secondary">Unresolved</span></div>
-      <div class="bw-host__a"></div>
-      <div class="bw-host__m"><span>Seen 2d ago</span><span>Let's Encrypt</span><span class="bw-mono">*.example.com</span></div>
+    <div class="bw-host__top">
+      <div class="bw-host__id"><div class="bw-host__n"><span>old-intranet.example.com</span><span class="rn-x-badge rn-x-badge--sec">Unresolved</span></div><p class="bw-host__r">no DNS answer within 48 hours</p></div>
+      <div class="bw-host__act">{{ bell_off }}</div>
     </div>
-    <div class="bw-host__act">{{ bell_off }}</div>
-  </div>
-  <div class="bw-host">
-    <div>
-      <div class="bw-host__n"><span>ci.example.com</span><span class="bw-badge bw-badge--outline">Known</span></div>
-      <div class="bw-host__a"></div>
-      <div class="bw-host__m"><span>Seen 3d ago</span><span>4 certificates</span><span>Let's Encrypt</span><span class="bw-mono">*.example.com</span></div>
-    </div>
-    <div class="bw-host__act"></div>
-  </div>
-  <div class="bw-host">
-    <div>
-      <div class="bw-host__n"><span>www.example.org</span><span class="bw-badge bw-badge--outline">Known</span></div>
-      <div class="bw-host__a"></div>
-      <div class="bw-host__m"><span>Seen 5d ago</span><span>2 certificates</span><span>DigiCert Inc</span><span class="bw-mono">*.example.org</span></div>
-    </div>
-    <div class="bw-host__act"></div>
+    <dl class="bw-host__dl">
+      <div><dt>Scope</dt><dd class="bw-mono">*.example.com</dd></div>
+      <div><dt>Issuer</dt><dd>Let's Encrypt</dd></div>
+      <div><dt>First seen</dt><dd>2d ago</dd></div>
+    </dl>
   </div>
 </div>
 {% endcall %}

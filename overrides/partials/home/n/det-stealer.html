@@ -1,6 +1,8 @@
 <style>
 /* the "Infostealer infections" cell of the target Overview (infostealer-cell.svelte in cell.svelte) */
 .n-det-stealer { aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center; overflow: hidden; background: var(--x-card); color: var(--x-fg); line-height: 1.5; }
+/* Material dims every <small> to .75; the app draws this text at full strength */
+.n-det-stealer.rn-x small { opacity: 1; }
 .n-det-stealer svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .n-det-stealer__z { font-size: 1.06em; min-width: 0; }
 .n-det-stealer__top { display: flex; align-items: flex-start; justify-content: space-between; gap: .75em; padding: .875em 1em 0; }
@@ -19,7 +21,7 @@
 .n-det-stealer__hosts .is-dim { color: var(--x-m); }
 .n-det-stealer__hosts em { flex: 1; min-width: 0; font-style: normal; font-family: var(--md-code-font-family); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--x-fg); }
 .n-det-stealer__hosts b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--x-fg); }
-.n-det-stealer__foot { display: flex; justify-content: space-between; gap: .75em; padding: .5em 1em; border-top: 1px solid var(--x-line); font-size: .75em; color: var(--x-m); }
+.n-det-stealer__foot { display: flex; justify-content: space-between; gap: 1em; padding: .667em 1.333em; border-top: 1px solid var(--x-line); font-size: .75em; color: var(--x-m); }
 .n-det-stealer__foot span { font-size: 1em; }
 </style>
 <div class="rn-x n-det-stealer">

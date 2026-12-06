@@ -19,12 +19,16 @@
 {% macro sw(name, a, b) %}{{ kf(name, a, b, "font-size: 0;", "font-size: 1em;") }}{% endmacro %}
 {% macro hh(name, a, b) %}{{ kf(name, a, b, "max-height: 0; opacity: 0;", "max-height: 40em; opacity: 1;", 0.25) }}{% endmacro %}
 <style>
-.n-reports { aspect-ratio: 16 / 10; --rp-mute: var(--x-mute); --rp-veil: color-mix(in srgb, black 50%, transparent); }
+.n-reports { aspect-ratio: 16 / 10; --rp-mute: var(--x-mute); --rp-veil: color-mix(in srgb, black 50%, transparent); --rp-ob: var(--x-ob); }
+/* outline buttons and inputs here sit on a card or dialog: dark:bg-input/30 lets the card show through */
+.n-reports:where([data-md-color-scheme="slate"] *) { --rp-ob: color-mix(in srgb, var(--x-input) 30%, transparent); }
 [data-md-color-scheme="default"] .n-reports { --rp-mute: color-mix(in srgb, var(--x-line) 50%, var(--x-bg)); }
 .n-reports *, .n-reports *::before, .n-reports *::after { box-sizing: border-box; }
-.n-reports svg { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.n-reports .rn-app__side svg, .n-reports .rn-app__top svg { stroke-width: 1.8; }
-.n-reports b, .n-reports i, .n-reports em, .n-reports s, .n-reports small { font-style: normal; font-weight: inherit; font-size: inherit; }
+/* scene resets stay inside the page area, so the shell keeps the kit's sizes */
+.n-reports .rn-app__inset :where(svg) { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-reports .rn-app__inset :where(b, i, em, s, small) { font-style: normal; font-weight: inherit; font-size: inherit; }
+/* Material dims every <small> to .75; the app's muted text is full strength (the PDF sheets set their own) */
+.n-reports .rn-app__inset small { opacity: 1; }
 /* the dialogs cover the whole window, as in the app */
 .n-reports .rn-app__main, .n-reports .rn-app__inset { overflow: visible; }
 .n-reports .rn-app__inset { position: static; }
@@ -43,7 +47,7 @@
 @keyframes n-reports-view { 0%, {{ pc(12.2) }} { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(.96); } {{ pc(12.4) }}, {{ pc(25.5) }} { opacity: 1; visibility: visible; transform: translate(-50%, -50%); } {{ pc(25.8) }}, 100% { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(.96); } }
 @keyframes n-reports-press-gen { 0%, {{ pc(0.45) }}, {{ pc(0.8) }}, 100% { transform: none; filter: none; } {{ pc(0.6) }} { transform: scale(.95); filter: brightness(.9); } }
 @keyframes n-reports-press-go { 0%, {{ pc(9.05) }}, {{ pc(9.4) }}, 100% { transform: none; filter: none; } {{ pc(9.2) }} { transform: scale(.95); filter: brightness(.9); } }
-@keyframes n-reports-press-pre { 0%, {{ pc(11.85) }}, {{ pc(12.2) }}, 100% { transform: none; background-color: var(--x-bg); } {{ pc(12.0) }} { transform: scale(.95); background-color: var(--x-accent); } }
+@keyframes n-reports-press-pre { 0%, {{ pc(11.85) }}, {{ pc(12.2) }}, 100% { transform: none; background-color: var(--rp-ob); } {{ pc(12.0) }} { transform: scale(.95); background-color: var(--x-accent); } }
 {{ sw("n1", 0, 9.6) }}{{ sw("n2", 9.6, T) }}
 {{ hh("row", 9.6, T) }}{{ hh("live", 9.6, 11.6) }}
 {{ sw("st-q", 9.6, 10.1) }}{{ sw("st-g", 10.1, 11.6) }}{{ sw("st-r", 11.6, T) }}
@@ -72,17 +76,18 @@
 .n-reports .rp-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; height: 2.57em; padding: 0 1.143em; border-radius: .43em; font-size: .875em; font-weight: 500; white-space: nowrap; color: var(--x-fg); }
 .n-reports .rp-btn--sm { height: 2.286em; padding: 0 .857em; gap: .43em; }
 .n-reports .rp-btn--p { background: var(--x-a); color: var(--x-afg); }
-.n-reports .rp-btn--o { background: var(--x-bg); box-shadow: inset 0 0 0 1px var(--x-line), 0 1px 2px color-mix(in srgb, var(--x-shade) 15%, transparent); }
+.n-reports .rp-btn--o { background: var(--rp-ob); box-shadow: inset 0 0 0 1px var(--x-input), 0 1px 2px color-mix(in srgb, var(--x-shade) 15%, transparent); }
 .n-reports .rp-btn--g { color: var(--x-m); }
 .n-reports .rp-ib { display: inline-grid; place-items: center; width: 2em; height: 2em; border-radius: .375em; color: var(--x-fg); }
 .n-reports .rp-ib--off { opacity: .5; }
-.n-reports .rp-badge { display: inline-flex; align-items: center; padding: .18em .73em; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--x-line); font: 500 .6875em var(--md-code-font-family); color: var(--x-fg); white-space: nowrap; }
+/* the subject badge: Badge outline, font-mono text-2xs, keeping the base 16px line, py-0.5 and border (22px tall, as the AI badge) */
+.n-reports .rp-badge { display: inline-flex; align-items: center; padding: .1818em .7273em; border: 1px solid var(--x-line); border-radius: 999px; font: 500 .6875em/1.4545 var(--md-code-font-family); color: var(--x-fg); white-space: nowrap; }
 .n-reports .rp-spin { animation: n-reports-spin 1s linear infinite; }
 .n-reports .rp-switch { flex: none; width: 2em; height: 1.15em; padding: 1px; border-radius: 999px; background: var(--x-a); }
 .n-reports .rp-switch i { display: block; width: calc(1.15em - 2px); height: calc(1.15em - 2px); border-radius: 50%; background: var(--x-bg); transform: translateX(.85em); }
-.n-reports .rp-select { display: flex; align-items: center; justify-content: space-between; gap: .5em; height: 2.57em; padding: 0 .857em; border-radius: .43em; box-shadow: inset 0 0 0 1px var(--x-input), 0 1px 2px color-mix(in srgb, var(--x-shade) 12%, transparent); font-size: .875em; color: var(--x-fg); white-space: nowrap; min-width: 0; }
+.n-reports .rp-select { display: flex; align-items: center; justify-content: space-between; gap: .5em; height: 2.57em; padding: 0 .857em; border-radius: .43em; background: var(--rp-ob); box-shadow: inset 0 0 0 1px var(--x-input), 0 1px 2px color-mix(in srgb, var(--x-shade) 12%, transparent); font-size: .875em; color: var(--x-fg); white-space: nowrap; min-width: 0; }
 .n-reports .rp-select svg { color: var(--x-m); opacity: .7; }
-.n-reports .rp-input { display: flex; align-items: center; height: 2.57em; padding: 0 .857em; border-radius: .43em; box-shadow: inset 0 0 0 1px var(--x-input), 0 1px 2px color-mix(in srgb, var(--x-shade) 12%, transparent); font-size: .875em; color: var(--x-fg); }
+.n-reports .rp-input { display: flex; align-items: center; height: 2.57em; padding: 0 .857em; border-radius: .43em; background: var(--rp-ob); box-shadow: inset 0 0 0 1px var(--x-input), 0 1px 2px color-mix(in srgb, var(--x-shade) 12%, transparent); font-size: .875em; color: var(--x-fg); }
 .n-reports .rp-seg { display: inline-flex; border-radius: .43em; box-shadow: inset 0 0 0 1px var(--x-input); font-size: .875em; font-weight: 500; color: var(--x-fg); white-space: nowrap; overflow: hidden; }
 .n-reports .rp-seg > span { display: inline-flex; align-items: center; height: 2.57em; padding: 0 .857em; }
 .n-reports .rp-seg > span + span { border-left: 1px solid var(--x-input); }
@@ -92,18 +97,19 @@
 
 /* ----- the Reports page ----- */
 .n-reports .rp-page { display: flex; flex-direction: column; gap: 1.5em; height: 100%; padding: 1.5em 1.5em 0; overflow: hidden; border-radius: 0 0 .85em .85em; }
-.n-reports .rp-page__head { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
-.n-reports .rp-page__head > div { min-width: 0; }
-.n-reports .rp-page__h1 { color: var(--x-fg); font-size: 1.5em; font-weight: 600; letter-spacing: -.025em; line-height: 1.25; }
-.n-reports .rp-page__sub { margin-top: .2em; color: var(--x-m); font-size: .9375em; }
+/* page-header.svelte (the kit's .rn-x-ph); RefreshButton is outline icon-sm with a size-4 icon */
+.n-reports .rp-page__head .rn-x-btn > svg { width: 1.1429em; height: 1.1429em; }
 .n-reports .rp-gen { animation: n-reports-press-gen {{ T }}s linear infinite; }
-.n-reports .rp-tabs { display: flex; gap: .25em; border-bottom: 1px solid var(--x-line); white-space: nowrap; overflow: hidden; }
-.n-reports .rp-tabs > span { display: inline-flex; align-items: center; gap: .43em; height: 2.86em; padding: 0 .857em; font-size: .875em; font-weight: 500; color: var(--x-m); }
+/* section-tabs.svelte: a 3px list inset, size-4 icons, inactive labels foreground/60 (muted in dark) */
+.n-reports .rp-tabs { display: flex; gap: .25em; padding: 0 .1875em; border-bottom: 1px solid var(--x-line); white-space: nowrap; overflow: hidden; }
+.n-reports .rp-tabs > span { display: inline-flex; align-items: center; gap: .43em; height: 2.86em; padding: 0 .857em; font-size: .875em; font-weight: 500; color: color-mix(in srgb, var(--x-fg) 60%, transparent); }
+.n-reports .rp-tabs > span:where([data-md-color-scheme="slate"] *) { color: var(--x-m); }
+.n-reports .rp-tabs svg { width: 1.143em; height: 1.143em; }
 .n-reports .rp-tabs > .is-on { color: var(--x-fg); box-shadow: inset 0 -2px var(--x-a); }
 .n-reports .rp-tabs small { font-size: .857em; font-weight: 400; color: var(--x-m); font-variant-numeric: tabular-nums; }
 .n-reports .rp-list { border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 12%, transparent); overflow: hidden; }
 .n-reports .rp-list__search { padding: .75em 1em; border-bottom: 1px solid var(--x-line); }
-.n-reports .rp-list__search > span { display: flex; align-items: center; gap: .57em; height: 2.57em; padding: 0 .857em; border-radius: .43em; box-shadow: inset 0 0 0 1px var(--x-input); font-size: .875em; color: var(--x-m); }
+.n-reports .rp-list__search > span { display: flex; align-items: center; gap: .57em; height: 2.286em; padding: 0 .857em; border-radius: .43em; background: var(--rp-ob); box-shadow: inset 0 0 0 1px var(--x-input); font-size: .875em; color: var(--x-m); }
 .n-reports .rp-list__th { display: flex; align-items: center; gap: .75em; padding: .5em 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--rp-mute) 20%, transparent); }
 .n-reports .rp-list__th > i { width: 1em; height: 1em; border-radius: .25em; box-shadow: inset 0 0 0 1px var(--x-input); }
 .n-reports .rp-list__th > span { font-size: .6875em; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); }
@@ -116,7 +122,11 @@
 .n-reports .rp-row__m { display: flex; flex-wrap: wrap; align-items: center; font-size: .75em; color: var(--x-m); white-space: nowrap; }
 .n-reports .rp-row__m > span, .n-reports .rp-row__m > .rp-s > span { margin-right: 1em; }
 .n-reports .rp-row__m > .rp-s, .n-reports .rp-row__m > span:last-child { margin-right: 0; }
-.n-reports .rp-row__m .is-ok { color: var(--x-ok); } .n-reports .rp-row__m .is-info { color: var(--x-info); }
+/* report-row.svelte: status is a Badge "h-4 px-1 text-2xs" (kit rn-x-badge--xs); here sized from the row's 12px text,
+   so the crossfade's font-size 0 folds it away, border included */
+.n-reports .rp-row__m .rn-x-badge { font-size: .9167em; border-width: .0909em; }
+/* the AI badge after the subject: a default Badge, info */
+.n-reports .rp-row__t .rn-x-badge { font-size: .75em; border-width: .0833em; }
 .n-reports .rp-row__live { display: flex; align-items: center; gap: .5em; padding-top: .25em; font-size: 1em; }
 .n-reports .rp-row__live svg { width: .75em; height: .75em; color: var(--x-m); }
 .n-reports .rp-row__live > span { font-size: .75em; color: var(--x-m); white-space: nowrap; }
@@ -125,7 +135,8 @@
 .n-reports .rp-row__act { flex: none; display: flex; align-items: center; gap: .375em; }
 .n-reports .rp-row__act .rp-btn svg { width: 1em; height: 1em; }
 .n-reports .rp-pre { animation: n-reports-press-pre {{ T }}s linear infinite; }
-.n-reports .rp-toast { position: absolute; right: 1.5em; bottom: 1.5em; z-index: 7; display: flex; align-items: center; gap: .5em; width: 22em; padding: 1em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); box-shadow: 0 .5em 1.5em -.5em var(--x-shade); color: var(--x-fg); font-size: .8125em; font-weight: 500; }
+/* sonner.svelte: a toast is --popover */
+.n-reports .rp-toast { position: absolute; right: 1.5em; bottom: 1.5em; z-index: 7; display: flex; align-items: center; gap: .5em; width: 22em; padding: 1em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-pop); box-shadow: 0 .5em 1.5em -.5em var(--x-shade); color: var(--x-fg); font-size: .8125em; font-weight: 500; }
 .n-reports .rp-toast svg { width: 1.25em; height: 1.25em; color: var(--x-ok); }
 
 /* ----- the dialogs ----- */
@@ -241,7 +252,7 @@
 .n-reports .rp-cov__left .rp-cov__id > b { font-size: .9em; }
 
 /* ----- the report viewer ----- */
-.n-reports .rp-vw { display: flex; flex-direction: column; width: 78em; height: 50.6em; animation: n-reports-view {{ T }}s linear infinite; }
+.n-reports .rp-vw { display: flex; flex-direction: column; width: 80em; height: 50.6em; animation: n-reports-view {{ T }}s linear infinite; }
 .n-reports .rp-vw__head { display: flex; align-items: center; gap: .75em; padding: .75em 3em .75em 1em; border-bottom: 1px solid var(--x-line); }
 .n-reports .rp-vw__head > div:first-child { flex: 1; min-width: 0; display: grid; gap: .125em; }
 .n-reports .rp-vw__head b { font-size: .875em; font-weight: 500; line-height: 1.43; }
@@ -263,8 +274,8 @@
 .n-reports .rp-vw__doc { position: relative; flex: 1; min-width: 0; overflow: hidden; }
 .n-reports .rp-vw__flow { position: absolute; left: calc(50% - 25.1em); top: 0; display: grid; gap: 1em; padding: 2.5em 0; transform: translateY(-73.5em); animation: n-reports-vscroll {{ T }}s cubic-bezier(.45, 0, .25, 1) infinite; }
 .n-reports .rp-vw__foot { display: flex; align-items: center; gap: .25em; height: 2.75em; padding: 0 .75em; border-top: 1px solid var(--x-line); }
-.n-reports .rp-vw__foot > span { min-width: 9.33em; text-align: center; font-size: .75em; color: var(--x-m); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.n-reports .rp-vw__foot > .is-zoom { min-width: 4em; }
+.n-reports .rp-vw__foot > span:not(.rp-ib) { min-width: 9.33em; text-align: center; font-size: .75em; color: var(--x-m); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.n-reports .rp-vw__foot > span.is-zoom { min-width: 4em; }
 .n-reports .rp-vw__foot > em { flex: 1; }
 .n-reports .rp-vw__foot > i { width: 1px; height: 1.25em; margin: 0 .25em; background: var(--x-line); }
 
@@ -440,9 +451,12 @@
 {% call shell.app(active="reports", crumbs=["Reports"], cls="n-reports") %}
   {# the Reports page behind the dialogs #}
   <div class="rp-page">
-    <div class="rp-page__head">
-      <div><div class="rp-page__h1">Reports</div><div class="rp-page__sub">Reports for a scan or target, with templates, themes and branding</div></div>
-      <span class="rp-btn rp-btn--sm rp-btn--p rp-gen"><svg><use href="#rni-plus"/></svg>Generate report</span>
+    <div class="rn-x-ph rp-page__head">
+      <div><div class="rn-x-h1">Reports</div><p class="rn-x-ph__d rp-page__sub">Reports for a scan or target, with templates, themes and branding</p></div>
+      <div class="rn-x-ph__a">
+        <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm rn-x-btn--icon"><svg><use href="#rni-refresh"/></svg></span>
+        <span class="rn-x-btn rn-x-btn--primary rn-x-btn--sm rp-gen"><svg><use href="#rni-plus"/></svg>Generate report</span>
+      </div>
     </div>
     <div class="rp-tabs">
       <span class="is-on"><svg><use href="#rni-file"/></svg>Reports<small><span {{ an("n1") }}>1</span><span {{ an("n2", true) }}>2</span></small></span>
@@ -457,9 +471,9 @@
       <div class="rp-h is-still" style="animation-name:n-reports-row"><div class="rp-row">
         <span class="rp-row__cov">{{ cover("midnight") }}</span>
         <div class="rp-row__main">
-          <div class="rp-row__t">Security Assessment Report<span class="rp-badge">example.com</span></div>
+          <div class="rp-row__t">Security Assessment Report<span class="rp-badge">example.com</span><span {{ an("st-r", true) }}><span class="rn-x-badge rn-x-badge--info">AI</span></span></div>
           <div class="rp-row__m">
-            <span><span {{ an("st-q") }}>Queued</span><span {{ an("st-g") }}><span class="is-info">Generating</span></span><span {{ an("st-r", true) }}><span class="is-ok">Ready</span></span></span>
+            <span><span {{ an("st-q") }}><span class="rn-x-badge rn-x-badge--xs rn-x-badge--sec">Queued</span></span><span {{ an("st-g") }}><span class="rn-x-badge rn-x-badge--xs rn-x-badge--info">Generating</span></span><span {{ an("st-r", true) }}><span class="rn-x-badge rn-x-badge--xs rn-x-badge--ok">Ready</span></span></span>
             <span>Penetration test report</span>
             <span {{ an("st-r", true) }}><span>{{ pages }} pages</span><span>6.5s</span></span>
             <span>just now</span>
@@ -472,7 +486,7 @@
         <span class="rp-row__cov">{{ cover("editorial") }}</span>
         <div class="rp-row__main">
           <div class="rp-row__t">Security Posture Brief<span class="rp-badge">example.com</span></div>
-          <div class="rp-row__m"><span class="is-ok">Ready</span><span>Executive brief</span><span>6 pages</span><span>3.7s</span><span>2d ago</span></div>
+          <div class="rp-row__m"><span class="rn-x-badge rn-x-badge--xs rn-x-badge--ok">Ready</span><span>Executive brief</span><span>6 pages</span><span>3.7s</span><span>2d ago</span></div>
         </div>
         <div class="rp-row__act"><span class="rp-btn rp-btn--sm rp-btn--o"><svg><use href="#rni-eye"/></svg>Preview</span><span class="rp-ib"><svg><use href="#rni-more"/></svg></span></div>
       </div>

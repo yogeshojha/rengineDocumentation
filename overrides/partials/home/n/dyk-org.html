@@ -7,12 +7,15 @@
    5.6 to 6.8 scroll to the table, 7.4 / 8 / 8.6 three rows ticked, 10.2 Add pressed, 10.3 adding, 11 rows read Target added,
    14.4 fade, 15 restart. Every animation runs on the same 15 s clock with no delay, so the keyframe percentages are t / 15.
    .o-t is a piece that is collapsed (font-size 0) outside its window. */
-.n-dyk-org { position: relative; display: flex; flex-direction: column; aspect-ratio: 25 / 17; background: var(--x-card); color: var(--x-fg); line-height: 1.45; --o-in: var(--x-bg); --o-soft: color-mix(in srgb, var(--x-mute) 25%, transparent); }
-[data-md-color-scheme="slate"] .n-dyk-org { --o-in: color-mix(in srgb, var(--x-input) 30%, transparent); }
+.n-dyk-org { position: relative; display: flex; flex-direction: column; aspect-ratio: 25 / 17; background: var(--x-card); color: var(--x-fg); line-height: 1.45; --o-in: var(--x-bg); --o-soft: color-mix(in srgb, var(--x-sec) 25%, transparent); }
+/* Material dims every <small> to .75; the app draws this text at full strength */
+.n-dyk-org.rn-x small { opacity: 1; }
+.n-dyk-org:where([data-md-color-scheme="slate"] *) { --o-in: color-mix(in srgb, var(--x-input) 30%, transparent); }
 .n-dyk-org *, .n-dyk-org *::before, .n-dyk-org *::after { box-sizing: border-box; }
 .n-dyk-org svg { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .n-dyk-org b, .n-dyk-org i, .n-dyk-org small { font: inherit; }
 .n-dyk-org .o-mono { font-family: var(--md-code-font-family); }
+.n-dyk-org .o-num { font-variant-numeric: tabular-nums; }
 .n-dyk-org .o-cap { font-size: .6875em; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); line-height: 1.45; }
 .n-dyk-org .o-t { font-size: 0; animation: 15s step-end infinite; }
 
@@ -20,6 +23,7 @@
 .n-dyk-org .o-head { flex: none; padding: 1em; border-bottom: 1px solid var(--x-line); }
 .n-dyk-org .o-head > b { display: block; font-size: 1.125em; line-height: 1; font-weight: 600; }
 .n-dyk-org .o-close { position: absolute; top: 1em; right: 1em; display: flex; opacity: .7; }
+/* the app's column is 13.5rem; 13.8em keeps "Subdomain finder" on one line in the site's wider body face, as the app draws it */
 .n-dyk-org .o-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 13.8em minmax(0, 1fr); }
 
 /* ----- tool list ----- */
@@ -31,14 +35,14 @@
 .n-dyk-org .o-list .o-cap { display: block; padding: 0 .727em .364em; }
 .n-dyk-org .o-item { display: flex; align-items: center; gap: .571em; padding: .43em .571em; border-radius: .43em; font-size: .875em; line-height: 1.43; color: var(--x-m); }
 .n-dyk-org .o-item > span { flex: 1; min-width: 0; }
-.n-dyk-org .o-item > small { flex: none; font-size: .786em; color: color-mix(in srgb, var(--x-m) 60%, transparent); }
+.n-dyk-org .o-item > small { flex: none; font-size: .786em; color: var(--x-m); }
 .n-dyk-org .o-item > small.is-active { color: var(--x-warn); }
 .n-dyk-org .o-item.is-on { background: var(--x-accent); color: var(--x-fg); }
 .n-dyk-org .o-recent { flex: none; padding: .5em; border-top: 1px solid var(--x-line); visibility: hidden; animation: n-dyk-org-res-v 15s step-end infinite; }
 .n-dyk-org .o-recent > div:first-child { display: flex; align-items: center; justify-content: space-between; padding: 0 .5em .25em; }
 .n-dyk-org .o-recent > div:first-child > small { display: inline-flex; align-items: center; height: 1.82em; padding: 0 .545em; font-size: .6875em; font-weight: 500; color: var(--x-m); }
 .n-dyk-org .o-recent > div:last-child { display: flex; align-items: center; gap: .5em; padding: .25em .5em; border-radius: .375em; background: var(--x-accent); white-space: nowrap; }
-.n-dyk-org .o-recent > div:last-child > i { width: .375em; height: .375em; border-radius: 50%; background: color-mix(in srgb, var(--x-m) 30%, transparent); }
+.n-dyk-org .o-recent > div:last-child > i { width: .375em; height: .375em; margin: 0 .1875em; border-radius: 50%; background: color-mix(in srgb, var(--x-m) 50%, transparent); }
 .n-dyk-org .o-recent > div:last-child > span { flex: 1; min-width: 0; font: .6875em/1.45 var(--md-code-font-family); }
 .n-dyk-org .o-recent > div:last-child > small { font-size: .6875em; color: var(--x-m); }
 
@@ -61,7 +65,7 @@
 .n-dyk-org .o-input__v { display: inline-block; width: 0; overflow: hidden; animation: n-dyk-org-type 15s infinite; }
 .n-dyk-org .o-caret { width: 1.5px; height: 1.2em; background: var(--x-fg); animation: n-dyk-org-blink 1s step-end infinite, n-dyk-org-caret 15s step-end infinite; }
 .n-dyk-org .o-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; height: 2.571em; padding: 0 .857em; border-radius: .43em; background: var(--x-a); color: var(--x-afg); font-size: .875em; font-weight: 500; white-space: nowrap; }
-.n-dyk-org .o-btn .o-t > span { display: inline-flex; align-items: center; gap: .5em; }
+.n-dyk-org .o-btn .o-t > span { display: inline-flex; align-items: center; gap: .571em; }
 .n-dyk-org .o-btn--sm { height: 2.286em; padding: 0 .714em; } .n-dyk-org .o-btn--sm .o-t > span { gap: .43em; }
 .n-dyk-org .o-btn--sm svg { width: 1em; height: 1em; }
 .n-dyk-org .o-btn svg.is-spin { animation: n-dyk-org-spin 1s linear infinite; }
@@ -113,7 +117,7 @@
 .n-dyk-org .o-tr:last-child { border-bottom: 0; }
 .n-dyk-org .o-tr > * { min-width: 0; padding: .5em .75em; }
 .n-dyk-org .o-tr > :first-child { display: flex; align-items: center; height: 2.25em; padding-right: 0; }
-.n-dyk-org .o-tr--h { background: color-mix(in srgb, var(--x-mute) 20%, transparent); }
+.n-dyk-org .o-tr--h { background: color-mix(in srgb, var(--x-sec) 20%, transparent); }
 .n-dyk-org .o-tr--h > * { display: flex; align-items: center; height: 2em; padding-top: 0; padding-bottom: 0; }
 .n-dyk-org .o-tr--h > small { font-size: .6875em; height: 2.91em; padding: 0 1.09em; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; white-space: nowrap; color: var(--x-m); }
 .n-dyk-org .o-td { font-size: .875em; line-height: 1.43; overflow-wrap: break-word; }
@@ -134,7 +138,7 @@
 /* ----- the selection bar ----- */
 .n-dyk-org .o-barw { animation-name: n-dyk-org-bar; }
 .n-dyk-org .o-barw > div { display: flex; justify-content: center; padding-top: .75em; }
-.n-dyk-org .o-bar { display: flex; align-items: center; gap: .125em; padding: .375em; border-radius: .5em; background: var(--x-card); box-shadow: 0 0 0 .0625em var(--x-line), 0 .25em .4em -.06em color-mix(in srgb, var(--x-shade) 35%, transparent); white-space: nowrap; }
+.n-dyk-org .o-bar { display: flex; align-items: center; gap: .125em; padding: .375em; border-radius: .5em; background: var(--x-pop); box-shadow: 0 0 0 .0625em var(--x-line), 0 .25em .4em -.06em color-mix(in srgb, var(--x-shade) 35%, transparent); white-space: nowrap; }
 .n-dyk-org .o-bar > small { padding: .5em .83em; font-size: .75em; line-height: 1.333; font-weight: 500; color: var(--x-m); font-variant-numeric: tabular-nums; }
 .n-dyk-org .o-bar > i { width: .0625em; height: 1em; margin: 0 .125em; background: var(--x-line); }
 .n-dyk-org .o-bar__g { display: inline-flex; align-items: center; gap: .43em; height: 2.286em; padding: 0 .714em; border-radius: .43em; font-size: .875em; font-weight: 500; }
@@ -146,7 +150,7 @@
 .n-dyk-org .o-bar__x svg { width: .875em; height: .875em; }
 .n-dyk-org .o-add { animation: n-dyk-org-add-o 15s step-end infinite, n-dyk-org-add-p 15s infinite; }
 .n-dyk-org .o-tags { display: flex; }
-.n-dyk-org .o-tags > span { display: inline-flex; align-items: center; gap: .5em; padding: .167em .667em; border: 1px solid var(--x-line); border-radius: 999px; background: color-mix(in srgb, var(--x-mute) 40%, transparent); font-size: .75em; line-height: 1.333; }
+.n-dyk-org .o-tags > span { display: inline-flex; align-items: center; gap: .5em; padding: .167em .667em; border: 1px solid var(--x-line); border-radius: 999px; background: color-mix(in srgb, var(--x-sec) 40%, transparent); font-size: .75em; line-height: 1.333; }
 .n-dyk-org .o-note { font-size: .75em; line-height: 1.667; color: var(--x-m); }
 
 /* ----- the clock ----- */
@@ -195,7 +199,7 @@
 
 /* a narrow frame draws the dialog as the app does under its md breakpoint: no tool list, a tool select and the Recent toggle */
 @container (max-width: 480px) {
-  .md-typeset .rn-frame > .rn-x.n-dyk-org { font-size: 2.1cqw; aspect-ratio: 1 / 1; --o-scroll: -20.3em; }
+  .n-dyk-org.rn-x:is(.md-typeset .rn-frame > *) { font-size: 2.1cqw; aspect-ratio: 1 / 1; --o-scroll: -20.3em; }
   .n-dyk-org .o-body { grid-template-columns: minmax(0, 1fr); }
   .n-dyk-org .o-side { display: none; }
   .n-dyk-org .o-narrow { display: flex; }
@@ -239,8 +243,8 @@
 {% set rows = [
   ("example-login.com", "Certificate, Registration", "2019-03-14", "MarkMonitor Inc.", "2026-10-02", "new"),
   ("examplecdn.net", "Certificate, Registration", "2016-08-22", "MarkMonitor Inc.", "2026-09-18", "new"),
-  ("example.co.uk", "Certificate", "", "", "2026-07-30", "new"),
-  ("example-mail.net", "Registration", "2021-05-09", "GoDaddy.com, LLC", "", "new"),
+  ("examplecorp.example", "Certificate", "", "", "2026-07-30", "new"),
+  ("example-mail.net", "Registration", "2021-05-09", "Namecheap, Inc.", "", "new"),
   ("example.net", "Certificate, Registration", "1995-08-14", "MarkMonitor Inc.", "2026-10-21", "seen"),
   ("example.com", "Certificate, Registration", "1995-08-14", "MarkMonitor Inc.", "2026-11-03", "target"),
   ("example.org", "Certificate", "", "", "2026-08-11", "target"),
@@ -293,7 +297,7 @@
 
         {# 2 to 4: the result #}
         <div class="o-layer o-res"><div class="o-sec">
-          <div class="o-rh">{{ ico("org") }}<span class="o-cap">Domains by organization</span><i></i><small class="o-mono">4.2s</small><span>{{ ico("copy") }}</span></div>
+          <div class="o-rh">{{ ico("org") }}<span class="o-cap">Domains by organization</span><i></i><small class="o-num">4.2s</small><span>{{ ico("copy") }}</span></div>
           <div class="o-hero">
             <div class="o-hero__top"><span>{{ ico("org") }}<b>{{ org }}</b></span><div><b>{{ rows | length }}</b><small>Domains</small></div></div>
             <div class="o-marks"><span><i></i>New<b>4</b></span><span class="is-ok"><i></i>Targets<b>2</b></span><span><i></i>Networks<b>1</b></span></div>

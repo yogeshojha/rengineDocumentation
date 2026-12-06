@@ -1,41 +1,59 @@
 {#
   The reNgine shell, drawn once per recreation: project switcher, sidebar groups, top bar and the inset page.
-  Labels and order follow frontend/src/lib/components/layout/sidebar-nav.svelte.ts and top-bar.svelte.
-  Icons are the lucide icons the sidebar uses, declared once as symbols by icons().
+  Labels and order follow frontend/src/lib/components/layout/sidebar-nav.svelte.ts, nav-main.svelte and top-bar.svelte.
+  Icons are the lucide 0.561 icons the app uses, declared once as symbols by icons(). Previews use them with
+  <svg class="rn-x-i"><use href="#rni-NAME"/></svg>.
 #}
 
 {% macro icons() %}
 <svg class="rn-icons" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs>
   <symbol id="rni-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
-  <symbol id="rni-sparkles" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4L2.4 12.5a.5.5 0 0 1 0-1L8.5 9.9a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"/><path d="M20 3v4M22 5h-4"/></symbol>
-  <symbol id="rni-news" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></symbol>
+  <symbol id="rni-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+  <symbol id="rni-news" viewBox="0 0 24 24"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></symbol>
   <symbol id="rni-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
-  <symbol id="rni-note" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/></symbol>
-  <symbol id="rni-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  <symbol id="rni-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol>
+  <symbol id="rni-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
   <symbol id="rni-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></symbol>
-  <symbol id="rni-scaneye" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.94 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.88 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.88 0"/></symbol>
+  <symbol id="rni-scaneye" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/></symbol>
   <symbol id="rni-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34M4 6h.01M2.29 9.62A10 10 0 1 0 21.31 8.35M16.24 7.76A6 6 0 1 0 8.23 16.67M12 18h.01M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
   <symbol id="rni-workflow" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></symbol>
   <symbol id="rni-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
-  <symbol id="rni-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
-  <symbol id="rni-ninja" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9.5h16.8M4.2 14.5h15.6"/><path d="M9 12h.01M15 12h.01"/></symbol>
+  <symbol id="rni-file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8M16 13H8M16 17H8"/></symbol>
+  <symbol id="rni-ninja" viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><rect x="5" y="10" width="12" height="5" rx="2.5"/><path d="M9 12.5h.01"/><path d="M13 12.5h.01"/><path d="M18 9c1.5-.5 2.5-2 3-4"/><path d="M18 9c1.5 0 3 .5 4 2"/></symbol>
   <symbol id="rni-library" viewBox="0 0 24 24"><path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/></symbol>
-  <symbol id="rni-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
-  <symbol id="rni-settings" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+  <symbol id="rni-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/></symbol>
+  <symbol id="rni-settings" viewBox="0 0 24 24"><path d="M14 17H5M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+  <symbol id="rni-gear" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="rni-updown" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
   <symbol id="rni-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="rni-panel" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol>
-  <symbol id="rni-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
-  <symbol id="rni-bell" viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></symbol>
+  <symbol id="rni-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+  <symbol id="rni-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
   <symbol id="rni-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   <symbol id="rni-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+  <symbol id="rni-toolcase" viewBox="0 0 24 24"><path d="M10 15h4"/><path d="m14.817 10.995-.971-1.45 1.034-1.232a2 2 0 0 0-2.025-3.238l-1.82.364L9.91 3.885a2 2 0 0 0-3.625.748L6.141 6.55l-1.725.426a2 2 0 0 0-.19 3.756l.657.27"/><path d="m18.822 10.995 2.26-5.38a1 1 0 0 0-.557-1.318L16.954 2.9a1 1 0 0 0-1.281.533l-.924 2.122"/><path d="M4 12.006A1 1 0 0 1 4.994 11H19a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="rni-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
   <symbol id="rni-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></symbol>
   <symbol id="rni-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
   <symbol id="rni-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="rni-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="rni-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="rni-out" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
   <symbol id="rni-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
-  <symbol id="rni-key" viewBox="0 0 24 24"><path d="M2.6 21.4a1 1 0 0 1 0-1.4l9.2-9.2a6 6 0 1 1 1.4 1.4l-1.6 1.6a1 1 0 0 1-.7.3H9.5v1.5a1 1 0 0 1-1 1H7v1.5a1 1 0 0 1-1 1H4.5"/><circle cx="16.5" cy="7.5" r=".5"/></symbol>
+  <symbol id="rni-waypoints" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.5"/><path d="m10.2 6.3-3.9 3.9"/><circle cx="4.5" cy="12" r="2.5"/><path d="M7 12h10"/><circle cx="19.5" cy="12" r="2.5"/><path d="m13.8 17.7 3.9-3.9"/><circle cx="12" cy="19.5" r="2.5"/></symbol>
+  <symbol id="rni-servercog" viewBox="0 0 24 24"><path d="m10.852 14.772-.383.923"/><path d="M13.148 14.772a3 3 0 1 0-2.296-5.544l-.383-.923"/><path d="m13.148 9.228.383-.923"/><path d="m13.53 15.696-.382-.924a3 3 0 1 1-2.296-5.544"/><path d="m14.772 10.852.923-.383"/><path d="m14.772 13.148.923.383"/><path d="M4.5 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-.5"/><path d="M4.5 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-.5"/><path d="M6 18h.01"/><path d="M6 6h.01"/><path d="m9.228 10.852-.923-.383"/><path d="m9.228 13.148-.923.383"/></symbol>
+  <symbol id="rni-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+  <symbol id="rni-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="rni-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="rni-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
+  <symbol id="rni-boxes" viewBox="0 0 24 24"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/><path d="m7 16.5-4.74-2.85M7 16.5l5-3M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"/><path d="m17 16.5-5-3M17 16.5l4.74-2.85M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 8 7.26 5.15M12 8l4.74-2.85M12 13.5V8"/></symbol>
+  <symbol id="rni-router" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6.01 18H6M10.01 18H10M15 10v4M17.84 7.17a4 4 0 0 0-5.66 0M20.66 4.34a8 8 0 0 0-11.31 0"/></symbol>
   <symbol id="rni-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/></symbol>
+  <symbol id="rni-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol>
+  <symbol id="rni-checks" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol>
+  <symbol id="rni-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="rni-filter" viewBox="0 0 24 24"><path d="M2 5h20M6 12h12M9 19h6"/></symbol>
+  <symbol id="rni-sliders" viewBox="0 0 24 24"><path d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3"/></symbol>
   <symbol id="rni-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="rni-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
   <symbol id="rni-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
@@ -47,14 +65,23 @@
 {% endmacro %}
 
 {% macro item(id, label, icon, active, badge=none, live=false, branch=false) %}
-<span class="rn-app__item{% if id == active %} is-active{% endif %}" data-nav="{{ id }}"><svg><use href="#rni-{{ icon }}"/></svg><span>{{ label }}</span>{% if branch %}<svg class="rn-app__arrow"><use href="#rni-chev"/></svg>{% endif %}{% if badge %}<i class="rn-app__badge{% if live %} is-live{% endif %}">{{ badge }}</i>{% endif %}</span>
+{% set open = branch and ':' in active and active.split(':')[0] == id %}
+<span class="rn-app__item{% if id == active %} is-active{% endif %}{% if open %} is-open{% endif %}" data-nav="{{ id }}"><svg><use href="#rni-{{ icon }}"/></svg><span>{{ label }}</span>{% if branch %}<svg class="rn-app__arrow"><use href="#rni-chev"/></svg>{% endif %}{% if badge %}<i class="rn-app__badge{% if live %} is-live{% endif %}">{{ badge }}</i>{% endif %}</span>
 {% endmacro %}
 
 {% macro sub(id, label, active) %}
 <span class="rn-app__subitem{% if id == active %} is-active{% endif %}" data-nav="{{ id }}">{{ label }}</span>
 {% endmacro %}
 
-{% macro app(active="targets", crumbs=["Targets"], cls="", project="acme", mode="Bug bounty", scans=none) %}
+{#
+  active: dashboard, ask, whats-new, targets, notes, findings (Vulnerabilities), exposures, scans, tripwires, reports,
+  arsenal, settings; a branch item alone (assets, scan-setup, bounty-hub, integrations) draws it closed; a branch
+  with a child opens it and marks the child: assets:web|endpoints|services|ips, scan-setup:engines|contexts|schedules,
+  bounty-hub:programs|hackerone, integrations:connectors|trackers|remote|agents.
+  bell: the unread count on the bell (none hides it); bell_tone: warn (default, as the live app shows), crit or a.
+#}
+{% macro app(active="targets", crumbs=["Targets"], cls="", project="acme", mode="Bug bounty", scans=none, bell="3", bell_tone="warn") %}
+{% set branch = active.split(':')[0] if ':' in active else '' %}
 <div class="rn-x rn-app{% if active.startswith('assets') %} is-assets{% endif %}{% if active.startswith('findings') %} is-findings{% endif %}{% if cls %} {{ cls }}{% endif %}" data-app>
   <aside class="rn-app__side">
     <div class="rn-app__proj">
@@ -70,37 +97,54 @@
       {{ item("notes", "Notes", "note", active) }}
       <div class="rn-app__group">Attack surface</div>
       {{ item("assets", "Assets", "layers", active, branch=true) }}
-      <div class="rn-app__subs rn-app__subs--assets">
+      {% if branch == "assets" %}<div class="rn-app__subs rn-app__subs--assets">
         {{ sub("assets:web", "Web assets", active) }}
         {{ sub("assets:endpoints", "Endpoints", active) }}
         {{ sub("assets:services", "Services", active) }}
         {{ sub("assets:ips", "IP addresses", active) }}
-      </div>
+      </div>{% endif %}
       {{ item("findings", "Vulnerabilities", "shield", active) }}
       {{ item("exposures", "Exposures", "scaneye", active) }}
       <div class="rn-app__group">Operations</div>
       {{ item("scans", "Scans", "radar", active, badge=scans, live=true) }}
       {{ item("scan-setup", "Scan setup", "workflow", active, branch=true) }}
+      {% if branch == "scan-setup" %}<div class="rn-app__subs">
+        {{ sub("scan-setup:engines", "Scan engines", active) }}
+        {{ sub("scan-setup:contexts", "Scan contexts", active) }}
+        {{ sub("scan-setup:schedules", "Schedules", active) }}
+      </div>{% endif %}
       {{ item("tripwires", "Tripwires", "zap", active) }}
       {{ item("reports", "Reports", "file", active) }}
       {{ item("bounty-hub", "Bounty Hub", "ninja", active, branch=true) }}
+      {% if branch == "bounty-hub" %}<div class="rn-app__subs">
+        {{ sub("bounty-hub:programs", "Programs", active) }}
+        {{ sub("bounty-hub:hackerone", "HackerOne", active) }}
+      </div>{% endif %}
     </nav>
     <div class="rn-app__foot">
       {{ item("arsenal", "Arsenal", "library", active) }}
       {{ item("integrations", "Integrations", "plug", active, branch=true) }}
+      {% if branch == "integrations" %}<div class="rn-app__subs">
+        {{ sub("integrations:connectors", "Connectors", active) }}
+        {{ sub("integrations:trackers", "Issue trackers", active) }}
+        {{ sub("integrations:remote", "Remote control", active) }}
+        {{ sub("integrations:agents", "Agents", active) }}
+      </div>{% endif %}
       {{ item("settings", "Settings", "settings", active) }}
       <div class="rn-app__user"><span class="rn-app__avatar">Y</span><span class="rn-app__ptext"><b>yogesh</b><small>yogesh@example.com</small></span><svg class="rn-app__updown"><use href="#rni-updown"/></svg></div>
     </div>
   </aside>
   <div class="rn-app__main">
     <header class="rn-app__top">
-      <svg class="rn-app__trigger"><use href="#rni-panel"/></svg>
+      <span class="rn-app__trigger"><svg><use href="#rni-panel"/></svg></span>
       <i class="rn-app__vsep"></i>
       <nav class="rn-app__crumbs" data-crumbs>{% for c in crumbs %}{% if not loop.first %}<svg><use href="#rni-chev"/></svg>{% endif %}<span{% if loop.last %} class="is-cur"{% endif %}>{{ c }}</span>{% endfor %}</nav>
+      <span class="rn-app__glance"><svg><use href="#rni-activity"/></svg></span>
       <span class="rn-app__grow"></span>
-      <span class="rn-app__cmd"><svg><use href="#rni-search"/></svg><span>Search</span><kbd>Ctrl K</kbd></span>
-      <span class="rn-app__ibtn"><svg><use href="#rni-activity"/></svg></span>
-      <span class="rn-app__ibtn"><svg><use href="#rni-bell"/></svg><i class="rn-app__dot"></i></span>
+      <span class="rn-app__cmd"><svg><use href="#rni-search"/></svg><span>Search…</span><kbd>Ctrl+K</kbd></span>
+      <span class="rn-app__ibtn rn-app__toolbox"><svg><use href="#rni-toolcase"/></svg></span>
+      <span class="rn-app__ibtn rn-app__act"><svg><use href="#rni-activity"/></svg></span>
+      <span class="rn-app__ibtn"><svg><use href="#rni-bell"/></svg>{% if bell %}<i class="rn-app__count rn-app__count--{{ bell_tone }}">{{ bell }}</i>{% endif %}</span>
       <span class="rn-app__ibtn"><svg><use href="#rni-plus"/></svg></span>
     </header>
     <div class="rn-app__inset">{{ caller() }}</div>

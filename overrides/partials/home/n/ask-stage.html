@@ -9,8 +9,10 @@
 .n-ask { aspect-ratio: 16 / 10; --as-mute: var(--x-mute); --as-ring: color-mix(in srgb, var(--x-a) 45%, transparent); }
 [data-md-color-scheme="default"] .n-ask { --as-mute: color-mix(in srgb, var(--x-line) 50%, var(--x-bg)); }
 .n-ask *, .n-ask *::before, .n-ask *::after { box-sizing: border-box; }
-.n-ask svg { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.n-ask .rn-app__side svg, .n-ask .rn-app__top svg { stroke-width: 1.8; }
+/* scene resets stay inside the page area, so the shell keeps the kit's icon sizes and stroke */
+.n-ask .rn-app__inset :where(svg) { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Material dims every <small> to .75; the app's muted labels are full strength */
+.n-ask .rn-app__inset small { opacity: 1; }
 .n-ask .as-mono { font-family: var(--md-code-font-family); }
 .n-ask .as-glow { position: absolute; inset: 0 0 auto; height: 32em; pointer-events: none; opacity: .8; background: radial-gradient(ellipse 60% 70% at 50% 0%, color-mix(in srgb, var(--x-a) 15%, transparent), transparent 72%); }
 .n-ask .as-scene { position: absolute; inset: 0; overflow: hidden; }
@@ -63,8 +65,9 @@
 .n-ask .as-go__stop svg { width: .75em; height: .75em; }
 .n-ask .as-tag { display: inline-flex; align-items: center; height: 1.82em; padding: 0 .55em; border-radius: .36em; background: var(--x-aw); color: var(--x-a); font: 600 .6875em var(--md-code-font-family); white-space: nowrap; }
 .n-ask .as-crit { display: inline-flex; align-items: center; height: 1.82em; padding: 0 .55em; border-radius: .36em; background: var(--x-crit-w); color: var(--x-crit); font-size: .6875em; font-weight: 600; }
-.n-ask .as-kev { display: inline-flex; align-items: center; gap: .36em; height: 1.9em; padding: 0 .6em; border-radius: 999px; background: color-mix(in srgb, var(--x-crit) 88%, var(--x-card)); color: white; font-size: .6875em; white-space: nowrap; }
-[data-md-color-scheme="slate"] .n-ask .as-kev { background: color-mix(in srgb, var(--x-crit) 68%, var(--x-card)); }
+/* kev-badge.svelte and block-cve.svelte: Badge destructive (dark: destructive/70) */
+.n-ask .as-kev { display: inline-flex; align-items: center; gap: .36em; height: 1.9em; padding: 0 .6em; border-radius: 999px; background: var(--x-dest); color: white; font-size: .6875em; white-space: nowrap; }
+.n-ask .as-kev:where([data-md-color-scheme="slate"] *) { background: color-mix(in oklab, var(--x-dest) 70%, transparent); }
 .n-ask .as-kev svg { width: .9em; height: .9em; }
 .n-ask .as-ev { display: inline-flex; align-items: flex-end; gap: 1px; height: .625em; }
 .n-ask .as-ev i { width: .125em; border-radius: 1px; background: var(--x-fg); }
@@ -91,7 +94,7 @@
 .n-ask .as-head > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .75em; color: var(--x-m); }
 .n-ask .as-head > svg { width: 1em; height: 1em; margin: 0 .5em; color: var(--x-m); }
 .n-ask .as-hbtn { display: inline-flex; align-items: center; gap: .43em; height: 2.29em; padding: 0 .7em; border-radius: .43em; font-size: .875em; font-weight: 500; color: var(--x-fg); }
-.n-ask .as-hbtn--o { border: 1px solid var(--x-line); background: var(--x-bg); box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 20%, transparent); }
+.n-ask .as-hbtn--o { border: 1px solid var(--x-input); background: var(--x-ob); box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 20%, transparent); }
 .n-ask .as-q { display: flex; justify-content: flex-end; }
 .n-ask .as-q > span { max-width: 75%; padding: .714em 1.143em; border-radius: 1.143em 1.143em .43em 1.143em; background: var(--as-mute); color: var(--x-fg); font-size: .875em; line-height: 1.714; }
 .n-ask .as-a { display: flex; gap: .75em; padding-top: 1.25em; }
@@ -132,7 +135,7 @@
 .n-ask .as-lead > div { flex: 1; min-width: 0; font-size: 1em; line-height: 1.75; color: var(--x-fg); }
 .n-ask .as-lead p { margin: 0; }
 .n-ask .as-lead p b { font-weight: 600; }
-.md-typeset .n-ask .as-lead code { padding: 0 .33em; border-radius: .33em; background: var(--as-mute); font: .75em var(--md-code-font-family); color: var(--x-fg); }
+.n-ask:is(.md-typeset *) .as-lead code { padding: 0 .33em; border-radius: .33em; background: var(--as-mute); font: .75em var(--md-code-font-family); color: var(--x-fg); }
 .n-ask .as-lead .as-tag { height: 1.45em; padding: 0 .36em; margin-left: .18em; border-radius: .18em; vertical-align: .1em; }
 
 .n-ask .as-card { border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); overflow: hidden; }
@@ -149,7 +152,7 @@
 .n-ask .as-rows > small { align-items: center; height: 3.33em; font-size: .75em; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; color: var(--x-m); background: color-mix(in srgb, var(--as-mute) 35%, transparent); }
 .n-ask .as-rows > small.is-first { padding-left: 1.33em; }
 .n-ask .as-rows > span { font-size: .875em; line-height: 1.43; color: var(--x-fg); }
-.md-typeset .n-ask .as-rows > code { background: none; padding: .667em; border-radius: 0; font: .75em/1.67 var(--md-code-font-family); color: var(--x-m); white-space: nowrap; overflow: hidden; }
+.n-ask:is(.md-typeset *) .as-rows > code { background: none; padding: .667em; border-radius: 0; font: .75em/1.67 var(--md-code-font-family); color: var(--x-m); white-space: nowrap; overflow: hidden; }
 .n-ask .as-facts { display: grid; gap: .5em; padding: .75em 1em; border-top: 1px solid var(--x-line); }
 .n-ask .as-facts > div { display: flex; flex-wrap: wrap; gap: .5em; }
 .n-ask .as-facts > div > span { display: inline-flex; align-items: center; gap: .5em; height: 2.33em; padding: 0 .83em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-bg); color: var(--x-m); font-size: .75em; white-space: nowrap; }
@@ -168,7 +171,7 @@
 .n-ask .as-where > div:first-child > small { font-size: .75em; color: var(--x-m); }
 .n-ask .as-where > div:first-child > span { display: inline-flex; align-items: center; gap: .5em; font-size: .75em; } .n-ask .as-where > div:first-child > span b { font-weight: 500; }
 .n-ask .as-loc { display: flex; align-items: center; gap: .75em; padding: .375em .75em; border: 1px solid var(--x-line); border-radius: .375em; }
-.md-typeset .n-ask .as-loc code { flex: 1; min-width: 0; background: none; padding: 0; font: .75em/1.67 var(--md-code-font-family); color: var(--x-fg); }
+.n-ask:is(.md-typeset *) .as-loc code { flex: 1; min-width: 0; background: none; padding: 0; font: .75em/1.67 var(--md-code-font-family); color: var(--x-fg); }
 .n-ask .as-loc small { font-size: .6875em; color: var(--x-m); }
 
 .n-ask .as-next { padding-top: 2.5em; }

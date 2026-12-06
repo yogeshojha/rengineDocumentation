@@ -1,7 +1,8 @@
 <style>
 /* Vulnerabilities tab of a scan, scrolled, with the "What ran" popover open.
    Follows routes/(app)/scans/[id]/+page.svelte (condensed sticky tab bar) and coverage-strip.svelte.
-   The frame is taller than 16:10 so the five tier rows fit below the trigger. */
+   Review tabs and the Checks | Findings | Timeline toggle sit between the query bar and the coverage strip
+   (vulnerabilities-table.svelte); rows follow issue-row.svelte. */
 .n-trust-plan { aspect-ratio: 16 / 10; height: auto; }
 .n-trust-plan .tp { position: relative; height: 100%; overflow: hidden; }
 .n-trust-plan .tp svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -17,11 +18,8 @@
 .n-trust-plan .tp-tabsw::before, .n-trust-plan .tp-tabsw::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2em; z-index: 1; }
 .n-trust-plan .tp-tabsw::before { left: 0; background: linear-gradient(90deg, var(--x-bg), transparent); }
 .n-trust-plan .tp-tabsw::after { right: 0; background: linear-gradient(270deg, var(--x-bg), transparent); }
-.n-trust-plan .tp-tabs { display: flex; flex: none; margin-right: -4.4em; }
-.n-trust-plan .tp-tabs span { position: relative; display: inline-flex; align-items: center; gap: .5em; padding: 0 1.07em; color: var(--x-m); font-size: .875em; font-weight: 500; }
-.n-trust-plan .tp-tabs small { font-size: .786em; font-weight: 400; color: var(--x-m); font-variant-numeric: tabular-nums; }
-.n-trust-plan .tp-tabs .is-on { color: var(--x-fg); }
-.n-trust-plan .tp-tabs .is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--x-a); }
+.n-trust-plan .tp-tabs { display: flex; flex: none; margin-right: -6.25em; }
+.n-trust-plan .tp .rn-x-tab > svg { width: 1.1429em; height: 1.1429em; }
 .n-trust-plan .tp-bar__more { display: flex; align-items: center; gap: 1.5em; flex: none; padding-left: 1.25em; border-left: 1px solid var(--x-line); height: 1.25em; }
 .n-trust-plan .tp-bar__more b { color: var(--x-fg); font-size: .75em; font-weight: 500; }
 .n-trust-plan .tp-bar__more > svg { color: var(--x-fg); }
@@ -30,26 +28,36 @@
 /* the results card */
 .n-trust-plan .tp-body { padding: .56em 1.5em 0; }
 .n-trust-plan .tp-card { position: relative; border: 1px solid var(--x-line); border-radius: .75em .75em 0 0; background: var(--x-card); }
-.n-trust-plan .tp-q { display: flex; align-items: center; gap: .875em; height: 3.5em; padding: 0 1em; border-bottom: 1px solid var(--x-line); border-radius: .75em .75em 0 0; background: color-mix(in oklab, var(--x-mute) 25%, transparent); white-space: nowrap; }
-.n-trust-plan .tp-q__ico { display: grid; place-items: center; width: 2.125em; height: 2.125em; flex: none; border: 1px solid var(--x-input); border-radius: .5em; background: var(--x-bg); color: var(--x-m); }
+.n-trust-plan .tp-q { display: flex; align-items: center; gap: .875em; height: 3.5em; padding: 0 1em; border-bottom: 1px solid var(--x-line); border-radius: .75em .75em 0 0; background: color-mix(in oklab, var(--x-sec) 25%, transparent); white-space: nowrap; }
+.n-trust-plan .tp-q__ico { display: grid; place-items: center; width: 2.125em; height: 2.125em; flex: none; border: 1px solid var(--x-input); border-radius: .5em; background: var(--x-ob); color: var(--x-m); }
 .n-trust-plan .tp-q__ph { flex: 1; min-width: 0; overflow: hidden; color: var(--x-m); font-size: .875em; }
 .n-trust-plan .tp-q__ph span { font-family: var(--md-code-font-family); }
-.n-trust-plan .tp-kbd { display: inline-grid; place-items: center; min-width: 1.82em; height: 1.82em; padding: 0 .36em; border-radius: .36em; background: var(--x-mute); color: var(--x-m); font: 500 .6875em var(--md-code-font-family); }
+.n-trust-plan .tp-kbd { display: inline-grid; place-items: center; min-width: 1.82em; height: 1.82em; padding: 0 .36em; border-radius: .36em; background: var(--x-sec); color: var(--x-m); font: 500 .6875em var(--md-code-font-family); }
 .n-trust-plan .tp-q__sep { width: 1px; height: 1.25em; background: var(--x-line); }
 .n-trust-plan .tp-q__n { color: var(--x-a); font-size: .875em; font-weight: 500; padding: 0 .57em; }
 .n-trust-plan .tp-q__syn { display: inline-flex; align-items: center; gap: .43em; color: var(--x-m); font-size: .875em; }
 .n-trust-plan .tp-q__syn svg { width: 1.143em; height: 1.143em; }
 
+/* review tabs and the view toggle (vulnerabilities-table.svelte: CountTabs line list, outline ToggleGroup) */
+.n-trust-plan .tp-rev { display: flex; align-items: center; gap: .75em; height: 2.5em; padding: 0 .75em 0 .5em; border-bottom: 1px solid var(--x-line); }
+.n-trust-plan .tp-rev__tabs { display: flex; align-self: stretch; flex: 1; min-width: 0; overflow: hidden; }
+.n-trust-plan .tp-views { display: flex; flex: none; border: 1px solid var(--x-input); border-radius: .625em; overflow: hidden; background: var(--x-ob); box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+[data-md-color-scheme="slate"] .n-trust-plan .tp-views { background: none; }
+.n-trust-plan .tp-views span { display: inline-flex; align-items: center; height: 2.5em; padding: 0 .8333em; font: 400 .75em/1 var(--md-text-font-family); color: var(--x-fg); white-space: nowrap; }
+.n-trust-plan .tp-views span + span { border-left: 1px solid var(--x-input); }
+.n-trust-plan .tp-views .is-on { background: var(--x-sec); }
+
 /* coverage strip */
-.n-trust-plan .tp-cov { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; padding: .4375em 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in oklab, var(--x-mute) 10%, transparent); color: var(--x-warn); font-size: 1em; }
+.n-trust-plan .tp-cov { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; padding: .5em 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in oklab, var(--x-sec) 10%, transparent); color: var(--x-warn); font-size: 1em; }
 .n-trust-plan .tp-cov > svg { width: .875em; height: .875em; }
 .n-trust-plan .tp-cov > span { font-size: .75em; line-height: 1.333; }
 .n-trust-plan .tp-what { position: relative; }
-.n-trust-plan .tp-what__b { display: inline-flex; align-items: center; gap: .5em; height: 2em; padding: 0 .5em; border-radius: .5em; background: var(--x-mute); color: var(--x-fg); font-size: 1em; white-space: nowrap; }
+.n-trust-plan .tp-what__b { display: inline-flex; align-items: center; gap: .5em; height: 2em; padding: 0 .5em; border-radius: .5em; background: var(--x-accent); color: var(--x-fg); font-size: 1em; white-space: nowrap; }
 .n-trust-plan .tp-what__b svg { width: 1em; height: 1em; }
+[data-md-color-scheme="slate"] .n-trust-plan .tp-what__b { background: color-mix(in oklab, var(--x-accent) 50%, transparent); }
 
 /* popover */
-.n-trust-plan .tp-pop { position: absolute; left: 0; top: calc(100% + .333em); z-index: 4; width: 32em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); color: var(--x-fg); font-size: 1em; box-shadow: 0 4px 6px -1px color-mix(in oklab, var(--x-shade) 45%, transparent), 0 2px 4px -2px color-mix(in oklab, var(--x-shade) 45%, transparent); }
+.n-trust-plan .tp-pop { position: absolute; left: 0; top: calc(100% + .333em); z-index: 4; width: 32em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-pop); color: var(--x-fg); font-size: 1em; box-shadow: 0 4px 6px -1px color-mix(in oklab, var(--x-shade) 45%, transparent), 0 2px 4px -2px color-mix(in oklab, var(--x-shade) 45%, transparent); }
 @container (max-width: 75em) { .n-trust-plan .tp-pop { left: auto; right: 0; } }
 .n-trust-plan .tp-pop__head { padding: .667em 1em; border-bottom: 1px solid var(--x-line); }
 .n-trust-plan .tp-pop__head b { display: block; font-size: 1.167em; font-weight: 500; line-height: 1.43; }
@@ -58,7 +66,6 @@
 .n-trust-plan .tp-pop__scroll { max-height: 30.4em; overflow: hidden; }
 .n-trust-plan .tp-pop__past { display: none; }
 .n-trust-plan .tp-pop__past + .tp-tier { border-top: 0; }
-.n-trust-plan .tp-pv { display: inline-flex; align-items: center; height: 1.82em; padding: 0 .727em; border: 1px solid var(--x-line); border-radius: 999px; color: var(--x-fg); font-size: .6875em; }
 .n-trust-plan .tp-tier__top { display: flex; align-items: baseline; justify-content: space-between; gap: .667em; }
 .n-trust-plan .tp-tier__top b { font-weight: 500; line-height: 1.333; }
 .n-trust-plan .tp-tier__top i { font-style: normal; font-size: .9167em; letter-spacing: .025em; text-transform: uppercase; }
@@ -69,11 +76,11 @@
 .n-trust-plan .tp-tier dl { display: grid; grid-template-columns: 1fr 1fr; gap: .364em 1.455em; margin: 0; font-size: .9167em; line-height: 1.5; }
 .n-trust-plan .tp-tier dl div { display: flex; justify-content: space-between; gap: .727em; }
 .n-trust-plan .tp-tier dt { margin: 0; color: var(--x-m); font-weight: 400; }
-.n-trust-plan .tp-tier dd { margin: 0; font-family: var(--md-code-font-family); font-variant-numeric: tabular-nums; color: var(--x-fg); }
+.n-trust-plan .tp-tier dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--x-fg); }
 
 /* filter row */
 .n-trust-plan .tp-filt { display: flex; align-items: center; gap: .5em; padding: .5em .75em; border-bottom: 1px solid var(--x-line); white-space: nowrap; overflow: hidden; }
-.n-trust-plan .tp-btn { display: inline-flex; align-items: center; gap: .5em; height: 2.286em; padding: 0 .857em; border: 1px solid var(--x-input); border-radius: .43em; background: var(--x-bg); color: var(--x-fg); font-size: .875em; font-weight: 500; flex: none; }
+.n-trust-plan .tp-btn { display: inline-flex; align-items: center; gap: .5em; height: 2.286em; padding: 0 .857em; border: 1px solid var(--x-input); border-radius: .57em; background: var(--x-ob); color: var(--x-fg); font-size: .875em; font-weight: 500; flex: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
 .n-trust-plan .tp-btn svg { width: 1.143em; height: 1.143em; }
 .n-trust-plan .tp-btn--i { width: 2.286em; padding: 0; justify-content: center; }
 .n-trust-plan .tp-sug { display: inline-flex; align-items: center; gap: .667em; height: 2.667em; padding: 0 .833em; border: 1px dashed var(--x-input); border-radius: .5em; color: var(--x-m); font: .75em var(--md-code-font-family); flex: none; }
@@ -81,44 +88,42 @@
 .n-trust-plan .tp-filt__grow { flex: 1; }
 
 /* table */
-.n-trust-plan .tp-tr { display: grid; grid-template-columns: 2.8em 2.5em 19.25em 15.9em 9.75em 7.75em minmax(4em, 1fr) 2.4em; min-width: 63em; align-items: start; padding: .625em 0 .8em 1.06em; border-bottom: 1px solid var(--x-line); }
-.n-trust-plan .tp-th { align-items: center; height: 2em; padding-block: 0; background: color-mix(in oklab, var(--x-mute) 20%, transparent); color: var(--x-m); font-size: 1em; }
+.n-trust-plan .tp-tr { display: grid; grid-template-columns: 2.8em 2.5em 19.25em 15.9em 9.75em 7.75em minmax(4em, 1fr) 2.4em; min-width: 63em; align-items: start; padding: .75em 0 .75em 1.06em; border-bottom: 1px solid var(--x-line); }
+.n-trust-plan .tp-th { align-items: center; height: 2em; padding-block: 0; background: color-mix(in oklab, var(--x-sec) 20%, transparent); color: var(--x-m); font-size: 1em; }
 .n-trust-plan .tp-th > span { font-size: .6875em; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; white-space: nowrap; }
 .n-trust-plan .tp-th .is-sort { grid-column: span 2; display: inline-flex; align-items: center; gap: .4em; color: var(--x-fg); }
 .n-trust-plan .tp-cb { display: block; width: 1em; height: 1em; border: 1px solid var(--x-input); border-radius: .25em; background: var(--x-bg); }
-.n-trust-plan .tp-tr--crit { background: color-mix(in oklab, var(--x-crit) 7%, transparent); }
-.n-trust-plan .tp-tr--high { background: color-mix(in oklab, var(--x-high) 6%, transparent); }
-.n-trust-plan .tp-ico { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: .375em; border: 1px solid color-mix(in oklab, currentColor 40%, transparent); background: color-mix(in oklab, currentColor 14%, transparent); }
+/* emphasised rows and the set tile take the severity fill (issue-row.svelte: 6% row, 14% tile, 30% ring) */
+.n-trust-plan .tp-tr--crit { --f: var(--x-crit-e); background: color-mix(in oklch, var(--x-crit-e) 6%, transparent); }
+.n-trust-plan .tp-tr--high { --f: var(--x-high-e); background: color-mix(in oklch, var(--x-high-e) 6%, transparent); }
+.n-trust-plan .tp-ico { display: grid; place-items: center; width: 1.75em; height: 1.75em; margin-top: -.25em; border-radius: .5em; background: color-mix(in oklch, var(--f) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--f) 30%, transparent); color: color-mix(in oklch, var(--f) 85%, var(--x-fg)); }
 .n-trust-plan .tp-ico svg { width: 1em; height: 1em; }
-.n-trust-plan .tp-tr--crit .tp-ico { color: var(--x-crit); }
-.n-trust-plan .tp-tr--high .tp-ico { color: var(--x-high); }
-.n-trust-plan .tp-check { display: grid; gap: .25em; padding-right: .75em; min-width: 0; }
-.n-trust-plan .tp-check__t { color: var(--x-fg); font-size: .9375em; font-weight: 500; line-height: 1.333; margin-top: .2em; }
-.n-trust-plan .tp-check__tags { display: flex; align-items: center; gap: .5em; }
-.n-trust-plan .tp-kev { display: inline-flex; align-items: center; gap: .36em; height: 1.82em; padding: 0 .727em; border-radius: 999px; background: var(--x-crit); color: white; font-size: .6875em; font-weight: 500; vertical-align: .15em; }
-.n-trust-plan .tp-kev svg { width: 1.09em; height: 1.09em; }
-.n-trust-plan .tp-cc { display: inline-flex; align-items: center; gap: .36em; height: 1.82em; padding: 0 .727em; border-radius: 999px; background: color-mix(in oklab, var(--x-mute) 60%, transparent); color: var(--x-t); font-size: .6875em; }
-.n-trust-plan .tp-cc svg { width: 1.09em; height: 1.09em; }
-.n-trust-plan .tp-check__sev { display: flex; align-items: center; gap: .727em; font-size: .6875em; color: var(--x-m); white-space: nowrap; }
-.n-trust-plan .tp-check__sev b { display: inline-flex; align-items: center; gap: .55em; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; }
-.n-trust-plan .tp-check__sev b::before { content: ""; width: .727em; height: .727em; border-radius: 50%; background: currentColor; }
-.n-trust-plan .tp-tr--crit .tp-check__sev b { color: var(--x-crit); }
-.n-trust-plan .tp-tr--high .tp-check__sev b { color: var(--x-high); }
+.n-trust-plan .tp-check { display: flex; flex-direction: column; gap: .25em; padding-right: .75em; min-width: 0; }
+.n-trust-plan .tp-check__t { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .25em .5em; }
+.n-trust-plan .tp-check__t > b { min-width: 0; color: var(--x-fg); font: 500 .875em/1.4286 var(--md-text-font-family); }
+.n-trust-plan .tp-hb { display: flex; align-items: center; height: 1.25em; flex: none; }
+.n-trust-plan .tp .rn-x-kev > svg, .n-trust-plan .tp .rn-x-xc > svg { width: .9091em; height: .9091em; }
+.n-trust-plan .tp-check__sev { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; color: var(--x-m); white-space: nowrap; }
+.n-trust-plan .tp-check__sev > span:not(.rn-x-sm), .n-trust-plan .tp-check__sev > code { font-size: .6875em; }
+.n-trust-plan .tp-check__sev .rn-x-sm { height: 1em; }
 .n-trust-plan .tp-check__sev code, .n-trust-plan .tp-mono { font-family: var(--md-code-font-family); }
-.md-typeset .n-trust-plan .tp-check__sev code { padding: 0; background: none; font-size: 1em; color: var(--x-m); }
-.n-trust-plan .tp-aff { display: grid; gap: .55em; justify-items: start; padding-top: .3em; font-size: .75em; white-space: nowrap; }
+.md-typeset .n-trust-plan .tp-check__sev code { padding: 0; background: none; color: var(--x-m); }
+.n-trust-plan .tp-aff { display: flex; flex-direction: column; gap: .3333em; align-items: flex-start; min-width: 0; padding-right: 1em; font-size: .75em; line-height: 1.6667; white-space: nowrap; }
 .n-trust-plan .tp-aff b { color: var(--x-fg); font-weight: 500; }
 .n-trust-plan .tp-aff b i { font-style: normal; font-weight: 400; color: var(--x-m); }
-.n-trust-plan .tp-aff span { padding: .2em .5em; border: 1px solid var(--x-line); border-radius: 999px; background: var(--x-bg); color: var(--x-fg); font: .9167em var(--md-code-font-family); }
-.n-trust-plan .tp-risk { display: grid; gap: .2em; justify-items: start; padding-top: .25em; font: .6875em var(--md-code-font-family); color: var(--x-m); white-space: nowrap; }
-.n-trust-plan .tp-risk span b { padding: .1em .4em; margin-right: .5em; border: 1px solid var(--x-line); border-radius: .36em; background: var(--x-bg); color: var(--x-fg); font-weight: 400; }
+.n-trust-plan .tp-aff span { padding: .1818em .3636em; border: 1px solid var(--x-line); border-radius: 999px; color: var(--x-fg); font: 400 .9167em/1.5 var(--md-code-font-family); }
+/* risk cell: outline mono CVE badge, then CVSS and EPSS in the body face, one wrapping row with gap-1 */
+.n-trust-plan .tp-risk { display: flex; flex-wrap: wrap; align-items: center; gap: .3333em; padding-right: 1em; font: .75em/1.6667 var(--md-text-font-family); font-variant-numeric: tabular-nums; color: var(--x-m); }
+.n-trust-plan .tp-risk b { padding: .1818em .3636em; border: 1px solid var(--x-line); border-radius: 999px; color: var(--x-fg); font: 400 .9167em/1.5 var(--md-code-font-family); }
 .n-trust-plan .tp-risk em { font-style: normal; color: var(--x-warn); }
-.n-trust-plan .tp-dim { padding-top: .35em; color: var(--x-m); font-size: .75em; white-space: nowrap; }
+.n-trust-plan .tp-dim { color: var(--x-m); font-size: .75em; line-height: 1.6667; white-space: nowrap; }
 .n-trust-plan .tp-menu { align-self: center; color: var(--x-fg); }
 </style>
-{% macro flame() %}<svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>{% endmacro %}
-{% macro kev() %}<span class="tp-kev">{{ flame() }}KEV</span>{% endmacro %}
-{% macro cc() %}<span class="tp-cc"><svg viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>cross-checked</span>{% endmacro %}
+{% macro flame() %}<svg viewBox="0 0 24 24"><use href="#rni-flame"/></svg>{% endmacro %}
+{% macro kev() %}<span class="tp-hb"><span class="rn-x-kev">{{ flame() }}KEV</span></span>{% endmacro %}
+{% macro cc() %}<span class="tp-hb"><span class="rn-x-xc"><svg viewBox="0 0 24 24"><use href="#rni-checks"/></svg>Cross-checked</span></span>{% endmacro %}
+{% macro proven() %}<span class="tp-hb"><span class="rn-x-proven">Proven</span></span>{% endmacro %}
+{% macro sev(level, label) %}<span class="rn-x-sm rn-x-sm--{{ level }}"><i></i><b>{{ label }}</b></span>{% endmacro %}
 {% macro menu() %}<span class="tp-menu"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg></span>{% endmacro %}
 {% macro tier(label, status, cls, help, checks, batches, targets, covered, requests, errors, note=none) %}
 <div class="tp-tier">
@@ -142,7 +147,7 @@
     </div>
     <div class="tp-tabsw">
       <div class="tp-tabs">
-        <span>Overview</span><span>Exposures <small>13</small></span><span>Web assets <small>148</small></span><span>Endpoints <small>2,310</small></span><span>Services <small>96</small></span><span>IP addresses <small>41</small></span><span class="is-on">Vulnerabilities <small>37</small></span><span>Software <small>64</small></span>
+        <span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-servercog"/></svg>Services <small>96</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-network"/></svg>IP addresses <small>41</small></span><span class="rn-x-tab is-on"><svg viewBox="0 0 24 24"><use href="#rni-shield"/></svg>Vulnerabilities <small>37</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-package"/></svg>Software <small>64</small></span>
       </div>
     </div>
     <div class="tp-bar__more">
@@ -162,6 +167,11 @@
         <span class="tp-q__n">17 queries</span>
         <span class="tp-q__syn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Syntax</span>
         <span class="tp-kbd">?</span>
+      </div>
+
+      <div class="tp-rev">
+        <div class="tp-rev__tabs"><span class="rn-x-tab is-on">Active</span><span class="rn-x-tab">Open</span><span class="rn-x-tab">Confirmed</span><span class="rn-x-tab">False positive</span><span class="rn-x-tab">Risk accepted</span><span class="rn-x-tab">All</span></div>
+        <div class="tp-views"><span class="is-on">Checks</span><span>Findings</span><span>Timeline</span></div>
       </div>
 
       <div class="tp-cov">
@@ -203,43 +213,43 @@
 
       <div class="tp-tr tp-tr--crit">
         <span></span><span><i class="tp-ico">{{ flame() }}</i></span>
-        <div class="tp-check"><div class="tp-check__t">Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</div><div class="tp-check__tags">{{ kev() }}{{ cc() }}</div><div class="tp-check__sev"><b>Critical</b><code>CVE-2021-42013</code><span>Known exploited</span></div></div>
+        <div class="tp-check"><div class="tp-check__t"><b>Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</b>{{ kev() }}{{ cc() }}</div><div class="tp-check__sev">{{ sev("crit", "Critical") }}<code>CVE-2021-42013</code><span>Known exploited</span></div></div>
         <div class="tp-aff"><b>1 web asset</b><span>shop.example.com</span></div>
-        <div class="tp-risk"><span><b>CVE-2021-42013</b>9.8</span><em>94%</em></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
+        <div class="tp-risk"><b>CVE-2021-42013</b><span>9.8</span><em>94%</em></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
       </div>
       <div class="tp-tr tp-tr--crit">
         <span></span><span><i class="tp-ico">{{ flame() }}</i></span>
-        <div class="tp-check"><div class="tp-check__t">Apache Log4j2 Remote Code Injection</div><div class="tp-check__tags">{{ kev() }}<span class="tp-pv">proven</span></div><div class="tp-check__sev"><b>Critical</b><code>CVE-2021-44228</code><span>Known exploited</span></div></div>
+        <div class="tp-check"><div class="tp-check__t"><b>Apache Log4j2 Remote Code Injection</b>{{ kev() }}{{ proven() }}</div><div class="tp-check__sev">{{ sev("crit", "Critical") }}<code>CVE-2021-44228</code><span>Known exploited</span></div></div>
         <div class="tp-aff"><b>1 web asset</b><span>ci.example.com</span></div>
-        <div class="tp-risk"><span><b>CVE-2021-44228</b>10.0</span><em>94%</em></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
+        <div class="tp-risk"><b>CVE-2021-44228</b><span>10.0</span><em>94%</em></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
       </div>
       <div class="tp-tr tp-tr--crit">
         <span></span><span><i class="tp-ico">{{ flame() }}</i></span>
-        <div class="tp-check"><div class="tp-check__t">Atlassian Confluence - Privilege Escalation</div><div class="tp-check__tags">{{ kev() }}</div><div class="tp-check__sev"><b>Critical</b><code>CVE-2023-22515</code><span>Known exploited</span></div></div>
+        <div class="tp-check"><div class="tp-check__t"><b>Atlassian Confluence - Privilege Escalation</b>{{ kev() }}</div><div class="tp-check__sev">{{ sev("crit", "Critical") }}<code>CVE-2023-22515</code><span>Known exploited</span></div></div>
         <div class="tp-aff"><b>1 web asset <i>· 2 locations</i></b><span>wiki.example.com</span></div>
-        <div class="tp-risk"><span><b>CVE-2023-22515</b>9.8</span><em>94%</em></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
+        <div class="tp-risk"><b>CVE-2023-22515</b><span>9.8</span><em>94%</em></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
       </div>
       <div class="tp-tr tp-tr--high">
         <span></span><span><i class="tp-ico">{{ flame() }}</i></span>
-        <div class="tp-check"><div class="tp-check__t">Apache 2.4.49 - Path Traversal and Remote Code Execution</div><div class="tp-check__tags">{{ kev() }}{{ cc() }}</div><div class="tp-check__sev"><b>High</b><code>CVE-2021-41773</code><span>Known exploited</span></div></div>
+        <div class="tp-check"><div class="tp-check__t"><b>Apache 2.4.49 - Path Traversal and Remote Code Execution</b>{{ kev() }}{{ cc() }}</div><div class="tp-check__sev">{{ sev("high", "High") }}<code>CVE-2021-41773</code><span>Known exploited</span></div></div>
         <div class="tp-aff"><b>1 web asset <i>· 2 locations</i></b><span>shop.example.com</span></div>
-        <div class="tp-risk"><span><b>CVE-2021-41773</b>7.5</span><em>94%</em></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
+        <div class="tp-risk"><b>CVE-2021-41773</b><span>7.5</span><em>94%</em></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
       </div>
       <div class="tp-tr tp-tr--high">
         <span></span><span><i class="tp-ico">{{ flame() }}</i></span>
-        <div class="tp-check"><div class="tp-check__t">Grafana v8.x - Arbitrary File Read {{ kev() }}</div><div class="tp-check__tags">{{ cc() }}</div><div class="tp-check__sev"><b>High</b><code>CVE-2021-43798</code><span>Known exploited</span></div></div>
+        <div class="tp-check"><div class="tp-check__t"><b>Grafana v8.x - Arbitrary File Read</b>{{ kev() }}{{ cc() }}</div><div class="tp-check__sev">{{ sev("high", "High") }}<code>CVE-2021-43798</code><span>Known exploited</span></div></div>
         <div class="tp-aff"><b>1 web asset</b><span>grafana.example.com</span></div>
-        <div class="tp-risk"><span><b>CVE-2021-43798</b>7.5</span><em>89%</em></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
+        <div class="tp-risk"><b>CVE-2021-43798</b><span>7.5</span><em>89%</em></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
       </div>
       <div class="tp-tr tp-tr--high">
         <span></span><span><i class="tp-ico"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></i></span>
-        <div class="tp-check"><div class="tp-check__t">Generic Env File Disclosure</div><div class="tp-check__sev"><b>High</b><code>generic-env</code><span>Exposed data</span></div></div>
+        <div class="tp-check"><div class="tp-check__t"><b>Generic Env File Disclosure</b></div><div class="tp-check__sev">{{ sev("high", "High") }}<code>generic-env</code><span>Exposed data</span></div></div>
         <div class="tp-aff"><b>1 web asset <i>· 2 locations</i></b><span>staging.example.com</span></div>
         <div class="tp-risk"><span>8.3</span></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
       </div>
       <div class="tp-tr tp-tr--high">
-        <span></span><span><i class="tp-ico"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></i></span>
-        <div class="tp-check"><div class="tp-check__t">Grafana Default Login</div><div class="tp-check__sev"><b>High</b><code>grafana-default-login</code><span>Default credentials</span></div></div>
+        <span></span><span><i class="tp-ico"><svg viewBox="0 0 24 24"><use href="#rni-key"/></svg></i></span>
+        <div class="tp-check"><div class="tp-check__t"><b>Grafana Default Login</b></div><div class="tp-check__sev">{{ sev("high", "High") }}<code>grafana-default-login</code><span>Default credentials</span></div></div>
         <div class="tp-aff"><b>1 web asset</b><span>grafana.example.com</span></div>
         <div class="tp-risk"><span>8.3</span></div><span class="tp-dim">Open</span><span class="tp-dim">2d ago</span>{{ menu() }}
       </div>
