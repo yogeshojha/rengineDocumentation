@@ -848,7 +848,7 @@ Example
 :   `evidence:cross-checked`{ .rn-q }
 
 Matching
-:   `:` and `=` behave the same and match the whole value, in any case. Proven, corroborated (and not proven), observed (and not corroborated).
+:   `:` and `=` behave the same and match the whole value, in any case. Proven, cross-checked (and not proven), observed (and not cross-checked).
 
 ### seen { #f-seen }
 
@@ -988,6 +988,9 @@ A second signal at the same location names the same CVE or weakness class.
 Written as
 :   `is:cross-checked`, `has:cross-checked`
 
+Matches when
+:   Another check at the same matched_at names the same CVE or CWE, or a software CVE on the same host names one of its CVEs. Informational and suppressed findings do not vouch.
+
 ### is:proven { #is-proven }
 
 The asset produced an out-of-band interaction.
@@ -1084,4 +1087,7 @@ Reproduced or confirmed by an investigation.
 
 Written as
 :   `is:verified`, `has:verified`
+
+Matches when
+:   An investigation of the finding on the same target has verified_at set.
 

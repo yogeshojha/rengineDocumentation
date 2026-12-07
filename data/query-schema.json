@@ -6419,7 +6419,7 @@
           "unit": null,
           "sub_field": null,
           "match": "value compared exactly (lowercased); ':' and '=' behave the same; '!=' negates",
-          "note": "proven, corroborated (and not proven), observed (and not corroborated). source: vuln_compiler.py:132-135, predicates.py:630-641",
+          "note": "proven, cross-checked (and not proven), observed (and not cross-checked). source: vuln_compiler.py:132-135, predicates.py:630-641",
           "source": "shared/definitions/asset_query.py:2183"
         },
         {
@@ -6536,7 +6536,7 @@
         {
           "name": "cross-checked",
           "description": "A second signal at the same location names the same CVE or weakness class",
-          "rule": ""
+          "rule": "another check at the same matched_at names the same CVE or CWE, or a software CVE on the same host names one of its CVEs; informational and suppressed findings do not vouch"
         },
         {
           "name": "proven",
@@ -6586,7 +6586,7 @@
         {
           "name": "verified",
           "description": "Reproduced or confirmed by an investigation",
-          "rule": ""
+          "rule": "an investigation of the finding on the same target has verified_at set"
         }
       ],
       "flags_source": "shared/definitions/asset_query.py:1929",
@@ -6702,7 +6702,7 @@
           "sort": "risk",
           "order": "desc"
         },
-        "risk": "severity rank, then KEV, then exploitation rank, then corroborated, then EPSS, then CVSS, then check id, location",
+        "risk": "severity rank, then KEV, then exploitation rank, then cross-checked, then EPSS, then CVSS, then check id, location",
         "tiebreak": "template_id asc, matched_at asc, id asc; NULLs last",
         "source": "shared/services/surface_query/vulnerabilities.py:84-115; api/app/services/vulnerability.py:366-389; frontend/src/lib/components/scans/results/vulnerabilities-table.svelte:155"
       },
@@ -7512,7 +7512,7 @@
         {
           "name": "cross-checked",
           "description": "A check at the same host names the same CVE",
-          "rule": ""
+          "rule": "evidence is cross-checked"
         },
         {
           "name": "fixable",

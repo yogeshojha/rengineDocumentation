@@ -299,7 +299,7 @@ The tool takes these parameters.
 | `limit` | `integer` | `5` | 1 to 20 | How many runs to list when neither scan nor target is named. |
 
 Returns
-:   With scan or target: data{scan_id,status,engine,started_at,completed_at,elapsed_seconds,stages{done,running,failed,skipped},found_so_far{label:count},error}; open_in_rengine: /scans/<scan id>. With neither: data[] of {scan_id,target,engine,status,started_at,elapsed_seconds} for live scans, or the most recent runs when nothing is running; open_in_rengine: /scans.
+:   With scan or target: data{scan_id,status,engine,started_at,completed_at,elapsed_seconds,stages{done,running,failed,skipped},found_so_far{label:count},source_ip[],error}; open_in_rengine: /scans/<scan id>. With neither: data[] of {scan_id,target,engine,status,started_at,elapsed_seconds} for live scans, or the most recent runs when nothing is running; open_in_rengine: /scans.
 
 These examples show the tool name and then its arguments.
 
@@ -862,7 +862,7 @@ The tool takes these parameters.
 | `target` | <code>string &#124; null</code> | None |  | A target, to stop whichever run of it is live. |
 
 Returns
-:   data{scan_id,status,engine,kept{label:count}}. open_in_rengine: /scans/<scan id>.
+:   data{scan_id,status,engine}. open_in_rengine: /scans/<scan id>.
 
 These examples show the tool name and then its arguments.
 

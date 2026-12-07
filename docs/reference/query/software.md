@@ -689,6 +689,9 @@ A check at the same host names the same CVE.
 Written as
 :   `is:cross-checked`, `has:cross-checked`
 
+Matches when
+:   Evidence is cross-checked.
+
 ### is:fixable { #is-fixable }
 
 A newer release on the same target is not affected.

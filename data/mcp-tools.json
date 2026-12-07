@@ -482,7 +482,7 @@
           }
         }
       ],
-      "returns": "With scan or target: data{scan_id,status,engine,started_at,completed_at,elapsed_seconds,stages{done,running,failed,skipped},found_so_far{label:count},error}; open_in_rengine: /scans/<scan id>. With neither: data[] of {scan_id,target,engine,status,started_at,elapsed_seconds} for live scans, or the most recent runs when nothing is running; open_in_rengine: /scans.",
+      "returns": "With scan or target: data{scan_id,status,engine,started_at,completed_at,elapsed_seconds,stages{done,running,failed,skipped},found_so_far{label:count},source_ip[],error}; open_in_rengine: /scans/<scan id>. With neither: data[] of {scan_id,target,engine,status,started_at,elapsed_seconds} for live scans, or the most recent runs when nothing is running; open_in_rengine: /scans.",
       "input_schema": {
         "additionalProperties": false,
         "properties": {
@@ -1399,7 +1399,7 @@
           "constraints": {}
         }
       ],
-      "returns": "data{scan_id,status,engine,kept{label:count}}. open_in_rengine: /scans/<scan id>.",
+      "returns": "data{scan_id,status,engine}. open_in_rengine: /scans/<scan id>.",
       "input_schema": {
         "additionalProperties": false,
         "properties": {
