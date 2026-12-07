@@ -5,7 +5,7 @@ sources:
   - docs:hooks/rengine.py
   - docs:overrides/partials/content.html
   - docs:docs/assets/javascripts/rengine.js
-revised: 2026-12-06
+revised: 2026-12-07
 ---
 The address of a Markdown copy is the page URL with `.md` in place of the trailing slash.
 
@@ -35,7 +35,7 @@ Each copy starts with a header. The site builds the header from the front matter
 
 > The installer sets up reNgine on a Linux host as a Docker Compose stack and sizes it for the memory of the host. It runs from one command.
 
-Applies to reNgine 3.0.0. Sources: `install.sh`, `README.md`, `docker-compose.prod.yml`, `deploy/rengine`, `scripts/backup.sh`. Revised 2026-12-06.
+Applies to reNgine 3.0.0. Sources: `install.sh`, `README.md`, `docker-compose.prod.yml`, `deploy/rengine`, `scripts/backup.sh`. Revised 2026-12-07.
 ```
 
 | Header line | Comes from |

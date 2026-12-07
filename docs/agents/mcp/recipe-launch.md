@@ -15,7 +15,7 @@ sources:
   - shared/definitions/rescan.py
   - frontend/src/lib/components/agents/settings-sheet.svelte
   - channels/commands.py
-revised: 2026-12-06
+revised: 2026-12-07
 ---
 
 Planning and launching are separate capabilities, which are permissions on an agent's key. With **Plan**, the agent gets the stages that would run, the rate settings and the estimated duration. Starting a scan needs **Launch**, which is off for the whole instance until an administrator allows it in [Agent settings](capabilities.md#instance-ceiling).
@@ -81,7 +81,7 @@ The table lists each stage status in the plan and the reason that comes with it.
 ```json
 {
   "data": [{ "id": "c41a…", "name": "staging login", "auth": "…",
-             "rate_limit_per_minute": 300, "through_proxy": false, … }],
+             "rate_limit_per_second": 300, "through_proxy": false, … }],
   "open_in_rengine": "https://asm.example.com/automation/contexts",
   "caveats": ["Credentials are not returned."]
 }
@@ -125,7 +125,7 @@ The table lists each stage status in the plan and the reason that comes with it.
 
 1. **Start the scan.** Call [`start_scan`](../../reference/mcp-tools.md#start_scan) with the target and either `engine_id` or `stages`. `intensity` and `context_id` are optional. When `intensity` is set, reNgine uses it instead of the engine's intensity. If the value is not a target in the project yet, reNgine adds it, but only when the key also has `write`. The result has `scan_id`, `status`, `engine`, `target_id` and `started_at`, and a link to the run. <span class="rn-ref" data-tab="MCP" data-mark="start">Shown in the pane</span>
 2. **Read the traffic caveat.** The first caveat reads `Traffic is being sent to the target.`, or `Passive intensity. No traffic reaches the target.` <span class="rn-ref" data-tab="MCP" data-mark="start">Shown in the pane</span>
-3. **Check the status.** Call [`scan_status`](../../reference/mcp-tools.md#scan_status) with `scan`. The result has the status and the stages that are done, running, failed and skipped. It also has `found_so_far` for each dimension. The server does not send progress notifications, so the agent has to poll. With no arguments, `scan_status` lists the pending and running scans. When no scan is live, it lists the most recent runs. <span class="rn-ref" data-tab="MCP" data-mark="status">Shown in the pane</span>
+3. **Check the status.** Call [`scan_status`](../../reference/mcp-tools.md#scan_status) with `scan`. The result has the status and the stages that are done, running, failed and skipped. It also has `found_so_far`, a count for each dimension except software. The server does not send progress notifications, so the agent has to poll. With no arguments, `scan_status` lists the pending and running scans. When no scan is live, it lists the most recent runs. <span class="rn-ref" data-tab="MCP" data-mark="status">Shown in the pane</span>
 4. **Pause, resume or cancel.** [`pause_scan`](../../reference/mcp-tools.md#pause_scan) pauses a running scan. [`resume_scan`](../../reference/mcp-tools.md#resume_scan) restarts a paused scan at its first unfinished stage. [`cancel_scan`](../../reference/mcp-tools.md#cancel_scan) stops a pending, running or paused scan. Each tool takes `scan` or `target`. reNgine keeps the results it has saved so far. <span class="rn-ref" data-tab="MCP" data-mark="control">Shown in the pane</span>
 5. **Read the results.** When the status is `completed`, call `resolve_target` and `query_assets`. See [Triage a target](recipe-triage.md).
 
@@ -181,7 +181,7 @@ The table lists each stage status in the plan and the reason that comes with it.
     "status": "running", "elapsed_seconds": 412,
     "stages": { "done": […], "running": […] },
     "found_so_far": { "Web assets": 42, "IP addresses": 12, "Services": 0,
-                      "Endpoints": 0, "Vulnerabilities": 0 },
+                      "Endpoints": 0, "Vulnerabilities": 0, "Secrets": 0 },
     "error": null, …
   },
   "caveats": ["The run has not finished. Counts are partial."]

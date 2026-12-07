@@ -13,7 +13,7 @@ sources:
   - shared/enums/scan.py
   - api/app/core/validation_errors.py
   - api/app/api/result_gates.py
-revised: 2026-12-06
+revised: 2026-12-07
 ---
 
 Only the later run is required, and reNgine picks the earlier run when none is sent. [Compare runs and What's new](../../pentesters/compare-runs.md) shows the same comparison in the interface.
@@ -269,14 +269,14 @@ The response has `dimension`, `items`, `total`, `page` and `size`. reNgine sorts
 |---|---|
 | `key` | The identity of the row |
 | `verb` | The change |
-| `signal`, `rank` | The signal of the row and its rank. A signal is the name of an important kind of change, such as `kev_appeared`. Rows with a lower rank come first. A row with `rank` 99 has no signal. |
+| `signal`, `rank` | The signal of the row and its rank. A signal is the name of an important kind of change, such as `kev_appeared`. Rows with a lower rank come first. Every row has a signal. An unchanged row has `attributes_changed`. |
 | `title`, `subtitle` | The display name and a detail, such as the host name and the page title. For `secrets`, `title` is `••••••••` when the account does not hold **Secret values**. |
 | `scan_id` | The run that reNgine read the row from. It is `baseline` for a missing row and `current` for every other row. |
 | `fields[]` | For a changed row: `field`, `label`, `before`, `after` and `tone`. For the field `extracted_results`, a `before` or `after` that is not empty is `••••••••` when the account does not hold **Secret values**. |
 | `severity`, `status`, `port`, `is_kev`, `sensitive` | Facts about the row |
 | `screenshots` | The screenshot paths for `baseline` and `current`, for web assets |
 
-These are the signals, from the first rank to the last. [Which changes come first](../../pentesters/compare-runs.md#named-changes) lists their labels. The signals are `kev_appeared`, `critical_appeared`, `sensitive_service_opened`, `auth_dropped`, `finding_appeared`, `severity_raised`, `cert_expired`, `posture_weakened`, `waf_gone`, `exposed_host_appeared`, `hosting_moved`, `host_woke`, `cdn_gone`, `service_opened`, `body_changed`, `host_appeared`, `address_appeared`, `endpoint_appeared`, `attributes_changed`, `finding_gone`, `service_closed`, `host_gone`, `asset_gone`.
+These are the signals, from the first rank to the last. [Which changes come first](../../pentesters/compare-runs.md#named-changes) lists their labels. The signals are `kev_appeared`, `critical_appeared`, `sensitive_service_opened`, `auth_dropped`, `finding_appeared`, `severity_raised`, `cert_expired`, `posture_weakened`, `waf_gone`, `exposed_host_appeared`, `hosting_moved`, `host_woke`, `cdn_gone`, `service_opened`, `body_changed`, `host_appeared`, `address_appeared`, `endpoint_appeared`, `identifier_appeared`, `attributes_changed`, `finding_gone`, `service_closed`, `host_gone`, `asset_gone`.
 
 An unknown `dimension` gets 404 `Unknown dimension '{dimension}'.`
 

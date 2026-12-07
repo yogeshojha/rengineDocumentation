@@ -19,6 +19,7 @@ sources:
   - frontend/src/lib/page-width.test.ts
   - frontend/src/lib/monospace.test.ts
   - frontend/src/lib/secret-input.test.ts
+  - frontend/src/lib/toggle-group-name.test.ts
   - .github/workflows/
   - .pre-commit-config.yaml
   - .github/CONTRIBUTING.md
@@ -28,7 +29,7 @@ sources:
   - shared/definitions/access_keys.py
   - tests/api/test_feature_routes.py
   - api/app/api/features.py
-revised: 2026-12-06
+revised: 2026-12-07
 ---
 The Python suite runs with pytest inside the api container and uses its own database. The frontend suite runs with vitest and also checks the source for rules about interface text, links and text sizes. `make test` runs both suites, and GitHub Actions runs the same checks on every push and pull request to `master` and the release branches. See [Make commands](make-targets.md).
 
@@ -93,7 +94,7 @@ The mirror tests in `tests/grammar/` check that the frontend configuration match
 
 `frontend/vitest.config.ts` runs every `src/**/*.test.ts` file in the Node environment. A unit test goes next to the module it tests, for example `src/lib/utilities/dates.test.ts`.
 
-Thirteen tests in `src/lib/` read the source files and fail when a file breaks a project rule. Each one skips `lib/components/ui`. The table lists the files each test reads and what makes it fail.
+Fourteen tests in `src/lib/` read the source files and fail when a file breaks a project rule. Each one skips `lib/components/ui`. The table lists the files each test reads and what makes it fail.
 
 | Test | Reads | Fails on |
 |---|---|---|
@@ -110,6 +111,7 @@ Thirteen tests in `src/lib/` read the source files and fail when a file breaks a
 | `page-width.test.ts` | The pages under `routes/(app)` and the `.svelte` files under `lib/components` | A `max-w-*` class on a page container, or a page section capped at `max-w-3xl` or wider |
 | `monospace.test.ts` | `.svelte` files | A count, time, size, score or amount formatter, such as `formatCount` or `relativeTime`, rendered inside a `font-mono` element |
 | `secret-input.test.ts` | `.svelte` files | A `type="password"` attribute, or a `type={...}` expression that contains `'password'`, outside `lib/components/password-field.svelte` |
+| `toggle-group-name.test.ts` | `.svelte` files | A `ToggleGroup.Root` tag with no `aria-label` and no `aria-labelledby` attribute |
 
 ### Run the frontend checks
 

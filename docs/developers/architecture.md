@@ -39,7 +39,7 @@ sources:
   - api/app/api/features.py
   - shared/definitions/features.py
   - worker/app/tasks/daily.py
-revised: 2026-12-06
+revised: 2026-12-07
 ---
 
 The api, the frontend and the workers share one PostgreSQL 16 database and two Redis instances. In production, Caddy serves the interface and the API on one address. [Where the code lives](repository-layout.md) shows which directory belongs to which service.
@@ -219,7 +219,7 @@ Each worker updates the file `/tmp/worker-heartbeat` every 30 seconds while it t
 | `report-reap`, `export-reap` | `app.tasks.reports.reap`, `app.tasks.export.reap` | 10 minutes |
 | `report-cleanup`, `export-cleanup` | `app.tasks.reports.cleanup`, `app.tasks.export.cleanup` | 24 hours |
 | `notification-cleanup` | `app.tasks.notifications.cleanup` | 6 hours |
-| `bounty-program-sync`, `bounty-report-sync`, `bounty-feed-sync` | `app.tasks.bounty_programs.*` | 1 hour. Each task checks its own configured interval. |
+| `bounty-program-sync`, `bounty-report-sync`, `bounty-feed-sync` | `app.tasks.bounty_programs.*` | 1 hour. Each task does nothing in corporate mode. In bug bounty mode, `bounty-program-sync` and `bounty-feed-sync` run when their own interval has passed. `bounty-report-sync` runs on every tick unless the program sync interval is `off`. |
 | `issue-status-refresh` | `app.tasks.issue_trackers.refresh` | `STATUS_REFRESH_SECONDS` |
 | `tripwire-prune` | `app.tasks.tripwires.prune` | 24 hours |
 

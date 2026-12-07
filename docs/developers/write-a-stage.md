@@ -28,7 +28,7 @@ sources:
   - tests/pipeline/test_execution_plan.py
   - tests/pipeline/test_stage_counts.py
   - tests/pipeline/test_check_severities.py
-revised: 2026-12-06
+revised: 2026-12-07
 ---
 A stage is a `Stage` subclass in a directory under `stages/`. The registry imports the class, places it in the plan from `depends_on`, and builds its settings form. A result dimension is one kind of result, such as web assets. [How reNgine works](architecture.md#how-a-scan-runs) describes the {{ counts.stages }} stages and {{ counts.steps }} steps.
 
@@ -114,7 +114,7 @@ interactsh: bool = Field(
     default=True,
     title="Out-of-band testing",
     description="Run the checks that report through a callback. "
-    "The server is set under Settings.",
+    "Fuzzing follows the same setting. The server is set under Settings.",
     json_schema_extra={"needs": FieldNeeds.OAST.value},
 )
 ```

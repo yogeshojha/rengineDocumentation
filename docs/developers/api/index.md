@@ -30,7 +30,7 @@ sources:
   - frontend/src/routes/(app)/profile/+page.svelte
   - frontend/src/lib/config/routes.ts
   - frontend/src/lib/config/api-reference.ts
-revised: 2026-12-06
+revised: 2026-12-07
 ---
 There is one version of the API, and an OpenAPI 3.1 document describes it, with `info.version` 3.0.0. Every call needs an access key or a session, as [Sign in to the API](authentication.md) describes. The exceptions are the [health requests](#check-that-the-api-is-up) `GET /api/v1/health/health` and `GET /` on the API port, and the sign-in calls `POST /api/v1/auth/login`, `/auth/2fa/login`, `/auth/refresh` and `/auth/logout`. Connectors and MCP clients use their own tokens, as [Other tokens](authentication.md#other-tokens) describes. A script sends an access key as `Authorization: Bearer rngkey_…`. When the API refuses a call, the response follows the formats in [Errors, limits and counts](errors.md).
 
@@ -179,7 +179,7 @@ The web asset operations under `/api/v1/subdomains` always need `project_id`.
 
 ## Tags
 
-The OpenAPI document groups operations under tags. This page writes the tag names as the routers declare them, with the same case and spaces. Each tag has a section in [All paths](../../reference/http-api.md), for example [scans](../../reference/http-api.md#tag-scans).
+The OpenAPI document groups operations under tags. This page writes the tag names as the routers declare them. Every tag name is in lower case, with hyphens between its words. Each tag has a section in [All paths](../../reference/http-api.md), for example [scans](../../reference/http-api.md#tag-scans).
 
 | Area | Tags |
 |---|---|
@@ -187,9 +187,9 @@ The OpenAPI document groups operations under tags. This page writes the tag name
 | Organisation | `projects`, `organizations`, `tags`, `targets`, `notes`, `activity`, `notifications`, `whats-new`, `dashboard` |
 | Scanning | `scan-engines`, `scan-contexts`, `schedules`, `scans`, `scan-tags` |
 | Results | `subdomains`, `http-assets`, `endpoints`, `ports`, `ips`, `vulnerabilities`, `software`, `secrets`, `surface`, `cves`, `domain-posture`, `lookalikes`, `cloud-storage`, `interest`, `tripwires`, `exports`, `reports`, `media` |
-| Libraries and intelligence | `vulnerability templates`, `wordlists`, `threat intelligence`, `Datasets`, `out-of-band testing`, `toolbox`, `tools/whois`, `viewdns` |
-| Integrations | `mcp`, `remote-control`, `connectors`, `issue-trackers`, `bounty programs`, `bounty reports`, `notification-channels`, `ask`, `investigate`, `ai` |
-| Instance | `instance-settings`, `api-keys`, `proxies`, `Health`, `About`, `events` |
+| Libraries and intelligence | `vulnerability-templates`, `wordlists`, `threat-intelligence`, `datasets`, `out-of-band-testing`, `toolbox`, `whois`, `viewdns` |
+| Integrations | `mcp`, `remote-control`, `connectors`, `issue-trackers`, `bounty-programs`, `bounty-reports`, `notification-channels`, `ask`, `investigate`, `ai` |
+| Instance | `instance-settings`, `api-keys`, `proxies`, `health`, `about`, `events` |
 
 Each result dimension has its own path prefix and its own search page:
 

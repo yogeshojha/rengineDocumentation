@@ -22,7 +22,7 @@ sources:
   - connectors/README.md
   - api/app/api/access.py
   - shared/services/project_access.py
-revised: 2026-12-06
+revised: 2026-12-07
 ---
 The file is not in the repository, so you add it to each checkout yourself. The [Developers](../../developers/index.md) section has the same subjects in more detail.
 
@@ -285,7 +285,8 @@ Apply these when you add a query field or change the compiler.
 
 - Fields live in one registry, `shared/definitions/asset_query.py`. Adding a field is one `QueryField` plus one builder. Help, autocomplete and validation follow.
 - Import the compiler from `shared/services/asset_query`, never from a submodule. Reuse `terms.py` and `predicates.py`.
-- `NOT` is null-safe through `_negate()`. Every `_*_baseline` stays non-correlated.
+- `NOT` is null-safe through `negate()`. Every `_*_baseline` stays non-correlated.
+- A negative operator (`!=`, `!~`) returns the rows that its positive term leaves out. Wrap the builder of a field read from related rows in `related(build, equal)` from `walk.py`. Pass `Op.MATCH` for a list field, so `!=` denies `:`. A builder that special-cases a value negates on `cmp.op in NEGATIVE`. Add the term to a table in `tests/grammar/test_negative_terms.py`. Bump `lead_cache.py:VERSION` when the meaning of a term changes.
 - A parse error returns `200` with `error`, never a 4xx.
 - A view is scoped by a `QueryScope`, never a bare scan id.
 - Take nouns from `shared/definitions/surface.py:SURFACE_NOUN`, never a literal `host` or `address` in a component.
