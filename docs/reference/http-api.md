@@ -125,8 +125,8 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 |---|---|---|---|---|
 | `POST` | `/api/v1/auth/change-password` | Change password | Signed-in user | None |
 | `POST` | `/api/v1/auth/change-username` | Change username | Signed-in user | None |
-| `POST` | `/api/v1/auth/login` | Login | None | None |
-| `POST` | `/api/v1/auth/logout` | Logout | None | None |
+| `POST` | `/api/v1/auth/login` | Log in | None | None |
+| `POST` | `/api/v1/auth/logout` | Log out | None | None |
 | `GET` | `/api/v1/auth/me` | Get current user info | Signed-in user | None |
 | `POST` | `/api/v1/auth/refresh` | Refresh access token | None | None |
 

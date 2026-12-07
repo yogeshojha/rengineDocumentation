@@ -2,7 +2,7 @@
  "generated_by": "scripts/snapshot_repo.py",
  "version": "3.0.0",
  "source_commit": {
-  "hash": "67c9056f9",
+  "hash": "66410261e",
   "date": "2026-12-07"
  },
  "cli": {

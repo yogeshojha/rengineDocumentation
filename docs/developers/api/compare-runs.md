@@ -197,7 +197,7 @@ Each dimension has its own verdict in `verdict.comparability`. For the top-level
 - `settings_differ`, when any stage setting or any material run setting is different.
 - `quality_differs`, when a run ended `failed` or `cancelled`.
 
-A dimension with `not_covered` reports zero changes and a `note`: `Not scanned in the earlier run.`, `Not scanned in the later run.` or `Neither run scanned this.` reNgine does not report its rows as appeared or disappeared.
+A dimension with `not_covered` reports zero changes and a `note`: `Not scanned in the earlier run.`, `Not scanned in the later run.` or `Neither run scanned this.` reNgine does not report its rows as appeared or disappeared. `GET /api/v1/scans/compare/rows` returns no rows for that dimension, for every verb.
 
 ## Response
 
