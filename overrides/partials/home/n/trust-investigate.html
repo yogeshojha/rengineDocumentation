@@ -25,8 +25,15 @@
 .n-trust-investigate .ti-tags { display: flex; gap: .4em; margin-top: .45em; }
 .n-trust-investigate .ti-tags span { display: inline-flex; align-items: center; gap: .45em; height: 2em; padding: 0 .7em; border: 1px solid var(--x-line); border-radius: .5em; font-size: .75em; font-weight: 500; color: var(--x-fg); }
 .n-trust-investigate .ti-tags svg { width: 1em; height: 1em; color: var(--x-m); }
-/* section tabs with icons (section-tabs.svelte), then the closed findings strip (findings-strip.svelte) and the card */
-.n-trust-investigate .ti-tabs { display: flex; align-items: stretch; gap: .375em; height: 2.5em; margin-top: 1.5em; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); }
+/* section tabs with icons (section-tabs.svelte), then the closed findings strip (findings-strip.svelte) and the card.
+   The strip is scrolled to the Vulnerabilities tab (endAt): the Previous tabs button sits at the left edge, the first tab in view
+   starts 2em in and the left end fades from 2em to 1.25em. The sheet covers the rest of the strip. */
+.n-trust-investigate .ti-tabs { display: flex; align-items: stretch; height: 2.5em; margin-top: 1.5em; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); }
+.n-trust-investigate .ti-strip { position: relative; flex: 1; min-width: 0; display: flex; }
+.n-trust-investigate .ti-tablist { flex: 1; min-width: 0; display: flex; gap: .25em; padding-left: 2em; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 1.25em, black 2em); mask-image: linear-gradient(to right, transparent 1.25em, black 2em); }
+.n-trust-investigate .ti-tablist > .rn-x-tab:nth-child(-n+2) { display: none; }
+.n-trust-investigate .ti-pager { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .375em; color: var(--x-m); }
+.n-trust-investigate .ti-pager svg { width: 1em; height: 1em; }
 .n-trust-investigate .rn-x-tab > svg { width: 1.1429em; height: 1.1429em; }
 .n-trust-investigate .ti-cards { display: grid; gap: 1.25em; padding: 2.0625em 1.5em 0; }
 .n-trust-investigate .ti-cards > .rn-x-fstrip { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
@@ -80,10 +87,11 @@
 .n-trust-investigate .ti-meta b { font: 400 1em var(--md-text-font-family); font-variant-numeric: tabular-nums; color: var(--x-fg); opacity: .9; }
 .n-trust-investigate .ti-meta .ti-host { font-family: var(--md-code-font-family); }
 .n-trust-investigate .ti-bar { display: flex; align-items: center; gap: .5em; padding: .5em 1.25em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-sec) 20%, transparent); }
-.n-trust-investigate .ti-tg { display: flex; border: 1px solid var(--x-input); border-radius: .5em; background: transparent; overflow: hidden; }
-.n-trust-investigate .ti-tg span { display: inline-flex; align-items: center; gap: .5em; height: 2.5em; padding: 0 .83em; border-left: 1px solid var(--x-input); font-size: .75em; font-weight: 500; color: var(--x-fg); white-space: nowrap; }
-.n-trust-investigate .ti-tg span:first-child { border-left: 0; }
-.n-trust-investigate .ti-tg span.is-on { background: var(--x-sec); }
+.n-trust-investigate .ti-tg { display: flex; border-radius: .5em; background: transparent; }
+.n-trust-investigate .ti-tg span { display: inline-flex; align-items: center; gap: .5em; height: 2.6667em; padding: 0 .83em; border: 1px solid var(--x-input); border-left-width: 0; font-size: .75em; font-weight: 500; color: var(--x-fg); white-space: nowrap; }
+.n-trust-investigate .ti-tg span:first-child { border-left-width: 1px; border-radius: .6667em 0 0 .6667em; }
+.n-trust-investigate .ti-tg span:last-child { border-radius: 0 .6667em .6667em 0; }
+.n-trust-investigate .ti-tg span.is-on { border-color: var(--x-fg); background: var(--x-sec); }
 .n-trust-investigate .ti-kbd { display: inline-grid; place-items: center; min-width: 1.67em; height: 1.67em; padding: 0 .33em; border-radius: .5em; background: var(--x-sec); color: var(--x-m); font-style: normal; font-size: 1em; font-weight: 500; line-height: 1; }
 .n-trust-investigate .ti-bar__r { margin-left: auto; display: flex; align-items: center; gap: .25em; }
 .n-trust-investigate .ti-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; height: 2.67em; padding: 0 .83em; border: 1px solid transparent; border-radius: .67em; font-size: .75em; font-weight: 500; color: var(--x-fg); white-space: nowrap; }
@@ -152,7 +160,7 @@
       </div>
     </div>
   </div>
-  <div class="ti-tabs"><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span></div>
+  <div class="ti-tabs"><div class="ti-strip"><div class="ti-tablist"><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-servercog"/></svg>Services <small>96</small></span></div><span class="ti-pager"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span></div></div>
   <div class="ti-cards">
     <div class="rn-x-fstrip"><span><b>36</b> open</span><span><b>9</b> web assets</span><span><b class="is-kev">6</b> known exploited</span><span><b>1</b> proven</span><span class="rn-x-fstrip__sev"><span class="rn-x-scc rn-x-scc--sm rn-x-scc--crit"><small>Critical</small><b>5</b></span><span class="rn-x-scc rn-x-scc--sm rn-x-scc--high"><small>High</small><b>12</b></span><span class="rn-x-scc rn-x-scc--sm rn-x-scc--med"><small>Medium</small><b>9</b></span><span class="rn-x-scc rn-x-scc--sm rn-x-scc--low"><small>Low</small><b>10</b></span></span><span class="rn-x-fstrip__sum"><svg class="rn-x-i"><use href="#rni-down"/></svg>Summary</span></div>
     <div class="ti-card">

@@ -48,11 +48,13 @@
 
 /* action bar: review state, Add note, the Repeater split button, more */
 .md-typeset .rn-burp__stage .rn-burp__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: .5em; margin: 0; padding: .5em 1.25em; border-top: 0; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 20%, transparent); }
-.md-typeset .rn-burp__stage .nb-triage { display: inline-flex; max-width: 100%; box-sizing: border-box; overflow: hidden; border: 1px solid var(--x-input); border-radius: .5em; white-space: nowrap; }
-.md-typeset .rn-burp__stage .nb-triage > span { display: inline-flex; align-items: center; gap: .5em; height: 2.5em; padding: 0 .8333em; font-size: .75em; font-weight: 500; color: var(--x-fg); border-left: 1px solid var(--x-input); }
+/* the items carry the border. The ring lies under them and closes the group where a narrow sheet cuts it. */
+.md-typeset .rn-burp__stage .nb-triage { display: inline-flex; max-width: 100%; box-sizing: border-box; overflow: hidden; border-radius: .5em; box-shadow: inset 0 0 0 1px var(--x-input); white-space: nowrap; }
+.md-typeset .rn-burp__stage .nb-triage > span { display: inline-flex; align-items: center; gap: .5em; height: 2.6667em; padding: 0 .8333em; font-size: .75em; font-weight: 500; color: var(--x-fg); border: 1px solid var(--x-input); border-left-width: 0; }
 .md-typeset .rn-burp__stage .nb-triage > span .nb-kbd { font-size: 1em; }
-.md-typeset .rn-burp__stage .nb-triage > span:first-child { border-left: 0; border-radius: .6em 0 0 .6em; }
-.md-typeset .rn-burp__stage .nb-triage > span.is-on { background: var(--x-mute); }
+.md-typeset .rn-burp__stage .nb-triage > span:first-child { border-left-width: 1px; border-radius: .6667em 0 0 .6667em; }
+.md-typeset .rn-burp__stage .nb-triage > span:last-child { border-radius: 0 .6667em .6667em 0; }
+.md-typeset .rn-burp__stage .nb-triage > span.is-on { border-color: var(--x-fg); background: var(--x-mute); }
 .md-typeset .rn-burp__stage .nb-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25em; min-width: 0; }
 .md-typeset .rn-burp__stage .rn-burp__btn { display: inline-flex; align-items: center; gap: .5em; height: 2.6667em; padding: 0 .6667em; border: 0; border-radius: .5em; font-size: .75em; font-weight: 500; color: var(--x-fg); white-space: nowrap; }
 .md-typeset .rn-burp__stage .rn-burp__more { width: 2.6667em; padding: 0; justify-content: center; border: 1px solid var(--x-input); background: var(--nb-ob); letter-spacing: 0; }

@@ -15,7 +15,10 @@
 .n-join-origin .n-jo__cond > svg { font-size: .875em; color: var(--x-ok); }
 .n-join-origin .n-jo__ghost { display: inline-flex; align-items: center; gap: .5em; height: 2.33em; padding: 0 1em; font-size: .75em; font-weight: 500; color: var(--x-fg); }
 .n-join-origin .n-jo__ghost svg { font-size: 1.17em; }
-.n-join-origin .n-jo__tablist { flex: 1; min-width: 0; display: flex; gap: .25em; height: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(to right, black calc(100% - 1.5em), transparent); mask-image: linear-gradient(to right, black calc(100% - 1.5em), transparent); }
+/* section-tabs.svelte: the strip is not scrolled, so only the right end fades (2em to 1.25em) under the Next tabs button */
+.n-join-origin .n-jo__strip { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; }
+.n-join-origin .n-jo__tablist { flex: 1; min-width: 0; display: flex; gap: .25em; height: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(to right, black calc(100% - 2em), transparent calc(100% - 1.25em)); mask-image: linear-gradient(to right, black calc(100% - 2em), transparent calc(100% - 1.25em)); }
+.n-join-origin .n-jo__next { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .375em; color: var(--x-m); }
 .n-join-origin .n-jo__tab { position: relative; flex: none; display: inline-flex; align-items: center; gap: .43em; height: 100%; padding: 0 .857em; font-size: .875em; font-weight: 500; color: color-mix(in srgb, var(--x-fg) 60%, transparent); white-space: nowrap; }
 .n-join-origin .n-jo__tab:where([data-md-color-scheme="slate"] *) { color: var(--x-m); }
 /* section-tabs.svelte: a size-4 icon before every label */
@@ -110,6 +113,7 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
       <span class="n-jo__ghost"><svg><use href="#rni-play"/></svg>Rescan</span>
     </div>
+    <div class="n-jo__strip">
     <div class="n-jo__tablist">
       <span class="n-jo__tab is-on"><svg><use href="#rni-dashboard"/></svg>Overview</span>
       <span class="n-jo__tab"><svg><use href="#rni-scaneye"/></svg>Exposures<small>13</small></span>
@@ -121,6 +125,8 @@
       <span class="n-jo__tab"><svg><use href="#rni-package"/></svg>Software<small>64</small></span>
       <span class="n-jo__tab"><svg><use href="#rni-key"/></svg>Secrets<small>3</small></span>
       <span class="n-jo__tab"><svg><use href="#rni-share"/></svg>Correlation</span>
+    </div>
+    <span class="n-jo__next"><svg><use href="#rni-chev"/></svg></span>
     </div>
     <span class="n-jo__more"><svg><use href="#rni-more"/></svg></span>
   </div>

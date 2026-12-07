@@ -30,7 +30,10 @@
 .n-hero__btn--icon { width: 2.286em; padding: 0; justify-content: center; }
 .n-hero__btn--icon svg { font-size: 1.14em; }
 .n-hero__tabs { display: flex; align-items: center; gap: .5em; height: 2.5em; margin: 1.5em -1.5em 0; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); }
-.n-hero__tablist { flex: 1; min-width: 0; display: flex; gap: .25em; height: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(to right, black calc(100% - 1.5em), transparent); mask-image: linear-gradient(to right, black calc(100% - 1.5em), transparent); }
+/* section-tabs.svelte: the strip is not scrolled, so only the right end fades (2em to 1.25em) under the Next tabs button */
+.n-hero__strip { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; }
+.n-hero__tablist { flex: 1; min-width: 0; display: flex; gap: .25em; height: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(to right, black calc(100% - 2em), transparent calc(100% - 1.25em)); mask-image: linear-gradient(to right, black calc(100% - 2em), transparent calc(100% - 1.25em)); }
+.n-hero__next { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .375em; color: var(--x-m); }
 .n-hero .n-hero__pg .rn-x-tab > svg { width: 1.1429em; height: 1.1429em; }
 .n-hero__more { width: 2em; height: 2em; flex: none; display: grid; place-items: center; color: var(--x-m); }
 .n-hero__body { display: grid; gap: 1.25em; margin-top: 2.06em; }
@@ -136,6 +139,7 @@
   </div>
 
   <div class="n-hero__tabs">
+    <div class="n-hero__strip">
     <div class="n-hero__tablist">
       <span class="rn-x-tab is-on"><svg><use href="#rni-dashboard"/></svg>Overview</span>
       <span class="rn-x-tab"><svg><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span>
@@ -147,6 +151,8 @@
       <span class="rn-x-tab"><svg><use href="#rni-package"/></svg>Software <small>64</small></span>
       <span class="rn-x-tab"><svg><use href="#rni-key"/></svg>Secrets <small>3</small></span>
       <span class="rn-x-tab"><svg><use href="#rni-boxes"/></svg>Cloud storage</span>
+    </div>
+    <span class="n-hero__next"><svg><use href="#rni-chev"/></svg></span>
     </div>
     <span class="n-hero__more"><svg><use href="#rni-more"/></svg></span>
   </div>

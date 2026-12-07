@@ -14,11 +14,16 @@
 .n-trust-plan .tp-bar__id > svg { width: .875em; height: .875em; color: var(--x-ok); }
 .n-trust-plan .tp-bar__re { display: inline-flex; align-items: center; gap: .5em; height: 2.333em; padding: 0 .667em; color: var(--x-fg); font-size: .75em; font-weight: 500; }
 .n-trust-plan .tp-bar__re svg { width: 1.167em; height: 1.167em; }
-.n-trust-plan .tp-tabsw { position: relative; flex: 1; min-width: 0; align-self: stretch; display: flex; justify-content: flex-end; overflow: hidden; }
-.n-trust-plan .tp-tabsw::before, .n-trust-plan .tp-tabsw::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2em; z-index: 1; }
-.n-trust-plan .tp-tabsw::before { left: 0; background: linear-gradient(90deg, var(--x-bg), transparent); }
-.n-trust-plan .tp-tabsw::after { right: 0; background: linear-gradient(270deg, var(--x-bg), transparent); }
-.n-trust-plan .tp-tabs { display: flex; flex: none; margin-right: -6.25em; }
+/* section-tabs.svelte endAt: the strip is scrolled to the active tab. The first tab in view starts 2em from the left edge. It is the
+   earliest tab for which the run up to the end of Vulnerabilities fits in the strip less 4em. A Previous tabs and a Next tabs button
+   lie over the ends, which fade from 2em to 1.25em. */
+.n-trust-plan .tp-tabsw { position: relative; flex: 1; min-width: 0; align-self: stretch; display: flex; }
+.n-trust-plan .tp-tabs { flex: 1; min-width: 0; display: flex; gap: .25em; padding-left: 2em; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 1.25em, black 2em, black calc(100% - 2em), transparent calc(100% - 1.25em)); mask-image: linear-gradient(to right, transparent 1.25em, black 2em, black calc(100% - 2em), transparent calc(100% - 1.25em)); }
+.n-trust-plan .tp-tabs > .rn-x-tab:nth-child(-n+3) { display: none; }
+@container (max-width: 75em) { .n-trust-plan .tp-tabs > .rn-x-tab:nth-child(-n+6) { display: none; } }
+.n-trust-plan .tp-pager { position: absolute; top: 50%; transform: translateY(-50%); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .375em; color: var(--x-m); }
+.n-trust-plan .tp-pager--prev { left: 0; }
+.n-trust-plan .tp-pager--next { right: 0; }
 .n-trust-plan .tp .rn-x-tab > svg { width: 1.1429em; height: 1.1429em; }
 .n-trust-plan .tp-bar__more { display: flex; align-items: center; gap: 1.5em; flex: none; padding-left: 1.25em; border-left: 1px solid var(--x-line); height: 1.25em; }
 .n-trust-plan .tp-bar__more b { color: var(--x-fg); font-size: .75em; font-weight: 500; }
@@ -41,11 +46,12 @@
 /* review tabs and the view toggle (vulnerabilities-table.svelte: CountTabs line list, outline ToggleGroup) */
 .n-trust-plan .tp-rev { display: flex; align-items: center; gap: .75em; height: 2.5em; padding: 0 .75em 0 .5em; border-bottom: 1px solid var(--x-line); }
 .n-trust-plan .tp-rev__tabs { display: flex; align-self: stretch; flex: 1; min-width: 0; overflow: hidden; }
-.n-trust-plan .tp-views { display: flex; flex: none; border: 1px solid var(--x-input); border-radius: .625em; overflow: hidden; background: var(--x-ob); box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+.n-trust-plan .tp-views { display: flex; flex: none; border-radius: .625em; background: var(--x-ob); box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
 [data-md-color-scheme="slate"] .n-trust-plan .tp-views { background: none; }
-.n-trust-plan .tp-views span { display: inline-flex; align-items: center; height: 2.5em; padding: 0 .8333em; font: 400 .75em/1 var(--md-text-font-family); color: var(--x-fg); white-space: nowrap; }
-.n-trust-plan .tp-views span + span { border-left: 1px solid var(--x-input); }
-.n-trust-plan .tp-views .is-on { background: var(--x-sec); }
+.n-trust-plan .tp-views span { display: inline-flex; align-items: center; height: 2.6667em; padding: 0 .8333em; border: 1px solid var(--x-input); border-left-width: 0; font: 400 .75em/1 var(--md-text-font-family); color: var(--x-fg); white-space: nowrap; }
+.n-trust-plan .tp-views span:first-child { border-left-width: 1px; border-radius: .8333em 0 0 .8333em; }
+.n-trust-plan .tp-views span:last-child { border-radius: 0 .8333em .8333em 0; }
+.n-trust-plan .tp-views .is-on { border-color: var(--x-fg); background: var(--x-sec); }
 
 /* coverage strip */
 .n-trust-plan .tp-cov { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; padding: .5em 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in oklab, var(--x-sec) 10%, transparent); color: var(--x-warn); font-size: 1em; }
@@ -149,6 +155,7 @@
       <div class="tp-tabs">
         <span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-servercog"/></svg>Services <small>96</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-network"/></svg>IP addresses <small>41</small></span><span class="rn-x-tab is-on"><svg viewBox="0 0 24 24"><use href="#rni-shield"/></svg>Vulnerabilities <small>37</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-package"/></svg>Software <small>64</small></span>
       </div>
+      <span class="tp-pager tp-pager--prev"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span><span class="tp-pager tp-pager--next"><svg viewBox="0 0 24 24"><use href="#rni-chev"/></svg></span>
     </div>
     <div class="tp-bar__more">
       <b>New</b>

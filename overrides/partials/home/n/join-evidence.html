@@ -44,10 +44,16 @@
 .n-join-evidence__btn--off { color: var(--x-m); }
 .n-join-evidence__btn--off svg { opacity: .6; }
 .n-join-evidence__btn--sq { width: 2em; padding: 0; justify-content: center; }
-/* the sticky tab row: SectionTabs fill (icons, scrolled to show the active tab, faded at both ends), then New, the tab menu and Across all targets */
+/* the sticky tab row: SectionTabs fill (icons, scrolled to show the active tab, a Previous tabs and a Next tabs button over the faded ends), then New, the tab menu and Across all targets */
 .n-join-evidence__ptabs { display: flex; align-items: center; gap: .5em; height: 2.5625em; margin-top: 1.5em; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); white-space: nowrap; flex: none; }
-.n-join-evidence__tablist { flex: 1; min-width: 0; align-self: stretch; display: flex; justify-content: flex-end; gap: .25em; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent, black 1.5em, black calc(100% - 1.5em), transparent); mask-image: linear-gradient(to right, transparent, black 1.5em, black calc(100% - 1.5em), transparent); }
-.n-join-evidence__tablist > .n-join-evidence__tabcut { max-width: 1.7143em; overflow: hidden; padding-right: 0; }
+.n-join-evidence__strip { position: relative; flex: 1; min-width: 0; align-self: stretch; display: flex; }
+/* section-tabs.svelte endAt: the first tab in view starts 2em from the left edge. It is the earliest tab for which the run up to
+   the end of the active tab fits in the strip less 4em. Both ends fade from 2em to 1.25em. */
+.n-join-evidence__tablist { flex: 1; min-width: 0; display: flex; gap: .25em; padding-left: 2em; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 1.25em, black 2em, black calc(100% - 2em), transparent calc(100% - 1.25em)); mask-image: linear-gradient(to right, transparent 1.25em, black 2em, black calc(100% - 2em), transparent calc(100% - 1.25em)); }
+.n-join-evidence__tablist > .rn-x-tab:nth-child(-n+2) { display: none; }
+.n-join-evidence__pager { position: absolute; top: 50%; transform: translateY(-50%); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .375em; color: var(--x-m); }
+.n-join-evidence__pager--prev { left: 0; }
+.n-join-evidence__pager--next { right: 0; }
 .n-join-evidence__vsep { width: 1px; height: 1.25em; flex: none; background: var(--x-line); }
 .n-join-evidence__new { display: inline-flex; align-items: center; height: 2.6667em; padding: 0 1em; border-radius: .6667em; font-size: .75em; font-weight: 500; color: var(--x-fg); }
 .n-join-evidence__menu { width: 2em; height: 2em; flex: none; display: grid; place-items: center; color: var(--x-m); }
@@ -78,10 +84,11 @@
 .n-join-evidence__stab > small { font-size: .75em; color: var(--x-m); font-variant-numeric: tabular-nums; }
 .n-join-evidence .n-join-evidence__stab > small { opacity: 1; }
 .n-join-evidence .n-join-evidence__stab.is-on { color: var(--x-fg); box-shadow: inset 0 -2px var(--x-a); }
-.n-join-evidence__seg { margin-left: auto; align-self: center; display: inline-flex; border: 1px solid var(--x-line); border-radius: .375em; overflow: hidden; }
-.n-join-evidence__seg span { display: inline-flex; align-items: center; height: 2.1667em; padding: 0 .6667em; font-size: .75em; font-weight: 500; color: var(--x-fg); border-left: 1px solid var(--x-line); }
-.n-join-evidence__seg span:first-child { border-left: 0; }
-.n-join-evidence__seg span.is-on { background: var(--x-sec); }
+.n-join-evidence__seg { margin-left: auto; align-self: center; display: inline-flex; border-radius: .375em; }
+.n-join-evidence__seg span { display: inline-flex; align-items: center; height: 2.3333em; padding: 0 .6667em; font-size: .75em; font-weight: 500; color: var(--x-fg); border: 1px solid var(--x-line); border-left-width: 0; }
+.n-join-evidence__seg span:first-child { border-left-width: 1px; border-radius: .5em 0 0 .5em; }
+.n-join-evidence__seg span:last-child { border-radius: 0 .5em .5em 0; }
+.n-join-evidence__seg span.is-on { border-color: var(--x-fg); background: var(--x-sec); box-shadow: inset 1px 0 0 var(--x-fg); }
 /* coverage-strip.svelte: flex-wrap gap-x-2 gap-y-1 text-xs, warning tone, What ran is a ghost h-6 button */
 .n-join-evidence__cov { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; min-height: 2.5em; padding: .5em 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-sec) 10%, transparent); color: var(--x-warn); }
 .n-join-evidence__cov > .t { font-size: .75em; }
@@ -156,6 +163,7 @@
   .n-join-evidence__body { padding-top: .5em; }
   .n-join-evidence .rn-x-fstrip, .n-join-evidence__stabs, .n-join-evidence__cov, .n-join-evidence__fil { display: none; }
   .n-join-evidence__cond { display: flex; }
+  .n-join-evidence__tablist > .rn-x-tab:nth-child(-n+6) { display: none; }
   .n-join-evidence .c-asset, .n-join-evidence .c-rel, .n-join-evidence .c-evi, .n-join-evidence .c-rev, .n-join-evidence__stab:nth-child(n+5) { display: none; }
   .n-join-evidence .n-join-evidence__narrow { display: revert; }
   .n-join-evidence__title > .n-join-evidence__narrow { display: flex; }
@@ -168,7 +176,7 @@
 <div class="n-join-evidence__head"><span class="n-join-evidence__ticon"><svg class="i"><use href="#rni-globe"/></svg></span><div class="n-join-evidence__hmain"><div class="n-join-evidence__h1"><b>example.com</b><span class="n-join-evidence__kind">Domain</span></div><div class="n-join-evidence__sub"><span class="n-join-evidence__done"><svg class="i i12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span>Completed</span></span><span class="t14">2d ago · took 41m 12s</span><span class="t14 f">·</span><span class="t14">Default</span><span class="t14 f">·</span><span class="t14">engine defaults</span><span class="t14 f">·</span><span class="t14">Source IP</span><span class="t14 mono fg">198.51.100.24</span></div><div class="n-join-evidence__tags"><span class="n-join-evidence__tagbtn"><svg class="i i12"><use href="#rni-plus"/></svg><span>Add tag</span></span></div></div><div class="n-join-evidence__acts"><span class="n-join-evidence__btn n-join-evidence__btn--off"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M11 18H8a2 2 0 0 1-2-2V9"/></svg><span>Compare</span></span><span class="n-join-evidence__btn"><svg class="i"><use href="#rni-file"/></svg><span>Report</span></span><span class="n-join-evidence__btn n-join-evidence__btn--p"><svg class="i" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg><span>Rescan</span></span><span class="n-join-evidence__btn n-join-evidence__btn--sq"><svg class="i"><use href="#rni-more"/></svg></span></div></div>
 <div class="n-join-evidence__ptabs">
   <div class="n-join-evidence__cond"><b>example.com</b><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span><svg class="i" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>Rescan</span></div>
-  <div class="n-join-evidence__tablist"><span class="rn-x-tab"><svg><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab"><svg><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab"><svg><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab"><svg><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span><span class="rn-x-tab"><svg><use href="#rni-servercog"/></svg>Services <small>96</small></span><span class="rn-x-tab"><svg><use href="#rni-network"/></svg>IP addresses <small>41</small></span><span class="rn-x-tab is-on"><svg><use href="#rni-shield"/></svg>Vulnerabilities <small>37</small></span><span class="rn-x-tab n-join-evidence__tabcut"><svg><use href="#rni-package"/></svg>Software <small>64</small></span></div>
+  <div class="n-join-evidence__strip"><div class="n-join-evidence__tablist"><span class="rn-x-tab"><svg><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab"><svg><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab"><svg><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab"><svg><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span><span class="rn-x-tab"><svg><use href="#rni-servercog"/></svg>Services <small>96</small></span><span class="rn-x-tab"><svg><use href="#rni-network"/></svg>IP addresses <small>41</small></span><span class="rn-x-tab is-on"><svg><use href="#rni-shield"/></svg>Vulnerabilities <small>37</small></span><span class="rn-x-tab"><svg><use href="#rni-package"/></svg>Software <small>64</small></span></div><span class="n-join-evidence__pager n-join-evidence__pager--prev"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span><span class="n-join-evidence__pager n-join-evidence__pager--next"><svg class="i"><use href="#rni-chev"/></svg></span></div>
   <span class="n-join-evidence__vsep"></span><span class="n-join-evidence__new">New</span><span class="n-join-evidence__menu"><svg class="i"><use href="#rni-more"/></svg></span><span class="n-join-evidence__across">Across all targets<svg class="i"><use href="#rni-out"/></svg></span>
 </div>
 <div class="n-join-evidence__body">

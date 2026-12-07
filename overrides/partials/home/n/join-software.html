@@ -34,11 +34,17 @@
 
 /* scan tabs */
 /* section-tabs.svelte through the kit's .rn-x-tab: 16px icon, 14px medium label, 12px count. The strip is
-   scrolled to the active tab as in the app, so Overview and Exposures sit off to the left. */
-.n-join-software .js-tabs { display: flex; align-items: stretch; gap: .25em; height: 2.5em; margin-top: 1.5em; padding: 0 1.5em 0 1.6875em; border-bottom: 1px solid var(--x-line); }
-.n-join-software .js-tabs > .js-off { display: none; }
+   scrolled to the active tab as in the app (endAt): the first tab in view starts 2em from the left edge. It is the
+   earliest tab for which the run up to the end of Software fits in the strip less 4em, so Overview and Exposures sit
+   off to the left. A Previous tabs and a Next tabs button lie over the ends, which fade from 2em to 1.25em. */
+.n-join-software .js-tabs { display: flex; align-items: stretch; gap: .25em; height: 2.5em; margin-top: 1.5em; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); }
+.n-join-software .js-strip { position: relative; flex: 1; min-width: 0; display: flex; margin-right: 1em; }
+.n-join-software .js-tablist { flex: 1; min-width: 0; display: flex; gap: .25em; padding-left: 2em; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 1.25em, black 2em, black calc(100% - 2em), transparent calc(100% - 1.25em)); mask-image: linear-gradient(to right, transparent 1.25em, black 2em, black calc(100% - 2em), transparent calc(100% - 1.25em)); }
+.n-join-software .js-tablist > .js-off { display: none; }
+.n-join-software .js-pager { position: absolute; top: 50%; transform: translateY(-50%); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .375em; color: var(--x-m); }
+.n-join-software .js-pager--prev { left: 0; }
+.n-join-software .js-pager--next { right: 0; }
 .n-join-software .rn-x-tab > svg { width: 1.1429em; height: 1.1429em; }
-.n-join-software .js-tabs .js-fade { -webkit-mask-image: linear-gradient(90deg, black 30%, transparent 85%); mask-image: linear-gradient(90deg, black 30%, transparent 85%); overflow: hidden; flex: 0 1 auto; min-width: 0; }
 .n-join-software .js-tabs__end { margin-left: auto; display: flex; align-items: center; gap: 1.2em; flex: none; }
 .n-join-software .js-tabs__end svg { color: var(--x-fg); }
 .n-join-software .js-tabs__end em { display: inline-flex; align-items: center; gap: .333em; font-style: normal; font-size: .75em; }
@@ -132,7 +138,7 @@
     </div>
   </div>
   <div class="js-tabs">
-    <span class="rn-x-tab js-off"><svg><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab js-off"><svg><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab js-narrow-off"><svg><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab js-narrow-off"><svg><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span><span class="rn-x-tab js-narrow-off"><svg><use href="#rni-servercog"/></svg>Services <small>96</small></span><span class="rn-x-tab"><svg><use href="#rni-network"/></svg>IP addresses <small>41</small></span><span class="rn-x-tab"><svg><use href="#rni-shield"/></svg>Vulnerabilities <small>37</small></span><span class="rn-x-tab is-on"><svg><use href="#rni-package"/></svg>Software <small>64</small></span><span class="rn-x-tab js-fade"><svg><use href="#rni-key"/></svg>Secrets <small>3</small></span>
+    <div class="js-strip"><div class="js-tablist"><span class="rn-x-tab js-off"><svg><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab js-off"><svg><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab js-narrow-off"><svg><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab js-narrow-off"><svg><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span><span class="rn-x-tab js-narrow-off"><svg><use href="#rni-servercog"/></svg>Services <small>96</small></span><span class="rn-x-tab"><svg><use href="#rni-network"/></svg>IP addresses <small>41</small></span><span class="rn-x-tab"><svg><use href="#rni-shield"/></svg>Vulnerabilities <small>37</small></span><span class="rn-x-tab is-on"><svg><use href="#rni-package"/></svg>Software <small>64</small></span><span class="rn-x-tab"><svg><use href="#rni-key"/></svg>Secrets <small>3</small></span></div><span class="js-pager js-pager--prev"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span><span class="js-pager js-pager--next"><svg viewBox="0 0 24 24"><use href="#rni-chev"/></svg></span></div>
     <span class="js-tabs__end"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg><em>Across all targets<svg viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></svg></em></span>
   </div>
   <div class="js-body">
