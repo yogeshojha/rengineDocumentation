@@ -45,8 +45,8 @@ NOTE_REWRITES = [
 # Plain sentences for the match kinds of build_query_schema.py MATCH, checked against
 # shared/services/asset_query/terms.py: (`:` and `=`, `!=`, `~` and `!~`). The regex part is added only
 # when the field accepts `~`. The `!=` part goes in the type table only: on a field that reads related
-# rows (vuln, cve, port, service, host, ...) `!=` matches a row with any related row of another value,
-# except vuln and cve of endpoints, which negate that again (endpoint_compiler.py _vuln_severity, _vuln_cve).
+# rows (vuln, cve, port, service, host, ...) `!=` and `!~` return the rows that the positive term does not
+# match, in every dimension (walk.py related, compiler.py _no_asset). grammar_page states the rule.
 MATCH_TEXT = {
     "string": ("`:` contains the value and `=` equals it, both in any case.",
                "`!=` does not equal it, and also matches rows with no value.",
@@ -324,9 +324,14 @@ def grammar_page(schema: dict) -> str:
             "and `=` equals one item, with the same case. "
             "Some fields read related rows. For example, `vuln` reads the findings of a web asset, "
             "and `port` reads the ports of its addresses. "
-            "In the web assets, services, IP addresses and vulnerabilities dimensions, "
-            "`!=` on such a field matches a row that has at least one related row with another value. "
-            "`vuln!=critical` finds web assets that have a finding that is not critical. "
+            "The HTTP response fields of a web asset, such as `path`, `header` and `tls.version`, "
+            "read every response stored for the host. "
+            "On a field that reads related rows, `!=` returns the rows that `=` does not match, "
+            "and `!~` returns the rows that `~` does not match. "
+            "When the field also holds a list, as `cve` does, `!=` returns the rows that `:` does not match. "
+            "A row with no related row matches. "
+            "`vuln!=critical` finds the web assets with no critical finding, including the web assets with no finding. "
+            "The rule is the same in every dimension. "
             "The field reference of each dimension page gives the matching rules of each field.\n\n")
 
     out += "## Connectors\n\n"

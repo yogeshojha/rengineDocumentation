@@ -5,7 +5,7 @@ sources:
   - mcp/registry.py
   - mcp/tools/
   - mcp/capabilities.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_mcp.py
 layout: pane
 ---

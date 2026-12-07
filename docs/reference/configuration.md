@@ -7,7 +7,7 @@ sources:
   - api/app/config.py
   - install.sh
   - docker-compose.prod.yml
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_ops.py
 layout: reference
 ---

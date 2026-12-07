@@ -5,7 +5,7 @@ sources:
   - "stages/waf_detect/stage.py:18"
   - stages/waf_detect/
   - stages/registry.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 517

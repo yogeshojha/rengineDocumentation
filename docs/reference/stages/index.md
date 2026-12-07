@@ -7,7 +7,7 @@ sources:
   - stages/config.py
   - stages/presets.py
   - shared/definitions/launch.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_stages.py
 layout: reference
 ---

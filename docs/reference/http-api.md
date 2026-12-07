@@ -5,7 +5,7 @@ sources:
   - api/app/main.py
   - api/app/api/v1/
   - api/app/api/deps.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_api.py
 layout: reference
 ---
@@ -40,131 +40,131 @@ This table counts the operations for each kind of access.
 
 A tag is a group of operations for the same part of reNgine. Each tag section lists its operations with a summary and the access each one needs. A path that has its own page links to that page. The API has these tags.
 
-[About](#tag-about), [access-keys](#tag-access-keys), [activity](#tag-activity), [ai](#tag-ai), [api-keys](#tag-api-keys), [ask](#tag-ask), [authentication](#tag-authentication), [bounty programs](#tag-bounty-programs), [bounty reports](#tag-bounty-reports), [cloud-storage](#tag-cloud-storage), [connectors](#tag-connectors), [cves](#tag-cves), [dashboard](#tag-dashboard), [Datasets](#tag-datasets), [domain-posture](#tag-domain-posture), [endpoints](#tag-endpoints), [events](#tag-events), [exports](#tag-exports), [Health](#tag-health), [http-assets](#tag-http-assets), [instance-settings](#tag-instance-settings), [interest](#tag-interest), [investigate](#tag-investigate), [ips](#tag-ips), [issue-trackers](#tag-issue-trackers), [lookalikes](#tag-lookalikes), [mcp](#tag-mcp), [media](#tag-media), [notes](#tag-notes), [notification-channels](#tag-notification-channels), [notifications](#tag-notifications), [onboarding](#tag-onboarding), [organizations](#tag-organizations), [out-of-band testing](#tag-out-of-band-testing), [ports](#tag-ports), [projects](#tag-projects), [proxies](#tag-proxies), [reference](#tag-reference), [remote-control](#tag-remote-control), [reports](#tag-reports), [scan-contexts](#tag-scan-contexts), [scan-engines](#tag-scan-engines), [scan-tags](#tag-scan-tags), [scans](#tag-scans), [schedules](#tag-schedules), [secrets](#tag-secrets), [software](#tag-software), [subdomains](#tag-subdomains), [surface](#tag-surface), [tags](#tag-tags), [targets](#tag-targets), [threat intelligence](#tag-threat-intelligence), [toolbox](#tag-toolbox), [tools/whois](#tag-tools-whois), [tripwires](#tag-tripwires), [two-factor](#tag-two-factor), [untagged](#tag-untagged), [users](#tag-users), [viewdns](#tag-viewdns), [vulnerabilities](#tag-vulnerabilities), [vulnerability templates](#tag-vulnerability-templates), [whats-new](#tag-whats-new), [wordlists](#tag-wordlists)
+[about](#tag-about), [access-keys](#tag-access-keys), [activity](#tag-activity), [ai](#tag-ai), [api-keys](#tag-api-keys), [ask](#tag-ask), [authentication](#tag-authentication), [bounty-programs](#tag-bounty-programs), [bounty-reports](#tag-bounty-reports), [cloud-storage](#tag-cloud-storage), [connectors](#tag-connectors), [cves](#tag-cves), [dashboard](#tag-dashboard), [datasets](#tag-datasets), [domain-posture](#tag-domain-posture), [endpoints](#tag-endpoints), [events](#tag-events), [exports](#tag-exports), [health](#tag-health), [http-assets](#tag-http-assets), [instance-settings](#tag-instance-settings), [interest](#tag-interest), [investigate](#tag-investigate), [ips](#tag-ips), [issue-trackers](#tag-issue-trackers), [lookalikes](#tag-lookalikes), [mcp](#tag-mcp), [media](#tag-media), [notes](#tag-notes), [notification-channels](#tag-notification-channels), [notifications](#tag-notifications), [onboarding](#tag-onboarding), [organizations](#tag-organizations), [out-of-band-testing](#tag-out-of-band-testing), [ports](#tag-ports), [projects](#tag-projects), [proxies](#tag-proxies), [reference](#tag-reference), [remote-control](#tag-remote-control), [reports](#tag-reports), [scan-contexts](#tag-scan-contexts), [scan-engines](#tag-scan-engines), [scan-tags](#tag-scan-tags), [scans](#tag-scans), [schedules](#tag-schedules), [secrets](#tag-secrets), [software](#tag-software), [subdomains](#tag-subdomains), [surface](#tag-surface), [tags](#tag-tags), [targets](#tag-targets), [threat-intelligence](#tag-threat-intelligence), [toolbox](#tag-toolbox), [tripwires](#tag-tripwires), [two-factor](#tag-two-factor), [untagged](#tag-untagged), [users](#tag-users), [viewdns](#tag-viewdns), [vulnerabilities](#tag-vulnerabilities), [vulnerability-templates](#tag-vulnerability-templates), [whats-new](#tag-whats-new), [whois](#tag-whois), [wordlists](#tag-wordlists)
 
-## About { #tag-about }
+## about { #tag-about }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/about` | Read About | Signed-in user | None |
+| `GET` | `/api/v1/about` | Read about | Signed-in user | None |
 
 ## access-keys { #tag-access-keys }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/access-keys` | List Own Keys | Signed-in user | None |
-| `POST` | `/api/v1/access-keys` | Create Key | Signed-in user | API access |
-| `DELETE` | `/api/v1/access-keys/{key_id}` | Revoke Own Key | Signed-in user | None |
-| `GET` | `/api/v1/users/{user_id}/access-keys` | List User Keys | Administrator | None |
-| `DELETE` | `/api/v1/users/{user_id}/access-keys/{key_id}` | Revoke User Key | Administrator | None |
+| `GET` | `/api/v1/access-keys` | List own keys | Signed-in user | None |
+| `POST` | `/api/v1/access-keys` | Create key | Signed-in user | API access |
+| `DELETE` | `/api/v1/access-keys/{key_id}` | Revoke own key | Signed-in user | None |
+| `GET` | `/api/v1/users/{user_id}/access-keys` | List user keys | Administrator | None |
+| `DELETE` | `/api/v1/users/{user_id}/access-keys/{key_id}` | Revoke user key | Administrator | None |
 
 ## activity { #tag-activity }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/activity` | List Activity Logs | Signed-in user | None |
+| `GET` | `/api/v1/activity` | List activity logs | Signed-in user | None |
 
 ## ai { #tag-ai }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `DELETE` | `/api/v1/ai/cache` | Clear Ai Cache | Administrator | None |
-| `GET` | `/api/v1/ai/calls` | Recent Calls | Signed-in user | None |
-| `GET` | `/api/v1/ai/catalog` | Ai Catalog | Signed-in user | None |
-| `GET` | `/api/v1/ai/connections` | List Connections | Signed-in user | None |
-| `POST` | `/api/v1/ai/connections` | Create Connection | Administrator | None |
-| `PATCH` | `/api/v1/ai/connections/{connection_id}` | Update Connection | Administrator | None |
-| `DELETE` | `/api/v1/ai/connections/{connection_id}` | Delete Connection | Administrator | None |
-| `POST` | `/api/v1/ai/connections/{connection_id}/test` | Test Connection | Administrator | None |
-| `POST` | `/api/v1/ai/connections/{connection_id}/use` | Use Connection | Administrator | None |
-| `POST` | `/api/v1/ai/models` | List Models | Administrator | None |
-| `PATCH` | `/api/v1/ai/settings` | Update Ai | Administrator | None |
-| `GET` | `/api/v1/ai/status` | Ai Status | Signed-in user | None |
-| `POST` | `/api/v1/ai/test` | Test Ai | Administrator | None |
+| `DELETE` | `/api/v1/ai/cache` | Clear AI cache | Administrator | None |
+| `GET` | `/api/v1/ai/calls` | Recent calls | Signed-in user | None |
+| `GET` | `/api/v1/ai/catalog` | AI catalog | Signed-in user | None |
+| `GET` | `/api/v1/ai/connections` | List connections | Signed-in user | None |
+| `POST` | `/api/v1/ai/connections` | Create connection | Administrator | None |
+| `PATCH` | `/api/v1/ai/connections/{connection_id}` | Update connection | Administrator | None |
+| `DELETE` | `/api/v1/ai/connections/{connection_id}` | Delete connection | Administrator | None |
+| `POST` | `/api/v1/ai/connections/{connection_id}/test` | Test connection | Administrator | None |
+| `POST` | `/api/v1/ai/connections/{connection_id}/use` | Use connection | Administrator | None |
+| `POST` | `/api/v1/ai/models` | List models | Administrator | None |
+| `PATCH` | `/api/v1/ai/settings` | Update AI | Administrator | None |
+| `GET` | `/api/v1/ai/status` | AI status | Signed-in user | None |
+| `POST` | `/api/v1/ai/test` | Test AI | Administrator | None |
 
 ## api-keys { #tag-api-keys }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/api-keys` | List Api Keys | Administrator | None |
-| `POST` | `/api/v1/api-keys` | Create Api Key | Administrator | None |
-| `GET` | `/api/v1/api-keys/providers` | List Providers | Administrator | None |
-| `PATCH` | `/api/v1/api-keys/{key_id}` | Update Api Key | Administrator | None |
-| `DELETE` | `/api/v1/api-keys/{key_id}` | Delete Api Key | Administrator | None |
-| `GET` | `/api/v1/api-keys/{key_id}/reveal` | Reveal Api Key | Administrator | None |
-| `POST` | `/api/v1/api-keys/{key_id}/test` | Test Api Key | Administrator | None |
+| `GET` | `/api/v1/api-keys` | List API keys | Administrator | None |
+| `POST` | `/api/v1/api-keys` | Create API key | Administrator | None |
+| `GET` | `/api/v1/api-keys/providers` | List providers | Administrator | None |
+| `PATCH` | `/api/v1/api-keys/{key_id}` | Update API key | Administrator | None |
+| `DELETE` | `/api/v1/api-keys/{key_id}` | Delete API key | Administrator | None |
+| `GET` | `/api/v1/api-keys/{key_id}/reveal` | Reveal API key | Administrator | None |
+| `POST` | `/api/v1/api-keys/{key_id}/test` | Test API key | Administrator | None |
 
 ## ask { #tag-ask }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/ask/brief/software` | Brief Software | Signed-in user | None |
-| `GET` | `/api/v1/ask/brief/web-asset` | Brief Asset | Signed-in user | None |
+| `GET` | `/api/v1/ask/brief/software` | Brief software | Signed-in user | None |
+| `GET` | `/api/v1/ask/brief/web-asset` | Brief asset | Signed-in user | None |
 | `GET` | `/api/v1/ask/brief/{vulnerability_id}` | Brief | Signed-in user | None |
-| `GET` | `/api/v1/ask/estate/scans` | Estate Scans | Signed-in user | None |
-| `GET` | `/api/v1/ask/estate/starters` | Estate Starters | Signed-in user | None |
-| `GET` | `/api/v1/ask/estate/status` | Estate Status | Signed-in user | None |
-| `GET` | `/api/v1/ask/estate/threads` | Estate Threads | Signed-in user | None |
-| `POST` | `/api/v1/ask/estate/threads` | Create Estate Thread | Signed-in user | AI |
-| `GET` | `/api/v1/ask/estate/threads/{thread_id}` | Get Estate Thread | Signed-in user | None |
-| `DELETE` | `/api/v1/ask/estate/threads/{thread_id}` | Delete Estate Thread | Signed-in user | AI |
-| `GET` | `/api/v1/ask/estate/threads/{thread_id}/blocks` | Estate Blocks | Signed-in user | None |
-| `GET` | `/api/v1/ask/estate/threads/{thread_id}/blocks/{block_id}` | Estate Block Page | Signed-in user | None |
-| `PUT` | `/api/v1/ask/estate/threads/{thread_id}/blocks/{block_id}/query` | Edit Estate Block | Signed-in user | AI |
-| `POST` | `/api/v1/ask/estate/threads/{thread_id}/messages` | Ask Estate | Signed-in user | AI |
-| `GET` | `/api/v1/ask/threads` | List Threads | Signed-in user | None |
-| `POST` | `/api/v1/ask/threads` | Create Thread | Signed-in user | AI |
-| `DELETE` | `/api/v1/ask/threads` | Delete Threads | Signed-in user | AI |
-| `GET` | `/api/v1/ask/threads/{thread_id}` | Get Thread | Signed-in user | None |
-| `DELETE` | `/api/v1/ask/threads/{thread_id}` | Delete Thread | Signed-in user | AI |
+| `GET` | `/api/v1/ask/estate/scans` | Estate scans | Signed-in user | None |
+| `GET` | `/api/v1/ask/estate/starters` | Estate starters | Signed-in user | None |
+| `GET` | `/api/v1/ask/estate/status` | Estate status | Signed-in user | None |
+| `GET` | `/api/v1/ask/estate/threads` | Estate threads | Signed-in user | None |
+| `POST` | `/api/v1/ask/estate/threads` | Create estate thread | Signed-in user | AI |
+| `GET` | `/api/v1/ask/estate/threads/{thread_id}` | Get estate thread | Signed-in user | None |
+| `DELETE` | `/api/v1/ask/estate/threads/{thread_id}` | Delete estate thread | Signed-in user | AI |
+| `GET` | `/api/v1/ask/estate/threads/{thread_id}/blocks` | Estate blocks | Signed-in user | None |
+| `GET` | `/api/v1/ask/estate/threads/{thread_id}/blocks/{block_id}` | Estate block page | Signed-in user | None |
+| `PUT` | `/api/v1/ask/estate/threads/{thread_id}/blocks/{block_id}/query` | Edit estate block | Signed-in user | AI |
+| `POST` | `/api/v1/ask/estate/threads/{thread_id}/messages` | Ask estate | Signed-in user | AI |
+| `GET` | `/api/v1/ask/threads` | List threads | Signed-in user | None |
+| `POST` | `/api/v1/ask/threads` | Create thread | Signed-in user | AI |
+| `DELETE` | `/api/v1/ask/threads` | Delete threads | Signed-in user | AI |
+| `GET` | `/api/v1/ask/threads/{thread_id}` | Get thread | Signed-in user | None |
+| `DELETE` | `/api/v1/ask/threads/{thread_id}` | Delete thread | Signed-in user | AI |
 | `POST` | `/api/v1/ask/threads/{thread_id}/messages` | Ask | Signed-in user | AI |
 
 ## authentication { #tag-authentication }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `POST` | `/api/v1/auth/change-password` | Change Password | Signed-in user | None |
-| `POST` | `/api/v1/auth/change-username` | Change Username | Signed-in user | None |
+| `POST` | `/api/v1/auth/change-password` | Change password | Signed-in user | None |
+| `POST` | `/api/v1/auth/change-username` | Change username | Signed-in user | None |
 | `POST` | `/api/v1/auth/login` | Login | None | None |
 | `POST` | `/api/v1/auth/logout` | Logout | None | None |
-| `GET` | `/api/v1/auth/me` | Get Current User Info | Signed-in user | None |
-| `POST` | `/api/v1/auth/refresh` | Refresh Access Token | None | None |
+| `GET` | `/api/v1/auth/me` | Get current user info | Signed-in user | None |
+| `POST` | `/api/v1/auth/refresh` | Refresh access token | None | None |
 
-## bounty programs { #tag-bounty-programs }
+## bounty-programs { #tag-bounty-programs }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/bounty-programs` | List Programs | Signed-in user | Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/events` | List Events | Signed-in user | Bounty Hub |
-| `POST` | `/api/v1/bounty-programs/events/seen` | Mark Events Seen | Administrator | Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/settings` | Read Settings | Signed-in user | Bounty Hub |
-| `PUT` | `/api/v1/bounty-programs/settings` | Write Settings | Administrator | Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/status` | Get Status | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs` | List programs | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/events` | List events | Signed-in user | Bounty Hub |
+| `POST` | `/api/v1/bounty-programs/events/seen` | Mark events seen | Administrator | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/settings` | Read settings | Signed-in user | Bounty Hub |
+| `PUT` | `/api/v1/bounty-programs/settings` | Write settings | Administrator | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/status` | Get status | Signed-in user | Bounty Hub |
 | `POST` | `/api/v1/bounty-programs/sync` | Sync | Administrator | Bounty Hub |
-| `POST` | `/api/v1/bounty-programs/sync-feed` | Sync Feed | Administrator | Bounty Hub |
+| `POST` | `/api/v1/bounty-programs/sync-feed` | Sync feed | Administrator | Bounty Hub |
 | `GET` | `/api/v1/bounty-programs/vocabulary` | Vocabulary | Signed-in user | Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/watches` | List Watches | Signed-in user | Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/watches/stream` | Stream Status | Signed-in user | Bounty Hub |
-| `POST` | `/api/v1/bounty-programs/watches/validate-query` | Validate Query | Signed-in user | Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/watches/{watch_id}` | Get Watch | Signed-in user | Bounty Hub |
-| `PATCH` | `/api/v1/bounty-programs/watches/{watch_id}` | Update Watch | Signed-in user | Scanning, Target editing, Bounty Hub |
-| `DELETE` | `/api/v1/bounty-programs/watches/{watch_id}` | Delete Watch | Signed-in user | Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/watches/{watch_id}/events` | List Watch Events | Signed-in user | Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/watches/{watch_id}/hosts` | List Watch Hosts | Signed-in user | Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/watches/{watch_id}/hosts/counts` | Watch Host Counts | Signed-in user | Bounty Hub |
-| `POST` | `/api/v1/bounty-programs/watches/{watch_id}/hosts/{host_id}/mute` | Mute Watch Host | Signed-in user | Bounty Hub |
-| `POST` | `/api/v1/bounty-programs/watches/{watch_id}/seen` | Mark Watch Seen | Signed-in user | Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/{platform}/{handle}` | Program Detail | Signed-in user | Bounty Hub |
-| `POST` | `/api/v1/bounty-programs/{platform}/{handle}/import` | Import Program | Signed-in user | Target editing, Bounty Hub |
-| `POST` | `/api/v1/bounty-programs/{platform}/{handle}/sync` | Sync Program | Administrator | Bounty Hub |
-| `POST` | `/api/v1/bounty-programs/{platform}/{handle}/watch` | Create Watch | Signed-in user | Scanning, Target editing, Bounty Hub |
-| `GET` | `/api/v1/bounty-programs/{platform}/{handle}/watch/preview` | Watch Preview | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/watches` | List watches | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/watches/stream` | Stream status | Signed-in user | Bounty Hub |
+| `POST` | `/api/v1/bounty-programs/watches/validate-query` | Validate query | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/watches/{watch_id}` | Get watch | Signed-in user | Bounty Hub |
+| `PATCH` | `/api/v1/bounty-programs/watches/{watch_id}` | Update watch | Signed-in user | Scanning, Target editing, Bounty Hub |
+| `DELETE` | `/api/v1/bounty-programs/watches/{watch_id}` | Delete watch | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/watches/{watch_id}/events` | List watch events | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/watches/{watch_id}/hosts` | List watch hosts | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/watches/{watch_id}/hosts/counts` | Watch host counts | Signed-in user | Bounty Hub |
+| `POST` | `/api/v1/bounty-programs/watches/{watch_id}/hosts/{host_id}/mute` | Mute watch host | Signed-in user | Bounty Hub |
+| `POST` | `/api/v1/bounty-programs/watches/{watch_id}/seen` | Mark watch seen | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/{platform}/{handle}` | Program detail | Signed-in user | Bounty Hub |
+| `POST` | `/api/v1/bounty-programs/{platform}/{handle}/import` | Import program | Signed-in user | Target editing, Bounty Hub |
+| `POST` | `/api/v1/bounty-programs/{platform}/{handle}/sync` | Sync program | Administrator | Bounty Hub |
+| `POST` | `/api/v1/bounty-programs/{platform}/{handle}/watch` | Create watch | Signed-in user | Scanning, Target editing, Bounty Hub |
+| `GET` | `/api/v1/bounty-programs/{platform}/{handle}/watch/preview` | Watch preview | Signed-in user | Bounty Hub |
 
-## bounty reports { #tag-bounty-reports }
+## bounty-reports { #tag-bounty-reports }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/bounty-reports/{platform}` | List Reports | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/bounty-reports/{platform}` | List reports | Signed-in user | Bounty Hub |
 | `GET` | `/api/v1/bounty-reports/{platform}/counts` | Counts | Signed-in user | Bounty Hub |
 | `GET` | `/api/v1/bounty-reports/{platform}/programs` | Programs | Signed-in user | Bounty Hub |
 | `GET` | `/api/v1/bounty-reports/{platform}/summary` | Summary | Signed-in user | Bounty Hub |
@@ -174,96 +174,96 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/cloud-storage` | Scan Cloud Storage | Signed-in user | None |
-| `GET` | `/api/v1/cloud-storage/target/{target_id}` | Target Cloud Storage | Signed-in user | None |
-| `PATCH` | `/api/v1/cloud-storage/triage` | Triage Cloud Storage | Signed-in user | Triage |
+| `GET` | `/api/v1/cloud-storage` | Scan cloud storage | Signed-in user | None |
+| `GET` | `/api/v1/cloud-storage/target/{target_id}` | Target cloud storage | Signed-in user | None |
+| `PATCH` | `/api/v1/cloud-storage/triage` | Triage cloud storage | Signed-in user | Triage |
 
 ## connectors { #tag-connectors }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/connectors` | List Connectors | Signed-in user | None |
-| `POST` | `/api/v1/connectors` | Create Connector | Administrator | None |
-| `GET` | `/api/v1/connectors/actions` | Collect Actions | Connector token | None |
+| `GET` | `/api/v1/connectors` | List connectors | Signed-in user | None |
+| `POST` | `/api/v1/connectors` | Create connector | Administrator | None |
+| `GET` | `/api/v1/connectors/actions` | Collect actions | Connector token | None |
 | `GET` | `/api/v1/connectors/catalog` | Catalog | Signed-in user | None |
-| `GET` | `/api/v1/connectors/client/{kind}` | Download Client | Signed-in user | None |
-| `POST` | `/api/v1/connectors/findings` | Report Finding | Connector token | None |
-| `GET` | `/api/v1/connectors/host` | Host Facts | Connector token | None |
+| `GET` | `/api/v1/connectors/client/{kind}` | Download client | Signed-in user | None |
+| `POST` | `/api/v1/connectors/findings` | Report finding | Connector token | None |
+| `GET` | `/api/v1/connectors/host` | Host facts | Connector token | None |
 | `POST` | `/api/v1/connectors/ingest` | Ingest | Connector token | None |
-| `GET` | `/api/v1/connectors/notices` | Collect Notices | Connector token | None |
-| `GET` | `/api/v1/connectors/scope` | Target Scope | Connector token | None |
-| `GET` | `/api/v1/connectors/targets` | Picker Targets | Connector token | None |
-| `PATCH` | `/api/v1/connectors/{connector_id}` | Update Connector | Administrator | None |
-| `DELETE` | `/api/v1/connectors/{connector_id}` | Delete Connector | Administrator | None |
+| `GET` | `/api/v1/connectors/notices` | Collect notices | Connector token | None |
+| `GET` | `/api/v1/connectors/scope` | Target scope | Connector token | None |
+| `GET` | `/api/v1/connectors/targets` | Picker targets | Connector token | None |
+| `PATCH` | `/api/v1/connectors/{connector_id}` | Update connector | Administrator | None |
+| `DELETE` | `/api/v1/connectors/{connector_id}` | Delete connector | Administrator | None |
 | `GET` | `/api/v1/connectors/{connector_id}/candidates` | Candidates | Signed-in user | None |
-| `POST` | `/api/v1/connectors/{connector_id}/candidates/state` | Set Candidate State | Signed-in user | Triage |
+| `POST` | `/api/v1/connectors/{connector_id}/candidates/state` | Set candidate state | Signed-in user | Triage |
 | `GET` | `/api/v1/connectors/{connector_id}/discovered` | Discovered | Signed-in user | None |
-| `POST` | `/api/v1/connectors/{connector_id}/discovered/add` | Add Discovered Target | Signed-in user | Target editing |
-| `POST` | `/api/v1/connectors/{connector_id}/discovered/dismiss` | Dismiss Discovered | Signed-in user | Triage |
-| `POST` | `/api/v1/connectors/{connector_id}/handoff` | Handoff To Proxy | Signed-in user | Burp Suite |
-| `POST` | `/api/v1/connectors/{connector_id}/rotate` | Rotate Token | Administrator | None |
-| `POST` | `/api/v1/connectors/{connector_id}/scan` | Scan Queue | Signed-in user | Scanning |
+| `POST` | `/api/v1/connectors/{connector_id}/discovered/add` | Add discovered target | Signed-in user | Target editing |
+| `POST` | `/api/v1/connectors/{connector_id}/discovered/dismiss` | Dismiss discovered | Signed-in user | Triage |
+| `POST` | `/api/v1/connectors/{connector_id}/handoff` | Handoff to proxy | Signed-in user | Burp Suite |
+| `POST` | `/api/v1/connectors/{connector_id}/rotate` | Rotate token | Administrator | None |
+| `POST` | `/api/v1/connectors/{connector_id}/scan` | Scan queue | Signed-in user | Scanning |
 
 ## cves { #tag-cves }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/cves` | List Cves | Signed-in user | None |
-| `GET` | `/api/v1/cves/{cve}` | Cve Exposure | Signed-in user | None |
+| `GET` | `/api/v1/cves` | List CVEs | Signed-in user | None |
+| `GET` | `/api/v1/cves/{cve}` | CVE exposure | Signed-in user | None |
 
 ## dashboard { #tag-dashboard }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/dashboard/activity` | Dashboard Activity | Signed-in user | None |
-| `GET` | `/api/v1/dashboard/discovery` | Dashboard Discovery | Signed-in user | None |
-| `GET` | `/api/v1/dashboard/overview` | Dashboard Overview | Signed-in user | None |
-| `GET` | `/api/v1/dashboard/programs` | Dashboard Programs | Signed-in user | Bounty Hub |
-| `GET` | `/api/v1/dashboard/readiness` | Dashboard Readiness | Signed-in user | None |
-| `GET` | `/api/v1/dashboard/surface-risk` | Dashboard Surface Risk | Signed-in user | None |
-| `GET` | `/api/v1/dashboard/window` | Dashboard Window | Signed-in user | None |
+| `GET` | `/api/v1/dashboard/activity` | Dashboard activity | Signed-in user | None |
+| `GET` | `/api/v1/dashboard/discovery` | Dashboard discovery | Signed-in user | None |
+| `GET` | `/api/v1/dashboard/overview` | Dashboard overview | Signed-in user | None |
+| `GET` | `/api/v1/dashboard/programs` | Dashboard programs | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/dashboard/readiness` | Dashboard readiness | Signed-in user | None |
+| `GET` | `/api/v1/dashboard/surface-risk` | Dashboard surface risk | Signed-in user | None |
+| `GET` | `/api/v1/dashboard/window` | Dashboard window | Signed-in user | None |
 
-## Datasets { #tag-datasets }
+## datasets { #tag-datasets }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/datasets` | List Datasets | Signed-in user | None |
-| `POST` | `/api/v1/datasets/{kind}/sync` | Sync Dataset | Administrator | None |
+| `GET` | `/api/v1/datasets` | List datasets | Signed-in user | None |
+| `POST` | `/api/v1/datasets/{kind}/sync` | Sync dataset | Administrator | None |
 
 ## domain-posture { #tag-domain-posture }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/domain-posture` | Domain Posture | Signed-in user | None |
-| `GET` | `/api/v1/domain-posture/project` | Project Domain Posture | Signed-in user | None |
-| `GET` | `/api/v1/domain-posture/target/{target_id}` | Target Domain Posture | Signed-in user | None |
+| `GET` | `/api/v1/domain-posture` | Domain posture | Signed-in user | None |
+| `GET` | `/api/v1/domain-posture/project` | Project domain posture | Signed-in user | None |
+| `GET` | `/api/v1/domain-posture/target/{target_id}` | Target domain posture | Signed-in user | None |
 
 ## endpoints { #tag-endpoints }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/endpoints/coverage` | Endpoint Coverage | Signed-in user | None |
+| `GET` | `/api/v1/endpoints/coverage` | Endpoint coverage | Signed-in user | None |
 | `GET` | `/api/v1/endpoints/facets` | Facet values and counts for endpoints | Signed-in user | None |
 | `POST` | `/api/v1/endpoints/gone` | Endpoints absent from a scan that earlier runs found | Signed-in user | None |
-| `GET` | `/api/v1/endpoints/host` | Endpoint Host Brief | Signed-in user | None |
+| `GET` | `/api/v1/endpoints/host` | Endpoint host brief | Signed-in user | None |
 | `POST` | [`/api/v1/endpoints/search`](../developers/api/search-endpoints.md) | Search endpoints | Signed-in user | None |
 | `POST` | `/api/v1/endpoints/search/counts` | Endpoint counts for several queries | Signed-in user | None |
 | `POST` | `/api/v1/endpoints/search/groups` | Endpoints grouped by a field | Signed-in user | None |
-| `POST` | `/api/v1/endpoints/search/leads` | Endpoint Leads | Signed-in user | None |
-| `POST` | `/api/v1/endpoints/search/tabs` | Endpoint Tabs | Signed-in user | None |
-| `GET` | `/api/v1/endpoints/structure` | Endpoint Structure | Signed-in user | None |
+| `POST` | `/api/v1/endpoints/search/leads` | Endpoint leads | Signed-in user | None |
+| `POST` | `/api/v1/endpoints/search/tabs` | Endpoint tabs | Signed-in user | None |
+| `GET` | `/api/v1/endpoints/structure` | Endpoint structure | Signed-in user | None |
 | `GET` | `/api/v1/endpoints/summary` | Endpoint counts by class and source | Signed-in user | None |
 | `POST` | `/api/v1/endpoints/tree` | Endpoints as a directory tree | Signed-in user | None |
-| `POST` | `/api/v1/endpoints/tree/hosts` | Endpoint Tree Hosts | Signed-in user | None |
-| `POST` | `/api/v1/endpoints/tree/leaves` | Endpoint Tree Leaves | Signed-in user | None |
-| `POST` | `/api/v1/endpoints/verify` | Endpoint Verify Branch | Signed-in user | Scanning |
+| `POST` | `/api/v1/endpoints/tree/hosts` | Endpoint tree hosts | Signed-in user | None |
+| `POST` | `/api/v1/endpoints/tree/leaves` | Endpoint tree leaves | Signed-in user | None |
+| `POST` | `/api/v1/endpoints/verify` | Endpoint verify branch | Signed-in user | Scanning |
 | `GET` | `/api/v1/endpoints/{endpoint_id}` | One endpoint with its response | Signed-in user | None |
 
 ## events { #tag-events }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/events/stream` | Event Stream | Signed-in user | None |
+| `GET` | `/api/v1/events/stream` | Event stream | Signed-in user | None |
 
 ## exports { #tag-exports }
 
@@ -272,16 +272,16 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 | `GET` | `/api/v1/exports` | Exports of a project | Signed-in user | Reporting |
 | `POST` | [`/api/v1/exports`](../developers/api/export.md) | Start an export | Signed-in user | Reporting |
 | `GET` | `/api/v1/exports/{export_id}` | One export and its status | Signed-in user | Reporting |
-| `DELETE` | `/api/v1/exports/{export_id}` | Delete Export | Signed-in user | Reporting |
+| `DELETE` | `/api/v1/exports/{export_id}` | Delete export | Signed-in user | Reporting |
 | `GET` | `/api/v1/exports/{export_id}/download` | Download an export file | Signed-in user | Reporting |
-| `POST` | `/api/v1/exports/{export_id}/rerun` | Rerun Export | Signed-in user | Reporting |
+| `POST` | `/api/v1/exports/{export_id}/rerun` | Rerun export | Signed-in user | Reporting |
 
-## Health { #tag-health }
+## health { #tag-health }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/health/health` | Health Check | None | None |
-| `GET` | `/api/v1/health/queues` | Queue Health | Administrator | None |
+| `GET` | `/api/v1/health/health` | Health check | None | None |
+| `GET` | `/api/v1/health/queues` | Queue health | Administrator | None |
 
 ## http-assets { #tag-http-assets }
 
@@ -293,27 +293,27 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/instance-settings` | Get Instance Settings | Signed-in user | None |
-| `PATCH` | `/api/v1/instance-settings` | Update Instance Settings | Administrator | None |
+| `GET` | `/api/v1/instance-settings` | Get instance settings | Signed-in user | None |
+| `PATCH` | `/api/v1/instance-settings` | Update instance settings | Administrator | None |
 
 ## interest { #tag-interest }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/interest/catalog` | Get Catalog | Signed-in user | None |
+| `GET` | `/api/v1/interest/catalog` | Get catalog | Signed-in user | None |
 | `POST` | `/api/v1/interest/dismiss` | Dismiss | Signed-in user | Triage |
-| `POST` | `/api/v1/interest/dismiss/bulk` | Dismiss Many | Signed-in user | Triage |
-| `GET` | `/api/v1/interest/dismissals` | List Dismissals | Signed-in user | None |
-| `DELETE` | `/api/v1/interest/dismissals/{dismissal_id}` | Restore Dismissal | Signed-in user | Triage |
-| `POST` | `/api/v1/interest/project` | Project Interest | Signed-in user | None |
-| `GET` | `/api/v1/interest/rules` | List Rules | Signed-in user | None |
-| `POST` | `/api/v1/interest/rules` | Create Rule | Signed-in user | Triage |
-| `POST` | `/api/v1/interest/rules/preview` | Preview Rule | Signed-in user | None |
-| `PATCH` | `/api/v1/interest/rules/{rule_id}` | Update Rule | Signed-in user | Triage |
-| `DELETE` | `/api/v1/interest/rules/{rule_id}` | Delete Rule | Signed-in user | Triage |
-| `POST` | `/api/v1/interest/scan/{scan_id}` | Scan Interest | Signed-in user | None |
-| `POST` | `/api/v1/interest/scan/{scan_id}/judge` | Judge Scan | Signed-in user | AI |
-| `POST` | `/api/v1/interest/scan/{scan_id}/suggestions` | Rule Suggestions | Signed-in user | AI |
+| `POST` | `/api/v1/interest/dismiss/bulk` | Dismiss many | Signed-in user | Triage |
+| `GET` | `/api/v1/interest/dismissals` | List dismissals | Signed-in user | None |
+| `DELETE` | `/api/v1/interest/dismissals/{dismissal_id}` | Restore dismissal | Signed-in user | Triage |
+| `POST` | `/api/v1/interest/project` | Project interest | Signed-in user | None |
+| `GET` | `/api/v1/interest/rules` | List rules | Signed-in user | None |
+| `POST` | `/api/v1/interest/rules` | Create rule | Signed-in user | Triage |
+| `POST` | `/api/v1/interest/rules/preview` | Preview rule | Signed-in user | None |
+| `PATCH` | `/api/v1/interest/rules/{rule_id}` | Update rule | Signed-in user | Triage |
+| `DELETE` | `/api/v1/interest/rules/{rule_id}` | Delete rule | Signed-in user | Triage |
+| `POST` | `/api/v1/interest/scan/{scan_id}` | Scan interest | Signed-in user | None |
+| `POST` | `/api/v1/interest/scan/{scan_id}/judge` | Judge scan | Signed-in user | AI |
+| `POST` | `/api/v1/interest/scan/{scan_id}/suggestions` | Rule suggestions | Signed-in user | AI |
 
 ## investigate { #tag-investigate }
 
@@ -333,57 +333,57 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 | `POST` | `/api/v1/ips/search/counts` | IP address counts for several queries | Signed-in user | None |
 | `POST` | `/api/v1/ips/search/groups` | IP addresses grouped by a field | Signed-in user | None |
 | `POST` | `/api/v1/ips/search/leads` | Suggested IP address queries with counts | Signed-in user | None |
-| `POST` | `/api/v1/ips/search/tabs` | Ip Search Tabs | Signed-in user | None |
+| `POST` | `/api/v1/ips/search/tabs` | IP search tabs | Signed-in user | None |
 
 ## issue-trackers { #tag-issue-trackers }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/issue-trackers` | List Trackers | Signed-in user | None |
-| `POST` | `/api/v1/issue-trackers` | Create Tracker | Administrator | None |
-| `GET` | `/api/v1/issue-trackers/issues` | List Issues | Signed-in user | None |
-| `POST` | `/api/v1/issue-trackers/issues` | File Issues | Signed-in user | Issue filing |
-| `POST` | `/api/v1/issue-trackers/issues/plan` | Plan Issues | Signed-in user | Issue filing |
-| `DELETE` | `/api/v1/issue-trackers/issues/{issue_id}` | Unlink Issue | Signed-in user | Issue filing |
-| `POST` | `/api/v1/issue-trackers/issues/{issue_id}/refresh` | Refresh Issue | Signed-in user | None |
-| `POST` | `/api/v1/issue-trackers/issues/{issue_id}/retry` | Retry Issue | Signed-in user | Issue filing |
-| `GET` | `/api/v1/issue-trackers/routes` | List Routes | Signed-in user | None |
-| `PUT` | `/api/v1/issue-trackers/routes` | Set Route | Administrator | None |
-| `DELETE` | `/api/v1/issue-trackers/routes/{route_id}` | Delete Route | Administrator | None |
-| `POST` | `/api/v1/issue-trackers/test` | Test Tracker Config | Administrator | None |
-| `PATCH` | `/api/v1/issue-trackers/{tracker_id}` | Update Tracker | Administrator | None |
-| `DELETE` | `/api/v1/issue-trackers/{tracker_id}` | Delete Tracker | Administrator | None |
-| `GET` | `/api/v1/issue-trackers/{tracker_id}/destinations` | Tracker Destinations | Administrator | None |
-| `GET` | `/api/v1/issue-trackers/{tracker_id}/issue-types` | Tracker Issue Types | Administrator | None |
-| `POST` | `/api/v1/issue-trackers/{tracker_id}/test` | Test Tracker | Administrator | None |
+| `GET` | `/api/v1/issue-trackers` | List trackers | Signed-in user | None |
+| `POST` | `/api/v1/issue-trackers` | Create tracker | Administrator | None |
+| `GET` | `/api/v1/issue-trackers/issues` | List issues | Signed-in user | None |
+| `POST` | `/api/v1/issue-trackers/issues` | File issues | Signed-in user | Issue filing |
+| `POST` | `/api/v1/issue-trackers/issues/plan` | Plan issues | Signed-in user | Issue filing |
+| `DELETE` | `/api/v1/issue-trackers/issues/{issue_id}` | Unlink issue | Signed-in user | Issue filing |
+| `POST` | `/api/v1/issue-trackers/issues/{issue_id}/refresh` | Refresh issue | Signed-in user | None |
+| `POST` | `/api/v1/issue-trackers/issues/{issue_id}/retry` | Retry issue | Signed-in user | Issue filing |
+| `GET` | `/api/v1/issue-trackers/routes` | List routes | Signed-in user | None |
+| `PUT` | `/api/v1/issue-trackers/routes` | Set route | Administrator | None |
+| `DELETE` | `/api/v1/issue-trackers/routes/{route_id}` | Delete route | Administrator | None |
+| `POST` | `/api/v1/issue-trackers/test` | Test tracker config | Administrator | None |
+| `PATCH` | `/api/v1/issue-trackers/{tracker_id}` | Update tracker | Administrator | None |
+| `DELETE` | `/api/v1/issue-trackers/{tracker_id}` | Delete tracker | Administrator | None |
+| `GET` | `/api/v1/issue-trackers/{tracker_id}/destinations` | Tracker destinations | Administrator | None |
+| `GET` | `/api/v1/issue-trackers/{tracker_id}/issue-types` | Tracker issue types | Administrator | None |
+| `POST` | `/api/v1/issue-trackers/{tracker_id}/test` | Test tracker | Administrator | None |
 
 ## lookalikes { #tag-lookalikes }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/lookalikes` | Scan Lookalikes | Signed-in user | None |
-| `GET` | `/api/v1/lookalikes/target/{target_id}` | Target Lookalikes | Signed-in user | None |
-| `PATCH` | `/api/v1/lookalikes/triage` | Triage Lookalikes | Signed-in user | Triage |
+| `GET` | `/api/v1/lookalikes` | Scan lookalikes | Signed-in user | None |
+| `GET` | `/api/v1/lookalikes/target/{target_id}` | Target lookalikes | Signed-in user | None |
+| `PATCH` | `/api/v1/lookalikes/triage` | Triage lookalikes | Signed-in user | Triage |
 
 ## mcp { #tag-mcp }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/mcp/calls` | Mcp Calls | Administrator | None |
-| `PATCH` | `/api/v1/mcp/settings` | Update Mcp | Administrator | None |
-| `GET` | `/api/v1/mcp/status` | Mcp Status | Signed-in user | None |
-| `GET` | `/api/v1/mcp/tokens` | Mcp Tokens | Administrator | None |
-| `POST` | `/api/v1/mcp/tokens` | Create Mcp Token | Administrator | None |
-| `PATCH` | `/api/v1/mcp/tokens/{token_id}` | Update Mcp Token | Administrator | None |
-| `DELETE` | `/api/v1/mcp/tokens/{token_id}` | Delete Mcp Token | Administrator | None |
-| `POST` | `/api/v1/mcp/tokens/{token_id}/revoke` | Revoke Mcp Token | Administrator | None |
-| `GET` | `/api/v1/mcp/tools` | Mcp Tools | Signed-in user | None |
+| `GET` | `/api/v1/mcp/calls` | MCP calls | Administrator | None |
+| `PATCH` | `/api/v1/mcp/settings` | Update MCP | Administrator | None |
+| `GET` | `/api/v1/mcp/status` | MCP status | Signed-in user | None |
+| `GET` | `/api/v1/mcp/tokens` | MCP tokens | Administrator | None |
+| `POST` | `/api/v1/mcp/tokens` | Create MCP token | Administrator | None |
+| `PATCH` | `/api/v1/mcp/tokens/{token_id}` | Update MCP token | Administrator | None |
+| `DELETE` | `/api/v1/mcp/tokens/{token_id}` | Delete MCP token | Administrator | None |
+| `POST` | `/api/v1/mcp/tokens/{token_id}/revoke` | Revoke MCP token | Administrator | None |
+| `GET` | `/api/v1/mcp/tools` | MCP tools | Signed-in user | None |
 
 ## media { #tag-media }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/media/screenshot` | Get Screenshot | Signed-in user | None |
+| `GET` | `/api/v1/media/screenshot` | Get screenshot | Signed-in user | None |
 
 ## notes { #tag-notes }
 
@@ -391,7 +391,7 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 |---|---|---|---|---|
 | `GET` | `/api/v1/notes` | Notes of a project | Signed-in user | None |
 | `POST` | `/api/v1/notes` | Add a note | Signed-in user | Triage |
-| `GET` | `/api/v1/notes/facets` | Note Facets | Signed-in user | None |
+| `GET` | `/api/v1/notes/facets` | Note facets | Signed-in user | None |
 | `GET` | `/api/v1/notes/tags` | Note tags and their counts | Signed-in user | None |
 | `GET` | `/api/v1/notes/{note_id}` | One note | Signed-in user | None |
 | `PATCH` | `/api/v1/notes/{note_id}` | Edit a note | Signed-in user | Triage |
@@ -401,65 +401,65 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/notification-channels` | List Channels | Administrator | None |
-| `POST` | `/api/v1/notification-channels` | Create Channel | Administrator | None |
-| `POST` | `/api/v1/notification-channels/test` | Test Channel Config | Administrator | None |
-| `PATCH` | `/api/v1/notification-channels/{id}` | Update Channel | Administrator | None |
-| `DELETE` | `/api/v1/notification-channels/{id}` | Delete Channel | Administrator | None |
-| `POST` | `/api/v1/notification-channels/{id}/test` | Test Channel | Administrator | None |
+| `GET` | `/api/v1/notification-channels` | List channels | Administrator | None |
+| `POST` | `/api/v1/notification-channels` | Create channel | Administrator | None |
+| `POST` | `/api/v1/notification-channels/test` | Test channel config | Administrator | None |
+| `PATCH` | `/api/v1/notification-channels/{id}` | Update channel | Administrator | None |
+| `DELETE` | `/api/v1/notification-channels/{id}` | Delete channel | Administrator | None |
+| `POST` | `/api/v1/notification-channels/{id}/test` | Test channel | Administrator | None |
 
 ## notifications { #tag-notifications }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/notifications` | List Notifications | Signed-in user | None |
-| `DELETE` | `/api/v1/notifications` | Clear All Notifications | Signed-in user | None |
-| `POST` | `/api/v1/notifications/read-all` | Mark All Notifications As Read | Signed-in user | None |
-| `GET` | `/api/v1/notifications/stats` | Get Notification Stats | Signed-in user | None |
-| `DELETE` | `/api/v1/notifications/{notification_id}` | Delete Notification | Signed-in user | None |
-| `PATCH` | `/api/v1/notifications/{notification_id}/read` | Mark Notification As Read | Signed-in user | None |
+| `GET` | `/api/v1/notifications` | List notifications | Signed-in user | None |
+| `DELETE` | `/api/v1/notifications` | Clear all notifications | Signed-in user | None |
+| `POST` | `/api/v1/notifications/read-all` | Mark all notifications as read | Signed-in user | None |
+| `GET` | `/api/v1/notifications/stats` | Get notification stats | Signed-in user | None |
+| `DELETE` | `/api/v1/notifications/{notification_id}` | Delete notification | Signed-in user | None |
+| `PATCH` | `/api/v1/notifications/{notification_id}/read` | Mark notification as read | Signed-in user | None |
 
 ## onboarding { #tag-onboarding }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/onboarding/ai` | Get Ai Step | Administrator | None |
-| `PUT` | `/api/v1/onboarding/ai` | Save Ai Step | Administrator | None |
-| `POST` | `/api/v1/onboarding/complete` | Complete Onboarding | Administrator | None |
-| `PATCH` | `/api/v1/onboarding/progress` | Update Progress | Administrator | None |
-| `GET` | `/api/v1/onboarding/status` | Get Status | Signed-in user | None |
+| `GET` | `/api/v1/onboarding/ai` | Get AI step | Administrator | None |
+| `PUT` | `/api/v1/onboarding/ai` | Save AI step | Administrator | None |
+| `POST` | `/api/v1/onboarding/complete` | Complete onboarding | Administrator | None |
+| `PATCH` | `/api/v1/onboarding/progress` | Update progress | Administrator | None |
+| `GET` | `/api/v1/onboarding/status` | Get status | Signed-in user | None |
 
 ## organizations { #tag-organizations }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
 | `GET` | `/api/v1/organizations` | Organizations of a project | Signed-in user | None |
-| `POST` | `/api/v1/organizations` | Create Organization | Signed-in user | Target editing |
-| `PATCH` | `/api/v1/organizations/{organization_id}` | Update Organization | Signed-in user | Target editing |
-| `DELETE` | `/api/v1/organizations/{organization_id}` | Delete Organization | Signed-in user | Deletion |
+| `POST` | `/api/v1/organizations` | Create organization | Signed-in user | Target editing |
+| `PATCH` | `/api/v1/organizations/{organization_id}` | Update organization | Signed-in user | Target editing |
+| `DELETE` | `/api/v1/organizations/{organization_id}` | Delete organization | Signed-in user | Deletion |
 
-## out-of-band testing { #tag-out-of-band-testing }
+## out-of-band-testing { #tag-out-of-band-testing }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/oast` | Read Oast | Signed-in user | None |
-| `PATCH` | `/api/v1/oast` | Update Oast | Administrator | None |
-| `POST` | `/api/v1/oast/reset` | Reset Oast | Administrator | None |
-| `POST` | `/api/v1/oast/test` | Test Oast | Administrator | None |
+| `GET` | `/api/v1/oast` | Out-of-band testing settings | Signed-in user | None |
+| `PATCH` | `/api/v1/oast` | Update the out-of-band testing settings | Administrator | None |
+| `POST` | `/api/v1/oast/reset` | Reset the out-of-band testing settings | Administrator | None |
+| `POST` | `/api/v1/oast/test` | Test the callback server | Administrator | None |
 
 ## ports { #tag-ports }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/ports/ai` | Service Ai | Signed-in user | None |
+| `GET` | `/api/v1/ports/ai` | Service AI | Signed-in user | None |
 | `GET` | `/api/v1/ports/exposure` | Exposed services by class | Signed-in user | None |
 | `GET` | `/api/v1/ports/facets` | Facet values and counts for services | Signed-in user | None |
 | `GET` | `/api/v1/ports/origins` | Origin addresses reachable behind a CDN | Signed-in user | None |
 | `POST` | [`/api/v1/ports/search`](../developers/api/search-services.md) | Search services | Signed-in user | None |
 | `POST` | `/api/v1/ports/search/counts` | Service counts for several queries | Signed-in user | None |
 | `POST` | `/api/v1/ports/search/groups` | Services grouped by a field | Signed-in user | None |
-| `POST` | `/api/v1/ports/search/leads` | Service Leads | Signed-in user | None |
-| `POST` | `/api/v1/ports/search/tabs` | Service Tabs | Signed-in user | None |
+| `POST` | `/api/v1/ports/search/leads` | Service leads | Signed-in user | None |
+| `POST` | `/api/v1/ports/search/tabs` | Service tabs | Signed-in user | None |
 | `POST` | `/api/v1/ports/timeline` | Services across recent runs | Signed-in user | None |
 
 ## projects { #tag-projects }
@@ -473,94 +473,94 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/proxies` | List Proxies | Administrator | None |
-| `POST` | `/api/v1/proxies` | Create Proxy | Administrator | None |
-| `PATCH` | `/api/v1/proxies/{id}` | Update Proxy | Administrator | None |
-| `DELETE` | `/api/v1/proxies/{id}` | Delete Proxy | Administrator | None |
-| `POST` | `/api/v1/proxies/{id}/set-default` | Set Default Proxy | Administrator | None |
-| `POST` | `/api/v1/proxies/{id}/test` | Test Proxy | Administrator | None |
+| `GET` | `/api/v1/proxies` | List proxies | Administrator | None |
+| `POST` | `/api/v1/proxies` | Create proxy | Administrator | None |
+| `PATCH` | `/api/v1/proxies/{id}` | Update proxy | Administrator | None |
+| `DELETE` | `/api/v1/proxies/{id}` | Delete proxy | Administrator | None |
+| `POST` | `/api/v1/proxies/{id}/set-default` | Set default proxy | Administrator | None |
+| `POST` | `/api/v1/proxies/{id}/test` | Test proxy | Administrator | None |
 
 ## reference { #tag-reference }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/reference` | Api Reference | Signed-in user | None |
+| `GET` | `/api/v1/reference` | API reference | Signed-in user | None |
 
 ## remote-control { #tag-remote-control }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/remote-control/channels/{channel}/calls` | List Calls | Administrator | None |
-| `GET` | `/api/v1/remote-control/channels/{channel}/chats` | List Chats | Administrator | None |
-| `PATCH` | `/api/v1/remote-control/channels/{channel}/chats/{chat_id}` | Update Chat | Administrator | None |
-| `DELETE` | `/api/v1/remote-control/channels/{channel}/chats/{chat_id}` | Delete Chat | Administrator | None |
-| `POST` | `/api/v1/remote-control/channels/{channel}/chats/{chat_id}/revoke` | Revoke Chat | Administrator | None |
-| `GET` | `/api/v1/remote-control/channels/{channel}/commands` | List Commands | Signed-in user | None |
-| `POST` | `/api/v1/remote-control/channels/{channel}/connect` | Connect Channel | Administrator | None |
-| `POST` | `/api/v1/remote-control/channels/{channel}/disconnect` | Disconnect Channel | Administrator | None |
-| `GET` | `/api/v1/remote-control/channels/{channel}/pending` | Pending Pairings | Administrator | None |
-| `POST` | `/api/v1/remote-control/channels/{channel}/pending/{code}/approve` | Approve Pairing | Administrator | None |
-| `POST` | `/api/v1/remote-control/channels/{channel}/pending/{code}/block` | Block Pairing | Administrator | None |
-| `PATCH` | `/api/v1/remote-control/channels/{channel}/settings` | Update Channel | Administrator | None |
-| `GET` | `/api/v1/remote-control/channels/{channel}/status` | Channel Status | Signed-in user | None |
+| `GET` | `/api/v1/remote-control/channels/{channel}/calls` | List calls | Administrator | None |
+| `GET` | `/api/v1/remote-control/channels/{channel}/chats` | List chats | Administrator | None |
+| `PATCH` | `/api/v1/remote-control/channels/{channel}/chats/{chat_id}` | Update chat | Administrator | None |
+| `DELETE` | `/api/v1/remote-control/channels/{channel}/chats/{chat_id}` | Delete chat | Administrator | None |
+| `POST` | `/api/v1/remote-control/channels/{channel}/chats/{chat_id}/revoke` | Revoke chat | Administrator | None |
+| `GET` | `/api/v1/remote-control/channels/{channel}/commands` | List commands | Signed-in user | None |
+| `POST` | `/api/v1/remote-control/channels/{channel}/connect` | Connect channel | Administrator | None |
+| `POST` | `/api/v1/remote-control/channels/{channel}/disconnect` | Disconnect channel | Administrator | None |
+| `GET` | `/api/v1/remote-control/channels/{channel}/pending` | Pending pairings | Administrator | None |
+| `POST` | `/api/v1/remote-control/channels/{channel}/pending/{code}/approve` | Approve pairing | Administrator | None |
+| `POST` | `/api/v1/remote-control/channels/{channel}/pending/{code}/block` | Block pairing | Administrator | None |
+| `PATCH` | `/api/v1/remote-control/channels/{channel}/settings` | Update channel | Administrator | None |
+| `GET` | `/api/v1/remote-control/channels/{channel}/status` | Channel status | Signed-in user | None |
 
 ## reports { #tag-reports }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/reports` | List Reports | Signed-in user | None |
-| `POST` | `/api/v1/reports` | Create Report | Signed-in user | Reporting |
-| `GET` | `/api/v1/reports/catalog` | Report Catalog | Signed-in user | None |
-| `GET` | `/api/v1/reports/defaults` | Report Defaults | Signed-in user | None |
-| `PUT` | `/api/v1/reports/defaults` | Set Report Defaults | Administrator | None |
-| `POST` | `/api/v1/reports/estimate` | Estimate Report | Signed-in user | Reporting |
-| `POST` | `/api/v1/reports/fonts` | Upload Font | Administrator | None |
-| `DELETE` | `/api/v1/reports/fonts/{slug}` | Delete Font | Administrator | None |
-| `GET` | `/api/v1/reports/templates` | List Templates | Signed-in user | Reporting |
-| `POST` | `/api/v1/reports/templates` | Create Template | Signed-in user | Reporting |
-| `PATCH` | `/api/v1/reports/templates/{template_id}` | Update Template | Signed-in user | Reporting |
-| `DELETE` | `/api/v1/reports/templates/{template_id}` | Delete Template | Signed-in user | Reporting |
-| `POST` | `/api/v1/reports/themes` | Upload Theme | Administrator | None |
-| `DELETE` | `/api/v1/reports/themes/{slug}` | Delete Theme | Administrator | None |
-| `GET` | `/api/v1/reports/themes/{slug}/source` | Theme Source | Signed-in user | None |
-| `GET` | `/api/v1/reports/{report_id}` | Get Report | Signed-in user | None |
-| `DELETE` | `/api/v1/reports/{report_id}` | Delete Report | Signed-in user | Reporting |
-| `GET` | `/api/v1/reports/{report_id}/download` | Download Report | Signed-in user | Reporting |
-| `GET` | `/api/v1/reports/{report_id}/preview` | Preview Report | Signed-in user | Reporting |
-| `POST` | `/api/v1/reports/{report_id}/retry` | Retry Report | Signed-in user | Reporting |
+| `GET` | `/api/v1/reports` | List reports | Signed-in user | None |
+| `POST` | `/api/v1/reports` | Create report | Signed-in user | Reporting |
+| `GET` | `/api/v1/reports/catalog` | Report catalog | Signed-in user | None |
+| `GET` | `/api/v1/reports/defaults` | Report defaults | Signed-in user | None |
+| `PUT` | `/api/v1/reports/defaults` | Set report defaults | Administrator | None |
+| `POST` | `/api/v1/reports/estimate` | Estimate report | Signed-in user | Reporting |
+| `POST` | `/api/v1/reports/fonts` | Upload font | Administrator | None |
+| `DELETE` | `/api/v1/reports/fonts/{slug}` | Delete font | Administrator | None |
+| `GET` | `/api/v1/reports/templates` | List templates | Signed-in user | Reporting |
+| `POST` | `/api/v1/reports/templates` | Create template | Signed-in user | Reporting |
+| `PATCH` | `/api/v1/reports/templates/{template_id}` | Update template | Signed-in user | Reporting |
+| `DELETE` | `/api/v1/reports/templates/{template_id}` | Delete template | Signed-in user | Reporting |
+| `POST` | `/api/v1/reports/themes` | Upload theme | Administrator | None |
+| `DELETE` | `/api/v1/reports/themes/{slug}` | Delete theme | Administrator | None |
+| `GET` | `/api/v1/reports/themes/{slug}/source` | Theme source | Signed-in user | None |
+| `GET` | `/api/v1/reports/{report_id}` | Get report | Signed-in user | None |
+| `DELETE` | `/api/v1/reports/{report_id}` | Delete report | Signed-in user | Reporting |
+| `GET` | `/api/v1/reports/{report_id}/download` | Download report | Signed-in user | Reporting |
+| `GET` | `/api/v1/reports/{report_id}/preview` | Preview report | Signed-in user | Reporting |
+| `POST` | `/api/v1/reports/{report_id}/retry` | Retry report | Signed-in user | Reporting |
 
 ## scan-contexts { #tag-scan-contexts }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/contexts` | List Contexts | Signed-in user | None |
-| `POST` | `/api/v1/contexts` | Create Context | Signed-in user | Scan setup |
-| `GET` | `/api/v1/contexts/{id}` | Get Context | Signed-in user | None |
-| `PATCH` | `/api/v1/contexts/{id}` | Update Context | Signed-in user | Scan setup |
-| `DELETE` | `/api/v1/contexts/{id}` | Delete Context | Signed-in user | Scan setup |
-| `POST` | `/api/v1/contexts/{id}/duplicate` | Duplicate Context | Signed-in user | Scan setup |
+| `GET` | `/api/v1/contexts` | List contexts | Signed-in user | None |
+| `POST` | `/api/v1/contexts` | Create context | Signed-in user | Scan setup |
+| `GET` | `/api/v1/contexts/{id}` | Get context | Signed-in user | None |
+| `PATCH` | `/api/v1/contexts/{id}` | Update context | Signed-in user | Scan setup |
+| `DELETE` | `/api/v1/contexts/{id}` | Delete context | Signed-in user | Scan setup |
+| `POST` | `/api/v1/contexts/{id}/duplicate` | Duplicate context | Signed-in user | Scan setup |
 
 ## scan-engines { #tag-scan-engines }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/engines` | List Engines | Signed-in user | None |
-| `POST` | `/api/v1/engines` | Create Engine | Signed-in user | Scan setup |
-| `GET` | `/api/v1/engines/catalog` | Engine Catalog | Signed-in user | None |
-| `POST` | `/api/v1/engines/import` | Import Engine | Signed-in user | Scan setup |
-| `POST` | `/api/v1/engines/preview` | Preview Engine Stages | Signed-in user | None |
-| `GET` | `/api/v1/engines/{id}` | Get Engine | Signed-in user | None |
-| `PATCH` | `/api/v1/engines/{id}` | Update Engine | Signed-in user | Scan setup |
-| `DELETE` | `/api/v1/engines/{id}` | Delete Engine | Signed-in user | Scan setup |
-| `POST` | `/api/v1/engines/{id}/duplicate` | Duplicate Engine | Signed-in user | Scan setup |
-| `GET` | `/api/v1/engines/{id}/export` | Export Engine | Signed-in user | None |
+| `GET` | `/api/v1/engines` | List engines | Signed-in user | None |
+| `POST` | `/api/v1/engines` | Create engine | Signed-in user | Scan setup |
+| `GET` | `/api/v1/engines/catalog` | Engine catalog | Signed-in user | None |
+| `POST` | `/api/v1/engines/import` | Import engine | Signed-in user | Scan setup |
+| `POST` | `/api/v1/engines/preview` | Preview engine stages | Signed-in user | None |
+| `GET` | `/api/v1/engines/{id}` | Get engine | Signed-in user | None |
+| `PATCH` | `/api/v1/engines/{id}` | Update engine | Signed-in user | Scan setup |
+| `DELETE` | `/api/v1/engines/{id}` | Delete engine | Signed-in user | Scan setup |
+| `POST` | `/api/v1/engines/{id}/duplicate` | Duplicate engine | Signed-in user | Scan setup |
+| `GET` | `/api/v1/engines/{id}/export` | Export engine | Signed-in user | None |
 
 ## scan-tags { #tag-scan-tags }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/scan-tags` | List Scan Tags | Signed-in user | None |
-| `POST` | `/api/v1/scan-tags/assign` | Assign Scan Tags | Signed-in user | Target editing |
+| `GET` | `/api/v1/scan-tags` | List scan tags | Signed-in user | None |
+| `POST` | `/api/v1/scan-tags/assign` | Assign scan tags | Signed-in user | Target editing |
 
 ## scans { #tag-scans }
 
@@ -568,58 +568,58 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 |---|---|---|---|---|
 | `GET` | `/api/v1/scans` | Scans of a project | Signed-in user | None |
 | `POST` | [`/api/v1/scans/batch`](../developers/api/start-scan.md) | Start scans | Signed-in user | Scanning |
-| `POST` | `/api/v1/scans/cancel-all` | Cancel All Scans | Signed-in user | Scanning |
+| `POST` | `/api/v1/scans/cancel-all` | Cancel all scans | Signed-in user | Scanning |
 | `GET` | [`/api/v1/scans/compare`](../developers/api/compare-runs.md) | Compare two runs of a target | Signed-in user | None |
 | `GET` | `/api/v1/scans/compare/diff` | Two runs compared as a text diff | Signed-in user | None |
 | `GET` | `/api/v1/scans/compare/rows` | Changed rows of one dimension between two runs | Signed-in user | None |
-| `GET` | `/api/v1/scans/daily` | Daily Runs | Signed-in user | None |
+| `GET` | `/api/v1/scans/daily` | Daily runs | Signed-in user | None |
 | `GET` | `/api/v1/scans/latest` | Latest scan of each target | Signed-in user | None |
-| `POST` | `/api/v1/scans/preview` | Preview Scan | Signed-in user | None |
-| `POST` | `/api/v1/scans/rescan` | Rescan Assets | Signed-in user | Scanning |
-| `POST` | `/api/v1/scans/rescan/preview` | Rescan Preview | Signed-in user | None |
-| `GET` | `/api/v1/scans/rescan/schema` | Rescan Vocabulary | Signed-in user | None |
+| `POST` | `/api/v1/scans/preview` | Preview scan | Signed-in user | None |
+| `POST` | `/api/v1/scans/rescan` | Rescan assets | Signed-in user | Scanning |
+| `POST` | `/api/v1/scans/rescan/preview` | Rescan preview | Signed-in user | None |
+| `GET` | `/api/v1/scans/rescan/schema` | Rescan vocabulary | Signed-in user | None |
 | `GET` | `/api/v1/scans/stats` | Scan counts by status | Signed-in user | None |
-| `GET` | `/api/v1/scans/trends` | Finding Trends | Signed-in user | None |
+| `GET` | `/api/v1/scans/trends` | Finding trends | Signed-in user | None |
 | `GET` | [`/api/v1/scans/{id}`](../developers/api/get-scan.md) | One scan | Signed-in user | None |
 | `DELETE` | `/api/v1/scans/{id}` | Delete a scan and its results | Signed-in user | Deletion |
 | `GET` | `/api/v1/scans/{id}/activities` | Stages of a scan and their status | Signed-in user | None |
 | `POST` | `/api/v1/scans/{id}/cancel` | Cancel a scan | Signed-in user | Scanning |
-| `GET` | `/api/v1/scans/{id}/commands` | List Scan Commands | Signed-in user | None |
-| `GET` | `/api/v1/scans/{id}/commands/{command_id}` | Get Scan Command | Signed-in user | None |
+| `GET` | `/api/v1/scans/{id}/commands` | List scan commands | Signed-in user | None |
+| `GET` | `/api/v1/scans/{id}/commands/{command_id}` | Get scan command | Signed-in user | None |
 | `GET` | `/api/v1/scans/{id}/comparable` | Runs a scan can be compared with | Signed-in user | None |
 | `POST` | `/api/v1/scans/{id}/pause` | Pause a scan | Signed-in user | Scanning |
 | `POST` | `/api/v1/scans/{id}/resume` | Resume a paused scan | Signed-in user | Scanning |
-| `GET` | `/api/v1/scans/{scan_id}/rechecks` | Scan Rechecks | Signed-in user | None |
+| `GET` | `/api/v1/scans/{scan_id}/rechecks` | Scan rechecks | Signed-in user | None |
 
 ## schedules { #tag-schedules }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/schedules` | List Schedules | Signed-in user | None |
-| `POST` | `/api/v1/schedules` | Create Schedule | Signed-in user | Scan setup |
-| `PATCH` | `/api/v1/schedules/{id}` | Update Schedule | Signed-in user | Scan setup |
-| `DELETE` | `/api/v1/schedules/{id}` | Delete Schedule | Signed-in user | Scan setup |
-| `POST` | `/api/v1/schedules/{id}/pause` | Pause Schedule | Signed-in user | Scan setup |
-| `POST` | `/api/v1/schedules/{id}/resume` | Resume Schedule | Signed-in user | Scan setup |
-| `POST` | `/api/v1/schedules/{id}/run-now` | Run Schedule Now | Signed-in user | Scanning |
+| `GET` | `/api/v1/schedules` | List schedules | Signed-in user | None |
+| `POST` | `/api/v1/schedules` | Create schedule | Signed-in user | Scan setup |
+| `PATCH` | `/api/v1/schedules/{id}` | Update schedule | Signed-in user | Scan setup |
+| `DELETE` | `/api/v1/schedules/{id}` | Delete schedule | Signed-in user | Scan setup |
+| `POST` | `/api/v1/schedules/{id}/pause` | Pause schedule | Signed-in user | Scan setup |
+| `POST` | `/api/v1/schedules/{id}/resume` | Resume schedule | Signed-in user | Scan setup |
+| `POST` | `/api/v1/schedules/{id}/run-now` | Run schedule now | Signed-in user | Scanning |
 
 ## secrets { #tag-secrets }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/secrets/coverage` | Secret Coverage | Signed-in user | None |
-| `GET` | `/api/v1/secrets/facets` | Secret Facets | Signed-in user | None |
-| `POST` | [`/api/v1/secrets/search`](../developers/api/search-secrets.md) | Search Secrets | Signed-in user | None |
-| `POST` | `/api/v1/secrets/search/counts` | Secret Search Counts | Signed-in user | None |
-| `POST` | `/api/v1/secrets/search/groups` | Secret Groups | Signed-in user | None |
-| `GET` | `/api/v1/secrets/{secret_id}` | Get Secret | Signed-in user | None |
+| `GET` | `/api/v1/secrets/coverage` | Secret coverage | Signed-in user | None |
+| `GET` | `/api/v1/secrets/facets` | Secret facets | Signed-in user | None |
+| `POST` | [`/api/v1/secrets/search`](../developers/api/search-secrets.md) | Search secrets | Signed-in user | None |
+| `POST` | `/api/v1/secrets/search/counts` | Secret search counts | Signed-in user | None |
+| `POST` | `/api/v1/secrets/search/groups` | Secret groups | Signed-in user | None |
+| `GET` | `/api/v1/secrets/{secret_id}` | Get secret | Signed-in user | None |
 
 ## software { #tag-software }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/software/coverage` | Software Coverage | Signed-in user | None |
-| `GET` | `/api/v1/software/facets` | Software Facets | Signed-in user | None |
+| `GET` | `/api/v1/software/coverage` | Software coverage | Signed-in user | None |
+| `GET` | `/api/v1/software/facets` | Software facets | Signed-in user | None |
 | `POST` | [`/api/v1/software/search`](../developers/api/search-software.md) | Search software CVEs inferred from versions | Signed-in user | None |
 | `POST` | `/api/v1/software/search/counts` | Software CVE counts for several queries | Signed-in user | None |
 
@@ -627,39 +627,39 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/subdomains/correlation` | Subdomain Correlation | Signed-in user | None |
-| `GET` | `/api/v1/subdomains/correlation-graph` | Subdomain Correlation Graph | Signed-in user | None |
+| `GET` | `/api/v1/subdomains/correlation` | Subdomain correlation | Signed-in user | None |
+| `GET` | `/api/v1/subdomains/correlation-graph` | Subdomain correlation graph | Signed-in user | None |
 | `GET` | `/api/v1/subdomains/facets` | Facet values and counts for web assets | Signed-in user | None |
-| `GET` | `/api/v1/subdomains/hosting` | Subdomain Hosting | Signed-in user | None |
+| `GET` | `/api/v1/subdomains/hosting` | Subdomain hosting | Signed-in user | None |
 | `GET` | `/api/v1/subdomains/hygiene` | Web hygiene check results | Signed-in user | None |
-| `GET` | `/api/v1/subdomains/insights` | Subdomain Insights | Signed-in user | None |
+| `GET` | `/api/v1/subdomains/insights` | Subdomain insights | Signed-in user | None |
 | `GET` | `/api/v1/subdomains/posture` | Domain posture check results | Signed-in user | None |
 | `POST` | [`/api/v1/subdomains/search`](../developers/api/search-web-assets.md) | Search web assets | Signed-in user | None |
 | `POST` | `/api/v1/subdomains/search/counts` | Web asset counts for several queries | Signed-in user | None |
 | `POST` | `/api/v1/subdomains/search/groups` | Web assets grouped by a field | Signed-in user | None |
-| `POST` | `/api/v1/subdomains/search/leads` | Subdomain Search Leads | Signed-in user | None |
-| `POST` | `/api/v1/subdomains/search/renders` | Subdomain Search Renders | Signed-in user | None |
-| `POST` | `/api/v1/subdomains/search/tabs` | Subdomain Search Tabs | Signed-in user | None |
+| `POST` | `/api/v1/subdomains/search/leads` | Subdomain search leads | Signed-in user | None |
+| `POST` | `/api/v1/subdomains/search/renders` | Subdomain search renders | Signed-in user | None |
+| `POST` | `/api/v1/subdomains/search/tabs` | Subdomain search tabs | Signed-in user | None |
 | `GET` | `/api/v1/subdomains/tech` | Technologies and their web asset counts | Signed-in user | None |
 | `POST` | `/api/v1/subdomains/timeline` | Web assets across recent runs | Signed-in user | None |
-| `POST` | `/api/v1/subdomains/timeline/renders` | Subdomain Render Timeline | Signed-in user | None |
+| `POST` | `/api/v1/subdomains/timeline/renders` | Subdomain render timeline | Signed-in user | None |
 
 ## surface { #tag-surface }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `POST` | `/api/v1/surface/delete` | Delete Rows | Signed-in user | Deletion |
-| `GET` | `/api/v1/surface/overview` | Surface Overview | Signed-in user | None |
-| `GET` | `/api/v1/surface/schemas` | Surface Schemas | Signed-in user | None |
+| `POST` | `/api/v1/surface/delete` | Delete rows | Signed-in user | Deletion |
+| `GET` | `/api/v1/surface/overview` | Surface overview | Signed-in user | None |
+| `GET` | `/api/v1/surface/schemas` | Surface schemas | Signed-in user | None |
 
 ## tags { #tag-tags }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
 | `GET` | `/api/v1/tags` | Tags of a project | Signed-in user | None |
-| `POST` | `/api/v1/tags` | Create Tag | Signed-in user | Target editing |
-| `PATCH` | `/api/v1/tags/{tag_id}` | Update Tag | Signed-in user | Target editing |
-| `DELETE` | `/api/v1/tags/{tag_id}` | Delete Tag | Signed-in user | Deletion |
+| `POST` | `/api/v1/tags` | Create tag | Signed-in user | Target editing |
+| `PATCH` | `/api/v1/tags/{tag_id}` | Update tag | Signed-in user | Target editing |
+| `DELETE` | `/api/v1/tags/{tag_id}` | Delete tag | Signed-in user | Deletion |
 
 ## targets { #tag-targets }
 
@@ -668,47 +668,47 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 | `GET` | `/api/v1/targets` | Targets of a project | Signed-in user | None |
 | `POST` | [`/api/v1/targets`](../developers/api/create-target.md) | Add a target | Signed-in user | Target editing |
 | `POST` | `/api/v1/targets/bulk` | Add targets | Signed-in user | Target editing |
-| `GET` | `/api/v1/targets/counts` | Get Target Counts | Signed-in user | None |
-| `POST` | `/api/v1/targets/enrich/bulk` | Bulk Enrich Targets | Signed-in user | Target editing |
-| `GET` | `/api/v1/targets/estate` | Get Project Estate | Signed-in user | None |
-| `PATCH` | `/api/v1/targets/estate/triage` | Triage Estate | Signed-in user | Triage |
-| `GET` | `/api/v1/targets/ids` | List Matching Target Ids | Signed-in user | None |
-| `POST` | `/api/v1/targets/import/csv` | Import Targets Csv | Signed-in user | Target editing |
-| `POST` | `/api/v1/targets/import/json` | Import Targets Json | Signed-in user | Target editing |
-| `POST` | `/api/v1/targets/organizations/bulk` | Bulk Add Organizations | Signed-in user | Target editing |
-| `GET` | `/api/v1/targets/search` | Search Targets By Value | Signed-in user | None |
-| `GET` | `/api/v1/targets/stats` | Get Target Stats | Signed-in user | None |
+| `GET` | `/api/v1/targets/counts` | Get target counts | Signed-in user | None |
+| `POST` | `/api/v1/targets/enrich/bulk` | Bulk enrich targets | Signed-in user | Target editing |
+| `GET` | `/api/v1/targets/estate` | Get project estate | Signed-in user | None |
+| `PATCH` | `/api/v1/targets/estate/triage` | Triage estate | Signed-in user | Triage |
+| `GET` | `/api/v1/targets/ids` | List matching target IDs | Signed-in user | None |
+| `POST` | `/api/v1/targets/import/csv` | Import targets CSV | Signed-in user | Target editing |
+| `POST` | `/api/v1/targets/import/json` | Import targets JSON | Signed-in user | Target editing |
+| `POST` | `/api/v1/targets/organizations/bulk` | Bulk add organizations | Signed-in user | Target editing |
+| `GET` | `/api/v1/targets/search` | Search targets by value | Signed-in user | None |
+| `GET` | `/api/v1/targets/stats` | Get target stats | Signed-in user | None |
 | `POST` | `/api/v1/targets/tags/bulk` | Add tags to targets | Signed-in user | Target editing |
-| `POST` | `/api/v1/targets/validate` | Validate Target Endpoint | Signed-in user | None |
-| `POST` | `/api/v1/targets/validate/batch` | Validate Target Batch | Signed-in user | None |
+| `POST` | `/api/v1/targets/validate` | Validate target endpoint | Signed-in user | None |
+| `POST` | `/api/v1/targets/validate/batch` | Validate target batch | Signed-in user | None |
 | `GET` | `/api/v1/targets/{target_id}` | One target | Signed-in user | None |
 | `PATCH` | `/api/v1/targets/{target_id}` | Update a target | Signed-in user | Target editing |
 | `DELETE` | `/api/v1/targets/{target_id}` | Remove a target and its scans | Signed-in user | Deletion |
-| `POST` | `/api/v1/targets/{target_id}/assets` | Search Target Assets | Signed-in user | None |
-| `GET` | `/api/v1/targets/{target_id}/bgp` | Get Target Bgp | Signed-in user | None |
-| `POST` | `/api/v1/targets/{target_id}/bgp/refresh` | Refresh Target Bgp | Signed-in user | Target editing |
+| `POST` | `/api/v1/targets/{target_id}/assets` | Search target assets | Signed-in user | None |
+| `GET` | `/api/v1/targets/{target_id}/bgp` | Get target BGP | Signed-in user | None |
+| `POST` | `/api/v1/targets/{target_id}/bgp/refresh` | Refresh target BGP | Signed-in user | Target editing |
 | `GET` | `/api/v1/targets/{target_id}/detail` | One target with its WHOIS, DNS and BGP records | Signed-in user | None |
-| `GET` | `/api/v1/targets/{target_id}/dns` | Get Target Dns | Signed-in user | None |
-| `POST` | `/api/v1/targets/{target_id}/dns/refresh` | Refresh Target Dns | Signed-in user | Target editing |
-| `GET` | `/api/v1/targets/{target_id}/estate` | Get Target Estate | Signed-in user | None |
-| `GET` | `/api/v1/targets/{target_id}/infostealer` | Get Target Infostealer | Signed-in user | None |
-| `POST` | `/api/v1/targets/{target_id}/infostealer/refresh` | Refresh Target Infostealer | Signed-in user | Target editing |
-| `GET` | `/api/v1/targets/{target_id}/programs` | Get Target Programs | Signed-in user | Bounty Hub |
-| `GET` | `/api/v1/targets/{target_id}/relations` | Get Target Relations | Signed-in user | None |
-| `GET` | `/api/v1/targets/{target_id}/seeds` | List Target Seeds | Signed-in user | None |
-| `PUT` | `/api/v1/targets/{target_id}/seeds` | Write Target Seeds | Signed-in user | Target editing |
-| `DELETE` | `/api/v1/targets/{target_id}/seeds/{seed_id}` | Delete Target Seed | Signed-in user | Deletion |
+| `GET` | `/api/v1/targets/{target_id}/dns` | Get target DNS | Signed-in user | None |
+| `POST` | `/api/v1/targets/{target_id}/dns/refresh` | Refresh target DNS | Signed-in user | Target editing |
+| `GET` | `/api/v1/targets/{target_id}/estate` | Get target estate | Signed-in user | None |
+| `GET` | `/api/v1/targets/{target_id}/infostealer` | Get target infostealer | Signed-in user | None |
+| `POST` | `/api/v1/targets/{target_id}/infostealer/refresh` | Refresh target infostealer | Signed-in user | Target editing |
+| `GET` | `/api/v1/targets/{target_id}/programs` | Get target programs | Signed-in user | Bounty Hub |
+| `GET` | `/api/v1/targets/{target_id}/relations` | Get target relations | Signed-in user | None |
+| `GET` | `/api/v1/targets/{target_id}/seeds` | List target seeds | Signed-in user | None |
+| `PUT` | `/api/v1/targets/{target_id}/seeds` | Write target seeds | Signed-in user | Target editing |
+| `DELETE` | `/api/v1/targets/{target_id}/seeds/{seed_id}` | Delete target seed | Signed-in user | Deletion |
 | `GET` | `/api/v1/targets/{target_id}/summary` | Counts and coverage of a target by dimension | Signed-in user | None |
-| `POST` | `/api/v1/targets/{target_id}/whois/refresh` | Refresh Target Whois | Signed-in user | Target editing |
+| `POST` | `/api/v1/targets/{target_id}/whois/refresh` | Refresh target WHOIS | Signed-in user | Target editing |
 
-## threat intelligence { #tag-threat-intelligence }
+## threat-intelligence { #tag-threat-intelligence }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `PUT` | `/api/v1/threat-intel/auto-sync` | Set Auto Sync | Administrator | None |
+| `PUT` | `/api/v1/threat-intel/auto-sync` | Set auto sync | Administrator | None |
 | `GET` | `/api/v1/threat-intel/changes` | Changes | Signed-in user | None |
 | `GET` | `/api/v1/threat-intel/finding/{vulnerability_id}` | Finding | Signed-in user | None |
-| `GET` | `/api/v1/threat-intel/signal/{kind}` | Signal Findings | Signed-in user | None |
+| `GET` | `/api/v1/threat-intel/signal/{kind}` | Signal findings | Signed-in user | None |
 | `GET` | `/api/v1/threat-intel/status` | Status | Signed-in user | None |
 | `POST` | `/api/v1/threat-intel/sync` | Sync | Administrator | None |
 
@@ -716,50 +716,37 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/toolbox/catalog` | Toolbox Catalog | Signed-in user | None |
-| `POST` | `/api/v1/toolbox/run` | Run Tool | Signed-in user | Toolbox |
-| `GET` | `/api/v1/toolbox/runs` | Toolbox Runs | Signed-in user | None |
-| `DELETE` | `/api/v1/toolbox/runs` | Clear Toolbox Runs | Signed-in user | None |
-| `GET` | `/api/v1/toolbox/runs/{run_id}` | Toolbox Run | Signed-in user | None |
-
-## tools/whois { #tag-tools-whois }
-
-| Method | Path | Summary | Access | Feature |
-|---|---|---|---|---|
-| `GET` | `/api/v1/tools/whois/correlations/nameserver` | Find by nameserver | Signed-in user | None |
-| `GET` | `/api/v1/tools/whois/correlations/network` | Find by network | Signed-in user | None |
-| `GET` | `/api/v1/tools/whois/correlations/registrant` | Find by registrant | Signed-in user | None |
-| `GET` | `/api/v1/tools/whois/correlations/registrar` | Find by registrar | Signed-in user | None |
-| `GET` | `/api/v1/tools/whois/correlations/target/{target_id}` | Target correlations | Signed-in user | None |
-| `GET` | `/api/v1/tools/whois/correlations/targets` | Correlations for several targets | Signed-in user | None |
-| `GET` | `/api/v1/tools/whois/records/{record_id}` | Get WHOIS record | Signed-in user | None |
-| `POST` | `/api/v1/tools/whois/records/{record_id}/refresh` | Refresh WHOIS record | Signed-in user | Toolbox |
+| `GET` | `/api/v1/toolbox/catalog` | Toolbox catalog | Signed-in user | None |
+| `POST` | `/api/v1/toolbox/run` | Run tool | Signed-in user | Toolbox |
+| `GET` | `/api/v1/toolbox/runs` | Toolbox runs | Signed-in user | None |
+| `DELETE` | `/api/v1/toolbox/runs` | Clear toolbox runs | Signed-in user | None |
+| `GET` | `/api/v1/toolbox/runs/{run_id}` | Toolbox run | Signed-in user | None |
 
 ## tripwires { #tag-tripwires }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/tripwires` | List Tripwires | Signed-in user | None |
-| `POST` | `/api/v1/tripwires` | Create Tripwire | Signed-in user | Tripwire editing |
-| `POST` | `/api/v1/tripwires/backtest` | Backtest Tripwire | Signed-in user | None |
-| `GET` | `/api/v1/tripwires/catalog` | Tripwire Catalog | Signed-in user | None |
-| `POST` | `/api/v1/tripwires/daily/preview` | Preview Daily Tripwire | Signed-in user | None |
-| `POST` | `/api/v1/tripwires/preview` | Preview Tripwire | Signed-in user | None |
-| `GET` | `/api/v1/tripwires/runs/{run_id}` | Get Run | Signed-in user | None |
-| `PATCH` | `/api/v1/tripwires/{tripwire_id}` | Update Tripwire | Signed-in user | Tripwire editing |
-| `DELETE` | `/api/v1/tripwires/{tripwire_id}` | Delete Tripwire | Signed-in user | Tripwire editing |
-| `GET` | `/api/v1/tripwires/{tripwire_id}/runs` | List Runs | Signed-in user | None |
-| `GET` | `/api/v1/tripwires/{tripwire_id}/runs/counts` | Run Counts | Signed-in user | None |
+| `GET` | `/api/v1/tripwires` | List tripwires | Signed-in user | None |
+| `POST` | `/api/v1/tripwires` | Create tripwire | Signed-in user | Tripwire editing |
+| `POST` | `/api/v1/tripwires/backtest` | Backtest tripwire | Signed-in user | None |
+| `GET` | `/api/v1/tripwires/catalog` | Tripwire catalog | Signed-in user | None |
+| `POST` | `/api/v1/tripwires/daily/preview` | Preview daily tripwire | Signed-in user | None |
+| `POST` | `/api/v1/tripwires/preview` | Preview tripwire | Signed-in user | None |
+| `GET` | `/api/v1/tripwires/runs/{run_id}` | Get run | Signed-in user | None |
+| `PATCH` | `/api/v1/tripwires/{tripwire_id}` | Update tripwire | Signed-in user | Tripwire editing |
+| `DELETE` | `/api/v1/tripwires/{tripwire_id}` | Delete tripwire | Signed-in user | Tripwire editing |
+| `GET` | `/api/v1/tripwires/{tripwire_id}/runs` | List runs | Signed-in user | None |
+| `GET` | `/api/v1/tripwires/{tripwire_id}/runs/counts` | Run counts | Signed-in user | None |
 
 ## two-factor { #tag-two-factor }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `POST` | `/api/v1/auth/2fa/disable` | Disable 2Fa | Signed-in user | None |
-| `POST` | `/api/v1/auth/2fa/login` | Login 2Fa | None | None |
-| `POST` | `/api/v1/auth/2fa/setup` | Setup 2Fa | Signed-in user | None |
-| `GET` | `/api/v1/auth/2fa/status` | Status 2Fa | Signed-in user | None |
-| `POST` | `/api/v1/auth/2fa/verify` | Verify 2Fa | Signed-in user | None |
+| `POST` | `/api/v1/auth/2fa/disable` | Disable two-factor authentication | Signed-in user | None |
+| `POST` | `/api/v1/auth/2fa/login` | Log in with a two-factor code | None | None |
+| `POST` | `/api/v1/auth/2fa/setup` | Start two-factor authentication setup | Signed-in user | None |
+| `GET` | `/api/v1/auth/2fa/status` | Two-factor authentication status | Signed-in user | None |
+| `POST` | `/api/v1/auth/2fa/verify` | Enable two-factor authentication | Signed-in user | None |
 
 ## untagged { #tag-untagged }
 
@@ -771,21 +758,21 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/users` | List Users | Administrator | None |
-| `POST` | `/api/v1/users` | Create User | Administrator | None |
-| `PATCH` | `/api/v1/users/{user_id}` | Update User | Administrator | None |
-| `DELETE` | `/api/v1/users/{user_id}` | Delete User | Administrator | None |
-| `PUT` | `/api/v1/users/{user_id}/projects` | Set User Projects | Administrator | None |
-| `GET` | `/api/v1/users/{user_id}/summary` | Get User Summary | Signed-in user | None |
+| `GET` | `/api/v1/users` | List users | Administrator | None |
+| `POST` | `/api/v1/users` | Create user | Administrator | None |
+| `PATCH` | `/api/v1/users/{user_id}` | Update user | Administrator | None |
+| `DELETE` | `/api/v1/users/{user_id}` | Delete user | Administrator | None |
+| `PUT` | `/api/v1/users/{user_id}/projects` | Set user projects | Administrator | None |
+| `GET` | `/api/v1/users/{user_id}/summary` | Get user summary | Signed-in user | None |
 
 ## viewdns { #tag-viewdns }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `POST` | `/api/v1/tools/viewdns/cached-counts` | Cached Counts | Signed-in user | None |
-| `GET` | `/api/v1/tools/viewdns/reverse-ip/{host}` | Reverse Ip | Signed-in user | Toolbox for a live lookup (`cached_only` false) |
-| `GET` | `/api/v1/tools/viewdns/reverse-ns/{nameserver}` | Reverse Ns | Signed-in user | Toolbox for a live lookup (`cached_only` false) |
-| `GET` | `/api/v1/tools/viewdns/reverse-whois` | Reverse Whois | Signed-in user | Toolbox for a live lookup (`cached_only` false) |
+| `POST` | `/api/v1/tools/viewdns/cached-counts` | Cached counts | Signed-in user | None |
+| `GET` | `/api/v1/tools/viewdns/reverse-ip/{host}` | Reverse IP | Signed-in user | Toolbox for a live lookup (`cached_only` false) |
+| `GET` | `/api/v1/tools/viewdns/reverse-ns/{nameserver}` | Reverse NS | Signed-in user | Toolbox for a live lookup (`cached_only` false) |
+| `GET` | `/api/v1/tools/viewdns/reverse-whois` | Reverse WHOIS | Signed-in user | Toolbox for a live lookup (`cached_only` false) |
 
 ## vulnerabilities { #tag-vulnerabilities }
 
@@ -798,43 +785,56 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 | `POST` | `/api/v1/vulnerabilities/search/counts` | Finding counts for several queries | Signed-in user | None |
 | `POST` | `/api/v1/vulnerabilities/search/groups` | Findings grouped by a field | Signed-in user | None |
 | `POST` | `/api/v1/vulnerabilities/search/issues` | Findings grouped into issues by check | Signed-in user | None |
-| `POST` | `/api/v1/vulnerabilities/search/leads` | Vulnerability Leads | Signed-in user | None |
-| `POST` | `/api/v1/vulnerabilities/search/tabs` | Vulnerability Tabs | Signed-in user | None |
-| `POST` | `/api/v1/vulnerabilities/timeline` | Finding Timeline | Signed-in user | None |
+| `POST` | `/api/v1/vulnerabilities/search/leads` | Vulnerability leads | Signed-in user | None |
+| `POST` | `/api/v1/vulnerabilities/search/tabs` | Vulnerability tabs | Signed-in user | None |
+| `POST` | `/api/v1/vulnerabilities/timeline` | Finding timeline | Signed-in user | None |
 | `POST` | `/api/v1/vulnerabilities/triage/bulk` | Set the triage state of several findings | Signed-in user | Triage |
 | `PATCH` | `/api/v1/vulnerabilities/triage/{fingerprint}` | Set the triage state of a finding | Signed-in user | Triage |
 | `GET` | `/api/v1/vulnerabilities/{vulnerability_id}` | One finding with its request and response | Signed-in user | None |
 
-## vulnerability templates { #tag-vulnerability-templates }
+## vulnerability-templates { #tag-vulnerability-templates }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `POST` | `/api/v1/vuln-templates/search` | Search Templates | Signed-in user | None |
-| `POST` | `/api/v1/vuln-templates/seen` | Templates Seen | Signed-in user | None |
-| `POST` | `/api/v1/vuln-templates/selection` | Preview Selection | Signed-in user | None |
-| `GET` | `/api/v1/vuln-templates/stats` | Library Stats | Signed-in user | None |
-| `POST` | `/api/v1/vuln-templates/sync` | Sync Library | Administrator | None |
-| `POST` | `/api/v1/vuln-templates/upload` | Upload Templates | Administrator | None |
-| `PATCH` | `/api/v1/vuln-templates/{template_id}` | Update Template | Administrator | None |
-| `DELETE` | `/api/v1/vuln-templates/{template_id}` | Delete Template | Administrator | None |
-| `GET` | `/api/v1/vuln-templates/{template_id}/source` | Read Source | Signed-in user | None |
-| `PUT` | `/api/v1/vuln-templates/{template_id}/source` | Write Source | Administrator | None |
+| `POST` | `/api/v1/vuln-templates/search` | Search templates | Signed-in user | None |
+| `POST` | `/api/v1/vuln-templates/seen` | Templates seen | Signed-in user | None |
+| `POST` | `/api/v1/vuln-templates/selection` | Preview selection | Signed-in user | None |
+| `GET` | `/api/v1/vuln-templates/stats` | Library stats | Signed-in user | None |
+| `POST` | `/api/v1/vuln-templates/sync` | Sync library | Administrator | None |
+| `POST` | `/api/v1/vuln-templates/upload` | Upload templates | Administrator | None |
+| `PATCH` | `/api/v1/vuln-templates/{template_id}` | Update template | Administrator | None |
+| `DELETE` | `/api/v1/vuln-templates/{template_id}` | Delete template | Administrator | None |
+| `GET` | `/api/v1/vuln-templates/{template_id}/source` | Read source | Signed-in user | None |
+| `PUT` | `/api/v1/vuln-templates/{template_id}/source` | Write source | Administrator | None |
 
 ## whats-new { #tag-whats-new }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/whats-new` | Whats New | Signed-in user | None |
-| `POST` | `/api/v1/whats-new/seen` | Whats New Seen | Signed-in user | None |
-| `GET` | `/api/v1/whats-new/unseen` | Whats New Unseen | Signed-in user | None |
-| `GET` | `/api/v1/whats-new/visual` | Whats New Visual | Signed-in user | None |
+| `GET` | `/api/v1/whats-new` | What's new in a project | Signed-in user | None |
+| `POST` | `/api/v1/whats-new/seen` | Mark what's new as seen | Signed-in user | None |
+| `GET` | `/api/v1/whats-new/unseen` | Count of unseen events in a project | Signed-in user | None |
+| `GET` | `/api/v1/whats-new/visual` | Visual changes in a project | Signed-in user | None |
+
+## whois { #tag-whois }
+
+| Method | Path | Summary | Access | Feature |
+|---|---|---|---|---|
+| `GET` | `/api/v1/tools/whois/correlations/nameserver` | Find by nameserver | Signed-in user | None |
+| `GET` | `/api/v1/tools/whois/correlations/network` | Find by network | Signed-in user | None |
+| `GET` | `/api/v1/tools/whois/correlations/registrant` | Find by registrant | Signed-in user | None |
+| `GET` | `/api/v1/tools/whois/correlations/registrar` | Find by registrar | Signed-in user | None |
+| `GET` | `/api/v1/tools/whois/correlations/target/{target_id}` | Target correlations | Signed-in user | None |
+| `GET` | `/api/v1/tools/whois/correlations/targets` | Correlations for several targets | Signed-in user | None |
+| `GET` | `/api/v1/tools/whois/records/{record_id}` | Get WHOIS record | Signed-in user | None |
+| `POST` | `/api/v1/tools/whois/records/{record_id}/refresh` | Refresh WHOIS record | Signed-in user | Toolbox |
 
 ## wordlists { #tag-wordlists }
 
 | Method | Path | Summary | Access | Feature |
 |---|---|---|---|---|
-| `GET` | `/api/v1/wordlists` | List Wordlists | Signed-in user | None |
-| `POST` | `/api/v1/wordlists` | Upload Wordlists | Administrator | None |
-| `DELETE` | `/api/v1/wordlists/{wordlist_id}` | Delete Wordlist | Administrator | None |
-| `GET` | `/api/v1/wordlists/{wordlist_id}/preview` | Preview Wordlist | Signed-in user | None |
+| `GET` | `/api/v1/wordlists` | List wordlists | Signed-in user | None |
+| `POST` | `/api/v1/wordlists` | Upload wordlists | Administrator | None |
+| `DELETE` | `/api/v1/wordlists/{wordlist_id}` | Delete wordlist | Administrator | None |
+| `GET` | `/api/v1/wordlists/{wordlist_id}/preview` | Preview wordlist | Signed-in user | None |
 

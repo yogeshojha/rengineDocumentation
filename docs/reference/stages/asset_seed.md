@@ -5,7 +5,7 @@ sources:
   - "stages/asset_seed/stage.py:36"
   - stages/asset_seed/
   - stages/registry.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 0

@@ -5,7 +5,7 @@ sources:
   - api/app/api/v1/ip_addresses.py
   - shared/definitions/asset_query.py
   - shared/services/surface_query/
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_api.py
 layout: pane
 endpoint: POST /api/v1/ips/search
@@ -102,7 +102,7 @@ These operations start with the same path.
 | `POST /api/v1/ips/search/counts` | IP address counts for several queries |
 | `POST /api/v1/ips/search/groups` | IP addresses grouped by a field |
 | `POST /api/v1/ips/search/leads` | Suggested IP address queries with counts |
-| `POST /api/v1/ips/search/tabs` | Ip Search Tabs |
+| `POST /api/v1/ips/search/tabs` | IP search tabs |
 
 </div>
 <div class="rn-pane" markdown>

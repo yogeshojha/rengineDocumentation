@@ -7,7 +7,7 @@ sources:
   - channels/stepup.py
   - mcp/tools/
   - toolbox/
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_chat.py
 layout: reference
 ---

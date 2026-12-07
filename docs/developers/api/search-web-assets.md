@@ -5,7 +5,7 @@ sources:
   - api/app/api/v1/subdomains.py
   - shared/definitions/asset_query.py
   - shared/services/surface_query/
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_api.py
 layout: pane
 endpoint: POST /api/v1/subdomains/search
@@ -138,9 +138,9 @@ These operations start with the same path.
 |---|---|
 | `POST /api/v1/subdomains/search/counts` | Web asset counts for several queries |
 | `POST /api/v1/subdomains/search/groups` | Web assets grouped by a field |
-| `POST /api/v1/subdomains/search/leads` | Subdomain Search Leads |
-| `POST /api/v1/subdomains/search/renders` | Subdomain Search Renders |
-| `POST /api/v1/subdomains/search/tabs` | Subdomain Search Tabs |
+| `POST /api/v1/subdomains/search/leads` | Subdomain search leads |
+| `POST /api/v1/subdomains/search/renders` | Subdomain search renders |
+| `POST /api/v1/subdomains/search/tabs` | Subdomain search tabs |
 
 </div>
 <div class="rn-pane" markdown>

@@ -6,7 +6,7 @@ sources:
   - mcp/protocol.py
   - mcp/transport.py
   - mcp/stdio.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_mcp.py
 layout: pane
 ---

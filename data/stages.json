@@ -3779,7 +3779,7 @@
      "maximum": null,
      "max_length": null,
      "max_items": null,
-     "description": "Run the checks that report through a callback. The server is set under Settings.",
+     "description": "Run the checks that report through a callback. Fuzzing follows the same setting. The server is set under Settings.",
      "advanced": false,
      "launch": false,
      "widget": null,
@@ -4453,7 +4453,7 @@
  },
  "default_engine": {
   "name": "Default",
-  "description": "Subdomain discovery on subfinder and crt.name, HTTP probe, screenshots, response mining and a nuclei vulnerability scan at Normal intensity.",
+  "description": "Every stage at its default settings plus a nuclei vulnerability scan, at Normal intensity.",
   "intensity": "normal",
   "builtin": true,
   "stages": {

@@ -5,7 +5,7 @@ sources:
   - "stages/origin_probe/stage.py:39"
   - stages/origin_probe/
   - stages/registry.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 515

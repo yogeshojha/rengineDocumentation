@@ -5,7 +5,7 @@ sources:
   - api/app/api/v1/secrets.py
   - shared/definitions/asset_query.py
   - shared/services/surface_query/
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_api.py
 layout: pane
 endpoint: POST /api/v1/secrets/search
@@ -96,8 +96,8 @@ These operations start with the same path.
 
 | Operation | Summary |
 |---|---|
-| `POST /api/v1/secrets/search/counts` | Secret Search Counts |
-| `POST /api/v1/secrets/search/groups` | Secret Groups |
+| `POST /api/v1/secrets/search/counts` | Secret search counts |
+| `POST /api/v1/secrets/search/groups` | Secret groups |
 
 </div>
 <div class="rn-pane" markdown>

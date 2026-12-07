@@ -5,7 +5,7 @@ sources:
   - shared/definitions/asset_query.py
   - shared/services/surface_query/ips.py
   - frontend/src/lib/components/scans/results/ips-table.svelte
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 3

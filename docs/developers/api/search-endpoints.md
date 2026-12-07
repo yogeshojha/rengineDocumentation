@@ -5,7 +5,7 @@ sources:
   - api/app/api/v1/endpoints.py
   - shared/definitions/asset_query.py
   - shared/services/surface_query/
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_api.py
 layout: pane
 endpoint: POST /api/v1/endpoints/search
@@ -125,8 +125,8 @@ These operations start with the same path.
 |---|---|
 | `POST /api/v1/endpoints/search/counts` | Endpoint counts for several queries |
 | `POST /api/v1/endpoints/search/groups` | Endpoints grouped by a field |
-| `POST /api/v1/endpoints/search/leads` | Endpoint Leads |
-| `POST /api/v1/endpoints/search/tabs` | Endpoint Tabs |
+| `POST /api/v1/endpoints/search/leads` | Endpoint leads |
+| `POST /api/v1/endpoints/search/tabs` | Endpoint tabs |
 
 </div>
 <div class="rn-pane" markdown>

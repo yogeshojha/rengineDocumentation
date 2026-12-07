@@ -5,7 +5,7 @@ sources:
   - "stages/content_discovery/stage.py:41"
   - stages/content_discovery/
   - stages/registry.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 524

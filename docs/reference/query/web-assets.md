@@ -7,7 +7,7 @@ sources:
   - shared/definitions/notes.py
   - shared/models/subdomain.py
   - frontend/src/lib/components/scans/results/web-assets-table.svelte
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 0

@@ -40,7 +40,7 @@ sources:
   - frontend/src/lib/components/notes/note-composer.svelte
   - frontend/src/lib/components/scans/results/vulnerabilities/ask/ask-composer.svelte
   - frontend/src/lib/components/reports/preview/report-preview-dialog.svelte
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_shortcuts.py
 layout: reference
 ---

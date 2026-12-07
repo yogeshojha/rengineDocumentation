@@ -5,7 +5,7 @@ sources:
   - api/app/api/v1/vulnerabilities.py
   - shared/definitions/asset_query.py
   - shared/services/surface_query/
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_api.py
 layout: pane
 endpoint: POST /api/v1/vulnerabilities/search
@@ -152,8 +152,8 @@ These operations start with the same path.
 | `POST /api/v1/vulnerabilities/search/counts` | Finding counts for several queries |
 | `POST /api/v1/vulnerabilities/search/groups` | Findings grouped by a field |
 | `POST /api/v1/vulnerabilities/search/issues` | Findings grouped into issues by check |
-| `POST /api/v1/vulnerabilities/search/leads` | Vulnerability Leads |
-| `POST /api/v1/vulnerabilities/search/tabs` | Vulnerability Tabs |
+| `POST /api/v1/vulnerabilities/search/leads` | Vulnerability leads |
+| `POST /api/v1/vulnerabilities/search/tabs` | Vulnerability tabs |
 
 </div>
 <div class="rn-pane" markdown>

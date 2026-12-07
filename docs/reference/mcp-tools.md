@@ -5,7 +5,7 @@ sources:
   - mcp/registry.py
   - mcp/tools/
   - mcp/capabilities.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_mcp.py
 layout: reference
 summary: "The 26 reNgine MCP tools, with the capability each one needs, whether it sends traffic to the target, its parameters and what it returns."
@@ -117,7 +117,7 @@ The tool takes these parameters.
 | `limit` | `integer` | `25` | 1 to 50 |  |
 
 Returns
-:   data[] of {id,name,description,auth,rate_limit_per_minute,excluded{hosts,paths,addresses},only_these_hosts,through_proxy,last_used_at}. Credentials are not returned. open_in_rengine: /automation/contexts.
+:   data[] of {id,name,description,auth,rate_limit_per_second,excluded{hosts,paths,addresses},only_these_hosts,through_proxy,last_used_at}. Credentials are not returned. open_in_rengine: /automation/contexts.
 
 These examples show the tool name and then its arguments.
 

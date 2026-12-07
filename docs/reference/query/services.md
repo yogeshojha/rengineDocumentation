@@ -6,7 +6,7 @@ sources:
   - shared/services/surface_query/services.py
   - shared/definitions/compare.py
   - frontend/src/lib/components/scans/results/services-table.svelte
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 2

@@ -4,7 +4,7 @@ description: "`install.sh` is the script that installs reNgine. This page lists 
 sources:
   - install.sh
   - README.md
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_ops.py
 layout: reference
 ---

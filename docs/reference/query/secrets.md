@@ -6,7 +6,7 @@ sources:
   - shared/services/surface_query/secrets.py
   - shared/definitions/notes.py
   - frontend/src/lib/components/scans/results/secrets-table.svelte
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 6

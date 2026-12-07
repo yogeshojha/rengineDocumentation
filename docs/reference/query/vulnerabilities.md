@@ -8,7 +8,7 @@ sources:
   - shared/services/surface_query/vulnerabilities.py
   - api/app/services/vulnerability.py
   - frontend/src/lib/components/scans/results/vulnerabilities-table.svelte
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 4

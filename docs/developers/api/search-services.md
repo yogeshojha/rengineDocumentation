@@ -5,7 +5,7 @@ sources:
   - api/app/api/v1/ports.py
   - shared/definitions/asset_query.py
   - shared/services/surface_query/
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_api.py
 layout: pane
 endpoint: POST /api/v1/ports/search
@@ -119,8 +119,8 @@ These operations start with the same path.
 |---|---|
 | `POST /api/v1/ports/search/counts` | Service counts for several queries |
 | `POST /api/v1/ports/search/groups` | Services grouped by a field |
-| `POST /api/v1/ports/search/leads` | Service Leads |
-| `POST /api/v1/ports/search/tabs` | Service Tabs |
+| `POST /api/v1/ports/search/leads` | Service leads |
+| `POST /api/v1/ports/search/tabs` | Service tabs |
 
 </div>
 <div class="rn-pane" markdown>

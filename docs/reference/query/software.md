@@ -6,7 +6,7 @@ sources:
   - shared/services/software_match.py
   - shared/services/surface_query/software.py
   - frontend/src/lib/components/scans/results/software-table.svelte
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_query.py
 layout: reference
 nav_order: 5

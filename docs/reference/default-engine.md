@@ -5,7 +5,7 @@ sources:
   - shared/definitions/default_engine.py
   - api/app/services/scan_engine/service.py
   - stages/presets.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_stages.py
 layout: reference
 ---
@@ -18,7 +18,7 @@ A scan engine is a saved list of scan steps and their settings. This table shows
 | Property | Value |
 |---|---|
 | Name | Default |
-| Description | Subdomain discovery on subfinder and crt.name, HTTP probe, screenshots, response mining and a nuclei vulnerability scan at Normal intensity. |
+| Description | Every stage at its default settings plus a nuclei vulnerability scan, at Normal intensity. |
 | Intensity | Normal |
 | Built in | Yes |
 | Changes from the catalog defaults | `vulnerability_scan` enabled |
@@ -72,8 +72,8 @@ This is the YAML that the engine editor exports for the Default engine.
 
 ```yaml
 name: Default
-description: Subdomain discovery on subfinder and crt.name, HTTP probe, screenshots,
-  response mining and a nuclei vulnerability scan at Normal intensity.
+description: Every stage at its default settings plus a nuclei vulnerability scan,
+  at Normal intensity.
 intensity: normal
 global_headers: []
 stages:

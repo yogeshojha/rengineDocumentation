@@ -4,7 +4,7 @@ description: "The `rengine` command manages a reNgine install on its server. It 
 sources:
   - deploy/rengine
   - scripts/backup.sh
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_ops.py
 layout: reference
 ---

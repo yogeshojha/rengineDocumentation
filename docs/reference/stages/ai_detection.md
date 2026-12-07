@@ -5,7 +5,7 @@ sources:
   - "stages/ai_detection/stage.py:61"
   - stages/ai_detection/
   - stages/registry.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 622

@@ -6,7 +6,7 @@ sources:
   - shared/services/asset_query/parser.py
   - shared/services/asset_query/values.py
   - shared/services/asset_query/terms.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_query.py
 layout: reference
 ---
@@ -83,7 +83,7 @@ The operators that a field accepts depend on its type. Each dimension page gives
 | `text` | `:` `=` `!=` | Depends on the field. See the field reference of its dimension. |
 | `flag` | `:` | One or more flag names. A list matches any of them. An unknown name is an error. |
 
-Some fields hold a list of values. On such a field, `:` finds the value inside any item of the list, in any case, and `=` equals one item, with the same case. Some fields read related rows. For example, `vuln` reads the findings of a web asset, and `port` reads the ports of its addresses. In the web assets, services, IP addresses and vulnerabilities dimensions, `!=` on such a field matches a row that has at least one related row with another value. `vuln!=critical` finds web assets that have a finding that is not critical. The field reference of each dimension page gives the matching rules of each field.
+Some fields hold a list of values. On such a field, `:` finds the value inside any item of the list, in any case, and `=` equals one item, with the same case. Some fields read related rows. For example, `vuln` reads the findings of a web asset, and `port` reads the ports of its addresses. The HTTP response fields of a web asset, such as `path`, `header` and `tls.version`, read every response stored for the host. On a field that reads related rows, `!=` returns the rows that `=` does not match, and `!~` returns the rows that `~` does not match. When the field also holds a list, as `cve` does, `!=` returns the rows that `:` does not match. A row with no related row matches. `vuln!=critical` finds the web assets with no critical finding, including the web assets with no finding. The rule is the same in every dimension. The field reference of each dimension page gives the matching rules of each field.
 
 ## Connectors
 

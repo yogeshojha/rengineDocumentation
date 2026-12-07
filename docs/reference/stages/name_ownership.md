@@ -5,7 +5,7 @@ sources:
   - "stages/name_ownership/stage.py:14"
   - stages/name_ownership/
   - stages/registry.py
-revised: 2026-12-06
+revised: 2026-12-07
 generated: scripts/gen_stages.py
 layout: reference
 nav_order: 628

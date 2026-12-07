@@ -2,8 +2,8 @@
  "generated_by": "scripts/snapshot_repo.py",
  "version": "3.0.0",
  "source_commit": {
-  "hash": "6b7e7c994",
-  "date": "2026-12-06"
+  "hash": "67c9056f9",
+  "date": "2026-12-07"
  },
  "cli": {
   "source": "deploy/rengine",
