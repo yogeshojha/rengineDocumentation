@@ -193,7 +193,7 @@ def on_page_markdown(markdown, page: Page, config, files, **kwargs):
     markdown = COUNT_TOKEN.sub(count, markdown)
     if INDEX_TOKEN.search(markdown):
         markdown = INDEX_TOKEN.sub(lambda m: _section_index(page), markdown)
-    for key in ("audiences", "reference", "hero_points", "ask_points", "reports_points", "changes", "dyk", "joins", "burp", "burp_stats", "tg_stats", "tg_points", "trust", "detections", "between", "strip"):
+    for key in ("audiences", "hero_points", "changes", "dyk", "joins", "tg_points", "trust", "detections", "between", "strip"):
         for item in meta.get(key) or []:
             if item.get("link"):
                 item["href"] = _href(src, item["link"])
@@ -470,13 +470,19 @@ def _header(info: dict, version: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-# the "more" link under a home section, with the label home.html gives it
-HOME_SECTION_LINKS = {
-    "ask_points": ("ask_link", "Ask"),
-    "reports_points": ("reports_link", "Reports and exports"),
-    "burp": ("burp_link", "Burp Suite connector guide"),
-    "tg_points": ("tg_link", "Control reNgine from Telegram"),
-}
+# Home sections in page order: the title key, the text keys, the list key, and the "more" link with the label home.html gives it
+HOME_SECTIONS = (
+    ("ask_title", ("ask_text",), None, ("ask_link", "Ask")),
+    ("reports_title", ("reports_text",), None, ("reports_link", "Reports and exports")),
+    ("joins_title", ("joins_text",), "joins", None),
+    ("burp_title", ("burp_intro", "burp_text", "burp_back_text"), None, ("burp_link", "Burp Suite connector guide")),
+    ("tg_title", ("tg_intro",), "tg_points", ("tg_link", "Control reNgine from Telegram")),
+    ("changes_title", ("changes_text",), "changes", None),
+    ("trust_title", ("trust_text",), "trust", None),
+    ("detections_title", ("detections_text",), "detections", None),
+    ("between_title", ("between_text",), "between", None),
+    ("dyk_title", (), "dyk", None),
+)
 
 
 def _home_markdown(info: dict, config) -> str:
@@ -492,44 +498,19 @@ def _home_markdown(info: dict, config) -> str:
         out.append(f"- **{point['title']}** {point['text']}")
     for row in meta.get("strip") or []:
         out.append(f"- [{row['title']}]({_md_href(row['link'])}): {row['text']}")
-    sections = (
-        ("ask_title", "ask_text", "ask_points"),
-        ("reports_title", "reports_text", "reports_points"),
-        ("joins_title", "joins_text", "joins"),
-        ("burp_title", "burp_text", "burp"),
-        ("tg_title", "tg_intro", "tg_points"),
-        ("changes_title", "changes_text", "changes"),
-        ("trust_title", "trust_text", "trust"),
-        ("detections_title", "detections_text", "detections"),
-        ("between_title", "between_text", "between"),
-        ("dyk_title", None, "dyk"),
-    )
-    for title_key, text_key, key in sections:
-        items = meta.get(key) or []
-        if not items:
+    for title_key, text_keys, key, more in HOME_SECTIONS:
+        if not meta.get(title_key):
             continue
-        out += ["", f"## {meta.get(title_key)}", ""]
-        if key == "burp":
-            out += [meta.get("burp_intro") or "", ""]
-            out += [f"- **{st['value']} {st['label']}** {st['text']}" for st in meta.get("burp_stats") or []] + [""]
-        if key == "tg_points":
-            out += [f"- **{st['value']} {st['label']}** {st['text']}" for st in meta.get("tg_stats") or []] + [""]
-        if text_key and meta.get(text_key):
-            out += [meta[text_key], ""]
-        if key == "burp" and meta.get("burp_back_text"):
-            out += [meta["burp_back_text"], ""]
-        for item in items:
+        out += ["", f"## {meta[title_key]}", ""]
+        for text_key in text_keys:
+            if meta.get(text_key):
+                out += [meta[text_key], ""]
+        for item in meta.get(key) or [] if key else []:
             out.append(f"- [{item['title']}]({_md_href(item['link'])}): {item['text']}" if item.get("link") else f"- **{item['title']}** {item['text']}")
             for point in item.get("points") or []:
                 out.append(f"  - {point['text']}")
-        link_key, label = HOME_SECTION_LINKS.get(key, (None, None))
-        if link_key and meta.get(link_key):
-            out += ["", f"[{label}]({_md_href(meta[link_key])})"]
-    if meta.get("reference"):
-        counts = config.extra["counts"]
-        out += ["", "## Reference", "", "Generated from the reNgine 3.0 source.", ""]
-        for row in meta["reference"]:
-            out.append(f"- [{row['title']}]({_md_href(row['link'])}): {counts[row['count']]:,}")
+        if more and meta.get(more[0]):
+            out += ([] if out[-1] == "" else [""]) + [f"[{more[1]}]({_md_href(meta[more[0]])})"]
     if meta.get("install"):
         out += ["", "## Install", "", "```bash", meta["install"], "```"]
         if meta.get("install_link"):

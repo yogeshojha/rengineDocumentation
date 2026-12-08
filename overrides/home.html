@@ -5,7 +5,6 @@
 
 {% block container %}
 {% set m = page.meta %}
-{% set counts = config.extra.counts %}
 <div class="md-content rn-home rn-home2" data-md-component="content">
   <article class="md-content__inner md-typeset rn-home__inner">
     {{ shell.icons() }}
@@ -59,18 +58,12 @@
       <div class="rn-sec__head"><h2 id="rn-ask-title">{{ m.ask_title }}</h2><p>{{ m.ask_text_html }}</p>
         <a class="rn-step__more" href="{{ m.ask_href | url }}">Ask<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
       <div class="rn-frame" aria-hidden="true"><!--rn-defer:ask-stage-->{% include "partials/home/n/ask-stage.html" ignore missing %}<!--/rn-defer:ask-stage--></div>
-      <ul class="rn-burp__facts">
-        {% for f in m.ask_points %}<li><b>{{ f.title }}</b><span>{{ f.text_html }}</span></li>{% endfor %}
-      </ul>
     </section>
 
     <section class="rn-home__section rn-sec rn-ask" aria-labelledby="rn-reports-title">
       <div class="rn-sec__head"><h2 id="rn-reports-title">{{ m.reports_title }}</h2><p>{{ m.reports_text_html }}</p>
         <a class="rn-step__more" href="{{ m.reports_href | url }}">Reports and exports<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
       <div class="rn-frame" aria-hidden="true"><!--rn-defer:reports-stage-->{% include "partials/home/n/reports-stage.html" ignore missing %}<!--/rn-defer:reports-stage--></div>
-      <ul class="rn-burp__facts rn-facts--6">
-        {% for f in m.reports_points %}<li><b>{{ f.title }}</b><span>{{ f.text_html }}</span></li>{% endfor %}
-      </ul>
     </section>
 
     <section class="rn-home__section rn-sec" aria-labelledby="rn-joins-title">
@@ -94,9 +87,6 @@
         <p class="rn-burp__lede">{{ m.burp_intro_html }}</p>
       </div>
       {% include "partials/home/n/burp-flow.html" %}
-      <ul class="rn-bx__stats">
-        {% for st in m.burp_stats %}<li><b>{{ st.value }}</b><span>{{ st.label }}</span><small>{{ st.text_html }}</small></li>{% endfor %}
-      </ul>
 
       <div class="rn-tabs" data-rn-tabs>
         <div class="rn-tabs__list" role="tablist">
@@ -114,18 +104,6 @@
             </span>
           </div>
           <!--rn-defer:burp-stage-->{% include "partials/home/n/burp-stage.html" %}<!--/rn-defer:burp-stage-->
-          {% set icons = {
-            "retest": '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
-            "auth": '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-            "confirm": '<path d="M20 6 9 17l-5-5"/>',
-            "organizer": '<path d="M3 6h18M3 12h18M3 18h12"/>',
-            "intruder": '<path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/>',
-            "sitemap": '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-3h14v3"/>'
-          } %}
-          <h3 class="rn-bx__uses-title">Use cases</h3>
-          <ul class="rn-bx__uses">
-            {% for f in m.burp %}<li><svg viewBox="0 0 24 24" aria-hidden="true">{{ icons[f.key] }}</svg><b>{{ f.title }}</b><span>{{ f.text_html }}</span></li>{% endfor %}
-          </ul>
         </div>
         <div class="rn-tabs__panel" data-panel="from" role="tabpanel">
           <div class="rn-tabs__text"><p>{{ m.burp_back_text_html }}</p><a class="rn-step__more" href="{{ m.burp_href | url }}">Burp Suite connector guide<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
@@ -146,9 +124,6 @@
         </div>
         <div class="rn-tgs__phone">{% include "partials/home/n/tg-stage.html" %}</div>
       </div>
-      <ul class="rn-bx__stats rn-tgs__stats">
-        {% for st in m.tg_stats %}<li><b>{{ st.value }}</b><span>{{ st.label }}</span><small>{{ st.text_html }}</small></li>{% endfor %}
-      </ul>
     </section>
 
     <section class="rn-home__section rn-sec" aria-labelledby="rn-changes-title">
@@ -225,18 +200,6 @@
       <div class="rn-home__head"><h2 id="rn-more-title">More features</h2></div>
       <ul class="rn-strip">
         {% for s in m.strip %}<li><a href="{{ s.href | url }}"><b>{{ s.title }}</b><span>{{ s.text }}</span></a></li>{% endfor %}
-      </ul>
-    </section>
-
-    <section class="rn-home__section" aria-labelledby="rn-ref-title">
-      <div class="rn-home__head">
-        <h2 id="rn-ref-title">Reference</h2>
-        <span class="rn-home__note">Generated from the reNgine 3.0 source</span>
-      </div>
-      <ul class="rn-counts">
-        {% for r in m.reference %}
-          <li><a href="{{ r.href | url }}"><b>{{ "{:,}".format(counts[r.count]) }}</b><span>{{ r.title }}</span></a></li>
-        {% endfor %}
       </ul>
     </section>
 

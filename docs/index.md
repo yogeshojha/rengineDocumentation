@@ -31,7 +31,7 @@ sources:
 - shared/definitions/ask.py
 - shared/definitions/tripwires.py
 - docs:data/stages.json
-revised: '2026-12-06'
+revised: '2026-12-08'
 hide:
 - navigation
 - toc
@@ -49,37 +49,6 @@ audiences:
   surface: MCP
   link: agents/index.md
 burp_link: pentesters/burp-suite.md
-reference:
-- title: Query fields
-  count: query_fields
-  link: reference/query/index.md
-- title: Query flags
-  count: query_flags
-  link: reference/query/index.md
-- title: Stages
-  count: stages
-  link: reference/stages/index.md
-- title: MCP tools
-  count: mcp_tools
-  link: reference/mcp-tools.md
-- title: HTTP API paths
-  count: api_paths
-  link: reference/http-api.md
-- title: rengine CLI commands
-  count: cli_commands
-  link: reference/cli.md
-- title: Installer flags
-  count: installer_flags
-  link: reference/installer.md
-- title: Configuration variables
-  count: env_variables
-  link: reference/configuration.md
-- title: Remote control commands
-  count: chat_commands
-  link: reference/remote-control-commands.md
-- title: Pinned tools
-  count: pinned_tools
-  link: reference/tool-versions.md
 install_link: pentesters/install.md
 install: curl -fsSL https://github.com/yogeshojha/rengine/releases/latest/download/install.sh -o install.sh && sudo bash install.sh
 hero_title: Open-source attack surface management
@@ -114,54 +83,9 @@ burp_title: Burp Suite integration
 burp_intro: The reNgine extension works with Burp Suite Community and Professional. Press **b** on any finding and its request opens in Repeater.
 burp_back_text: Requests from Burp that no scan found show up in the **Missed by scans** tab on the Connectors page. To save a request as a finding, right-click it in Burp and select **Report to reNgine**.
 burp_text: Send findings, web assets or endpoints to Repeater, Intruder, Organizer or the Site map.
-burp_stats:
-- value: '4'
-  label: Burp tools
-  text: Repeater, Intruder, Organizer, Site map
-- value: '200'
-  label: Rows per send
-  text: Findings, web assets or endpoints
-- value: 60 min
-  label: Offline queue
-  text: Requests wait while Burp is closed
-- value: '0'
-  label: Inbound ports
-  text: Burp connects out to reNgine
-burp:
-- key: retest
-  title: Repeater
-  text: Gets the exact request the scanner sent, with the same path, payload and headers.
-- key: auth
-  title: Masked headers
-  text: Turn on **Restore masked headers** to replay the cookies and tokens from the scan.
-- key: confirm
-  title: Finding status
-  text: After replaying, mark the finding **Confirmed** or **False positive** on the finding sheet.
-- key: organizer
-  title: Organizer
-  text: Findings arrive with their response, a note and a highlight by severity.
-- key: intruder
-  title: Intruder
-  text: One attack per endpoint. POST, PUT and PATCH parameters go into a form body.
-- key: sitemap
-  title: Site map
-  text: Web assets come in with their stored request and response.
 tg_title: Telegram bot
-tg_intro: Pair a private Telegram chat with your reNgine account to start scans and check results from your phone. Commands that change something ask for your authenticator code first.
+tg_intro: Pair a private Telegram chat with your reNgine account to start scans and check results from your phone.
 tg_link: pentesters/telegram.md
-tg_stats:
-- value: '24'
-  label: Slash commands
-  text: Targets, scans, results, lookups
-- value: '0'
-  label: Inbound ports
-  text: The bot polls Telegram over outbound HTTPS
-- value: '4'
-  label: Capabilities per chat
-  text: Read, Plan, Write, Launch
-- value: 15 min
-  label: Confirmation window
-  text: After one authenticator code
 tg_points:
 - title: Scans
   text: Start, pause and stop scans.
@@ -265,33 +189,13 @@ strip:
 - title: All features
   text: The full feature list.
   link: pentesters/capabilities.md
-hero_text: reNgine is a self-hosted, open-source Attack Surface Management (ASM) platform. Give it a domain, IP, CIDR range, URL or ASN, and reNgine identifies the attack surface and vulnerabilities. With deep recon tool integration, AI and the Burp Suite connector, it is a very powerful recon and attack suite for pentesters.
+hero_text: reNgine is a self-hosted, open-source Attack Surface Management (ASM) platform. Give it a domain, IP, CIDR range, URL or ASN, and reNgine identifies the attack surface and vulnerabilities. With deep recon tool integration, AI and the Burp Suite connector, reNgine is a very powerful recon and attack suite for pentesters and organizations doing their asset monitoring.
 ask_title: Ask
-ask_text: Type a question about your scan results. reNgine answers with the queries behind it and how many rows each one matched. You need an AI provider to use Ask.
+ask_text: Ask anything about your scans, vulnerabilities and more. reNgine replies with actionable insights. You need an AI provider to use Ask.
 ask_link: pentesters/ask.md
-ask_points:
-- title: Blocks
-  text: An answer has up to 6 blocks. A block shows 8 rows, or up to 20 for a question such as the top 10, and the full count.
-- title: Queries
-  text: Every number in an answer comes from a query you can edit and run again.
-- title: Starter questions
-  text: Start from a suggested question such as **Which findings are known exploited**, which runs `is:kev`.
 reports_title: Reports
 reports_text: Generate a report for a scan or a target and export it as PDF, HTML, Markdown or JSON.
 reports_link: pentesters/reports.md
-reports_points:
-- title: Templates
-  text: Penetration test, Executive brief, Attack surface, Change, Full technical, Compliance evidence pack and Asset inventory.
-- title: Sections and themes
-  text: Pick from 30 sections in 6 groups, and 6 themes.
-- title: Analysis
-  text: Each report grades posture from A to F and includes ranked risks, attack paths and remediation actions.
-- title: Compliance
-  text: Findings map to OWASP Top 10 2021, PCI DSS 4.0, ISO 27001:2022 and NIST CSF 2.0.
-- title: AI narrative
-  text: Optional. The model only sees a summary of the findings, capped at 24,000 bytes.
-- title: Estimate
-  text: You see the page count and the number of model calls before you generate.
 changes_title: Compare scans
 changes:
 - key: compare

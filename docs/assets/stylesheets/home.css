@@ -48,34 +48,16 @@
   .md-typeset .rn-tabs__panel.is-on:has(> .rn-frame--mini) { grid-template-columns: minmax(0, 1fr); }
 }
 .md-typeset .rn-ask .rn-sec__head .rn-step__more { margin-top: .7rem; display: inline-flex; }
-.md-typeset .rn-ask .rn-burp__facts { margin-top: 1.2rem; }
-.md-typeset ul.rn-facts--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .md-typeset .rn-dyk { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 2rem; align-items: start; padding-top: .4rem; }
 .md-typeset .rn-dyk__text h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
 .md-typeset .rn-dyk__text p { margin: 0 0 .7rem; color: var(--rn-t); }
 .md-typeset .rn-dyk .rn-frame > .rn-x { font-size: 1.6cqw; }
-@media (max-width: 60em) { .md-typeset .rn-dyk { grid-template-columns: minmax(0, 1fr); } .md-typeset ul.rn-facts--6 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 60em) { .md-typeset .rn-dyk { grid-template-columns: minmax(0, 1fr); } }
 
-/* Burp Suite integration: claim, stats, use cases */
+/* Burp Suite integration */
 .rn-home2 .md-typeset .rn-burp__intro { max-width: 52rem; }
 .md-typeset .rn-bx__eyebrow { margin: 0 0 .4rem; font-size: .66rem; font-weight: 600; color: var(--rn-m); }
 .rn-home2 .md-typeset h2.rn-bx__claim { font-size: clamp(1.5rem, 3.4vw, 2.3rem); line-height: 1.1; letter-spacing: -.03em; font-weight: 700; margin: 0 0 .7rem; text-wrap: balance; }
-.md-typeset ul.rn-bx__stats { list-style: none; margin: 0 0 1.8rem; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
-[dir] .md-typeset ul.rn-bx__stats > li, [dir] .md-typeset ul.rn-bx__uses > li { margin: 0; }
-.md-typeset .rn-bx__stats li { display: grid; gap: .05rem; padding: .8rem .9rem; border: 1px solid var(--rn-l); border-radius: .7rem; background: var(--rn-g); }
-.md-typeset .rn-bx__stats b { font-size: 1.55rem; line-height: 1.1; letter-spacing: -.03em; color: var(--rn-h); font-variant-numeric: tabular-nums; }
-.md-typeset .rn-bx__stats span { font-size: .7rem; font-weight: 600; color: var(--rn-h); }
-.md-typeset .rn-bx__stats small { font-size: .6rem; color: var(--rn-m); }
-.rn-home2 .md-typeset h3.rn-bx__uses-title { font-size: .9rem; margin: 1.4rem 0 .6rem; }
-.md-typeset ul.rn-bx__uses { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
-.md-typeset .rn-bx__uses li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .7rem; padding: .9rem 1rem; border: 1px solid var(--rn-l); border-radius: .7rem; background: var(--rn-g); }
-.md-typeset .rn-bx__uses svg { grid-row: span 2; width: 1.1rem; height: 1.1rem; margin-top: .1rem; fill: none; stroke: var(--rn-a); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.md-typeset .rn-bx__uses b { font-size: .76rem; color: var(--rn-h); align-self: center; }
-.md-typeset .rn-bx__uses span { grid-column: 2; font-size: .66rem; line-height: 1.55; color: var(--rn-m); }
-@media (max-width: 60em) {
-  .md-typeset ul.rn-bx__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .md-typeset ul.rn-bx__uses { grid-template-columns: minmax(0, 1fr); }
-}
 
 /* Telegram control */
 .md-typeset .rn-tgs__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; margin-bottom: 1.6rem; }
