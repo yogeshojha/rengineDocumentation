@@ -95,8 +95,6 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/yogeshojha/rengine
-    - icon: fontawesome/brands/discord
-      link: https://discord.gg/H6WzebwX3H
 
 extra_css:
   - assets/stylesheets/fonts.css

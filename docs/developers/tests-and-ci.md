@@ -29,7 +29,7 @@ sources:
   - shared/definitions/access_keys.py
   - tests/api/test_feature_routes.py
   - api/app/api/features.py
-revised: 2026-12-07
+revised: 2026-12-08
 ---
 The Python suite runs with pytest inside the api container and uses its own database. The frontend suite runs with vitest and also checks the source for rules about interface text, links and text sizes. `make test` runs both suites, and GitHub Actions runs the same checks on every push and pull request to `master` and the release branches. See [Make commands](make-targets.md).
 
@@ -167,7 +167,7 @@ Check these four things before opening a pull request.
 3. `docker compose exec -T api /app/.venv/bin/python -c "import app.main"` returns without error.
 4. Every new comment and interface string follows the [product copy rules](copy-rules.md).
 
-Fork the repository, add the `upstream` remote and pull `upstream master` before starting. [CONTRIBUTING.md](https://github.com/yogeshojha/rengine/blob/master/.github/CONTRIBUTING.md) on GitHub describes these steps. Open an issue before a large change such as a new feature or a refactor. The link to the Discord development channel is in that file. Contributors agree to the [code of conduct](https://github.com/yogeshojha/rengine/blob/master/.github/CODE_OF_CONDUCT.md).
+Fork the repository, add the `upstream` remote and pull `upstream master` before starting. [CONTRIBUTING.md](https://github.com/yogeshojha/rengine/blob/master/.github/CONTRIBUTING.md) on GitHub describes these steps. Open an issue before a large change such as a new feature or a refactor. Contributors agree to the [code of conduct](https://github.com/yogeshojha/rengine/blob/master/.github/CODE_OF_CONDUCT.md).
 
 ## Where to go next
 

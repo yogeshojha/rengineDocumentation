@@ -11,7 +11,7 @@ sources:
   - .github/FUNDING.yml
   - .github/ISSUE_TEMPLATE/
   - .github/workflows/build.yml
-revised: 2026-11-09
+revised: 2026-12-08
 ---
 
 reNgine is written by [Yogesh Ojha](https://github.com/yogeshojha) and built on GitHub together with its contributors. The work has been public since May 2020. Release 3.0 is a rewrite, and [Release notes 3.0.0](release-notes.md) lists what it contains.
@@ -36,14 +36,13 @@ Each tag runs the tests, builds the images and drafts the release. `rengine upda
 
 | For | Go to |
 |---|---|
-| Questions | The [community Discord](https://discord.gg/azv6fzhNCE). The community maintains it, and there is no guaranteed response time. Do not use the issue tracker for questions. |
 | Bugs | Open a GitHub issue with the **Bug** form. Include the details that **About reNgine** copies. See [Report an issue](../pentesters/troubleshooting.md#report-an-issue). |
 | Feature requests | Open a GitHub issue with the **Feature request** form. |
 | Security vulnerabilities | Use GitHub's private reporting. Never open a public issue. See [Report a vulnerability](../developers/security-reporting.md). |
 
 ## Contributing
 
-Code, documentation, bug reports and feature proposals go through issues and pull requests against `master`. [`CONTRIBUTING.md`](https://github.com/yogeshojha/rengine/blob/master/.github/CONTRIBUTING.md) has the steps. Discussion is in the [development channel](https://discord.gg/JuhHdHTtwd) on Discord. The [Contributor Covenant](https://github.com/yogeshojha/rengine/blob/master/.github/CODE_OF_CONDUCT.md) has the rules. Before you open a pull request, [set up a development environment](../developers/development-environment.md) and run `make lint` and `make test`, as [Tests and CI](../developers/tests-and-ci.md#before-a-pull-request) describes.
+Code, documentation, bug reports and feature proposals go through issues and pull requests against `master`. [`CONTRIBUTING.md`](https://github.com/yogeshojha/rengine/blob/master/.github/CONTRIBUTING.md) has the steps. The [Contributor Covenant](https://github.com/yogeshojha/rengine/blob/master/.github/CODE_OF_CONDUCT.md) has the rules. Before you open a pull request, [set up a development environment](../developers/development-environment.md) and run `make lint` and `make test`, as [Tests and CI](../developers/tests-and-ci.md#before-a-pull-request) describes.
 
 The sponsor link is in [`FUNDING.yml`](https://github.com/yogeshojha/rengine/blob/master/.github/FUNDING.yml).
 
