@@ -14,14 +14,28 @@ sources:
   - api/app/api/v1/access_keys.py
   - .github/SECURITY.md
   - shared/definitions/tripwires.py
-revised: 2026-12-08
+  - CHANGELOG.md
+revised: 2026-12-09
 ---
 
 Each item links to its page. Earlier releases are listed in [`CHANGELOG.md`](https://github.com/yogeshojha/rengine/blob/master/CHANGELOG.md) on GitHub. [About the project](about.md) has the licence and the support channels.
 
+## Release candidate
+
+3.0.0-rc.1 is the first release candidate of 3.0.0. It is installed by its tag, `install.sh --tag v3.0.0-rc.1`. See [Install reNgine](../pentesters/install.md). The update check does not offer a release candidate. A later candidate is installed by its tag too, such as `sudo rengine update v3.0.0-rc.2`.
+
+These are the known issues of 3.0.0-rc.1:
+
+| Issue | Workaround |
+|---|---|
+| On a host with less than 12 GB of memory, an update of a source install with `--build` builds beside the running stack and can take an hour. | Install from images on such a host. See [Update a source install](../pentesters/update.md#source-installs). |
+| The scan summary counts ports listed only by Shodan as open. | Read the ports on the Services tab, where [`is:confirmed`](query/services.md#is-confirmed) selects ports a scan reached. |
+| The Passive Recon preset collects no URLs. | Turn on **Public archives** in URL discovery. See [Scan engines and intensity](../pentesters/scan-engines.md). |
+| An update with `--build` leaves about 5 GB of build cache behind. | Free the space as [Build from source](../pentesters/install.md#build-from-source) describes. |
+
 ## Upgrading from 2.x
 
-reNgine 3.0 cannot import a 2.x database. A move to 3.0 is a new instance from [the installer](../pentesters/install.md), with the targets added again.
+reNgine 3.0 is a complete rewrite, built from scratch. It is not backwards compatible with 2.x: a 2.x database, scan engine, API client or configuration does not work with 3.0. A move to 3.0 is a new instance from [the installer](../pentesters/install.md), with the targets added again.
 
 reNgine 2.x and earlier get no further fixes or security updates. Security fixes go to 3.0.x. See [Report a vulnerability](../developers/security-reporting.md).
 
