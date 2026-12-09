@@ -51,7 +51,7 @@ theme:
     - toc.follow
 
 extra:
-  rengine_version: 3.0.0-rc.1
+  rengine_version: 3.0.0-rc.2
   tagline: Open-source attack surface management
   source_base: https://github.com/yogeshojha/rengine/blob/v3.0.0/
   docs_source_base: https://github.com/yogeshojha/rengineDocumentation/blob/master/

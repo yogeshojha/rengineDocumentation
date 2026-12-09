@@ -22,16 +22,22 @@ Each item links to its page. Earlier releases are listed in [`CHANGELOG.md`](htt
 
 ## Release candidate
 
-3.0.0-rc.1 is the first release candidate of 3.0.0. It is installed by its tag, `install.sh --tag v3.0.0-rc.1`. See [Install reNgine](../pentesters/install.md). The update check does not offer a release candidate. A later candidate is installed by its tag too, such as `sudo rengine update v3.0.0-rc.2`.
+3.0.0-rc.2 is the second release candidate of 3.0.0. It is installed by its tag, `install.sh --tag v3.0.0-rc.2`. See [Install reNgine](../pentesters/install.md). An rc.1 install moves to it with `sudo rengine update v3.0.0-rc.2`. The update check does not offer a release candidate.
 
-These are the known issues of 3.0.0-rc.1:
+These are fixed since 3.0.0-rc.1:
+
+- On a host with less than 12 GB of memory, an update of a source install with `--build` stops the workers before it builds. See [Update a source install](../pentesters/update.md#source-installs).
+- An update with `--build` clears the build cache that no image shares. See [Build from source](../pentesters/install.md#build-from-source).
+- The scan summary counts an administrative or database port only when a scan reached it. See [Notifications](../pentesters/notifications.md#the-run-summary).
+- The Passive Recon preset reads public archives in URL discovery. See [Scan engines and intensity](../pentesters/scan-engines.md).
+- Public archives get a 180-second request timeout, and an archive that does not answer is named on the source's coverage row.
+
+These are the known issues of 3.0.0-rc.2:
 
 | Issue | Workaround |
 |---|---|
-| On a host with less than 12 GB of memory, an update of a source install with `--build` builds beside the running stack and can take an hour. | Install from images on such a host. See [Update a source install](../pentesters/update.md#source-installs). |
-| The scan summary counts ports listed only by Shodan as open. | Read the ports on the Services tab, where [`is:confirmed`](query/services.md#is-confirmed) selects ports a scan reached. |
-| The Passive Recon preset collects no URLs. | Turn on **Public archives** in URL discovery. See [Scan engines and intensity](../pentesters/scan-engines.md). |
-| An update with `--build` leaves about 5 GB of build cache behind. | Free the space as [Build from source](../pentesters/install.md#build-from-source) describes. |
+| On Ubuntu 26.04, `sudo rengine update` with its output piped to another command, such as `tee`, stops at **Saving a database snapshot** and does not continue. | Run `sudo rengine update` without a pipe. |
+| Reverse DNS can read a run's addresses before they are recorded and store no PTR names. A comparison of two runs then lists those addresses as changed. | None. The next release fixes it. |
 
 ## Upgrading from 2.x
 

@@ -50,7 +50,7 @@ audiences:
   link: agents/index.md
 burp_link: pentesters/burp-suite.md
 install_link: pentesters/install.md
-install: curl -fsSL https://github.com/yogeshojha/rengine/releases/download/v3.0.0-rc.1/install.sh -o install.sh && sudo bash install.sh --tag v3.0.0-rc.1
+install: curl -fsSL https://github.com/yogeshojha/rengine/releases/download/v3.0.0-rc.2/install.sh -o install.sh && sudo bash install.sh --tag v3.0.0-rc.2
 hero_title: Open-source attack surface management
 joins_title: Correlation
 joins:

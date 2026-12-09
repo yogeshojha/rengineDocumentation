@@ -458,7 +458,7 @@ reNgine builds the engine presets from the same flags, so the flags of a stage s
 | Preset | Stages turned on |
 |---|---|
 | Standard Recon | Every stage at its config default |
-| Passive Recon | Stages with `touches_target` off, or `passive_capable` on. Passive intensity. |
+| Passive Recon | Stages with `touches_target` off, or `passive_capable` on. Passive intensity. `url_discovery` reads public archives as well as stored responses. |
 | Full Sweep | Every stage |
 | Blank | Always-on stages only |
 

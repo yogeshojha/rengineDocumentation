@@ -393,6 +393,7 @@ The table lists flag behaviour per tool. Each row was checked against the tool i
 | naabu, dnsx | `-timeout` takes a Go duration such as `3s`. It does not take milliseconds. |
 | httpx, katana, nuclei, tlsx, subfinder, urlfinder | `-timeout` takes whole seconds as an integer |
 | urlfinder | It has no `-t`. If you pass one, it exits with code 2. |
+| urlfinder | `-timeout` applies to each archive request. The client passes 180 seconds (`REQUEST_SECONDS`). At 15 seconds, the Wayback answer for `*.vulnweb.com/*` did not arrive, and the run stored 0 URLs. `-stats` prints the table of sources only without `-silent`. The archive source reads it and names each archive with errors and no result on its coverage row. |
 | amass v4 | It prints a relationship graph and does not print a list of host names. `enum -passive` does not exit early. It is not in the default tool set. |
 | httpx | The stream probe is limited by idle time: `timeout=0` with `idle_timeout`. dnsx follows the same rule. |
 | dnsx | It answers every `-axfr` query with an object. A transfer has `chain` entries with `all` records. No stage limits its rate. |

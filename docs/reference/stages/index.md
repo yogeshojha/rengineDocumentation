@@ -122,7 +122,7 @@ A preset is a fixed selection of stages. A new scan engine starts from a preset 
 | Preset | Key | Description | Intensity | Changes from the catalog defaults |
 |---|---|---|---|---|
 | Standard Recon | `standard` | Every stage at its default settings. | Normal | Catalog defaults |
-| Passive Recon | `passive` | Only stages that send no traffic to the target. | Passive | `-session_check`, `+cloud_storage`, `-host_discovery`, `-origin_probe`, `-service_fingerprint`, `-waf_detect`, `-screenshot`, `-ai_detection`, `-endpoint_probe` |
+| Passive Recon | `passive` | Only stages that send no traffic to the target. | Passive | `-session_check`, `+cloud_storage`, `-host_discovery`, `-origin_probe`, `-service_fingerprint`, `-waf_detect`, `-screenshot`, `-ai_detection`, `-endpoint_probe`, `url_discovery.providers=response_mining,archive` |
 | Full Sweep | `full` | Every stage enabled. | Normal | `+cloud_storage`, `+port_scan`, `+vhost`, `+content_discovery`, `+vulnerability_scan`, `+dast_scan` |
 | Blank | `blank` | Always-on stages only. | Normal | `-lookalike_domains`, `-seed_resolution`, `-target_enrichment`, `-session_check`, `-netblock_sweep`, `-reverse_dns`, `-subdomain_discovery`, `-host_discovery`, `-cdn_check`, `-passive_ports`, `-origin_probe`, `-service_fingerprint`, `-waf_detect`, `-screenshot`, `-dns_posture`, `-takeover`, `-zone_transfer`, `-ai_detection`, `-broken_links`, `-url_discovery`, `-endpoint_probe`, `-name_ownership`, `-secret_mining` |
 

@@ -557,13 +557,14 @@
    "id": "reverse_dns",
    "label": "Reverse DNS",
    "description": "Resolve PTR records for every discovered IP.",
-   "source": "stages/reverse_dns/stage.py:20",
+   "source": "stages/reverse_dns/stage.py:21",
    "phase": "discovery",
    "level": 2,
    "step": 2,
    "depends_on": [
     "host_discovery",
-    "seed_resolution"
+    "seed_resolution",
+    "subdomain_discovery"
    ],
    "group": "addresses",
    "group_label": "Addresses",
@@ -8002,6 +8003,12 @@
     },
     "endpoint_probe": {
      "enabled": false
+    },
+    "url_discovery": {
+     "providers": [
+      "response_mining",
+      "archive"
+     ]
     }
    }
   },

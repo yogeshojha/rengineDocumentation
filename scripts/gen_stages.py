@@ -260,6 +260,10 @@ def index_page(data: dict, labels: dict) -> str:
         for sid, cfg in p["stages"].items():
             if "enabled" in cfg:
                 changes.append(("+" if cfg["enabled"] else "-") + sid)
+            for key, value in cfg.items():
+                if key != "enabled":
+                    shown = ",".join(value) if isinstance(value, list) else value
+                    changes.append(f"{sid}.{key}={shown}")
         rows.append([p["title"], code(p["name"]), p["description"], p["intensity"].capitalize(),
                      ", ".join(code(c) for c in changes) if changes else "Catalog defaults"])
     out += table(["Preset", "Key", "Description", "Intensity", "Changes from the catalog defaults"], rows)

@@ -2,7 +2,7 @@
 title: Reverse DNS
 description: Resolve PTR records for every discovered IP. The stage sends no traffic to the target.
 sources:
-  - "stages/reverse_dns/stage.py:20"
+  - "stages/reverse_dns/stage.py:21"
   - stages/reverse_dns/
   - stages/registry.py
 revised: 2026-12-07
@@ -24,7 +24,7 @@ A stage is one step of a scan. This page lists when this stage runs, what it nee
 | Group | Addresses |
 | Role | Support. reNgine runs it when a stage you selected needs its output, or when its own input is available |
 | Step | 3 of 8 |
-| Depends on | [Host discovery](host_discovery.md), [Seed resolution](seed_resolution.md) |
+| Depends on | [Host discovery](host_discovery.md), [Seed resolution](seed_resolution.md), [Subdomain discovery](subdomain_discovery.md) |
 | Input | `addresses` |
 | Output | `hosts` |
 | Adds results to | [IP addresses](../query/ips.md) |
