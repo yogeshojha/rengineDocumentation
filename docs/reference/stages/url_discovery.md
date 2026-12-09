@@ -38,7 +38,7 @@ A stage is one step of a scan. This page lists when this stage runs, what it nee
 
 What it stores in the database: Endpoint rows per source and one EndpointCoverage row per source.
 
-What changes at passive intensity: Sources with touches_target (sitemap, crawl, js, api_spec) are skipped with 'This source sends requests to the target. A passive scan does not run it.' response_mining and archive stay.
+What changes at passive intensity: Sources with touches_target (sitemap, crawl, js, api_spec) are skipped with 'This source sends requests to the target. A passive scan does not run it.' No web asset is probed at Passive, so response_mining has nothing to read and archive is the one source that collects URLs. With archive off, the stage is skipped and Endpoints reads Not scanned.
 
 ## Request rate
 

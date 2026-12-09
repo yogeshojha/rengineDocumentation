@@ -193,7 +193,7 @@ WRITES: dict[str, dict] = {
 # what a passive_capable stage drops under passive intensity
 PASSIVE_NOTE: dict[str, str] = {
     "subdomain_discovery": "Zone transfer, bruteforce and permutations are skipped with 'a passive scan does not query the target's nameservers'. A source with touches_target (tlsx) is skipped with 'a passive scan does not connect to the target'. Names are still resolved with dnsx. (stages/subdomain/stage.py:285-292, 335-338, 553-568)",
-    "url_discovery": "Sources with touches_target (sitemap, crawl, js, api_spec) are skipped with 'This source sends requests to the target. A passive scan does not run it.' response_mining and archive stay. (stages/url_discovery/stage.py:179-185)",
+    "url_discovery": "Sources with touches_target (sitemap, crawl, js, api_spec) are skipped with 'This source sends requests to the target. A passive scan does not run it.' No web asset is probed at Passive, so response_mining has nothing to read and archive is the one source that collects URLs. With archive off, the stage is skipped and Endpoints reads Not scanned. (stages/url_discovery/stage.py:84-89, 202-210)",
     "dns_posture": "The MTA-STS policy file is not fetched (fetch_policy is False). DNS lookups run. (stages/dns_posture/stage.py:93,106)",
     "lookalike_domains": "Lookalike pages are not fetched, whatever page_similarity says. DNS lookups and RDAP run. (stages/lookalike_domains/stage.py:203-204)",
 }

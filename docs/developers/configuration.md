@@ -80,7 +80,7 @@ The settings classes do not read every variable. Compose or a script reads these
 
 ## Installer sizing { #what-the-installer-sizes }
 
-On a production install, the installer chooses the sizes in `.env` from the memory of the host. It rounds the memory to the nearest gigabyte and picks one of three tiers. The tiers are under 8 GB, 8 to 15 GB, and 16 GB and more. The tier sets the Postgres memory and autovacuum settings, the two Redis limits, the three Celery concurrency values and `API_WORKERS`. [How reNgine is sized for your host](../pentesters/install.md#sizing) has the values for each tier. The installer also writes `DB_POOL_SIZE=5` and `DB_MAX_OVERFLOW=10` for each api process. `.env.example` has 10 and 20 for these.
+On a production install, the installer chooses the sizes in `.env` from the memory of the host. It rounds the memory to the nearest gigabyte and picks one of three tiers. The tiers are under 7 GB, 7 to 14 GB, and 15 GB and more. The tier sets the Postgres memory and autovacuum settings, the two Redis limits, the three Celery concurrency values and `API_WORKERS`. [How reNgine is sized for your host](../pentesters/install.md#sizing) has the values for each tier. The installer also writes `DB_POOL_SIZE=5` and `DB_MAX_OVERFLOW=10` for each api process. `.env.example` has 10 and 20 for these.
 
 ## DEBUG { #debug }
 
