@@ -14,7 +14,7 @@ sources:
   - api/app/api/v1/access_keys.py
   - .github/SECURITY.md
   - shared/definitions/tripwires.py
-revised: 2026-12-06
+revised: 2026-12-08
 ---
 
 Each item links to its page. Earlier releases are listed in [`CHANGELOG.md`](https://github.com/yogeshojha/rengine/blob/master/CHANGELOG.md) on GitHub. [About the project](about.md) has the licence and the support channels.
@@ -52,6 +52,7 @@ This table shows what reNgine 3.0.0 runs on:
 - Per-user project access and features. An administrator sets the projects each standard user opens and the features it can use, such as Scanning, AI or Bounty Hub. See [Project access](../pentesters/users.md#project-access) and [Features](../pentesters/users.md#features).
 - Access keys for the API, created on the profile with the current password. See [Access keys](../pentesters/access-keys.md).
 - An **About reNgine** dialog with the release and every pinned tool version, in a form to paste into a bug report. See [Report an issue](../pentesters/troubleshooting.md#report-an-issue).
+- A daily update check. Administrators see **Update available** in the sidebar, with the notes of every newer release and the update command. See [Update notice](../pentesters/update.md#update-notice).
 
 ## Scanning
 
