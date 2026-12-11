@@ -31,7 +31,7 @@ sources:
 - shared/definitions/ask.py
 - shared/definitions/tripwires.py
 - docs:data/stages.json
-revised: '2026-12-09'
+revised: '2026-12-11'
 hide:
 - navigation
 - toc
@@ -50,7 +50,8 @@ audiences:
   link: agents/index.md
 burp_link: pentesters/burp-suite.md
 install_link: pentesters/install.md
-install: curl -fsSL https://github.com/yogeshojha/rengine/releases/download/v3.0.0-rc.2/install.sh -o install.sh && sudo bash install.sh --tag v3.0.0-rc.2
+install: curl -fsSL https://github.com/yogeshojha/rengine/releases/latest/download/install.sh -o install.sh && sudo bash install.sh
+trailer_url: https://www.youtube.com/watch?v=8l2zLbxgTm0
 hero_title: Open-source attack surface management
 joins_title: Correlation
 joins:
