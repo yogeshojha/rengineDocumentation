@@ -1,2 +1,10 @@
 /site
 **/.DS_Store
+
+site/
+.venv/
+.study/
+__pycache__/
+
+# render scratch from review runs
+out/

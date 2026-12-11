@@ -1,0 +1,28 @@
+{% set m = page.meta %}
+{% if m.md_url %}
+{% set md_abs = config.site_url ~ m.md_url %}
+<aside class="rn-agent" aria-labelledby="rn-agent-title">
+  <div class="rn-agent__head">
+    <p class="rn-agent__eyebrow" id="rn-agent-title">For agents</p>
+    <p class="rn-agent__text">This page is also written as Markdown. Copy it into a conversation with an AI agent, or give the agent the address so it reads the page itself.</p>
+  </div>
+  <div class="rn-agent__row">
+    <code class="rn-agent__url">{{ md_abs }}</code>
+    <span class="rn-actions">
+      <button type="button" class="rn-action rn-copy-page" data-md-url="{{ m.md_url | url }}" data-label="Copy as Markdown">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10.5V4a1 1 0 0 1 1-1h6.5"/></svg>
+        <span>Copy as Markdown</span>
+      </button>
+      <button type="button" class="rn-action rn-copy-text" data-copy="{{ md_abs }}" data-label="Copy address">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg>
+        <span>Copy address</span>
+      </button>
+      <a class="rn-action" href="{{ m.md_url | url }}" type="text/markdown">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M4.5 10V6l1.75 2L8 6v4M10.5 6v4M9.25 8.75 10.5 10l1.25-1.25"/></svg>
+        <span>Open Markdown</span>
+      </a>
+    </span>
+  </div>
+  <p class="rn-agent__more">Every page is listed in <a href="{{ 'llms.txt' | url }}">llms.txt</a>, and <a href="{{ 'llms-full.txt' | url }}">llms-full.txt</a> holds the full text of the site. To let an agent work with reNgine itself, see <a href="{{ 'agents/mcp/connect/' | url }}">Connect your agent</a>.</p>
+</aside>
+{% endif %}

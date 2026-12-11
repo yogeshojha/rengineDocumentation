@@ -1,0 +1,46 @@
+<style>
+/* the "AI services" section of the web asset sheet (web-asset-detail-sheet.svelte); the URL is scheme://host:port plus the
+   path the probe matched, never empty (Ollama answers on "/", Open WebUI on "/api/config") */
+.n-det-ai { aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center; overflow: hidden; background: var(--x-card); color: var(--x-fg); line-height: 1.5; }
+.n-det-ai svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-det-ai__z { font-size: 1.06em; min-width: 0; }
+.n-det-ai__z { display: grid; gap: .5em; padding: 0 1.25em; }
+.n-det-ai__head { display: flex; align-items: center; gap: .55em; margin: 0; font-size: .6875em; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); }
+.n-det-ai__head svg { width: 1.27em; height: 1.27em; }
+.n-det-ai__list { display: grid; }
+.n-det-ai__item { display: grid; gap: .375em; padding: .5em 0; }
+.n-det-ai__item + .n-det-ai__item { border-top: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); }
+.n-det-ai__row { display: flex; flex-wrap: wrap; align-items: center; gap: .375em; }
+.n-det-ai__chip { display: inline-flex; align-items: center; padding: .167em .667em; border: 1px solid var(--x-line); border-radius: 999px; font-size: .75em; white-space: nowrap; color: var(--x-fg); }
+.n-det-ai__chip--mono { font-family: var(--md-code-font-family); font-size: .6875em; padding: .18em .73em; }
+.n-det-ai__cat { font-size: .75em; color: var(--x-m); }
+.n-det-ai__url { margin-left: auto; font-family: var(--md-code-font-family); font-size: .6875em; color: var(--x-m); word-break: break-all; }
+.n-det-ai__lbl { font-size: .6875em; color: var(--x-m); }
+</style>
+<div class="rn-x n-det-ai">
+  <div class="n-det-ai__z">
+    <div class="n-det-ai__head"><svg viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M9 13a4.5 4.5 0 0 0 3-4"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M6 18a4 4 0 0 1-1.967-.516"/><path d="M12 13h4"/><path d="M12 18h6a2 2 0 0 1 2 2v1"/><path d="M12 8h8"/><path d="M16 8V5a2 2 0 0 1 2-2"/><circle cx="16" cy="13" r=".5"/><circle cx="18" cy="3" r=".5"/><circle cx="20" cy="21" r=".5"/><circle cx="20" cy="8" r=".5"/></svg>AI services</div>
+    <div class="n-det-ai__list">
+      <div class="n-det-ai__item">
+        <div class="n-det-ai__row">
+          <span class="n-det-ai__chip">Ollama</span>
+          <span class="n-det-ai__cat">Model server</span>
+          <span class="n-det-ai__url">http://203.0.113.12:11434/</span>
+        </div>
+        <div class="n-det-ai__row">
+          <span class="n-det-ai__lbl">Models listed</span>
+          <span class="n-det-ai__chip n-det-ai__chip--mono">llama3:8b</span>
+          <span class="n-det-ai__chip n-det-ai__chip--mono">qwen2.5:7b</span>
+          <span class="n-det-ai__chip n-det-ai__chip--mono">nomic-embed-text</span>
+        </div>
+      </div>
+      <div class="n-det-ai__item">
+        <div class="n-det-ai__row">
+          <span class="n-det-ai__chip">Open WebUI</span>
+          <span class="n-det-ai__cat">AI application</span>
+          <span class="n-det-ai__url">http://203.0.113.12:3000/api/config</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

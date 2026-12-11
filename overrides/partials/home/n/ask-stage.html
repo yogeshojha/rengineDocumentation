@@ -1,0 +1,353 @@
+<style>
+/* Ask (/ask), one question played from the empty page to the answered thread, in pure CSS on one 18 s loop.
+   Follows ask-page.svelte, ask-landing.svelte, estate-composer.svelte, ask-turn.svelte, read-as.svelte, work-line.svelte,
+   answer-lead.svelte, block-card.svelte, block-rows.svelte, block-facts.svelte, block-cve.svelte and follow-ups.svelte.
+   1em = 16px of the app. Timeline: 0 landing, .9 typing, 3.6 send, 3.9 thread, 4.7 first lookup, 5.5 B1 and the answer,
+   7.4 second lookup, 8.3 B2, 10.8 done, 11.6 to 15.2 scroll to the end, 17.6 fade, 18 restart.
+   An element that enters at --d is hidden by default and shown by a delayed looping animation; data-b names the band of
+   its delay (0: under 3.9 s, 1: 3.9 to 7.5 s, 2: 7.5 to 11 s), so each band can leave while its scene is hidden. */
+.n-ask { aspect-ratio: 16 / 10; --as-mute: var(--x-mute); --as-ring: color-mix(in srgb, var(--x-a) 45%, transparent); }
+[data-md-color-scheme="default"] .n-ask { --as-mute: color-mix(in srgb, var(--x-line) 50%, var(--x-bg)); }
+.n-ask *, .n-ask *::before, .n-ask *::after { box-sizing: border-box; }
+/* scene resets stay inside the page area, so the shell keeps the kit's icon sizes and stroke */
+.n-ask .rn-app__inset :where(svg) { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Material dims every <small> to .75; the app's muted labels are full strength */
+.n-ask .rn-app__inset small { opacity: 1; }
+.n-ask .as-mono { font-family: var(--md-code-font-family); }
+.n-ask .as-glow { position: absolute; inset: 0 0 auto; height: 32em; pointer-events: none; opacity: .8; background: radial-gradient(ellipse 60% 70% at 50% 0%, color-mix(in srgb, var(--x-a) 15%, transparent), transparent 72%); }
+.n-ask .as-scene { position: absolute; inset: 0; overflow: hidden; }
+
+/* ----- how things enter and leave ----- */
+.n-ask .as-w { font-size: 0; animation: 18s step-end var(--d, 0s) infinite; }
+.n-ask .as-w[data-b="0"] { animation-name: n-ask-w0; }
+.n-ask .as-w[data-b="1"] { animation-name: n-ask-w1; }
+.n-ask .as-w[data-b="2"] { animation-name: n-ask-w2; }
+.n-ask .as-in { max-height: 0; opacity: 0; overflow: hidden; animation: 18s var(--d, 0s) infinite; }
+.n-ask .as-in[data-b="1"] { animation-name: n-ask-in1; }
+.n-ask .as-in[data-b="2"] { animation-name: n-ask-in2; }
+.n-ask .as-life { max-height: 0; opacity: 0; overflow: hidden; animation: 18s step-end var(--d, 0s) infinite; }
+@keyframes n-ask-w0 { 0% { font-size: 1em; } 44%, 100% { font-size: 0; } }
+@keyframes n-ask-w1 { 0% { font-size: 1em; } 78.3%, 100% { font-size: 0; } }
+@keyframes n-ask-w2 { 0% { font-size: 1em; } 58.9%, 100% { font-size: 0; } }
+@keyframes n-ask-in1 { 0% { max-height: 0; opacity: 0; transform: translateY(.6em); } .1% { max-height: 90em; opacity: 0; transform: translateY(.6em); } 2%, 78.3% { max-height: 90em; opacity: 1; transform: none; } 78.4%, 100% { max-height: 0; opacity: 0; } }
+@keyframes n-ask-in2 { 0% { max-height: 0; opacity: 0; transform: translateY(.6em); } .1% { max-height: 90em; opacity: 0; transform: translateY(.6em); } 2%, 58.9% { max-height: 90em; opacity: 1; transform: none; } 59%, 100% { max-height: 0; opacity: 0; } }
+@keyframes n-ask-l08 { 0% { max-height: 40em; opacity: 1; } 4.4%, 100% { max-height: 0; opacity: 0; } }
+@keyframes n-ask-l09 { 0% { max-height: 40em; opacity: 1; } 5%, 100% { max-height: 0; opacity: 0; } }
+@keyframes n-ask-l13 { 0% { max-height: 40em; opacity: 1; } 7.2%, 100% { max-height: 0; opacity: 0; } }
+@keyframes n-ask-l61 { 0% { max-height: 40em; opacity: 1; } 33.9%, 100% { max-height: 0; opacity: 0; } }
+@keyframes n-ask-l69 { 0% { max-height: 40em; opacity: 1; } 38.3%, 100% { max-height: 0; opacity: 0; } }
+@keyframes n-ask-land { 0%, 20.5% { opacity: 1; visibility: visible; } 22%, 98% { opacity: 0; visibility: hidden; } 100% { opacity: 1; visibility: visible; } }
+@keyframes n-ask-thread { 0%, 21% { opacity: 0; visibility: hidden; } 22.8%, 97.7% { opacity: 1; visibility: visible; } 99.2%, 100% { opacity: 0; visibility: hidden; } }
+@keyframes n-ask-scroll { 0%, 64.5% { top: 0; transform: translateY(0); } 84.5%, 100% { top: 100%; transform: translateY(-100%); } }
+@keyframes n-ask-ph { 0%, 5% { opacity: 1; } 5.1%, 30% { opacity: 0; } 30.1%, 100% { opacity: 1; } }
+@keyframes n-ask-send { 0%, 5% { opacity: .5; transform: none; } 5.1%, 19.4% { opacity: 1; transform: none; } 20% { opacity: 1; transform: scale(.86); } 20.8%, 30% { opacity: 1; transform: none; } 30.1%, 100% { opacity: .5; } }
+@keyframes n-ask-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes n-ask-spin { to { transform: rotate(360deg); } }
+@keyframes n-ask-shimmer { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+@keyframes n-ask-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+/* ----- shared pieces ----- */
+.n-ask .as-box { border: 1px solid var(--x-line); border-radius: 1em; background: var(--x-card); box-shadow: 0 .6em 1.4em -.6em var(--x-shade), 0 0 0 .19em var(--as-ring); border-color: var(--x-a); }
+.n-ask .as-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; padding: 0 .75em .625em; }
+.n-ask .as-pick { display: inline-flex; align-items: center; gap: .375em; height: 2em; padding: 0 .625em; border: 1px solid var(--x-line); border-radius: .375em; background: var(--x-bg); color: var(--x-fg); font-size: .875em; white-space: nowrap; min-width: 0; }
+.n-ask .as-pick svg { width: 1em; height: 1em; color: var(--x-m); }
+.n-ask .as-pick--on { border-color: color-mix(in srgb, var(--x-a) 40%, transparent); background: var(--x-aw); padding-right: 0; max-width: 23em; }
+.n-ask .as-pick--on > span { color: var(--x-m); }
+.n-ask .as-pick--on > b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; max-width: 12.6em; }
+.n-ask .as-pick--on > i { display: grid; place-items: center; align-self: stretch; width: 2em; margin-left: .25em; border-left: 1px solid color-mix(in srgb, var(--x-a) 40%, transparent); color: var(--x-m); }
+.n-ask .as-smart { display: inline-flex; align-items: center; gap: .375em; height: 2em; padding: 0 .5em; color: var(--x-m); font-size: .75em; font-weight: 500; white-space: nowrap; }
+.n-ask .as-br { flex-basis: 100%; height: 0; margin-top: -.5em; }
+.n-ask .as-smart svg { width: 1.17em; height: 1.17em; }
+.n-ask .as-go { position: relative; margin-left: auto; width: 2em; height: 2em; flex: none; }
+.n-ask .as-go > span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; }
+.n-ask .as-go__send { background: var(--x-a); color: var(--x-afg); }
+.n-ask .as-go__stop { border: 1px solid var(--x-line); background: var(--x-bg); color: var(--x-fg); }
+.n-ask .as-go__stop svg { width: .75em; height: .75em; }
+.n-ask .as-tag { display: inline-flex; align-items: center; height: 1.82em; padding: 0 .55em; border-radius: .36em; background: var(--x-aw); color: var(--x-a); font: 600 .6875em var(--md-code-font-family); white-space: nowrap; }
+.n-ask .as-crit { display: inline-flex; align-items: center; height: 1.82em; padding: 0 .55em; border-radius: .36em; background: var(--x-crit-w); color: var(--x-crit); font-size: .6875em; font-weight: 600; }
+/* kev-badge.svelte and block-cve.svelte: Badge destructive (dark: destructive/70) */
+.n-ask .as-kev { display: inline-flex; align-items: center; gap: .36em; height: 1.9em; padding: 0 .6em; border-radius: 999px; background: var(--x-dest); color: white; font-size: .6875em; white-space: nowrap; }
+.n-ask .as-kev:where([data-md-color-scheme="slate"] *) { background: color-mix(in oklab, var(--x-dest) 70%, transparent); }
+.n-ask .as-kev svg { width: .9em; height: .9em; }
+.n-ask .as-ev { display: inline-flex; align-items: flex-end; gap: 1px; height: .625em; }
+.n-ask .as-ev i { width: .125em; border-radius: 1px; background: var(--x-fg); }
+.n-ask .as-ev i:nth-child(1) { height: 40%; } .n-ask .as-ev i:nth-child(2) { height: 60%; } .n-ask .as-ev i:nth-child(3) { height: 80%; } .n-ask .as-ev i:nth-child(4) { height: 100%; }
+.n-ask .as-cap { font-size: .6875em; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); }
+
+/* ----- the empty page ----- */
+.n-ask .as-land { animation: n-ask-land 18s infinite; }
+.n-ask .as-land__col { position: relative; display: flex; flex-direction: column; gap: 1.5em; width: min(48em, 100% - 3em); margin: 0 auto; padding-top: 5.2em; }
+.n-ask .as-ask { min-height: 4em; padding: 1em 1em .5em; font-size: 1em; line-height: 1.5; color: var(--x-fg); white-space: pre-wrap; position: relative; }
+.n-ask .as-ask__ph { position: absolute; left: 1em; top: 1em; color: var(--x-m); animation: n-ask-ph 18s step-end infinite; }
+.n-ask .as-caret { display: inline-block; width: 1.5px; height: 1.15em; margin-left: 1px; vertical-align: -.2em; background: var(--x-fg); animation: n-ask-caret 1s step-end infinite; }
+.n-ask .as-land .as-go__send { animation: n-ask-send 18s infinite; }
+.n-ask .as-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em; }
+.n-ask .as-starters > span { display: flex; align-items: center; gap: .75em; padding: .625em .875em; border: 1px solid var(--x-line); border-radius: .75em; background: color-mix(in srgb, var(--x-card) 80%, transparent); color: var(--x-fg); font-size: .875em; line-height: 1.43; }
+.n-ask .as-starters > span > span { flex: 1; min-width: 0; }
+.n-ask .as-starters b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ----- the thread ----- */
+.n-ask .as-thread { animation: n-ask-thread 18s infinite; }
+.n-ask .as-view { position: absolute; inset: 0 0 6.6em; overflow: hidden; }
+.n-ask .as-flow { position: relative; width: min(56em, 100% - 3em); margin: 0 auto; padding: 1.5em 0 1.2em; animation: n-ask-scroll 18s cubic-bezier(.45, 0, .25, 1) infinite; }
+.n-ask .as-head { display: flex; align-items: center; gap: .75em; padding-bottom: 1.25em; white-space: nowrap; }
+.n-ask .as-head > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .75em; color: var(--x-m); }
+.n-ask .as-head > svg { width: 1em; height: 1em; margin: 0 .5em; color: var(--x-m); }
+.n-ask .as-hbtn { display: inline-flex; align-items: center; gap: .43em; height: 2.29em; padding: 0 .7em; border-radius: .43em; font-size: .875em; font-weight: 500; color: var(--x-fg); }
+.n-ask .as-hbtn--o { border: 1px solid var(--x-input); background: var(--x-ob); box-shadow: 0 1px 2px color-mix(in srgb, var(--x-shade) 20%, transparent); }
+.n-ask .as-q { display: flex; justify-content: flex-end; }
+.n-ask .as-q > span { max-width: 75%; padding: .714em 1.143em; border-radius: 1.143em 1.143em .43em 1.143em; background: var(--as-mute); color: var(--x-fg); font-size: .875em; line-height: 1.714; }
+.n-ask .as-a { display: flex; gap: .75em; padding-top: 1.25em; }
+.n-ask .as-a__ico { width: 1.75em; height: 1.75em; flex: none; display: grid; place-items: center; border-radius: .5em; background: var(--x-aw); color: var(--x-a); }
+.n-ask .as-a__ico svg { width: .875em; height: .875em; }
+.n-ask .as-a__body { flex: 1; min-width: 0; }
+.n-ask .as-gap { padding-top: 1em; }
+.n-ask .as-skel { display: grid; gap: .5em; padding-top: .2em; }
+.n-ask .as-skel i { display: block; border-radius: .375em; background: var(--as-mute); animation: n-ask-pulse 1.6s ease-in-out infinite; }
+.n-ask .as-skel i:first-child { width: 40%; height: 2.25em; } .n-ask .as-skel i:last-child { width: 75%; height: 1em; }
+
+.n-ask .as-read { display: flex; flex-wrap: wrap; align-items: center; gap: .375em; }
+.n-ask .as-read > small { margin-right: .17em; font-size: .75em; color: var(--x-m); }
+.n-ask .as-read > span { display: inline-flex; align-items: center; gap: .33em; height: 2em; padding: 0 .67em; border: 1px solid var(--x-line); border-radius: 999px; background: color-mix(in srgb, var(--as-mute) 50%, transparent); color: var(--x-fg); font-size: .75em; white-space: nowrap; min-width: 0; }
+.n-ask .as-read > span svg, .n-ask .as-read > span i { color: var(--x-m); font-style: normal; }
+.n-ask .as-read > u { display: inline-flex; align-items: center; gap: .17em; height: 2em; padding: 0 .5em; border-radius: .5em; background: var(--as-mute); color: var(--x-fg); font-size: .75em; }
+.n-ask .as-code { margin-top: .375em; padding: .375em .625em; border: 1px solid var(--x-line); border-radius: .375em; background: color-mix(in srgb, var(--as-mute) 30%, transparent); font: .75em/1.67 var(--md-code-font-family); color: var(--x-fg); }
+.n-ask .as-code b { font-weight: 400; color: var(--x-a); } .n-ask .as-code s { text-decoration: none; color: color-mix(in srgb, var(--x-a) 70%, transparent); }
+
+.n-ask .as-steps { display: grid; gap: .375em; }
+.n-ask .as-step { display: grid; grid-template-columns: 1.286em minmax(0, 1fr) auto; align-items: center; gap: .714em; font-size: .875em; color: var(--x-fg); }
+.n-ask .as-step > * { grid-row: 1; }
+.n-ask .as-dot { grid-column: 1; width: 1.286em; height: 1.286em; display: grid; place-items: center; border-radius: 50%; background: var(--as-mute); }
+.n-ask .as-dot svg { width: .857em; height: .857em; }
+.n-ask .as-dot--ok svg { color: var(--x-ok); }
+.n-ask .as-dot--run svg { color: var(--x-a); animation: n-ask-spin 1s linear infinite; }
+.n-ask .as-step__l { grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-ask .as-step__l--run > span { animation: n-ask-shimmer 1.2s ease-in-out infinite; }
+.n-ask .as-step__n { grid-column: 3; font-size: .857em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-ask .as-funnel { display: flex; flex-wrap: wrap; align-items: center; gap: .33em .83em; font-size: .75em; color: var(--x-m); white-space: nowrap; }
+.n-ask .as-funnel .as-dot { width: 1.5em; height: 1.5em; } .n-ask .as-funnel .as-dot svg { width: 1em; height: 1em; }
+.n-ask .as-funnel b { font-weight: 600; color: var(--x-fg); }
+.n-ask .as-funnel > em { margin-left: auto; display: inline-flex; align-items: center; gap: .33em; font-style: normal; }
+.n-ask .as-funnel > em svg { width: 1em; height: 1em; } .n-ask .as-funnel > em svg:last-child { width: 1.17em; height: 1.17em; margin-left: .9em; margin-right: .4em; }
+
+.n-ask .as-lead { display: flex; align-items: baseline; gap: .75em; }
+.n-ask .as-lead > b { flex: none; font-size: 2.25em; line-height: 1; font-weight: 600; letter-spacing: -.025em; color: var(--x-fg); }
+.n-ask .as-lead > div { flex: 1; min-width: 0; font-size: 1em; line-height: 1.75; color: var(--x-fg); }
+.n-ask .as-lead p { margin: 0; }
+.n-ask .as-lead p b { font-weight: 600; }
+.n-ask:is(.md-typeset *) .as-lead code { padding: 0 .33em; border-radius: .33em; background: var(--as-mute); font: .75em var(--md-code-font-family); color: var(--x-fg); }
+.n-ask .as-lead .as-tag { height: 1.45em; padding: 0 .36em; margin-left: .18em; border-radius: .18em; vertical-align: .1em; }
+
+.n-ask .as-card { border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); overflow: hidden; }
+.n-ask .as-card__head { display: flex; align-items: center; gap: .5em; padding: .625em 1em; border-bottom: 1px solid var(--x-line); white-space: nowrap; }
+.n-ask .as-card__head > svg { width: .875em; height: .875em; color: var(--x-m); }
+.n-ask .as-card__head > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .875em; font-weight: 500; color: var(--x-fg); }
+.n-ask .as-card__n { margin-right: .25em; font-size: .875em; font-weight: 600; color: var(--x-fg); } .n-ask .as-card__n span { font-weight: 400; color: var(--x-m); }
+.n-ask .as-ib { width: 1.75em; height: 1.75em; display: grid; place-items: center; color: var(--x-m); } .n-ask .as-ib svg { width: .875em; height: .875em; }
+.n-ask .as-card__head--cve { flex-wrap: wrap; row-gap: .375em; } .n-ask .as-card__head--cve > small { flex-basis: 100%; font: .75em var(--md-code-font-family); color: var(--x-m); }
+.n-ask .as-rows { display: grid; grid-template-columns: 5.75em minmax(14em, 18.75em) minmax(10em, 12em) 9em minmax(3.5em, 1fr) 2.5em; }
+.n-ask .as-rows > * { display: flex; align-items: flex-start; min-width: 0; padding: .5em; border-bottom: 1px solid var(--x-line); }
+.n-ask .as-rows > .is-first { padding-left: 1em; }
+.n-ask .as-rows > .is-last { border-bottom: 0; }
+.n-ask .as-rows > small { align-items: center; height: 3.33em; font-size: .75em; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; color: var(--x-m); background: color-mix(in srgb, var(--as-mute) 35%, transparent); }
+.n-ask .as-rows > small.is-first { padding-left: 1.33em; }
+.n-ask .as-rows > span { font-size: .875em; line-height: 1.43; color: var(--x-fg); }
+.n-ask:is(.md-typeset *) .as-rows > code { background: none; padding: .667em; border-radius: 0; font: .75em/1.67 var(--md-code-font-family); color: var(--x-m); white-space: nowrap; overflow: hidden; }
+.n-ask .as-facts { display: grid; gap: .5em; padding: .75em 1em; border-top: 1px solid var(--x-line); }
+.n-ask .as-facts > div { display: flex; flex-wrap: wrap; gap: .5em; }
+.n-ask .as-facts > div > span { display: inline-flex; align-items: center; gap: .5em; height: 2.33em; padding: 0 .83em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-bg); color: var(--x-m); font-size: .75em; white-space: nowrap; }
+.n-ask .as-facts b { font-weight: 600; color: var(--x-fg); }
+.n-ask .as-card__foot { display: flex; justify-content: flex-end; padding: .667em 1.33em; border-top: 1px solid var(--x-line); background: color-mix(in srgb, var(--as-mute) 20%, transparent); font-size: .75em; }
+.n-ask .as-card__foot span { display: inline-flex; align-items: center; gap: .33em; font-weight: 500; color: var(--x-a); }
+.n-ask .as-cve { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--x-line); }
+.n-ask .as-cve > div { display: flex; flex-direction: column; align-items: flex-start; gap: .25em; padding: .75em 1em; white-space: nowrap; }
+.n-ask .as-cve > div + div { border-left: 1px solid var(--x-line); }
+.n-ask .as-cve small { font-size: .6875em; color: var(--x-m); }
+.n-ask .as-cve b { font-size: 1em; line-height: 1.25; font-weight: 600; color: var(--x-fg); }
+.n-ask .as-desc { margin: 0; padding: .857em 1.143em 0; font-size: .875em; line-height: 1.625; color: var(--x-m); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.n-ask .as-where { display: grid; gap: .5em; padding: .75em 1em; }
+.n-ask .as-where > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25em .75em; color: var(--x-fg); white-space: nowrap; }
+.n-ask .as-where > div:first-child > b { font-size: .875em; font-weight: 500; }
+.n-ask .as-where > div:first-child > small { font-size: .75em; color: var(--x-m); }
+.n-ask .as-where > div:first-child > span { display: inline-flex; align-items: center; gap: .5em; font-size: .75em; } .n-ask .as-where > div:first-child > span b { font-weight: 500; }
+.n-ask .as-loc { display: flex; align-items: center; gap: .75em; padding: .375em .75em; border: 1px solid var(--x-line); border-radius: .375em; }
+.n-ask:is(.md-typeset *) .as-loc code { flex: 1; min-width: 0; background: none; padding: 0; font: .75em/1.67 var(--md-code-font-family); color: var(--x-fg); }
+.n-ask .as-loc small { font-size: .6875em; color: var(--x-m); }
+
+.n-ask .as-next { padding-top: 2.5em; }
+.n-ask .as-next ul { display: block; margin: .5em 0 0; padding: 0; list-style: none; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); overflow: hidden; }
+.n-ask .as-next li { display: flex; align-items: center; gap: .75em; margin: 0; padding: .5em .75em; white-space: nowrap; }
+.n-ask .as-next li + li { border-top: 1px solid var(--x-line); }
+.n-ask .as-next li svg { width: .875em; height: .875em; color: var(--x-m); }
+.n-ask .as-next li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .875em; line-height: 1.43; color: var(--x-fg); }
+.n-ask .as-next li small { font-size: .75em; color: var(--x-m); }
+
+.n-ask .as-dock { position: absolute; inset: auto 0 0; height: 6.6em; background: var(--x-bg); }
+.n-ask .as-dock > div { width: min(56em, 100% - 3em); margin: .5em auto 0; }
+.n-ask .as-dock__ph { height: 2.6em; padding: .55em .75em 0; font-size: .875em; color: var(--x-m); }
+.n-ask .as-dock__ph > span { display: block; }
+.n-ask .as-chip { display: inline-flex; align-items: center; gap: .5em; height: 2.33em; padding: 0 .67em; border: 1px solid var(--x-line); border-radius: .5em; background: color-mix(in srgb, var(--as-mute) 40%, transparent); color: var(--x-m); font-size: .75em; white-space: nowrap; }
+.n-ask .as-about { display: inline-block; margin-right: -.5em; }
+.n-ask .as-about > span { display: inline-flex; align-items: center; gap: .5em; height: 2.33em; margin-right: .67em; padding: 0 .5em 0 .67em; box-shadow: inset 0 0 0 .085em color-mix(in srgb, var(--x-a) 25%, transparent); border-radius: .5em; background: color-mix(in srgb, var(--x-a) 5%, transparent); color: var(--x-fg); font-size: .75em; white-space: nowrap; }
+.n-ask .as-about > span > svg:first-child, .n-ask .as-about > span > b { color: var(--x-a); } .n-ask .as-about > span > b { font: 600 1em var(--md-code-font-family); }
+.n-ask .as-about > span > svg:last-child { margin-left: .5em; color: var(--x-m); }
+.n-ask .as-dock .as-go__send { opacity: .5; }
+.n-ask .as-dock .as-go__stop { opacity: 0; animation: n-ask-stop 18s step-end infinite; }
+.n-ask .as-dock .as-go__send { animation: n-ask-sendb 18s step-end infinite; }
+@keyframes n-ask-stop { 0% { opacity: 0; } 21% { opacity: 1; } 60%, 100% { opacity: 0; } }
+@keyframes n-ask-sendb { 0% { opacity: 0; } 60%, 100% { opacity: .5; } }
+
+@container (max-width: 76em) {
+  .n-ask .as-rows { grid-template-columns: 5.25em minmax(11em, 1.2fr) minmax(9.5em, 1fr) 8.6em 3.6em 0; }
+  .n-ask .as-rows > :nth-child(6n) { padding: 0; overflow: hidden; }
+  .n-ask .as-ib:nth-of-type(n+2) { display: none; }
+  .n-ask .as-pick--on > b { max-width: 8em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n-ask *, .n-ask *::before, .n-ask *::after { animation: none !important; }
+  .n-ask .as-land, .n-ask .as-life, .n-ask .as-dock .as-go__stop { display: none; }
+  .n-ask .as-w { font-size: 1em; }
+  .n-ask .as-in { max-height: none; opacity: 1; }
+}
+</style>
+{# lucide icons the Ask page uses that the shell sprite does not carry #}
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+  <symbol id="ask-ai" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+  <symbol id="ask-brain" viewBox="0 0 24 24"><path d="M12 18V5M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5M17.997 5.125a4 4 0 0 1 2.526 5.77M18 18a4 4 0 0 0 2-7.464M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517M6 18a4 4 0 0 1-2-7.464M6.003 5.125a4 4 0 0 0-2.526 5.77"/></symbol>
+  <symbol id="ask-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+  <symbol id="ask-org" viewBox="0 0 24 24"><path d="M10 12h4M10 8h4M14 21v-3a2 2 0 0 0-4 0v3M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></symbol>
+  <symbol id="ask-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="ask-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="ask-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="ask-stop" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol>
+  <symbol id="ask-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="ask-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+  <symbol id="ask-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="ask-out" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+  <symbol id="ask-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol>
+  <symbol id="ask-turn" viewBox="0 0 24 24"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></symbol>
+  <symbol id="ask-spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+  <symbol id="ask-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+</defs></svg>
+{% macro ico(n) %}<svg><use href="#{{ n }}"/></svg>{% endmacro %}
+{% macro at(t) %}data-b="{{ 0 if t < 3.9 else (1 if t < 7.5 else 2) }}" style="--d:{{ '%.2f' | format(t) }}s"{% endmacro %}
+{# an answer paragraph streamed word by word: parts are (kind, text) with kind t, b (bold), c (code) or r (block reference) #}
+{% macro stream(parts, t0, step) %}{% set ns = namespace(i=0) %}{% for kind, text in parts %}{% if kind == "t" or kind == "b" %}{% for w in text.split(" ") %}<span class="as-w" {{ at(t0 + ns.i * step) }}>{% if kind == "b" %}<b>{{ w }}</b>{% else %}{{ w }}{% endif %}{% if not loop.last or text.endswith(" ") %} {% endif %}</span>{% set ns.i = ns.i + 1 %}{% endfor %}{% elif kind == "c" %}<span class="as-w" {{ at(t0 + ns.i * step) }}><code>{{ text }}</code> </span>{% set ns.i = ns.i + 1 %}{% else %}<span class="as-w" {{ at(t0 + ns.i * step) }}><span class="as-tag">{{ text }}</span></span>{% set ns.i = ns.i + 1 %}{% endif %}{% endfor %}{% endmacro %}
+{% set question = "Which findings are known exploited, and how bad is the Log4j one?" %}
+{% set scan_at = "Nov 8, 2:12 PM" %}
+{% set findings = [
+  ("Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution", "shop.example.com", "CVE-2021-42013"),
+  ("Apache 2.4.49 - Path Traversal and Remote Code Execution", "shop.example.com", "CVE-2021-41773"),
+  ("Apache Log4j2 Remote Code Injection", "ci.example.com", "CVE-2021-44228"),
+  ("Jenkins - Arbitrary File Read", "ci.example.com", "CVE-2024-23897"),
+  ("Atlassian Confluence - Privilege Escalation", "wiki.example.com", "CVE-2023-22515"),
+  ("Confluence - Remote Code Execution", "wiki.example.com", "CVE-2022-26134"),
+] %}
+{% call shell.app(active="ask", crumbs=["Ask"], cls="n-ask") %}
+  <div class="as-glow"></div>
+
+  {# 1 and 2: the empty page, the question typing itself into the composer #}
+  <div class="as-scene as-land">
+    <div class="as-land__col">
+      <div class="as-box">
+        <div class="as-ask"><span class="as-ask__ph">Which web assets resolve to 203.0.113.40</span>{% for c in question %}<span class="as-w" {{ at(0.9 + loop.index0 * 0.034) }}>{{ c }}</span>{% endfor %}<i class="as-caret"></i></div>
+        <div class="as-bar">
+          <span class="as-pick">{{ ico("ask-target") }}Target<svg><use href="#rni-down"/></svg></span>
+          <span class="as-pick">{{ ico("ask-org") }}Organization<svg><use href="#rni-down"/></svg></span>
+          <span class="as-pick">{{ ico("ask-tag") }}Tag<svg><use href="#rni-down"/></svg></span>
+          <span class="as-pick as-pick--on">{{ ico("ask-scan") }}<span>Scan</span><b>example.com · {{ scan_at }}</b><svg><use href="#rni-down"/></svg><i>{{ ico("ask-x") }}</i></span>
+          <i class="as-br"></i>
+          <span class="as-smart">{{ ico("ask-brain") }}Intelligent</span>
+          <span class="as-go"><span class="as-go__send"><svg><use href="#rni-send"/></svg></span></span>
+        </div>
+      </div>
+      <div class="as-starters">
+        <span><span>Which findings are known exploited</span><b>6</b></span>
+        <span><span>Which admin panels answer without a login</span><b>2</b></span>
+        <span><span>Which critical findings are not reviewed</span><b>5</b></span>
+        <span><span>Which services expose remote administration</span><b>4</b></span>
+        <span><span>Which web assets leak a stack trace</span><b>1</b></span>
+        <span><span>Which web assets sit under a domain with no DMARC record</span><b>48</b></span>
+      </div>
+    </div>
+  </div>
+
+  {# 3 to 5: the thread #}
+  <div class="as-scene as-thread">
+    <div class="as-view"><div class="as-flow">
+      <div class="as-head"><span>example.com · scan of {{ scan_at }}</span>{{ ico("ask-info") }}<span class="as-hbtn">{{ ico("ask-history") }}History</span><span class="as-hbtn as-hbtn--o"><svg><use href="#rni-plus"/></svg>New question</span></div>
+      <div class="as-in" {{ at(3.95) }}><div class="as-q"><span>{{ question }}</span></div></div>
+      <div class="as-in" {{ at(4.25) }}><div class="as-a">
+        <span class="as-a__ico">{{ ico("ask-ai") }}</span>
+        <div class="as-a__body">
+          <div class="as-in" {{ at(5.5) }}>
+            <div class="as-read"><small>Read as</small><span><svg><use href="#rni-shield"/></svg>Vulnerabilities</span><span>Listed in CISA KEV</span><span><i>scope</i>example.com · scan of {{ scan_at }}</span><u>Query{{ ico("ask-up") }}</u></div>
+            <div class="as-code"><b>is</b><s>:</s>kev</div>
+            <div class="as-gap"></div>
+          </div>
+          {# the live trace, replaced by the funnel line when the answer is done #}
+          <div class="as-life" style="--d:4.7s;animation-name:n-ask-l61"><div class="as-steps">
+            <div class="as-step">
+              <span class="as-dot as-dot--run as-life" style="--d:4.7s;animation-name:n-ask-l08">{{ ico("ask-spin") }}</span><span class="as-step__l as-step__l--run as-life" style="--d:4.7s;animation-name:n-ask-l08"><span>Searching findings</span></span>
+              <span class="as-dot as-dot--ok as-in" {{ at(5.5) }}><svg><use href="#rni-check"/></svg></span><span class="as-step__l as-in" {{ at(5.5) }}>B1 · known exploited findings</span><span class="as-step__n as-in" {{ at(5.5) }}>6</span>
+            </div>
+            <div class="as-in" {{ at(7.4) }}><div class="as-step">
+              <span class="as-dot as-dot--run as-life" style="--d:7.4s;animation-name:n-ask-l09">{{ ico("ask-spin") }}</span><span class="as-step__l as-step__l--run as-life" style="--d:7.4s;animation-name:n-ask-l09"><span>Reading CVE-2021-44228</span></span>
+              <span class="as-dot as-dot--ok as-in" {{ at(8.3) }}><svg><use href="#rni-check"/></svg></span><span class="as-step__l as-in" {{ at(8.3) }}>CVE-2021-44228 record</span><span class="as-step__n as-in" {{ at(8.3) }}>1</span>
+            </div></div>
+          </div></div>
+          <div class="as-in" {{ at(10.8) }}><div class="as-funnel"><span class="as-dot as-dot--ok"><svg><use href="#rni-check"/></svg></span><span><b>37</b> findings</span><span>›</span><span><b>6</b> known exploited findings</span><em>2 lookups · 0.7 s<svg><use href="#rni-down"/></svg>{{ ico("ask-copy") }}</em></div></div>
+          <div class="as-life" style="--d:4.25s;animation-name:n-ask-l13"><div class="as-skel"><i></i><i></i></div></div>
+
+          <div class="as-in" {{ at(5.55) }}><div class="as-gap"></div><div class="as-lead"><b>6</b><div>
+            <p>{{ stream([("t", "known exploited findings are on 3 web assets in this scan, all critical "), ("r", "B1"), ("t", ". shop.example.com, ci.example.com and wiki.example.com carry two each.")], 5.6, 0.055) }}</p>
+            <div class="as-in" {{ at(8.4) }}><p style="padding-top:.625em">{{ stream([("t", "The Log4j one is as bad as it gets: "), ("b", "CVE-2021-44228"), ("t", " scores CVSS 10 and EPSS 94%, has been in CISA KEV since Dec 10, 2021, and the check on "), ("c", "ci.example.com:8080"), ("t", "received a callback, so it is proven here "), ("r", "B2"), ("t", ".")], 8.45, 0.055) }}</p></div>
+          </div></div></div>
+
+          <div class="as-in" {{ at(5.6) }}><div class="as-gap"></div><div class="as-card">
+            <div class="as-card__head"><span class="as-tag">B1</span><svg><use href="#rni-shield"/></svg><b>known exploited findings</b><span class="as-card__n">6 <span>findings</span></span><span class="as-ib">{{ ico("ask-ai") }}</span><span class="as-ib">{{ ico("ask-out") }}</span><span class="as-ib"><svg><use href="#rni-more"/></svg></span></div>
+            <div class="as-rows">
+              <small class="is-first">Severity</small><small>Check</small><small>Location</small><small>CVE</small><small>KEV</small><small></small>
+              {% for name, host, cve in findings %}<span class="is-first"><i class="as-crit" style="font-style:normal">Critical</i></span><span>{{ name }}</span><code>{{ host }}</code><code>{{ cve }}</code><span><i class="as-kev" style="font-style:normal">{{ ico("ask-flame") }}KEV</i></span><span></span>{% endfor %}
+            </div>
+            <div class="as-facts" style="border-top:0"><span class="as-cap">Within these 6</span><div><span><b>2</b>new in the latest scans</span><span><b>1</b>proven by a callback</span><span><b>4</b>not reviewed</span></div></div>
+            <div class="as-card__foot"><span>Open in Vulnerabilities{{ ico("ask-out") }}</span></div>
+          </div></div>
+
+          <div class="as-in" {{ at(8.3) }}><div class="as-gap"></div><div class="as-card">
+            <div class="as-card__head as-card__head--cve"><span class="as-tag">B2</span><svg><use href="#rni-shield"/></svg><b>CVE record</b><span class="as-ib">{{ ico("ask-ai") }}</span><small>CVE-2021-44228</small></div>
+            <div class="as-cve">
+              <div><small>Severity</small><span class="as-crit">Critical</span></div>
+              <div><small>CVSS</small><b>10</b></div>
+              <div><small>EPSS</small><b>94%</b></div>
+              <div><small>Known exploited</small><span class="as-kev">{{ ico("ask-flame") }}Dec 10, 2021</span></div>
+              <div><small>Checks in library</small><b>4</b></div>
+            </div>
+            <p class="as-desc">Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers when message lookup substitution is enabled.</p>
+            <div class="as-where">
+              <div><b>1 asset in scope</b><small>on 1 target</small><span><span class="as-ev"><i></i><i></i><i></i><i></i></span>Proven<b>1</b></span></div>
+              <div class="as-loc"><span class="as-ev"><i></i><i></i><i></i><i></i></span><code>ci.example.com:8080</code><small>example.com</small></div>
+            </div>
+          </div></div>
+        </div>
+      </div></div>
+
+      <div class="as-in" {{ at(10.9) }}><div class="as-next"><span class="as-cap">Next</span><ul>
+        <li>{{ ico("ask-turn") }}<span>Which web assets carry CVE-2021-44228</span><small>1 web asset</small></li>
+        <li>{{ ico("ask-turn") }}<span>Which findings name CVE-2021-44228</span><small>1 finding</small></li>
+        <li>{{ ico("ask-turn") }}<span>Which software versions carry CVE-2021-44228</span><small>2 software CVEs</small></li>
+      </ul></div></div>
+    </div></div>
+
+    <div class="as-dock"><div class="as-box">
+      <div class="as-dock__ph"><span class="as-life" style="--d:3.9s;animation-name:n-ask-l69">Ask a follow-up</span><span class="as-in" {{ at(10.8) }}>Ask about B2</span></div>
+      <div class="as-bar">
+        <span class="as-chip">{{ ico("ask-scan") }}example.com · scan of {{ scan_at }}</span>
+        <span class="as-about as-w" {{ at(10.8) }}><span>{{ ico("ask-ai") }}<b>B2</b>CVE-2021-44228{{ ico("ask-x") }}</span></span>
+        <span class="as-smart">{{ ico("ask-brain") }}Intelligent</span>
+        <span class="as-go"><span class="as-go__stop">{{ ico("ask-stop") }}</span><span class="as-go__send"><svg><use href="#rni-send"/></svg></span></span>
+      </div>
+    </div></div>
+  </div>
+{% endcall %}

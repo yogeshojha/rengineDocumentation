@@ -1,0 +1,16 @@
+# rengine.wiki. Every crawler may read the whole site. Google and Bing skip the Markdown copies of the pages
+# and the full-text dump, so the HTML pages are the ones they index; llms.txt stays open to all.
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+Disallow: /*.md$
+Disallow: /llms-full.txt
+
+User-agent: Bingbot
+Allow: /
+Disallow: /*.md$
+Disallow: /llms-full.txt
+
+Sitemap: https://rengine.wiki/sitemap.xml

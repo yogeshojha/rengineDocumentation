@@ -1,0 +1,213 @@
+{% extends "main.html" %}
+{% import "partials/home/shell.html" as shell %}
+
+{% block site_nav %}{% endblock %}
+
+{% block container %}
+{% set m = page.meta %}
+<div class="md-content rn-home rn-home2" data-md-component="content">
+  <article class="md-content__inner md-typeset rn-home__inner">
+    {{ shell.icons() }}
+
+    {% set hero_icons = {
+      "License": '<path d="M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0zM8 21h8"/>',
+      "Tools": '<path d="M14.7 6.3a4 4 0 0 0 5 5L22 9l-2-2-2.3-2.3-2.3-2.3-2.3 2.3a4 4 0 0 0 1.6 1.6zM14 10 4 20l-1-1L13 9"/>',
+      "Hosting": '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+      "Linked results": '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
+    } %}
+    <section class="rn-hx" aria-labelledby="rn-hero-title">
+      <div class="rn-hx__glow" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="rn-hx__head">
+        <p class="rn-hx__badge">reNgine {{ config.extra.rengine_version }} · Sirius · <a href="{{ config.repo_url }}/blob/master/LICENSE">GPL v3</a></p>
+        <h1 id="rn-hero-title">{{ m.hero_title }}</h1>
+        <p class="rn-hx__lede">{{ m.hero_text_html }}</p>
+        <div class="rn-hx__cta">
+          <a class="rn-hx__btn rn-hx__btn--main" href="{{ m.install_href | url }}">Install reNgine<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>
+          <a class="rn-hx__btn" href="{{ config.repo_url }}"><svg viewBox="0 0 16 16" aria-hidden="true" class="rn-hx__gh"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2"/></svg>GitHub</a>
+          {% if m.trailer_url %}<a class="rn-hx__btn" href="{{ m.trailer_url }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Watch the trailer</a>{% endif %}
+        </div>
+      </div>
+      <div class="rn-hx__term">
+        <div class="rn-hx__bar">Install on a Linux server</div>
+        <div class="language-bash highlight rn-h__install"><pre><span></span><code>{{ m.install | e }}</code></pre></div>
+      </div>
+      {% if m.install_note %}<p class="rn-hx__note">{{ m.install_note }}</p>{% endif %}
+      {% if m.hero_points %}<ul class="rn-hx__points">
+        {% for p in m.hero_points %}<li><svg viewBox="0 0 24 24" aria-hidden="true">{{ hero_icons[p.title] }}</svg><b>{{ p.title }}</b><span>{{ p.text_html }}</span></li>{% endfor %}
+      </ul>{% endif %}
+      <span class="rn-actions rn-hx__page">
+        <button type="button" class="rn-action rn-copy-page" data-md-url="{{ m.md_url | url }}">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10.5V4a1 1 0 0 1 1-1h6.5"/></svg>
+          <span>Copy page</span>
+        </button>
+        <a class="rn-action" href="{{ m.md_url | url }}" type="text/markdown">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M4.5 10V6l1.75 2L8 6v4M10.5 6v4M9.25 8.75 10.5 10l1.25-1.25"/></svg>
+          <span>View as Markdown</span>
+        </a>
+      </span>
+      <div class="rn-hx__shot">
+        <div class="rn-frame rn-frame--hero" aria-hidden="true">{% include "partials/home/n/hero.html" ignore missing %}</div>
+      </div>
+      <nav class="rn-start rn-start--row" aria-label="Audiences">
+        {% for a in m.audiences %}
+          <a class="rn-start__row" href="{{ a.href | url }}"><b>{{ a.title }}</b><span>{{ a.text }}</span><em>{{ a.surface }}</em></a>
+        {% endfor %}
+      </nav>
+    </section>
+
+    <section class="rn-home__section rn-sec rn-ask" aria-labelledby="rn-ask-title">
+      <div class="rn-sec__head"><h2 id="rn-ask-title">{{ m.ask_title }}</h2><p>{{ m.ask_text_html }}</p>
+        <a class="rn-step__more" href="{{ m.ask_href | url }}">Ask<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+      <div class="rn-frame" aria-hidden="true"><!--rn-defer:ask-stage-->{% include "partials/home/n/ask-stage.html" ignore missing %}<!--/rn-defer:ask-stage--></div>
+    </section>
+
+    <section class="rn-home__section rn-sec rn-ask" aria-labelledby="rn-reports-title">
+      <div class="rn-sec__head"><h2 id="rn-reports-title">{{ m.reports_title }}</h2><p>{{ m.reports_text_html }}</p>
+        <a class="rn-step__more" href="{{ m.reports_href | url }}">Reports and exports<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+      <div class="rn-frame" aria-hidden="true"><!--rn-defer:reports-stage-->{% include "partials/home/n/reports-stage.html" ignore missing %}<!--/rn-defer:reports-stage--></div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-joins-title">
+      <div class="rn-sec__head"><h2 id="rn-joins-title">{{ m.joins_title }}</h2>{% if m.joins_text_html %}<p>{{ m.joins_text_html }}</p>{% endif %}</div>
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          {% for it in m.joins %}<button type="button" role="tab" class="rn-tabs__tab{% if loop.first %} is-on{% endif %}" aria-selected="{{ 'true' if loop.first else 'false' }}" data-tab="{{ it.key }}">{{ it.title }}</button>{% endfor %}
+        </div>
+        {% for it in m.joins %}
+          <div class="rn-tabs__panel{% if loop.first %} is-on{% endif %}" data-panel="{{ it.key }}" role="tabpanel">
+            <div class="rn-tabs__text"><p>{{ it.text_html }}</p><a class="rn-step__more" href="{{ it.href | url }}">{{ it.label or it.title }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><!--rn-defer:{{ "join-" ~ it.key }}-->{% include "partials/home/n/join-" ~ it.key ~ ".html" ignore missing %}<!--/rn-defer:{{ "join-" ~ it.key }}--></div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-burp" aria-labelledby="rn-burp-title">
+      <div class="rn-burp__intro">
+        <h2 id="rn-burp-title" class="rn-bx__claim">{{ m.burp_title }}</h2>
+        <p class="rn-burp__lede">{{ m.burp_intro_html }}</p>
+      </div>
+      {% include "partials/home/n/burp-flow.html" %}
+
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          <button type="button" role="tab" class="rn-tabs__tab is-on" aria-selected="true" data-tab="to">reNgine to Burp</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="from">Burp to reNgine</button>
+        </div>
+        <div class="rn-tabs__panel is-on" data-panel="to" role="tabpanel">
+          <div class="rn-tabs__text"><p>{{ m.burp_text_html }}</p>
+            <span class="rn-burp__links">
+              <a class="rn-step__more" href="{{ m.burp_href | url }}">Burp Suite connector guide<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>
+              <button type="button" class="rn-action rn-burp__toggle" aria-pressed="false" hidden>
+                <svg class="rn-burp__ico-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg>
+                <svg class="rn-burp__ico-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>
+                <span>Pause</span>
+              </button>
+            </span>
+          </div>
+          <!--rn-defer:burp-stage-->{% include "partials/home/n/burp-stage.html" %}<!--/rn-defer:burp-stage-->
+        </div>
+        <div class="rn-tabs__panel" data-panel="from" role="tabpanel">
+          <div class="rn-tabs__text"><p>{{ m.burp_back_text_html }}</p><a class="rn-step__more" href="{{ m.burp_href | url }}">Burp Suite connector guide<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+          <div class="rn-frame" aria-hidden="true"><!--rn-defer:burp-back-->{% include "partials/home/n/burp-back.html" ignore missing %}<!--/rn-defer:burp-back--></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-tgs" aria-labelledby="rn-tg-title">
+      <div class="rn-tgs__grid">
+        <div class="rn-tgs__text">
+          <h2 id="rn-tg-title" class="rn-bx__claim">{{ m.tg_title }}</h2>
+          <p class="rn-burp__lede">{{ m.tg_intro_html }}</p>
+          <dl class="rn-tgs__points">
+            {% for pt in m.tg_points %}<div><dt>{{ pt.title }}</dt><dd>{{ pt.text_html }}</dd></div>{% endfor %}
+          </dl>
+          <a class="rn-step__more" href="{{ m.tg_href | url }}">Control reNgine from Telegram<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>
+        </div>
+        <div class="rn-tgs__phone">{% include "partials/home/n/tg-stage.html" %}</div>
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-changes-title">
+      <div class="rn-sec__head"><h2 id="rn-changes-title">{{ m.changes_title }}</h2>{% if m.changes_text_html %}<p>{{ m.changes_text_html }}</p>{% endif %}</div>
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          {% for it in m.changes %}<button type="button" role="tab" class="rn-tabs__tab{% if loop.first %} is-on{% endif %}" aria-selected="{{ 'true' if loop.first else 'false' }}" data-tab="{{ it.key }}">{{ it.title }}</button>{% endfor %}
+        </div>
+        {% for it in m.changes %}
+          <div class="rn-tabs__panel{% if loop.first %} is-on{% endif %}" data-panel="{{ it.key }}" role="tabpanel">
+            <div class="rn-tabs__text"><p>{{ it.text_html }}</p><a class="rn-step__more" href="{{ it.href | url }}">{{ it.label }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><!--rn-defer:{{ "changes-" ~ it.key }}-->{% include "partials/home/n/changes-" ~ it.key ~ ".html" ignore missing %}<!--/rn-defer:{{ "changes-" ~ it.key }}--></div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-trust-title">
+      <div class="rn-sec__head"><h2 id="rn-trust-title">{{ m.trust_title }}</h2>{% if m.trust_text_html %}<p>{{ m.trust_text_html }}</p>{% endif %}</div>
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          {% for it in m.trust %}<button type="button" role="tab" class="rn-tabs__tab{% if loop.first %} is-on{% endif %}" aria-selected="{{ 'true' if loop.first else 'false' }}" data-tab="{{ it.key }}">{{ it.title }}</button>{% endfor %}
+        </div>
+        {% for it in m.trust %}
+          <div class="rn-tabs__panel{% if loop.first %} is-on{% endif %}" data-panel="{{ it.key }}" role="tabpanel">
+            <div class="rn-tabs__text"><p>{{ it.text_html }}</p><a class="rn-step__more" href="{{ it.href | url }}">{{ it.label or it.title }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><!--rn-defer:{{ "trust-" ~ it.key }}-->{% include "partials/home/n/trust-" ~ it.key ~ ".html" ignore missing %}<!--/rn-defer:{{ "trust-" ~ it.key }}--></div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-det-title">
+      <div class="rn-sec__head"><h2 id="rn-det-title">{{ m.detections_title }}</h2>{% if m.detections_text_html %}<p>{{ m.detections_text_html }}</p>{% endif %}</div>
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          {% for it in m.detections %}<button type="button" role="tab" class="rn-tabs__tab{% if loop.first %} is-on{% endif %}" aria-selected="{{ 'true' if loop.first else 'false' }}" data-tab="{{ it.key }}">{{ it.title }}</button>{% endfor %}
+        </div>
+        {% for it in m.detections %}
+          <div class="rn-tabs__panel{% if loop.first %} is-on{% endif %}" data-panel="{{ it.key }}" role="tabpanel">
+            <div class="rn-tabs__text"><p>{{ it.text_html }}</p><a class="rn-step__more" href="{{ it.href | url }}">{{ it.label or it.title }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame rn-frame--mini" aria-hidden="true"><!--rn-defer:{{ "det-" ~ it.key }}-->{% include "partials/home/n/det-" ~ it.key ~ ".html" ignore missing %}<!--/rn-defer:{{ "det-" ~ it.key }}--></div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-between-title">
+      <div class="rn-sec__head"><h2 id="rn-between-title">{{ m.between_title }}</h2>{% if m.between_text_html %}<p>{{ m.between_text_html }}</p>{% endif %}</div>
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          {% for it in m.between %}<button type="button" role="tab" class="rn-tabs__tab{% if loop.first %} is-on{% endif %}" aria-selected="{{ 'true' if loop.first else 'false' }}" data-tab="{{ it.key }}">{{ it.title }}</button>{% endfor %}
+        </div>
+        {% for it in m.between %}
+          <div class="rn-tabs__panel{% if loop.first %} is-on{% endif %}" data-panel="{{ it.key }}" role="tabpanel">
+            <div class="rn-tabs__text"><p>{{ it.text_html }}</p><a class="rn-step__more" href="{{ it.href | url }}">{{ it.label or it.title }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><!--rn-defer:{{ "between-" ~ it.key }}-->{% include "partials/home/n/between-" ~ it.key ~ ".html" ignore missing %}<!--/rn-defer:{{ "between-" ~ it.key }}--></div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-dyk-title">
+      <div class="rn-sec__head"><h2 id="rn-dyk-title">{{ m.dyk_title }}</h2></div>
+      {% for it in m.dyk %}
+        <div class="rn-dyk">
+          <div class="rn-dyk__text"><h3>{{ it.title }}</h3><p>{{ it.text_html }}</p><a class="rn-step__more" href="{{ it.href | url }}">{{ it.label }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+          <div class="rn-frame" aria-hidden="true"><!--rn-defer:{{ "dyk-" ~ it.key }}-->{% include "partials/home/n/dyk-" ~ it.key ~ ".html" ignore missing %}<!--/rn-defer:{{ "dyk-" ~ it.key }}--></div>
+        </div>
+      {% endfor %}
+    </section>
+
+    <section class="rn-home__section" aria-labelledby="rn-more-title">
+      <div class="rn-home__head"><h2 id="rn-more-title">More features</h2></div>
+      <ul class="rn-strip">
+        {% for s in m.strip %}<li><a href="{{ s.href | url }}"><b>{{ s.title }}</b><span>{{ s.text }}</span></a></li>{% endfor %}
+      </ul>
+    </section>
+
+    <section class="rn-home__section rn-home__agent">
+      {% include "partials/agent-copy.html" %}
+    </section>
+
+  </article>
+</div>
+{% endblock %}

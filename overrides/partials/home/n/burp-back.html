@@ -1,0 +1,174 @@
+<style>
+/* Connectors page, Burp Suite receiving. Follows routes/(app)/connectors/+page.svelte, link-card.svelte, queue-panel.svelte,
+   connectors/columns.ts, request-row.svelte, request-notices.svelte, table/list-header.svelte, filter-toolbar.svelte and
+   selection-action-bar.svelte (reNgine 6b7e7c994). The Missed by scans tab leaves its own notice off the rows. */
+.n-burp-back { aspect-ratio: 16 / 10; height: auto; }
+@media (max-width: 60em) { .n-burp-back { aspect-ratio: 5 / 4; } }
+.n-burp-back .bb { display: flex; flex-direction: column; gap: 1.5em; height: 100%; padding: 1.5em; overflow: hidden; }
+.n-burp-back .bb svg, .n-burp-back .bb-bar svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-burp-back .bb-h1 { margin: 0; color: var(--x-fg); font-size: 1.5em; font-weight: 600; letter-spacing: -.025em; line-height: 1.333; }
+.n-burp-back .bb-desc { margin-top: .286em; color: var(--x-m); font-size: .875em; line-height: 1.43; }
+.n-burp-back .bb-card { flex: none; border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--x-shade) 25%, transparent); overflow: hidden; }
+
+/* link card */
+.n-burp-back .bb-link { display: flex; flex-wrap: wrap; align-items: center; gap: 1em 1.5em; padding: 1em 1.25em; }
+.n-burp-back .bb-link__id { display: flex; align-items: center; gap: .875em; flex: 1 0 auto; }
+.n-burp-back .bb-link__ico { width: 2.5em; height: 2.5em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .5em; background: color-mix(in oklab, var(--x-mute) 40%, transparent); color: var(--x-m); }
+.n-burp-back .bb-link__ico svg { width: 1.25em; height: 1.25em; }
+.n-burp-back .bb-link__row { display: flex; align-items: center; gap: .75em; white-space: nowrap; }
+.n-burp-back .bb-link__row b { color: var(--x-fg); font-size: 1em; font-weight: 600; line-height: 1.5; }
+.n-burp-back .bb-state { display: inline-flex; align-items: center; gap: .43em; color: var(--x-fg); font-size: .875em; }
+.n-burp-back .bb-state i { width: .57em; height: .57em; border-radius: 50%; background: var(--x-ok); }
+.n-burp-back .bb-ext { font: .75em var(--md-code-font-family); color: var(--x-m); }
+.n-burp-back .bb-facts { margin-top: .143em; color: var(--x-m); font-size: .875em; line-height: 1.43; }
+.n-burp-back .bb-link__acts { display: flex; gap: .5em; flex: none; }
+.n-burp-back .bb-btn { display: inline-flex; align-items: center; gap: .43em; height: 2.286em; padding: 0 .857em; border: 1px solid var(--x-input); border-radius: .43em; background: var(--x-bg); color: var(--x-fg); font-size: .875em; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--x-shade) 25%, transparent); }
+.n-burp-back .bb-btn svg { width: 1.143em; height: 1.143em; }
+.n-burp-back .bb-btn--danger { color: var(--x-dest); }
+
+/* count tabs (count-tabs.svelte inside "border-b px-2"), drawn with the kit's .rn-x-tab */
+.n-burp-back .bb-tabs { padding: 0 .6875em; }
+
+/* queue toolbar: filter-toolbar.svelte, the Filter button and the URL filter in its tools slot */
+.n-burp-back .bb-tools { display: flex; align-items: center; gap: .5em; padding: .5em .75em; border-bottom: 1px solid var(--x-line); }
+.n-burp-back .bb-url { display: flex; align-items: center; gap: .5em; width: 18em; height: 2em; margin-left: auto; padding: 0 .75em; border: 1px solid var(--x-input); border-radius: .375em; background: none; color: var(--x-m); box-shadow: 0 1px 2px rgba(0, 0, 0, .05); white-space: nowrap; }
+.n-burp-back .bb-url svg { width: 1em; height: 1em; }
+.n-burp-back .bb-url span { font-size: .875em; }
+.n-burp-back .rn-x-btn > svg { width: 1.1429em; height: 1.1429em; }
+/* outline controls are bg-input/30 in dark: see-through, so on a card they read lighter than the kit's opaque --x-ob */
+.n-burp-back .bb-btn:where([data-md-color-scheme="slate"] *), .n-burp-back .bb-url:where([data-md-color-scheme="slate"] *), .n-burp-back .rn-x-btn--outline:where([data-md-color-scheme="slate"] *) { background: color-mix(in srgb, var(--x-input) 30%, transparent); }
+
+/* the request table: list-header.svelte and request-row.svelte. The table scrolls sideways when the card is
+   narrower than its columns, with the actions pinned to the right edge, as in the app. */
+.n-burp-back .bb-tbl { overflow: hidden; }
+.n-burp-back .bb-row { display: flex; align-items: flex-start; gap: .75em; min-width: max-content; padding: .75em 1em; border-bottom: 1px solid var(--x-line); color: var(--x-fg); }
+.n-burp-back .bb-row.is-hover { background: color-mix(in oklab, var(--x-mute) 30%, var(--x-card)); }
+.n-burp-back .bb-th { align-items: center; padding-block: .5em; background: color-mix(in oklab, var(--x-mute) 20%, transparent); }
+.n-burp-back .bb-c-cb { display: flex; align-items: center; width: 1em; height: 1.25em; flex: none; }
+.n-burp-back .bb-th .bb-c-cb { height: auto; }
+.n-burp-back .bb-c-st { width: 3.5em; flex: none; }
+.n-burp-back .bb-c-rq { display: flex; align-items: baseline; gap: 0 .5em; flex: 1; min-width: 16em; contain: inline-size; }
+.n-burp-back .bb-th .bb-c-rq { display: block; }
+.n-burp-back .bb-c-host { width: 11em; flex: none; }
+.n-burp-back .bb-c-src, .n-burp-back .bb-c-n, .n-burp-back .bb-c-seen { width: 4.5em; flex: none; }
+.n-burp-back .bb-c-n { text-align: right; }
+.n-burp-back .bb-c-act { position: sticky; right: 0; z-index: 1; display: flex; align-items: center; justify-content: flex-end; gap: .125em; width: 5.75em; flex: none; margin-left: auto; align-self: stretch; background: var(--x-card); }
+.n-burp-back .bb-row.is-hover .bb-c-act { background: color-mix(in oklab, var(--x-mute) 30%, var(--x-card)); }
+.n-burp-back .bb-th .bb-c-act { background: color-mix(in oklab, var(--x-mute) 20%, var(--x-card)); }
+.n-burp-back .bb-c-act i { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: .375em; }
+.n-burp-back .bb-c-act svg { width: 1em; height: 1em; }
+/* the select-all box, indeterminate: outline box with a minus (ui/checkbox fills only when checked) */
+.n-burp-back .bb-mix::after { content: ""; width: .5em; height: 1.5px; border-radius: 1px; background: var(--x-fg); }
+/* status-mark.svelte: 6px dot in the status class colour, then the code in 12px mono */
+.n-burp-back .bb-st { display: flex; align-items: center; gap: .375em; height: 1.25em; }
+.n-burp-back .bb-st i { width: .375em; height: .375em; flex: none; border-radius: 50%; background: var(--x-ok); }
+.n-burp-back .bb-st i.s4 { background: var(--x-warn); }
+.n-burp-back .bb-st i.s5 { background: var(--x-dest); }
+.n-burp-back .bb-st b { font: 400 .75em var(--md-code-font-family); font-variant-numeric: tabular-nums; }
+/* method in 12px mono, muted for GET, HEAD and OPTIONS, semibold for a method that changes state */
+.n-burp-back .bb-method { flex: none; min-width: 4.3333em; font: 400 .75em/1.6667 var(--md-code-font-family); color: var(--x-m); }
+.n-burp-back .bb-method.is-w { font-weight: 600; color: var(--x-fg); }
+.n-burp-back .bb-rq { flex: 1; min-width: 0; }
+.n-burp-back .bb-rq__l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5em; line-height: 1.25em; }
+.n-burp-back .bb-path { font: .875em/1.4286 var(--md-code-font-family); }
+.n-burp-back .bb-q { font: .75em/1.6667 var(--md-code-font-family); color: var(--x-a); }
+.n-burp-back .bb-lock { display: flex; align-items: center; align-self: center; height: 1.25em; color: var(--x-m); }
+.n-burp-back .bb-lock svg { width: .75em; height: .75em; }
+.n-burp-back .bb-rq__n { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; margin-top: .25em; }
+/* request-notices.svelte: a badge, h-4 px-1.5 text-2xs */
+.n-burp-back .bb-notice { padding-inline: .5455em; }
+.n-burp-back .bb-xs { font-size: .75em; line-height: 1.3333; }
+.n-burp-back .bb-dim { color: var(--x-m); }
+.n-burp-back .bb-c-n .bb-xs { font-variant-numeric: tabular-nums; }
+.n-burp-back .bb-foot { padding: .75em 1em; border-top: 1px solid var(--x-line); margin-top: -1px; background: color-mix(in oklab, var(--x-mute) 20%, transparent); color: var(--x-m); font-size: .75em; line-height: 1.3333; font-variant-numeric: tabular-nums; }
+.n-burp-back .bb-foot span { display: block; }
+
+/* selection bar: fixed to the middle of the window in the app (the window centre is 7.75em left of the inset centre), on the popover ground */
+.n-burp-back .bb-bar { position: absolute; left: max(50% - 7.75em, 20.5em); bottom: 1.45em; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: .125em; padding: .375em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-pop); color: var(--x-fg); white-space: nowrap; box-shadow: 0 4px 6px -1px color-mix(in oklab, var(--x-shade) 45%, transparent), 0 2px 4px -2px color-mix(in oklab, var(--x-shade) 45%, transparent); }
+.n-burp-back .bb-bar__n { padding: .5em .833em; color: var(--x-m); font-size: .75em; font-weight: 500; font-variant-numeric: tabular-nums; }
+.n-burp-back .bb-bar__sep { width: 1px; height: 1em; margin: 0 .125em; background: var(--x-line); }
+.n-burp-back .bb-bar__b { display: inline-flex; align-items: center; gap: .43em; height: 2.286em; padding: 0 .857em; border-radius: .43em; font-size: .875em; font-weight: 500; }
+.n-burp-back .bb-bar__b svg { color: var(--x-m); }
+.n-burp-back .bb-bar__b--narrow { width: 2em; padding: 0; justify-content: center; }
+.n-burp-back .bb-bar__b--x { width: 2.286em; padding: 0; justify-content: center; color: var(--x-m); }
+.n-burp-back .bb-bar__grp { display: inline-flex; }
+</style>
+{% call shell.app(active="integrations:connectors", crumbs=["Integrations", "Connectors"], cls="n-burp-back") %}
+<div class="bb">
+  <div>
+    <div class="bb-h1">Connectors</div>
+    <div class="bb-desc">Proxy traffic from Burp Suite, compared with what scans found</div>
+  </div>
+
+  <div class="bb-card">
+    <div class="bb-link">
+      <div class="bb-link__id">
+        <span class="bb-link__ico"><svg viewBox="0 0 24 24"><use href="#rni-plug"/></svg></span>
+        <div>
+          <div class="bb-link__row"><b>Burp Suite</b><span class="bb-state"><i></i>Receiving</span><span class="bb-ext">extension 0.1.0</span></div>
+          <div class="bb-facts">Last request just now · 1,284 requests</div>
+        </div>
+      </div>
+      <div class="bb-link__acts">
+        <span class="bb-btn"><svg viewBox="0 0 24 24"><use href="#rni-pause"/></svg>Pause</span>
+        <span class="bb-btn"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Setup</span>
+        <span class="bb-btn"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Settings</span>
+        <span class="bb-btn bb-btn--danger"><svg viewBox="0 0 24 24"><path d="m19 5 3-3"/><path d="m2 22 3-3"/><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/></svg>Disconnect</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bb-card bb-list">
+    <div class="rn-x-tabs bb-tabs">
+      <span class="rn-x-tab is-on">Missed by scans <small>6</small></span>
+      <span class="rn-x-tab">Flagged <small>9</small></span>
+      <span class="rn-x-tab">Out of scope <small>2</small></span>
+      <span class="rn-x-tab">All requests <small>148</small></span>
+      <span class="rn-x-tab">New domains <small>3</small></span>
+    </div>
+    <div class="bb-tools">
+      <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg><use href="#rni-filter"/></svg>Filter</span>
+      <span class="bb-url"><svg viewBox="0 0 24 24"><use href="#rni-search"/></svg><span>Filter by URL</span></span>
+    </div>
+
+    {% macro acts(all=false) %}<span class="bb-c-act">{% if all %}<i><svg viewBox="0 0 24 24"><path d="M21 12h-8"/><path d="M21 6H8"/><path d="M21 18h-8"/><path d="M3 6v4c0 1.1.9 2 2 2h3"/><path d="M3 10v6c0 1.1.9 2 2 2h3"/></svg></i><i><svg viewBox="0 0 24 24"><use href="#rni-link"/></svg></i>{% endif %}<i><svg viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></i></span>{% endmacro %}
+    {% macro lock() %}<span class="bb-lock"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>{% endmacro %}
+    {% macro row(st, method, path, q="", notices="", host="", src="Proxy", n="", seen="", checked=false, hover=false, new=false, locked=true) %}
+    <div class="bb-row{% if hover %} is-hover{% endif %}">
+      <span class="bb-c-cb">{% if checked %}<i class="rn-x-cb is-on"></i>{% endif %}</span>
+      <span class="bb-c-st"><span class="bb-st"><i class="s{{ st[0] }}"></i><b>{{ st }}</b></span></span>
+      <span class="bb-c-rq"><span class="bb-method{% if method not in ['GET', 'HEAD', 'OPTIONS'] %} is-w{% endif %}">{{ method }}</span><span class="bb-rq"><span class="bb-rq__l"><span class="bb-path">{{ path }}</span>{% if q %}<span class="bb-q">{{ q|safe }}</span>{% endif %}{% if locked %}{{ lock() }}{% endif %}{% if new %}<span class="rn-x-new">New</span>{% endif %}</span>{% if notices %}<span class="bb-rq__n">{{ notices|safe }}</span>{% endif %}</span></span>
+      <span class="bb-c-host"><span class="bb-xs">{{ host }}</span></span>
+      <span class="bb-c-src"><span class="bb-xs bb-dim">{{ src }}</span></span>
+      <span class="bb-c-n"><span class="bb-xs">{{ n }}</span></span>
+      <span class="bb-c-seen"><span class="bb-xs bb-dim">{{ seen }}</span></span>
+      {{ acts(hover) }}
+    </div>
+    {% endmacro %}
+
+    <div class="bb-tbl">
+      <div class="bb-row bb-th">
+        <span class="bb-c-cb"><i class="rn-x-cb bb-mix"></i></span><span class="bb-c-st"><span class="rn-x-th">Status</span></span><span class="bb-c-rq"><span class="rn-x-th">Request</span></span><span class="bb-c-host"><span class="rn-x-th">Host</span></span><span class="bb-c-src"><span class="rn-x-th">Source</span></span><span class="bb-c-n"><span class="rn-x-th">Requests</span></span><span class="bb-c-seen"><span class="rn-x-th">Last seen</span></span><span class="bb-c-act"></span>
+      </div>
+      {{ row("200", "GET", "/api/users/{id}", q="?id", host="shop.example.com", n="14", seen="just now", checked=true, hover=true, new=true) }}
+      {{ row("201", "POST", "/api/orders", q="?sku&amp;qty&amp;coupon +2", host="shop.example.com", n="3", seen="just now", checked=true, new=true) }}
+      {{ row("403", "GET", "/admin/export", q="?format&amp;from&amp;to", notices='<span class="rn-x-badge rn-x-badge--xs rn-x-badge--warn bb-notice">Administrative interface</span>', host="shop.example.com", src="Repeater", n="2", seen="2m ago") }}
+      {{ row("200", "GET", "/api/invoices/{id}/pdf", host="api.example.com", n="6", seen="9m ago") }}
+      {{ row("200", "PUT", "/api/cart/items/{id}", q="?qty", host="shop.example.com", seen="14m ago") }}
+      {{ row("500", "POST", "/api/coupons/validate", q="?code&amp;cart_id", notices='<span class="rn-x-badge rn-x-badge--xs rn-x-badge--dest bb-notice">Server error</span>', host="api.example.com", src="Repeater", n="4", seen="1h ago", locked=false) }}
+    </div>
+    <div class="bb-foot">Showing 1–6 of 6 requests</div>
+  </div>
+</div>
+
+<div class="bb-bar">
+  <span class="bb-bar__n">2 requests selected</span>
+  <i class="bb-bar__sep"></i>
+  <span class="bb-bar__b"><svg viewBox="0 0 24 24"><use href="#rni-radar"/></svg>Scan 2</span>
+  <span class="bb-bar__grp"><span class="bb-bar__b"><svg viewBox="0 0 24 24" style="color:inherit"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Repeater</span><span class="bb-bar__b bb-bar__b--narrow"><svg viewBox="0 0 24 24" style="color:inherit"><use href="#rni-down"/></svg></span></span>
+  <span class="bb-bar__b"><svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy URLs</span>
+  <span class="bb-bar__b"><svg viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>Ignore</span>
+  <i class="bb-bar__sep"></i>
+  <span class="bb-bar__b bb-bar__b--x"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+</div>
+{% endcall %}

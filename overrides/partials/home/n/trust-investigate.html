@@ -1,0 +1,248 @@
+<style>
+/* the finding sheet on its Investigate tab, with a proposed plan waiting for approval.
+   Follows vulnerability-detail-sheet.svelte, sheet-top.svelte, sheet-bar.svelte and investigate-tab.svelte. 1em = 16px of the app. */
+.n-trust-investigate { aspect-ratio: 16 / 10; }
+.n-trust-investigate .rn-app__inset { position: static; }
+.n-trust-investigate svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-trust-investigate .ti-mono { font-family: var(--md-code-font-family); }
+
+/* the scan page under the sheet */
+.n-trust-investigate .ti-pg { height: 100%; overflow: hidden; white-space: nowrap; color: var(--x-m); }
+.n-trust-investigate .ti-pg__top { display: grid; gap: .5em; padding: 1.5em 1.5em 0; }
+.n-trust-investigate .ti-back { display: flex; align-items: center; gap: .4em; font-size: .875em; }
+.n-trust-investigate .ti-back svg { width: 1em; height: 1em; }
+.n-trust-investigate .ti-head { display: flex; align-items: flex-start; gap: .75em; margin-top: .5em; }
+.n-trust-investigate .ti-head__ico { width: 2.5em; height: 2.5em; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .625em; background: var(--x-card); color: var(--x-m); }
+.n-trust-investigate .ti-head__ico svg { width: 1.25em; height: 1.25em; stroke-width: 1.8; }
+.n-trust-investigate .ti-head__t { display: flex; align-items: center; gap: .6em; }
+.n-trust-investigate .ti-head__t b { font: 700 1.5em/1.35 var(--md-code-font-family); letter-spacing: -.02em; color: var(--x-fg); }
+.n-trust-investigate .ti-head__t i { font-style: normal; font-size: .6875em; padding: .1em .7em; border: 1px solid var(--x-line); border-radius: 999px; color: var(--x-m); }
+.n-trust-investigate .ti-head__m { display: flex; align-items: center; gap: .5em; margin-top: .15em; font-size: .875em; white-space: nowrap; }
+.n-trust-investigate .ti-head__m s { text-decoration: none; color: var(--x-f); }
+.n-trust-investigate .ti-fg { color: var(--x-fg); }
+.n-trust-investigate .ti-done { display: inline-flex; align-items: center; gap: .35em; padding: .05em .7em; border: 1px solid color-mix(in srgb, var(--x-ok) 25%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--x-ok) 10%, transparent); color: var(--x-ok); font-size: .857em; font-weight: 500; }
+.n-trust-investigate .ti-done svg { width: 1em; height: 1em; }
+.n-trust-investigate .ti-tags { display: flex; gap: .4em; margin-top: .45em; }
+.n-trust-investigate .ti-tags span { display: inline-flex; align-items: center; gap: .45em; height: 2em; padding: 0 .7em; border: 1px solid var(--x-line); border-radius: .5em; font-size: .75em; font-weight: 500; color: var(--x-fg); }
+.n-trust-investigate .ti-tags svg { width: 1em; height: 1em; color: var(--x-m); }
+/* section tabs with icons (section-tabs.svelte), then the closed findings strip (findings-strip.svelte) and the card.
+   The strip is scrolled to the Vulnerabilities tab (endAt): the Previous tabs button sits at the left edge, the first tab in view
+   starts 2em in and the left end fades from 2em to 1.25em. The sheet covers the rest of the strip. */
+.n-trust-investigate .ti-tabs { display: flex; align-items: stretch; height: 2.5em; margin-top: 1.5em; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); }
+.n-trust-investigate .ti-strip { position: relative; flex: 1; min-width: 0; display: flex; }
+.n-trust-investigate .ti-tablist { flex: 1; min-width: 0; display: flex; gap: .25em; padding-left: 2em; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 1.25em, black 2em); mask-image: linear-gradient(to right, transparent 1.25em, black 2em); }
+.n-trust-investigate .ti-tablist > .rn-x-tab:nth-child(-n+2) { display: none; }
+.n-trust-investigate .ti-pager { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .375em; color: var(--x-m); }
+.n-trust-investigate .ti-pager svg { width: 1em; height: 1em; }
+.n-trust-investigate .rn-x-tab > svg { width: 1.1429em; height: 1.1429em; }
+.n-trust-investigate .ti-cards { display: grid; gap: 1.25em; padding: 2.0625em 1.5em 0; }
+.n-trust-investigate .ti-cards > .rn-x-fstrip { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+.n-trust-investigate .ti-card { border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); }
+.n-trust-investigate .ti-cap { font-size: .6875em; letter-spacing: .025em; text-transform: uppercase; }
+.n-trust-investigate .ti-qb { display: flex; align-items: center; gap: .8em; height: 3.5em; padding: 0 1em; border-bottom: 1px solid var(--x-line); font-size: .875em; }
+.n-trust-investigate .ti-qb > i { width: 2.4em; height: 2.4em; display: grid; place-items: center; border: 1px solid var(--x-input); border-radius: .6em; }
+.n-trust-investigate .ti-qb svg { width: 1.15em; height: 1.15em; }
+.n-trust-investigate .ti-vt { display: flex; align-items: stretch; height: 2.5em; padding: 0 .5em; border-bottom: 1px solid var(--x-line); }
+.n-trust-investigate .ti-cov { display: flex; align-items: center; gap: .7em; height: 3.6em; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); font-size: .6875em; color: var(--x-warn); white-space: nowrap; }
+.n-trust-investigate .ti-cov svg { width: 1.2em; height: 1.2em; }
+.n-trust-investigate .ti-filt { display: flex; align-items: center; gap: .5em; height: 3em; padding: 0 .75em; border-bottom: 1px solid var(--x-line); }
+.n-trust-investigate .ti-filt b { display: inline-flex; align-items: center; gap: .45em; height: 2.28em; padding: 0 .75em; border: 1px solid var(--x-input); border-radius: .57em; font-size: .875em; font-weight: 500; color: var(--x-fg); }
+.n-trust-investigate .ti-filt b svg { width: 1.15em; height: 1.15em; }
+.n-trust-investigate .ti-filt span { display: inline-flex; align-items: center; gap: .6em; height: 2.67em; padding: 0 .9em; border: 1px dashed var(--x-input); border-radius: .67em; font: .75em var(--md-code-font-family); }
+.n-trust-investigate .ti-filt span svg { width: .9em; height: .9em; }
+.n-trust-investigate .ti-filt small { font-size: .9em; color: var(--x-f); }
+.n-trust-investigate .ti-th { display: flex; align-items: center; height: 2.2em; padding: 0 1em; border-bottom: 1px solid var(--x-line); }
+.n-trust-investigate .ti-box { width: 1em; height: 1em; margin-right: 1em; border: 1px solid var(--x-input); border-radius: .25em; }
+.n-trust-investigate .ti-th .ti-cap:first-of-type { width: 7.6em; }
+.n-trust-investigate .ti-row { display: flex; padding: 1em 1em 1em 3em; border-bottom: 1px solid var(--x-line); }
+.n-trust-investigate .ti-row.is-sel { background: var(--x-aw); box-shadow: inset 2px 0 var(--x-a); }
+/* findings row: severity-mark.svelte with the CVSS under it, title and badges on one wrapping line (finding-row.svelte) */
+.n-trust-investigate .ti-row__sev { width: 5.25em; flex: none; margin-right: .75em; display: flex; flex-direction: column; align-items: flex-start; }
+/* the web asset, review, seen and action columns sit to the right, under the sheet; the finding column wraps as in the app */
+.n-trust-investigate .ti-row__f { display: flex; flex-direction: column; gap: .125em; flex: 0 1 22em; min-width: 0; }
+.n-trust-investigate .ti-row__t { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; }
+.n-trust-investigate .ti-row__t > b { font: 500 .875em/1.7143 var(--md-text-font-family); color: var(--x-fg); white-space: normal; }
+.n-trust-investigate .ti-row__f > span { display: flex; align-items: center; gap: .5em; font-size: .6875em; }
+.n-trust-investigate .ti-hb { display: flex; align-items: center; height: 1.25em; flex: none; }
+.n-trust-investigate .rn-x-kev > svg, .n-trust-investigate .rn-x-xc > svg { width: .9091em; height: .9091em; }
+
+/* overlay and sheet */
+.n-trust-investigate .ti-scrim { position: absolute; inset: 0; z-index: 4; background: rgba(0, 0, 0, .5); }
+.n-trust-investigate .ti-sheet { position: absolute; top: 0; right: 0; bottom: 0; z-index: 5; width: min(56em, 100% - 10em); display: flex; flex-direction: column; overflow: hidden; background: var(--x-card); border-left: 1px solid var(--x-line); box-shadow: -1em 0 2em -1em var(--x-shade); color: var(--x-fg); }
+.n-trust-investigate .ti-close { position: absolute; top: 1em; right: 1em; width: 1em; height: 1em; color: var(--x-m); }
+.n-trust-investigate .ti-hd { display: grid; gap: .5em; padding: .625em 1.25em 1em; border-bottom: 1px solid var(--x-line); }
+.n-trust-investigate .ti-hd__top { display: flex; align-items: center; gap: .5em; min-height: 1.75em; padding-right: 1.75em; }
+.n-trust-investigate .ti-sevchip { display: inline-flex; align-items: center; gap: .36em; height: 2.18em; padding: 0 .727em; border-radius: .727em; font-size: .6875em; font-weight: 600; }
+.n-trust-investigate .ti-sevchip--crit { background: var(--x-crit-w); color: var(--x-crit); letter-spacing: .025em; text-transform: uppercase; }
+.n-trust-investigate .ti-sevchip--kev { background: color-mix(in srgb, var(--x-dest) 10%, transparent); color: var(--x-dest); }
+.n-trust-investigate .ti-sevchip svg { width: 1.09em; height: 1.09em; }
+.n-trust-investigate .ti-pos { margin-left: auto; display: flex; align-items: center; gap: .125em; color: var(--x-m); }
+.n-trust-investigate .ti-pos span { margin-right: .33em; font-size: .75em; font-variant-numeric: tabular-nums; }
+.n-trust-investigate .ti-pos i { width: 1.75em; height: 1.75em; display: grid; place-items: center; color: var(--x-fg); }
+.n-trust-investigate .ti-pos i.is-off { opacity: .5; }
+.n-trust-investigate .ti-pos svg { width: 1em; height: 1em; }
+.n-trust-investigate .ti-title { font-size: 1.125em; line-height: 1.375; font-weight: 600; color: var(--x-fg); }
+.n-trust-investigate .ti-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .33em .67em; font-size: .75em; color: var(--x-m); }
+.n-trust-investigate .ti-meta i { font-style: normal; opacity: .5; }
+.n-trust-investigate .ti-meta b { font: 400 1em var(--md-text-font-family); font-variant-numeric: tabular-nums; color: var(--x-fg); opacity: .9; }
+.n-trust-investigate .ti-meta .ti-host { font-family: var(--md-code-font-family); }
+.n-trust-investigate .ti-bar { display: flex; align-items: center; gap: .5em; padding: .5em 1.25em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-sec) 20%, transparent); }
+.n-trust-investigate .ti-tg { display: flex; border-radius: .5em; background: transparent; }
+.n-trust-investigate .ti-tg span { display: inline-flex; align-items: center; gap: .5em; height: 2.6667em; padding: 0 .83em; border: 1px solid var(--x-input); border-left-width: 0; font-size: .75em; font-weight: 500; color: var(--x-fg); white-space: nowrap; }
+.n-trust-investigate .ti-tg span:first-child { border-left-width: 1px; border-radius: .6667em 0 0 .6667em; }
+.n-trust-investigate .ti-tg span:last-child { border-radius: 0 .6667em .6667em 0; }
+.n-trust-investigate .ti-tg span.is-on { border-color: var(--x-fg); background: var(--x-sec); }
+.n-trust-investigate .ti-kbd { display: inline-grid; place-items: center; min-width: 1.67em; height: 1.67em; padding: 0 .33em; border-radius: .5em; background: var(--x-sec); color: var(--x-m); font-style: normal; font-size: 1em; font-weight: 500; line-height: 1; }
+.n-trust-investigate .ti-bar__r { margin-left: auto; display: flex; align-items: center; gap: .25em; }
+.n-trust-investigate .ti-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; height: 2.67em; padding: 0 .83em; border: 1px solid transparent; border-radius: .67em; font-size: .75em; font-weight: 500; color: var(--x-fg); white-space: nowrap; }
+.n-trust-investigate .ti-btn svg { width: 1.17em; height: 1.17em; }
+.n-trust-investigate .ti-btn--o { border-color: var(--x-input); background: var(--x-ob); }
+.n-trust-investigate .ti-split { display: inline-flex; height: 2em; border: 1px solid var(--x-input); border-radius: .5em; background: var(--x-ob); color: var(--x-fg); overflow: hidden; }
+.n-trust-investigate .ti-split > span { display: inline-flex; align-items: center; gap: .5em; padding: 0 .833em; font-size: .75em; font-weight: 500; white-space: nowrap; }
+.n-trust-investigate .ti-split > span + span { width: 2em; padding: 0; justify-content: center; border-left: 1px solid var(--x-input); }
+.n-trust-investigate .ti-split svg { width: 1em; height: 1em; }
+.n-trust-investigate .ti-btn--sq { width: 2.67em; padding: 0; }
+.n-trust-investigate .ti-btn--sq svg { width: 1.33em; height: 1.33em; }
+.n-trust-investigate .ti-btn--p { background: var(--x-a); color: var(--x-afg); }
+.n-trust-investigate .ti-btn--g { color: var(--x-m); }
+.n-trust-investigate .ti-btn--h7 { height: 2.33em; padding: 0 1em; }
+.n-trust-investigate .ti-btn--md { height: 2.286em; padding: 0 .714em; gap: .43em; border-radius: .57em; font-size: .875em; }
+.n-trust-investigate .ti-btn--md svg { width: 1.14em; height: 1.14em; }
+.n-trust-investigate .ti-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--x-line); border-bottom: 1px solid var(--x-line); }
+.n-trust-investigate .ti-tile { display: flex; flex-direction: column; align-items: flex-start; gap: .25em; padding: .75em 1.25em; background: var(--x-card); }
+.n-trust-investigate .ti-tile > small { font-size: .6875em; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); }
+.n-trust-investigate .ti-tile > span { display: flex; align-items: baseline; gap: .3em; min-height: 1.5em; }
+.n-trust-investigate .ti-tile b { font: 600 1.25em/1.2 var(--md-text-font-family); font-variant-numeric: tabular-nums; color: var(--x-fg); }
+.n-trust-investigate .ti-tile b.is-crit { color: var(--x-dest); }
+.n-trust-investigate .ti-tile em { font-style: normal; font-size: .75em; color: var(--x-m); }
+.n-trust-investigate .ti-tile .ti-ev { align-items: center; gap: .45em; font-size: .75em; color: var(--x-fg); }
+.n-trust-investigate .ti-bars { display: inline-flex; align-items: flex-end; gap: 1px; font-size: 1.333em; }
+.n-trust-investigate .ti-bars i { width: .125em; border-radius: 1px; background: var(--x-line); }
+.n-trust-investigate .ti-bars i.on { background: var(--x-fg); }
+.n-trust-investigate .ti-bars i:nth-child(1) { height: .25em; }
+.n-trust-investigate .ti-bars i:nth-child(2) { height: .375em; }
+.n-trust-investigate .ti-bars i:nth-child(3) { height: .5em; }
+.n-trust-investigate .ti-bars i:nth-child(4) { height: .625em; }
+.n-trust-investigate .ti-st { display: flex; gap: .25em; padding: 0 .5em; border-bottom: 1px solid var(--x-line); }
+.n-trust-investigate .ti-st span { display: inline-flex; align-items: center; gap: .5em; height: 3em; padding: 0 1em; font-size: .75em; font-weight: 500; color: var(--x-m); white-space: nowrap; }
+.n-trust-investigate .ti-st svg { width: 1.17em; height: 1.17em; }
+.n-trust-investigate .ti-st .is-ask { color: var(--x-a); }
+.n-trust-investigate .ti-st .is-on { color: var(--x-fg); box-shadow: inset 0 -2px var(--x-a); }
+.n-trust-investigate .ti-body { display: flex; flex-direction: column; gap: 1.25em; padding: 1.25em; }
+.n-trust-investigate .ti-verdict { display: flex; align-items: center; gap: .5em; }
+.n-trust-investigate .ti-badge { display: inline-flex; align-items: center; flex: none; padding: .167em .67em; border: 1px solid var(--x-line); border-radius: 999px; font-size: .75em; line-height: 1.33; font-weight: 500; color: var(--x-fg); white-space: nowrap; }
+.n-trust-investigate .ti-badge--m { color: var(--x-m); }
+.md-typeset .n-trust-investigate .ti-p { margin: 0; font-size: .875em; line-height: 1.625; color: var(--x-fg); }
+.n-trust-investigate .ti-prop { display: flex; flex-direction: column; gap: .5em; padding: .75em; border: 1px solid var(--x-line); border-radius: .625em; background: color-mix(in srgb, var(--x-sec) 20%, transparent); }
+.n-trust-investigate .ti-prop__h { display: flex; align-items: center; justify-content: space-between; gap: .5em; }
+.n-trust-investigate .ti-prop__h > span { font-size: .6875em; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); }
+.n-trust-investigate .ti-prop__h > div { display: flex; gap: .375em; }
+.n-trust-investigate .ti-plan { display: flex; align-items: flex-start; justify-content: space-between; gap: .75em; padding-top: .5em; border-top: 1px solid var(--x-line); }
+.n-trust-investigate .ti-plan > div:first-child, .n-trust-investigate .ti-set > div { display: flex; flex-direction: column; gap: .125em; min-width: 0; }
+.n-trust-investigate .ti-plan > div:last-child { display: flex; align-items: center; gap: .25em; flex: none; }
+.n-trust-investigate .ti-name { font: .75em/1.33 var(--md-code-font-family); color: var(--x-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n-trust-investigate .ti-name.is-refused { color: var(--x-m); text-decoration: line-through; }
+.n-trust-investigate .ti-hostl { font-size: .6875em; color: var(--x-m); }
+.n-trust-investigate .ti-reason { font-size: .75em; line-height: 1.33; color: var(--x-m); }
+.n-trust-investigate .ti-set { display: flex; align-items: center; justify-content: space-between; gap: .75em; }
+.n-trust-investigate .ti-again { display: flex; }
+</style>
+{% call shell.app(active="scans", crumbs=["Scans", "example.com", "Scan · Nov 8, 2026"], cls="n-trust-investigate") %}
+<div class="ti-pg">
+  <div class="ti-pg__top">
+    <span class="ti-back"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>example.com</span>
+    <div class="ti-head">
+      <span class="ti-head__ico"><svg viewBox="0 0 24 24"><use href="#rni-globe"/></svg></span>
+      <div>
+        <div class="ti-head__t"><b>example.com</b><i>Domain</i></div>
+        <div class="ti-head__m"><span class="ti-done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Completed</span><span>2d ago · took 41m 12s</span><s>·</s><span>Default</span><s>·</s><span>engine defaults</span><s>·</s><span>Source IP</span><span class="ti-mono ti-fg">198.51.100.24</span></div>
+        <div class="ti-tags"><span><svg viewBox="0 0 24 24"><use href="#rni-plus"/></svg>Add tag</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="ti-tabs"><div class="ti-strip"><div class="ti-tablist"><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span><span class="rn-x-tab"><svg viewBox="0 0 24 24"><use href="#rni-servercog"/></svg>Services <small>96</small></span></div><span class="ti-pager"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span></div></div>
+  <div class="ti-cards">
+    <div class="rn-x-fstrip"><span><b>36</b> open</span><span><b>9</b> web assets</span><span><b class="is-kev">6</b> known exploited</span><span><b>1</b> proven</span><span class="rn-x-fstrip__sev"><span class="rn-x-scc rn-x-scc--sm rn-x-scc--crit"><small>Critical</small><b>5</b></span><span class="rn-x-scc rn-x-scc--sm rn-x-scc--high"><small>High</small><b>12</b></span><span class="rn-x-scc rn-x-scc--sm rn-x-scc--med"><small>Medium</small><b>9</b></span><span class="rn-x-scc rn-x-scc--sm rn-x-scc--low"><small>Low</small><b>10</b></span></span><span class="rn-x-fstrip__sum"><svg class="rn-x-i"><use href="#rni-down"/></svg>Summary</span></div>
+    <div class="ti-card">
+      <div class="ti-qb"><i><svg viewBox="0 0 24 24"><use href="#rni-search"/></svg></i><span>Search, or filter with <span class="ti-mono">severity:critical and not is:cdn</span></span></div>
+      <div class="ti-vt"><span class="rn-x-tab is-on">Active <small>36</small></span><span class="rn-x-tab">Open <small>36</small></span><span class="rn-x-tab">Confirmed</span><span class="rn-x-tab">False positive <small>1</small></span></div>
+      <div class="ti-cov"><svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>5,221 checks · 112 targets · 8 covered by an equivalent web asset · 74,318 requests</span></div>
+      <div class="ti-filt"><b><svg viewBox="0 0 24 24"><path d="M2 5h20M6 12h12M9 19h6"/></svg>Filter</b><span><svg viewBox="0 0 24 24"><use href="#rni-plus"/></svg>is:kev <small>6</small></span><span><svg viewBox="0 0 24 24"><use href="#rni-plus"/></svg>severity:critical <small>5</small></span></div>
+      <div class="ti-th"><i class="ti-box"></i><span class="ti-cap">Severity</span><span class="ti-cap">Finding</span></div>
+      <div class="ti-row is-sel">
+        <span class="ti-row__sev"><span class="rn-x-sm rn-x-sm--crit"><i></i><b>Critical</b></span><span class="rn-x-sm__score">9.8</span></span>
+        <div class="ti-row__f">
+          <div class="ti-row__t"><b>Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</b><span class="ti-hb"><span class="rn-x-kev"><svg viewBox="0 0 24 24"><use href="#rni-flame"/></svg>KEV</span></span><span class="ti-hb"><span class="rn-x-xc"><svg viewBox="0 0 24 24"><use href="#rni-checks"/></svg>Cross-checked</span></span></div>
+          <span class="ti-mono">CVE-2021-42013 · /cgi-bin/.%%32%65/.%%32%65/.%%32%65/etc/passwd</span>
+          <span>3 on this web asset</span>
+        </div>
+      </div>
+      <div class="ti-row">
+        <span class="ti-row__sev"><span class="rn-x-sm rn-x-sm--crit"><i></i><b>Critical</b></span><span class="rn-x-sm__score">10.0</span></span>
+        <div class="ti-row__f"><div class="ti-row__t"><b>Apache Log4j2 Remote Code Injection</b><span class="ti-hb"><span class="rn-x-kev"><svg viewBox="0 0 24 24"><use href="#rni-flame"/></svg>KEV</span></span><span class="ti-hb"><span class="rn-x-proven">Proven</span></span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="ti-scrim"></div>
+<div class="ti-sheet">
+  <svg class="ti-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  <div class="ti-hd">
+    <div class="ti-hd__top">
+      <span class="ti-sevchip ti-sevchip--crit">Critical</span>
+      <span class="ti-sevchip ti-sevchip--kev"><svg viewBox="0 0 24 24"><use href="#rni-flame"/></svg>KEV</span>
+      <span class="ti-pos"><span>1 / 36</span><i class="is-off"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></i><i><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></i></span>
+    </div>
+    <div class="ti-title">Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</div>
+    <div class="ti-meta"><span class="ti-mono">CVE-2021-42013</span><i>·</i><b class="ti-host">shop.example.com</b><i>·</i><span>CVSS <b>9.8</b></span><i>·</i><span>Seen 2d ago</span></div>
+  </div>
+  <div class="ti-bar">
+    <div class="ti-tg"><span class="is-on">Open<i class="ti-kbd">o</i></span><span>Confirmed<i class="ti-kbd">c</i></span><span>False positive<i class="ti-kbd">f</i></span><span>Risk accepted<i class="ti-kbd">a</i></span></div>
+    <div class="ti-bar__r">
+      <span class="ti-btn"><svg viewBox="0 0 24 24"><use href="#rni-note"/></svg>Add note</span>
+      <span class="ti-split"><span><svg viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Repeater</span><span><svg viewBox="0 0 24 24"><use href="#rni-down"/></svg></span></span>
+      <span class="ti-btn ti-btn--o ti-btn--sq"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg></span>
+    </div>
+  </div>
+  <div class="ti-tiles">
+    <div class="ti-tile"><small>Evidence</small><span class="ti-ev"><span class="ti-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>Cross-checked</span></div>
+    <div class="ti-tile"><small>Exploitation</small><span><b class="is-crit">100</b><em class="ti-mono">/ 100</em></span></div>
+    <div class="ti-tile"><small>EPSS</small><span><b class="is-crit">94%</b></span></div>
+    <div class="ti-tile"><small>Reach</small><span><b>1</b><em>web asset</em></span></div>
+  </div>
+  <div class="ti-st">
+    <span>Overview<i class="ti-kbd">1</i></span>
+    <span class="is-ask"><svg viewBox="0 0 24 24"><use href="#rni-sparkles"/></svg>Ask<i class="ti-kbd">2</i></span>
+    <span class="is-on"><svg viewBox="0 0 24 24"><use href="#rni-search"/></svg>Investigate<i class="ti-kbd">3</i></span>
+    <span>Evidence<i class="ti-kbd">4</i></span>
+    <span>Same check<i class="ti-kbd">5</i></span>
+    <span>Intel<i class="ti-kbd">6</i></span>
+  </div>
+  <div class="ti-body">
+    <div class="ti-verdict"><span class="ti-badge">Open</span></div>
+    <p class="ti-p">The stored response is HTTP 200 with /etc/passwd content [R5][R6], and the server banner reports Apache/2.4.49 [F2]. That response is two days old. Replaying the check shows whether the server still answers.</p>
+    <div class="ti-prop">
+      <div class="ti-prop__h">
+        <span>Proposed · 2 requests</span>
+        <div><span class="ti-btn ti-btn--o ti-btn--h7">Decline all</span><span class="ti-btn ti-btn--p ti-btn--h7">Approve 1</span></div>
+      </div>
+      <div class="ti-plan">
+        <div>
+          <span class="ti-name">Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</span>
+          <span class="ti-hostl">shop.example.com</span>
+          <span class="ti-reason">Replay the check that found this, to see whether the traversal still returns /etc/passwd.</span>
+        </div>
+        <div><span class="ti-btn ti-btn--g ti-btn--h7">Decline</span><span class="ti-btn ti-btn--p ti-btn--h7">Approve</span></div>
+      </div>
+    </div>
+    <div class="ti-set">
+      <div>
+        <span class="ti-name is-refused">Apache 2.4.49 - Path Traversal and Remote Code Execution</span>
+        <span class="ti-hostl">shop.example.com</span>
+      </div>
+      <span class="ti-badge ti-badge--m">Tagged intrusive</span>
+    </div>
+    <div class="ti-again"><span class="ti-btn ti-btn--o ti-btn--md"><svg viewBox="0 0 24 24"><use href="#rni-search"/></svg>Investigate again</span></div>
+  </div>
+</div>
+{% endcall %}

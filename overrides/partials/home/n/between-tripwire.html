@@ -1,0 +1,71 @@
+<style>
+/* Tripwires page with no tripwire yet: the template grid. Follows routes/(app)/tripwires/+page.svelte, panel-head.svelte,
+   tripwires/template-grid.svelte and tripwires/query-chip.svelte. The grid steps like the app's sm:2 lg:3 xl:4 columns.
+   The fourth group, Daily (New leaked logins), is below the frame at every width, so it is not drawn. */
+.n-between-tripwire { aspect-ratio: 16 / 10; }
+.n-between-tripwire .tw { display: flex; flex-direction: column; gap: 1.5em; height: 100%; padding: 1.5em; overflow: hidden; }
+.n-between-tripwire .tw__card { flex: none; overflow: hidden; }
+.n-between-tripwire .tw__body { display: flex; flex-direction: column; gap: 1.25em; padding: 1.25em; }
+.n-between-tripwire .tw__group { display: flex; flex-direction: column; gap: .5em; }
+.n-between-tripwire .tw__gh { color: var(--x-m); font-size: .6875em; font-weight: 600; letter-spacing: .025em; line-height: 1.4545; text-transform: uppercase; }
+.n-between-tripwire .tw__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em; }
+@container (min-width: 64em) { .n-between-tripwire .tw__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 80em) { .n-between-tripwire .tw__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.n-between-tripwire .tw__tpl { display: flex; flex-direction: column; align-items: flex-start; gap: .375em; min-width: 0; padding: .75em; border: 1px solid var(--x-line); border-radius: .625em; }
+.n-between-tripwire .tw__tpl > b { max-width: 100%; color: var(--x-fg); font-size: .875em; font-weight: 500; line-height: 1.4286; }
+.md-typeset .n-between-tripwire .tw__tpl > small { color: var(--x-m); font-size: .6875em; line-height: 1.4545; opacity: 1; }
+.n-between-tripwire .tw__neg { font-weight: 600; color: var(--x-kw); }
+</style>
+{% macro tpl(name, dim, parts) %}
+<div class="tw__tpl"><b>{{ name }}</b><small>{{ dim }}</small><span class="rn-x-q">{% for k, v in parts %}{% if k.startswith('-') %}<span class="tw__neg">-</span><span class="rn-x-q__k">{{ k[1:] }}</span>{% else %}<span class="rn-x-q__k">{{ k }}</span>{% endif %}{{ v }}{% if not loop.last %} {% endif %}{% endfor %}</span></div>
+{% endmacro %}
+{% call shell.app(active="tripwires", crumbs=["Tripwires"], cls="n-between-tripwire") %}
+<div class="tw">
+  <div class="rn-x-ph">
+    <div>
+      <div class="rn-x-h1">Tripwires</div>
+      <p class="rn-x-ph__d">A saved condition that notifies or starts a scan when a result or a daily check matches it</p>
+    </div>
+    <div class="rn-x-ph__a">
+      <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm rn-x-btn--icon"><svg><use href="#rni-refresh"/></svg></span>
+      <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></svg>Templates</span>
+      <span class="rn-x-btn rn-x-btn--primary rn-x-btn--sm"><svg><use href="#rni-plus"/></svg>New tripwire</span>
+    </div>
+  </div>
+  <div class="rn-x-card tw__card">
+    <div class="rn-x-panelhead"><b>No tripwires</b></div>
+    <div class="tw__body">
+      <div class="tw__group">
+        <div class="tw__gh">Appears</div>
+        <div class="tw__grid">
+          {{ tpl("New web assets", "Web assets", [("is:", "web")]) }}
+          {{ tpl("Remote access portals", "Web assets", [("host:", "[vpn,sslvpn,citrix,remote,gateway]"), ("is:", "web")]) }}
+          {{ tpl("Developer tooling", "Web assets", [("tech:", "[jenkins,gitlab,grafana,kibana,sonarqube]"), ("status:", "200")]) }}
+          {{ tpl("Staging and dev names", "Web assets", [("host:", "[staging,stg,dev,uat,test]"), ("is:", "web")]) }}
+          {{ tpl("Management services", "Services", [("service:", "[ssh,rdp,vnc,telnet]")]) }}
+          {{ tpl("Datastores on the internet", "Services", [("service:", "[mysql,postgresql,redis,mongodb,elasticsearch]")]) }}
+          {{ tpl("Sensitive paths", "Endpoints", [("is:", "sensitive")]) }}
+          {{ tpl("Secrets in responses", "Secrets", [("is:", "exposed")]) }}
+          {{ tpl("Known exploited software", "Software", [("is:", "kev")]) }}
+        </div>
+      </div>
+      <div class="tw__group">
+        <div class="tw__gh">Becomes true</div>
+        <div class="tw__grid">
+          {{ tpl("Starts answering 200", "Web assets", [("status:", "200")]) }}
+          {{ tpl("Origin without a CDN", "Web assets", [("-is:", "cdn"), ("is:", "web")]) }}
+          {{ tpl("DMARC missing", "Web assets", [("posture:", "dmarc_missing")]) }}
+        </div>
+      </div>
+      <div class="tw__group">
+        <div class="tw__gh">During a scan</div>
+        <div class="tw__grid">
+          {{ tpl("Critical findings", "Vulnerabilities", [("severity:", "critical")]) }}
+          {{ tpl("Known exploited findings", "Vulnerabilities", [("is:", "kev")]) }}
+          {{ tpl("Out-of-band callbacks", "Vulnerabilities", [("is:", "proven")]) }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endcall %}

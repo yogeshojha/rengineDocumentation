@@ -1,0 +1,56 @@
+<style>
+/* rows of the lookalike sheet (lookalike-row.svelte, lookalike-name.svelte): the rail and the bar use the severity fill, the chip the ink on its wash */
+.n-det-lookalike { aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center; overflow: hidden; background: var(--x-card); color: var(--x-fg); line-height: 1.5; }
+.n-det-lookalike svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-det-lookalike__z { font-size: .92em; min-width: 0; }
+.n-det-lookalike__z { padding: 0 .25em; }
+.n-det-lookalike__row { position: relative; display: flex; align-items: flex-start; gap: .75em; padding: .75em .75em .75em 1em; }
+.n-det-lookalike__row + .n-det-lookalike__row { border-top: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); }
+.n-det-lookalike__row::before { content: ""; position: absolute; left: 0; top: .75em; bottom: .75em; width: .125em; border-radius: 999px; background: var(--edge); }
+.n-det-lookalike--crit { --tone: var(--x-crit); --wash: var(--x-crit-w); --edge: var(--x-crit-e); }
+.n-det-lookalike--high { --tone: var(--x-high); --wash: var(--x-high-w); --edge: var(--x-high-e); }
+.n-det-lookalike--med { --tone: var(--x-med); --wash: var(--x-med-w); --edge: var(--x-med-e); }
+.n-det-lookalike__main { flex: 1; min-width: 0; display: grid; gap: .375em; }
+.n-det-lookalike__l1 { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; }
+.n-det-lookalike__name { font: 500 .875em/1.43 var(--md-code-font-family); color: var(--x-fg); word-break: break-all; }
+.n-det-lookalike__name mark, .n-det-lookalike__l2 mark { padding: 0 1px; border-radius: 3px; background: var(--x-high-w); color: var(--x-high); }
+.n-det-lookalike__chip { display: inline-flex; align-items: center; height: 1.82em; padding: 0 .55em; border-radius: .36em; font-size: .6875em; font-weight: 500; white-space: nowrap; background: var(--wash); color: var(--tone); }
+.n-det-lookalike__l2 { display: flex; flex-wrap: wrap; align-items: center; gap: .33em 1em; font-size: .75em; line-height: 1.333; color: var(--x-m); }
+.n-det-lookalike__l2 .is-recent { font-weight: 500; color: var(--x-warn); }
+.n-det-lookalike__l2 .is-mono { font-family: var(--md-code-font-family); }
+.n-det-lookalike__sim { flex: none; display: flex; align-items: center; gap: .5em; height: 1.25em; }
+.n-det-lookalike__sim i { width: 3.5em; height: .375em; border-radius: 999px; overflow: hidden; background: var(--x-sec); }
+.n-det-lookalike__sim u { display: block; height: 100%; border-radius: 999px; background: color-mix(in srgb, var(--x-m) 40%, transparent); }
+.n-det-lookalike__sim u.is-hot { background: var(--x-crit-e); }
+.n-det-lookalike__sim b { width: 2.667em; text-align: right; font-size: .75em; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--x-fg); }
+.n-det-lookalike__act { flex: none; display: flex; align-items: center; gap: .125em; height: 1.25em; color: var(--x-fg); }
+.n-det-lookalike__act span { width: 1.75em; height: 1.75em; display: grid; place-items: center; }
+</style>
+<div class="rn-x n-det-lookalike">
+  <div class="n-det-lookalike__z">
+      <div class="n-det-lookalike__row n-det-lookalike--crit">
+        <div class="n-det-lookalike__main">
+          <span class="n-det-lookalike__l1"><span class="n-det-lookalike__name">northw<mark>1</mark>nd.example</span><span class="n-det-lookalike__chip">Similar page</span></span>
+          <span class="n-det-lookalike__l2"><span>Homoglyph</span><span class="is-recent">Registered 6d ago</span><span class="is-mono">203.0.113.77</span></span>
+        </div>
+        <span class="n-det-lookalike__sim"><i><u class="is-hot" style="width:87%"></u></i><b>87%</b></span>
+        <span class="n-det-lookalike__act"><span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span></span>
+      </div>
+      <div class="n-det-lookalike__row n-det-lookalike--high">
+        <div class="n-det-lookalike__main">
+          <span class="n-det-lookalike__l1"><span class="n-det-lookalike__name">nortwind.example</span><span class="n-det-lookalike__chip">MX configured</span></span>
+          <span class="n-det-lookalike__l2"><span>Missing letter</span><span>Registered 3mo ago</span><span class="is-mono">MX mx.nortwind.example</span><span class="is-mono">203.0.113.52</span></span>
+        </div>
+        <span class="n-det-lookalike__sim"><i><u class="" style="width:12%"></u></i><b>12%</b></span>
+        <span class="n-det-lookalike__act"><span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span></span>
+      </div>
+      <div class="n-det-lookalike__row n-det-lookalike--med">
+        <div class="n-det-lookalike__main">
+          <span class="n-det-lookalike__l1"><span class="n-det-lookalike__name">northwind<mark>s</mark>.example</span><span class="n-det-lookalike__chip">Web content</span></span>
+          <span class="n-det-lookalike__l2"><span>Plural</span><span>Registered 1y ago</span><span class="is-mono">198.51.100.40</span></span>
+        </div>
+        <span class="n-det-lookalike__sim"><i><u class="" style="width:21%"></u></i><b>21%</b></span>
+        <span class="n-det-lookalike__act"><span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span></span>
+      </div>
+  </div>
+</div>

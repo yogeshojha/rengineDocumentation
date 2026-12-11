@@ -1,0 +1,228 @@
+{#
+  Findings view, a finding the vulnerability scan replayed on two equivalent web assets. A replay is a finding of the same
+  check on another hostname in the same scan (vuln_inventory.py replayed_from_id), so the Related findings column counts
+  it as "Same check on N more", and the replayed finding also shows "Reproduced on N equivalent" under it (finding-row.svelte).
+  On a narrow card both go on one line (relatedLine in utilities/vulns.ts). The expanded row's Same check tab says
+  "reproduced on N equivalent" (finding-brief.svelte).
+  Rows follow the Risk sort: severity, then KEV (surface_query/vulnerabilities.py order). The Related column shows on a
+  findings card of 72rem and wider (columns.ts), so on a wide window.
+#}
+<style>
+/* The scan page on its Vulnerabilities tab, Findings view (scans/[id]/+page.svelte, vulnerabilities-table.svelte,
+   findings/finding-row.svelte). 1em is one app rem. Columns follow findings/columns.ts (FCOL widths in px / 16).
+   Below 75em of drawn app width (the 760 preview) the page is drawn scrolled down to the rows: the sticky tab row
+   carries the condensed target block, the sticky query bar and the table header sit under it, and the row drops
+   the columns the app drops on a ~43rem findings card. */
+.n-join-replay { aspect-ratio: 16 / 10; height: auto; }
+.n-join-replay svg.i { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; width: 1em; height: 1em; }
+.n-join-replay svg.i12 { width: .75em; height: .75em; }
+.n-join-replay svg.i14 { width: .875em; height: .875em; }
+.n-join-replay .t13 { font-size: .8125em; }
+.n-join-replay .t14 { font-size: .875em; }
+.n-join-replay .mono { font-family: var(--md-code-font-family); }
+.n-join-replay .f { color: var(--x-f); }
+.n-join-replay .fg { color: var(--x-fg); }
+.n-join-replay .grow { flex: 1; min-width: 0; }
+.n-join-replay__pg { height: 100%; overflow: hidden; display: flex; flex-direction: column; color: var(--x-fg); line-height: 1.4; }
+.n-join-replay__back { display: flex; align-items: center; gap: .375em; height: 1.25em; margin: 1.5em 1.5em 0; color: var(--x-m); }
+.n-join-replay__back svg.i { width: .875em; height: .875em; }
+.n-join-replay__head { display: flex; align-items: flex-start; gap: .75em; margin: 1.5em 1.5em 0; }
+.n-join-replay__ticon { width: 2.5em; height: 2.5em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); color: var(--x-m); }
+.n-join-replay__ticon svg.i { width: 1.25em; height: 1.25em; stroke-width: 1.8; }
+.n-join-replay__hmain { flex: 1; min-width: 0; display: grid; gap: .375em; }
+.n-join-replay__h1 { display: flex; align-items: center; gap: .625em; height: 2em; }
+.n-join-replay__h1 b { font: 600 1.5em var(--md-code-font-family); letter-spacing: -.025em; color: var(--x-fg); }
+.n-join-replay__kind { display: inline-flex; align-items: center; height: 1.8182em; padding: 0 .7273em; border: 1px solid var(--x-line); border-radius: 999px; color: var(--x-m); font-size: .6875em; font-weight: 500; }
+.n-join-replay__sub { display: flex; align-items: center; gap: .5em; height: 1.25em; color: var(--x-m); white-space: nowrap; }
+.n-join-replay__done { display: inline-flex; align-items: center; gap: .25em; height: 1.25em; padding: 0 .5em; border: 1px solid color-mix(in srgb, var(--x-ok) 30%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--x-ok) 10%, transparent); color: var(--x-ok); }
+.n-join-replay__done span { font-size: .75em; font-weight: 500; }
+.n-join-replay__tags { display: flex; gap: .375em; margin-top: .125em; }
+.n-join-replay__tagbtn { display: inline-flex; align-items: center; gap: .375em; height: 1.5em; padding: 0 .625em; border: 1px solid var(--x-line); border-radius: .375em; background: var(--x-card); color: var(--x-fg); }
+.n-join-replay__tagbtn span { font-size: .75em; font-weight: 500; }
+.n-join-replay__acts { display: flex; gap: .5em; flex: none; }
+.n-join-replay__btn { display: inline-flex; align-items: center; gap: .375em; height: 2em; padding: 0 .625em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); color: var(--x-fg); white-space: nowrap; }
+.n-join-replay__btn > span { font-size: .875em; font-weight: 500; }
+.n-join-replay__btn--p { background: var(--x-a); border-color: var(--x-a); color: var(--x-afg); }
+.n-join-replay__btn--off { color: var(--x-m); }
+.n-join-replay__btn--off svg { opacity: .6; }
+.n-join-replay__btn--sq { width: 2em; padding: 0; justify-content: center; }
+/* the sticky tab row: SectionTabs fill (icons, scrolled to show the active tab, a Previous tabs and a Next tabs button over the faded ends), then New, the tab menu and Across all targets */
+.n-join-replay__ptabs { display: flex; align-items: center; gap: .5em; height: 2.5625em; margin-top: 1.5em; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); white-space: nowrap; flex: none; }
+.n-join-replay__strip { position: relative; flex: 1; min-width: 0; align-self: stretch; display: flex; }
+/* section-tabs.svelte endAt: the first tab in view starts 2em from the left edge. It is the earliest tab for which the run up to
+   the end of the active tab fits in the strip less 4em. Both ends fade from 2em to 1.25em. */
+.n-join-replay__tablist { flex: 1; min-width: 0; display: flex; gap: .25em; padding-left: 2em; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 1.25em, black 2em, black calc(100% - 2em), transparent calc(100% - 1.25em)); mask-image: linear-gradient(to right, transparent 1.25em, black 2em, black calc(100% - 2em), transparent calc(100% - 1.25em)); }
+.n-join-replay__tablist > .rn-x-tab:nth-child(-n+2) { display: none; }
+.n-join-replay__pager { position: absolute; top: 50%; transform: translateY(-50%); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .375em; color: var(--x-m); }
+.n-join-replay__pager--prev { left: 0; }
+.n-join-replay__pager--next { right: 0; }
+.n-join-replay__vsep { width: 1px; height: 1.25em; flex: none; background: var(--x-line); }
+.n-join-replay__new { display: inline-flex; align-items: center; height: 2.6667em; padding: 0 1em; border-radius: .6667em; font-size: .75em; font-weight: 500; color: var(--x-fg); }
+.n-join-replay__menu { width: 2em; height: 2em; flex: none; display: grid; place-items: center; color: var(--x-m); }
+.n-join-replay__across { display: inline-flex; align-items: center; gap: .3333em; padding-left: .6667em; font-size: .75em; color: var(--x-m); }
+.n-join-replay__across svg.i { width: 1.1667em; height: 1.1667em; }
+.n-join-replay__cond { display: none; align-items: center; gap: .5em; align-self: stretch; padding-right: 1em; border-right: 1px solid var(--x-line); flex: none; }
+.n-join-replay__cond > b { font: 400 .875em var(--md-code-font-family); color: var(--x-fg); }
+.n-join-replay__cond > svg.i { width: .875em; height: .875em; color: var(--x-ok); }
+.n-join-replay__cond > span { display: inline-flex; align-items: center; gap: .5em; height: 2.6667em; padding: 0 .8333em; border-radius: .6667em; font-size: .75em; font-weight: 500; color: var(--x-fg); }
+.n-join-replay__cond > span svg.i { width: 1.1667em; height: 1.1667em; }
+.n-join-replay__body { flex: 1; min-height: 0; padding: 2.0625em 1.5em 0; overflow: hidden; }
+/* findings-strip.svelte sits in mb-3, the sticky query bar below it has pt-2 */
+.n-join-replay .rn-x-fstrip { margin-bottom: calc(var(--x-u) * 1.25); }
+.n-join-replay__card { border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); overflow: hidden; }
+.n-join-replay__qb { display: flex; align-items: center; gap: .875em; height: 3.5em; padding: 0 1em; border-bottom: 1px solid var(--x-line); color: var(--x-m); white-space: nowrap; }
+.n-join-replay__qbi { width: 2em; height: 2em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-input); border-radius: .5em; background: var(--x-bg); color: var(--x-m); }
+.n-join-replay__qbp { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .875em; color: var(--x-m); }
+.n-join-replay__qbp i { font-style: normal; font-family: var(--md-code-font-family); }
+.n-join-replay__kbd { display: inline-grid; place-items: center; min-width: 1.6667em; height: 1.6667em; padding: 0 .3333em; border-radius: .3333em; background: var(--x-sec); color: var(--x-m); font-size: .75em; font-weight: 500; font-style: normal; }
+.n-join-replay__qbl { display: inline-flex; align-items: center; gap: .375em; padding-left: .875em; border-left: 1px solid var(--x-line); color: var(--x-a); }
+.n-join-replay__qbl span { font-size: .875em; font-weight: 500; }
+.n-join-replay__qbs { display: inline-flex; align-items: center; gap: .375em; padding: 0 .375em; color: var(--x-m); }
+.n-join-replay__qbs span { font-size: .875em; font-weight: 500; }
+.n-join-replay__stabs { display: flex; align-items: stretch; height: 2.5em; padding: 0 .75em; border-bottom: 1px solid var(--x-line); white-space: nowrap; }
+.n-join-replay__stab { display: inline-flex; align-items: center; gap: .375em; padding: 0 .75em; margin-right: .375em; color: color-mix(in srgb, var(--x-fg) 60%, transparent); }
+.n-join-replay__stab:is([data-md-color-scheme="slate"] *) { color: var(--x-m); }
+.n-join-replay__stab > span { font-size: .875em; font-weight: 500; }
+.n-join-replay__stab > small { font-size: .75em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-join-replay .n-join-replay__stab > small { opacity: 1; }
+.n-join-replay .n-join-replay__stab.is-on { color: var(--x-fg); box-shadow: inset 0 -2px var(--x-a); }
+.n-join-replay__seg { margin-left: auto; align-self: center; display: inline-flex; border-radius: .375em; }
+.n-join-replay__seg span { display: inline-flex; align-items: center; height: 2.3333em; padding: 0 .6667em; font-size: .75em; font-weight: 500; color: var(--x-fg); border: 1px solid var(--x-line); border-left-width: 0; }
+.n-join-replay__seg span:first-child { border-left-width: 1px; border-radius: .5em 0 0 .5em; }
+.n-join-replay__seg span:last-child { border-radius: 0 .5em .5em 0; }
+.n-join-replay__seg span.is-on { border-color: var(--x-fg); background: var(--x-sec); box-shadow: inset 1px 0 0 var(--x-fg); }
+/* coverage-strip.svelte: flex-wrap gap-x-2 gap-y-1 text-xs, warning tone, What ran is a ghost h-6 button */
+.n-join-replay__cov { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; min-height: 2.5em; padding: .5em 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-sec) 10%, transparent); color: var(--x-warn); }
+.n-join-replay__cov > .t { font-size: .75em; }
+.n-join-replay__what { display: inline-flex; align-items: center; gap: .375em; height: 1.5em; padding: 0 .375em; border-radius: .375em; color: var(--x-m); }
+.n-join-replay__what span { font-size: .75em; }
+/* filter-toolbar.svelte: px-3 py-2, the chips wrap; tools on the right */
+.n-join-replay__fil { display: flex; align-items: flex-start; gap: .5em; padding: .5em .75em; border-bottom: 1px solid var(--x-line); }
+.n-join-replay__chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5em; }
+.n-join-replay__tools { display: flex; align-items: center; gap: .5em; flex: none; }
+.n-join-replay__sug { display: inline-flex; align-items: center; gap: .5em; height: 2.6667em; max-width: 100%; padding: 0 .6667em; border: 1px dashed var(--x-line); border-radius: .6667em; font-size: .75em; color: var(--x-m); white-space: nowrap; }
+.n-join-replay__sug svg.i { width: 1em; height: 1em; }
+.n-join-replay__sug > span { font-family: var(--md-code-font-family); }
+.n-join-replay__sug > small { font-size: 1em; font-variant-numeric: tabular-nums; }
+.n-join-replay .n-join-replay__sug > small { opacity: 1; }
+/* the result table (role=table, @container/findings) */
+.n-join-replay__th { display: flex; align-items: center; gap: .75em; min-height: 2em; padding: .5em 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-sec) 20%, transparent); }
+.n-join-replay .c-sel { width: 1.25em; flex: none; display: flex; align-items: center; }
+.n-join-replay__th > span { display: flex; align-items: center; }
+.n-join-replay .c-sev { width: 5.25em; flex: none; }
+.n-join-replay .c-find { flex: 1; min-width: 0; }
+.n-join-replay .c-asset { width: 15.5em; flex: none; min-width: 0; }
+.n-join-replay .c-rel { width: 10.625em; flex: none; min-width: 0; }
+.n-join-replay .c-evi { width: 6.5em; flex: none; }
+.n-join-replay .c-rev { width: 6.5em; flex: none; }
+.n-join-replay .c-seen { width: 3.75em; flex: none; display: flex; justify-content: flex-end; }
+.n-join-replay .c-act { width: 3.75em; flex: none; }
+.n-join-replay__tr { display: flex; align-items: center; gap: .75em; padding: .75em 1em; border-bottom: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); }
+.n-join-replay__tr .c-sel { height: 1.5em; }
+.n-join-replay__tr .c-sel .rn-x-cb { opacity: 0; }
+.n-join-replay__tr .c-sev { display: flex; flex-direction: column; align-items: flex-start; }
+.n-join-replay__tr .c-find { display: flex; flex-direction: column; gap: .125em; }
+.n-join-replay__title { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .5em; min-width: 0; }
+.n-join-replay__title > b { min-width: 0; font-size: .875em; line-height: 1.7143; font-weight: 500; color: var(--x-fg); overflow-wrap: anywhere; }
+.n-join-replay__title > span { display: flex; align-items: center; height: 1.25em; flex: none; }
+.n-join-replay__loc { display: flex; flex-wrap: wrap; align-items: center; gap: .1818em .5455em; min-width: 0; font-size: .6875em; line-height: 1.5; color: var(--x-m); }
+.n-join-replay__loc .tid { font-family: var(--md-code-font-family); }
+.n-join-replay__loc .p { min-width: 0; font-family: var(--md-code-font-family); color: color-mix(in srgb, var(--x-fg) 80%, transparent); overflow-wrap: anywhere; }
+.n-join-replay__note { font-size: .6875em; line-height: 1.5; color: var(--x-m); }
+.n-join-replay__tr .c-asset, .n-join-replay__tr .c-rel { display: flex; flex-direction: column; gap: .125em; }
+.n-join-replay__host { display: flex; align-items: center; gap: .375em; min-height: 1.5em; min-width: 0; }
+.n-join-replay__host span { font: .75em var(--md-code-font-family); }
+.n-join-replay__host .st { color: var(--x-ok); font-variant-numeric: tabular-nums; }
+.n-join-replay__host .h { min-width: 0; color: var(--x-fg); overflow-wrap: anywhere; }
+.n-join-replay__atitle { font-size: .6875em; line-height: 1.5; color: var(--x-m); overflow-wrap: anywhere; }
+.n-join-replay__relmain { display: flex; align-items: center; gap: .375em; height: 1.5em; color: var(--x-m); white-space: nowrap; }
+.n-join-replay__relmain > span { font-size: .75em; }
+.n-join-replay__dots { display: inline-flex; gap: .125em; }
+.n-join-replay__dots i { width: .375em; height: .375em; border-radius: 50%; }
+.n-join-replay__tr .c-evi { display: flex; align-items: center; height: 1.5em; }
+.n-join-replay__ev { display: inline-flex; align-items: center; gap: .375em; height: 1.25em; color: var(--x-fg); white-space: nowrap; }
+.n-join-replay__ev > span { font-size: .75em; }
+.n-join-replay__bars { display: inline-flex; align-items: flex-end; gap: 1px; }
+.n-join-replay__bars i { width: .125em; border-radius: 1px; background: var(--x-line); }
+.n-join-replay__bars i.on { background: var(--x-fg); }
+.n-join-replay__bars i:nth-child(1) { height: .25em; }
+.n-join-replay__bars i:nth-child(2) { height: .375em; }
+.n-join-replay__bars i:nth-child(3) { height: .5em; }
+.n-join-replay__bars i:nth-child(4) { height: .625em; }
+.n-join-replay__tr .c-rev { display: flex; align-items: center; height: 1.5em; }
+.n-join-replay__state { display: inline-flex; align-items: center; gap: .375em; height: 1.5em; padding: 0 .375em; color: var(--x-m); }
+.n-join-replay__state i { width: .5em; height: .5em; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--x-m) 60%, transparent); }
+.n-join-replay__state span { font-size: .75em; }
+.n-join-replay__tr .c-seen { align-items: center; height: 1.5em; color: var(--x-m); white-space: nowrap; }
+.n-join-replay__tr .c-seen > span { font-size: .75em; font-variant-numeric: tabular-nums; }
+.n-join-replay__tr .c-act { display: flex; justify-content: flex-end; gap: .125em; color: var(--x-fg); }
+.n-join-replay__tr .c-act span { width: 1.75em; height: 1.75em; display: grid; place-items: center; }
+/* an expanded row (finding-row.svelte): the row and its brief share one bg-muted/30 group with the border, chevron turned */
+.n-join-replay__grp { border-bottom: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); background: color-mix(in srgb, var(--x-sec) 30%, transparent); }
+.n-join-replay__grp > .n-join-replay__tr { border-bottom: 0; }
+.n-join-replay__tr .c-act span.is-open svg { transform: rotate(180deg); }
+/* finding-brief.svelte: px-4 pt-1 pb-4, pl-12 from @xl/findings; line tabs h-8 with text-xs triggers, count and Kbd */
+.n-join-replay__brief { display: flex; flex-direction: column; gap: .5em; padding: .25em 1em 1em 3em; }
+.n-join-replay__btabs { display: flex; align-items: center; gap: .25em; height: 2em; padding: 3px; white-space: nowrap; }
+.n-join-replay__btab { position: relative; display: inline-flex; align-items: center; gap: .5em; height: calc(100% - 1px); padding: 0 1em; font-size: .75em; font-weight: 500; color: color-mix(in srgb, var(--x-fg) 60%, transparent); }
+.n-join-replay__btab:is([data-md-color-scheme="slate"] *) { color: var(--x-m); }
+.n-join-replay .n-join-replay__btab.is-on { color: var(--x-fg); }
+.n-join-replay__btab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--x-a); }
+.n-join-replay__btab > .c { color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-join-replay__btab > .n-join-replay__kbd { font-size: 1em; }
+.n-join-replay__bcard { overflow: hidden; border: 1px solid var(--x-line); border-radius: .5em; background: var(--x-card); }
+.n-join-replay__bhead { display: flex; flex-wrap: wrap; align-items: center; gap: .6667em; padding: .5em 1em; border-bottom: 1px solid var(--x-line); font-size: .75em; line-height: 1.3333; }
+.n-join-replay__bhead .tid { font-family: var(--md-code-font-family); color: var(--x-fg); }
+.n-join-replay__bhead .m { color: var(--x-m); }
+.n-join-replay__bhead .all { margin-left: auto; font-size: .9167em; color: var(--x-a); }
+.n-join-replay__bli { display: flex; align-items: center; gap: .75em; padding: .375em .75em; border-top: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); }
+.n-join-replay__bli:first-of-type { border-top: 0; }
+.n-join-replay__bchip { display: inline-flex; align-items: center; justify-content: center; width: 4em; height: 1.25em; flex: none; border-radius: .25em; background: var(--x-crit-w); color: var(--x-crit); }
+.n-join-replay__bchip b { font-size: .6875em; font-weight: 600; text-transform: uppercase; }
+.n-join-replay__bmain { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.n-join-replay__bmain > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.n-join-replay__bmain > .h { font-size: .875em; line-height: 1.4286; color: var(--x-fg); }
+.n-join-replay__bmain > .u { font: .6875em/1.5 var(--md-code-font-family); color: var(--x-m); }
+.n-join-replay__bst { width: 6em; flex: none; text-align: right; color: var(--x-m); }
+.n-join-replay__bst > span { font-size: .6875em; }
+/* NARROW (columns.ts): shown only while the column that carries the same fact is hidden */
+.n-join-replay .n-join-replay__narrow { display: none; }
+@container (max-width: 75em) {
+  .n-join-replay__back, .n-join-replay__head { display: none; }
+  .n-join-replay__ptabs { margin-top: 0; }
+  .n-join-replay__body { padding-top: .5em; }
+  .n-join-replay .rn-x-fstrip, .n-join-replay__stabs, .n-join-replay__cov, .n-join-replay__fil { display: none; }
+  .n-join-replay__cond { display: flex; }
+  .n-join-replay__tablist > .rn-x-tab:nth-child(-n+6) { display: none; }
+  .n-join-replay .c-asset, .n-join-replay .c-rel, .n-join-replay .c-evi, .n-join-replay .c-rev, .n-join-replay__stab:nth-child(n+5) { display: none; }
+  .n-join-replay .n-join-replay__narrow { display: revert; }
+  .n-join-replay__title > .n-join-replay__narrow { display: flex; }
+  .n-join-replay__seg { flex: none; }
+}
+</style>
+{% call shell.app(active="scans", crumbs=["Scans", "example.com", "Scan · Nov 8, 2026"], cls="n-join-replay") %}
+<div class="n-join-replay__pg">
+<div class="n-join-replay__back"><svg class="i"><use href="#rni-back"/></svg><span class="t13">example.com</span></div>
+<div class="n-join-replay__head"><span class="n-join-replay__ticon"><svg class="i"><use href="#rni-globe"/></svg></span><div class="n-join-replay__hmain"><div class="n-join-replay__h1"><b>example.com</b><span class="n-join-replay__kind">Domain</span></div><div class="n-join-replay__sub"><span class="n-join-replay__done"><svg class="i i12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span>Completed</span></span><span class="t14">2d ago · took 41m 12s</span><span class="t14 f">·</span><span class="t14">Default</span><span class="t14 f">·</span><span class="t14">engine defaults</span><span class="t14 f">·</span><span class="t14">Source IP</span><span class="t14 mono fg">198.51.100.24</span></div><div class="n-join-replay__tags"><span class="n-join-replay__tagbtn"><svg class="i i12"><use href="#rni-plus"/></svg><span>Add tag</span></span></div></div><div class="n-join-replay__acts"><span class="n-join-replay__btn n-join-replay__btn--off"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M11 18H8a2 2 0 0 1-2-2V9"/></svg><span>Compare</span></span><span class="n-join-replay__btn"><svg class="i"><use href="#rni-file"/></svg><span>Report</span></span><span class="n-join-replay__btn n-join-replay__btn--p"><svg class="i" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg><span>Rescan</span></span><span class="n-join-replay__btn n-join-replay__btn--sq"><svg class="i"><use href="#rni-more"/></svg></span></div></div>
+<div class="n-join-replay__ptabs">
+  <div class="n-join-replay__cond"><b>example.com</b><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span><svg class="i" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>Rescan</span></div>
+  <div class="n-join-replay__strip"><div class="n-join-replay__tablist"><span class="rn-x-tab"><svg><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab"><svg><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab"><svg><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab"><svg><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span><span class="rn-x-tab"><svg><use href="#rni-servercog"/></svg>Services <small>96</small></span><span class="rn-x-tab"><svg><use href="#rni-network"/></svg>IP addresses <small>41</small></span><span class="rn-x-tab is-on"><svg><use href="#rni-shield"/></svg>Vulnerabilities <small>37</small></span><span class="rn-x-tab"><svg><use href="#rni-package"/></svg>Software <small>64</small></span></div><span class="n-join-replay__pager n-join-replay__pager--prev"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span><span class="n-join-replay__pager n-join-replay__pager--next"><svg class="i"><use href="#rni-chev"/></svg></span></div>
+  <span class="n-join-replay__vsep"></span><span class="n-join-replay__new">New</span><span class="n-join-replay__menu"><svg class="i"><use href="#rni-more"/></svg></span><span class="n-join-replay__across">Across all targets<svg class="i"><use href="#rni-out"/></svg></span>
+</div>
+<div class="n-join-replay__body">
+<div class="rn-x-fstrip"><span><b>36</b> open</span><span><b>9</b> web assets</span><span><b class="is-kev">6</b> known exploited</span><span><b>1</b> proven</span><span class="rn-x-fstrip__sev"><span class="rn-x-scc rn-x-scc--sm rn-x-scc--crit"><small>Critical</small><b>5</b></span><span class="rn-x-scc rn-x-scc--sm rn-x-scc--high"><small>High</small><b>14</b></span><span class="rn-x-scc rn-x-scc--sm rn-x-scc--med"><small>Medium</small><b>9</b></span><span class="rn-x-scc rn-x-scc--sm rn-x-scc--low"><small>Low</small><b>8</b></span></span><span class="rn-x-fstrip__sum"><svg class="rn-x-i"><use href="#rni-down"/></svg>Summary</span></div>
+<div class="n-join-replay__card">
+<div class="n-join-replay__qb"><span class="n-join-replay__qbi"><svg class="i"><use href="#rni-search"/></svg></span><span class="n-join-replay__qbp">Search, or filter with <i>severity:critical and not is:cdn</i></span><i class="n-join-replay__kbd">/</i><span class="n-join-replay__qbl"><span>17 queries</span></span><span class="n-join-replay__qbs"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg><span>Syntax</span><i class="n-join-replay__kbd">?</i></span></div>
+<div class="n-join-replay__stabs"><span class="n-join-replay__stab is-on"><span>Active</span><small>36</small></span><span class="n-join-replay__stab"><span>Open</span><small>36</small></span><span class="n-join-replay__stab"><span>Confirmed</span></span><span class="n-join-replay__stab"><span>False positive</span><small>1</small></span><span class="n-join-replay__stab"><span>Risk accepted</span></span><span class="n-join-replay__stab"><span>All</span><small>37</small></span><span class="n-join-replay__seg"><span>Checks</span><span class="is-on">Findings</span><span>Timeline</span></span></div>
+<div class="n-join-replay__cov"><svg class="i i14" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span class="t">5,221 checks · 112 targets · 8 covered by an equivalent web asset · 74,318 requests</span><span class="n-join-replay__what"><svg class="i i12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>What ran</span></span></div>
+<div class="n-join-replay__fil"><div class="n-join-replay__chips"><span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg><use href="#rni-filter"/></svg>Filter</span><span class="n-join-replay__sug"><svg class="i"><use href="#rni-plus"/></svg><span>is:kev</span><small>6</small></span><span class="n-join-replay__sug"><svg class="i"><use href="#rni-plus"/></svg><span>severity:critical</span><small>5</small></span><span class="n-join-replay__sug"><svg class="i"><use href="#rni-plus"/></svg><span>is:cross-checked</span><small>3</small></span><span class="n-join-replay__sug"><svg class="i"><use href="#rni-plus"/></svg><span>is:exploitable and not is:suppressed</span><small>9</small></span></div><div class="n-join-replay__tools"><span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg>Risk<svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span><span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg><use href="#rni-sliders"/></svg>View</span><span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm rn-x-btn--icon"><svg><use href="#rni-more"/></svg></span></div></div>
+<div class="n-join-replay__th"><span class="c-sel"><i class="rn-x-cb"></i></span><span class="c-sev"><span class="rn-x-th">Severity</span></span><span class="c-find"><span class="rn-x-th">Finding</span></span><span class="c-asset"><span class="rn-x-th">Web asset</span></span><span class="c-rel"><span class="rn-x-th">Related findings</span></span><span class="c-rev"><span class="rn-x-th">Review</span></span><span class="c-seen"><span class="rn-x-th">Seen</span></span><span class="c-act"></span></div>
+<div class="n-join-replay__grp"><div class="n-join-replay__tr"><span class="c-sel"><i class="rn-x-cb"></i></span><span class="c-sev"><span class="rn-x-sm rn-x-sm--crit"><i></i><b>Critical</b></span><span class="rn-x-sm__score">9.8</span></span><span class="c-find"><span class="n-join-replay__title"><b>Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</b><span><span class="rn-x-kev"><svg><use href="#rni-flame"/></svg>KEV</span></span></span><span class="n-join-replay__loc"><span class="tid">CVE-2021-42013</span><span>·</span><span class="p"><span class="n-join-replay__narrow">shop.example.com</span>/cgi-bin/.%%32%65/.%%32%65/.%%32%65/etc/passwd</span></span><span class="n-join-replay__note n-join-replay__narrow">3 on this web asset · same check on 2 more · reproduced on 2 equivalent</span></span><span class="c-asset"><span class="n-join-replay__host"><span class="st">200</span><span class="h">shop.example.com</span></span><span class="n-join-replay__atitle">Example Shop</span></span><span class="c-rel"><span class="n-join-replay__relmain"><span class="n-join-replay__dots"><i style="background:var(--x-crit-e)"></i><i style="background:var(--x-high-e)"></i><i style="background:var(--x-med-e)"></i></span><span>3 on this web asset</span></span><span class="n-join-replay__note">Same check on 2 more</span><span class="n-join-replay__note">Reproduced on 2 equivalent</span></span><span class="c-rev"><span class="n-join-replay__state"><i></i><span>Open</span></span></span><span class="c-seen"><span>2d ago</span></span><span class="c-act"><span class="is-open"><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div><div class="n-join-replay__brief"><div class="n-join-replay__btabs"><span class="n-join-replay__btab">Web asset<i class="n-join-replay__kbd">1</i></span><span class="n-join-replay__btab">Same web asset<span class="c">2</span><i class="n-join-replay__kbd">2</i></span><span class="n-join-replay__btab is-on">Same check<span class="c">2</span><i class="n-join-replay__kbd">3</i></span><span class="n-join-replay__btab">Evidence<i class="n-join-replay__kbd">4</i></span><span class="n-join-replay__btab">Intel<i class="n-join-replay__kbd">5</i></span></div><div class="n-join-replay__bcard"><div class="n-join-replay__bhead"><span class="tid">CVE-2021-42013</span><span class="m">3 web assets · reproduced on 2 equivalent</span><span class="all">All findings from this check</span></div><div class="n-join-replay__bli"><span class="n-join-replay__bchip"><b>Critical</b></span><span class="n-join-replay__bmain"><span class="h">store.example.com</span><span class="u">https://store.example.com/cgi-bin/.%%32%65/.%%32%65/.%%32%65/etc/passwd</span></span><span class="n-join-replay__ev"><span class="n-join-replay__bars"><i class="on"></i><i class="on"></i><i></i><i></i></span><span>Observed</span></span><span class="n-join-replay__bst"><span>Open</span></span></div><div class="n-join-replay__bli"><span class="n-join-replay__bchip"><b>Critical</b></span><span class="n-join-replay__bmain"><span class="h">www.shop.example.com</span><span class="u">https://www.shop.example.com/cgi-bin/.%%32%65/.%%32%65/.%%32%65/etc/passwd</span></span><span class="n-join-replay__ev"><span class="n-join-replay__bars"><i class="on"></i><i class="on"></i><i></i><i></i></span><span>Observed</span></span><span class="n-join-replay__bst"><span>Open</span></span></div></div></div></div>
+<div class="n-join-replay__tr"><span class="c-sel"><i class="rn-x-cb"></i></span><span class="c-sev"><span class="rn-x-sm rn-x-sm--crit"><i></i><b>Critical</b></span><span class="rn-x-sm__score">9.8</span></span><span class="c-find"><span class="n-join-replay__title"><b>Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</b><span><span class="rn-x-kev"><svg><use href="#rni-flame"/></svg>KEV</span></span></span><span class="n-join-replay__loc"><span class="tid">CVE-2021-42013</span><span>·</span><span class="p"><span class="n-join-replay__narrow">store.example.com</span>/cgi-bin/.%%32%65/.%%32%65/.%%32%65/etc/passwd</span></span><span class="n-join-replay__note n-join-replay__narrow">3 on this web asset · same check on 2 more</span></span><span class="c-asset"><span class="n-join-replay__host"><span class="st">200</span><span class="h">store.example.com</span></span><span class="n-join-replay__atitle">Example Shop</span></span><span class="c-rel"><span class="n-join-replay__relmain"><span class="n-join-replay__dots"><i style="background:var(--x-crit-e)"></i><i style="background:var(--x-high-e)"></i><i style="background:var(--x-med-e)"></i></span><span>3 on this web asset</span></span><span class="n-join-replay__note">Same check on 2 more</span></span><span class="c-rev"><span class="n-join-replay__state"><i></i><span>Open</span></span></span><span class="c-seen"><span>2d ago</span></span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div>
+<div class="n-join-replay__tr"><span class="c-sel"><i class="rn-x-cb"></i></span><span class="c-sev"><span class="rn-x-sm rn-x-sm--crit"><i></i><b>Critical</b></span><span class="rn-x-sm__score">9.8</span></span><span class="c-find"><span class="n-join-replay__title"><b>Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execution</b><span><span class="rn-x-kev"><svg><use href="#rni-flame"/></svg>KEV</span></span></span><span class="n-join-replay__loc"><span class="tid">CVE-2021-42013</span><span>·</span><span class="p"><span class="n-join-replay__narrow">www.shop.example.com</span>/cgi-bin/.%%32%65/.%%32%65/.%%32%65/etc/passwd</span></span><span class="n-join-replay__note n-join-replay__narrow">3 on this web asset · same check on 2 more</span></span><span class="c-asset"><span class="n-join-replay__host"><span class="st">200</span><span class="h">www.shop.example.com</span></span><span class="n-join-replay__atitle">Example Shop</span></span><span class="c-rel"><span class="n-join-replay__relmain"><span class="n-join-replay__dots"><i style="background:var(--x-crit-e)"></i><i style="background:var(--x-high-e)"></i><i style="background:var(--x-med-e)"></i></span><span>3 on this web asset</span></span><span class="n-join-replay__note">Same check on 2 more</span></span><span class="c-rev"><span class="n-join-replay__state"><i></i><span>Open</span></span></span><span class="c-seen"><span>2d ago</span></span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div>
+<div class="n-join-replay__tr"><span class="c-sel"><i class="rn-x-cb"></i></span><span class="c-sev"><span class="rn-x-sm rn-x-sm--crit"><i></i><b>Critical</b></span><span class="rn-x-sm__score">10.0</span></span><span class="c-find"><span class="n-join-replay__title"><b>Apache Log4j2 Remote Code Injection</b><span><span class="rn-x-kev"><svg><use href="#rni-flame"/></svg>KEV</span></span><span><span class="rn-x-proven">Proven</span></span></span><span class="n-join-replay__loc"><span class="tid">CVE-2021-44228</span><span>·</span><span class="p"><span class="n-join-replay__narrow">ci.example.com</span>/api/login</span></span></span><span class="c-asset"><span class="n-join-replay__host"><span class="st">200</span><span class="h">ci.example.com</span></span><span class="n-join-replay__atitle">Sign in · Example CI</span></span><span class="c-rel"><span class="n-join-replay__relmain"><span>Only finding on this web asset</span></span></span><span class="c-rev"><span class="n-join-replay__state"><i></i><span>Open</span></span></span><span class="c-seen"><span>2d ago</span></span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div>
+<div class="n-join-replay__tr"><span class="c-sel"><i class="rn-x-cb"></i></span><span class="c-sev"><span class="rn-x-sm rn-x-sm--high"><i></i><b>High</b></span><span class="rn-x-sm__score">9.8</span></span><span class="c-find"><span class="n-join-replay__title"><b>Unix Command Injection - Generic Detection</b></span><span class="n-join-replay__loc"><span class="tid">unix-command-injection</span><span>·</span><span class="p"><span class="n-join-replay__narrow">shop.example.com</span>/search?q=;id</span></span><span class="n-join-replay__note n-join-replay__narrow">3 on this web asset · same check on 2 more</span></span><span class="c-asset"><span class="n-join-replay__host"><span class="st">200</span><span class="h">shop.example.com</span></span><span class="n-join-replay__atitle">Example Shop</span></span><span class="c-rel"><span class="n-join-replay__relmain"><span class="n-join-replay__dots"><i style="background:var(--x-crit-e)"></i><i style="background:var(--x-high-e)"></i><i style="background:var(--x-med-e)"></i></span><span>3 on this web asset</span></span><span class="n-join-replay__note">Same check on 2 more</span></span><span class="c-rev"><span class="n-join-replay__state"><i></i><span>Open</span></span></span><span class="c-seen"><span>2d ago</span></span><span class="c-act"><span><svg class="i"><use href="#rni-down"/></svg></span><span><svg class="i"><use href="#rni-more"/></svg></span></span></div>
+</div>
+</div>
+</div>
+{% endcall %}

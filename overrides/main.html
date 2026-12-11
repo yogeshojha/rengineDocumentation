@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block htmltitle %}
+  {% set tagline = config.extra.get("tagline") %}
+  {% if page.is_homepage %}
+    <title>{{ config.site_name }}{% if tagline %} · {{ tagline }}{% endif %}</title>
+  {% else %}
+    {% set src = page.file.src_uri if page and page.file else "" %}
+    {% set section = "HTTP API" if (src.startswith("developers/api/") and src != "developers/api/index.md") else ("Stages" if (src.startswith("reference/stages/") and src != "reference/stages/index.md") else "") %}
+    {% set t = (page.meta.title if page.meta and page.meta.title else page.title) | striptags %}
+    <title>{{ t }}{% if section %} · {{ section }}{% endif %} · {{ config.site_name }}</title>
+  {% endif %}
+{% endblock %}
+
+{% block extrahead %}
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0b0f" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ 'assets/images/favicon-192.png' | url }}">
+  <link rel="icon" type="image/png" sizes="512x512" href="{{ 'assets/images/favicon-512.png' | url }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ 'assets/images/apple-touch-icon.png' | url }}">
+  <link rel="preload" href="{{ 'assets/fonts/dm-sans-latin.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ 'assets/fonts/jetbrains-mono-latin.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  {% set m = page.meta if page and page.meta else {} %}
+  {# No <link rel="alternate"> to the Markdown copy: Material's script treats every rel=alternate link as a translated
+     site and requests a sitemap.xml next to it, a 404 on every page. The visible links carry type="text/markdown". #}
+  {% if page and page.canonical_url %}
+  {% set site = config.site_url %}
+  {% set tagline = config.extra.get("tagline", "") %}
+  {% set title = (config.site_name ~ " · " ~ tagline) if page.is_homepage else ((m.title if m.title else page.title) | striptags) %}
+  {% set description = (m.description or config.site_description or "") | trim %}
+  {% set og_image = site ~ "assets/images/og.png" %}
+  {% set og_alt = "reNgine, " ~ (tagline | lower) ~ ". Documentation at rengine.wiki." %}
+  <meta property="og:type" content="{{ 'website' if page.is_homepage else 'article' }}">
+  <meta property="og:site_name" content="{{ config.site_name | e }}">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="{{ title | e }}">
+  <meta property="og:description" content="{{ description | e }}">
+  <meta property="og:url" content="{{ page.canonical_url | e }}">
+  <meta property="og:image" content="{{ og_image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ og_alt | e }}">
+  {% if not page.is_homepage and m.revised %}
+  <meta property="article:modified_time" content="{{ m.revised }}">
+  {% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ title | e }}">
+  <meta name="twitter:description" content="{{ description | e }}">
+  <meta name="twitter:image" content="{{ og_image }}">
+  <meta name="twitter:image:alt" content="{{ og_alt | e }}">
+  {% set person = {"@type": "Person", "@id": site ~ "#author", "name": "Yogesh Ojha", "url": "https://github.com/yogeshojha", "sameAs": ["https://github.com/yogeshojha"]} %}
+  {% set website = {"@type": "WebSite", "@id": site ~ "#website", "name": config.site_name, "url": site, "description": (config.site_description or "") | trim, "inLanguage": "en", "author": {"@id": site ~ "#author"}} %}
+  {% set graph = [website, person] %}
+  {% if page.is_homepage %}
+    {% set software = {
+      "@type": "SoftwareApplication",
+      "@id": site ~ "#software",
+      "name": "reNgine",
+      "description": description,
+      "softwareVersion": config.extra.rengine_version | string,
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Linux",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "isAccessibleForFree": true,
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "url": site,
+      "downloadUrl": "https://github.com/yogeshojha/rengine/releases",
+      "softwareHelp": {"@type": "CreativeWork", "url": site},
+      "sameAs": ["https://github.com/yogeshojha/rengine"],
+      "author": {"@id": site ~ "#author"},
+      "image": og_image
+    } %}
+    {% set graph = graph + [software] %}
+  {% else %}
+    {% set article = {
+      "@type": "TechArticle",
+      "@id": page.canonical_url ~ "#article",
+      "headline": title,
+      "description": description,
+      "url": page.canonical_url,
+      "mainEntityOfPage": page.canonical_url,
+      "inLanguage": "en",
+      "image": og_image,
+      "author": {"@id": site ~ "#author"},
+      "isPartOf": {"@id": site ~ "#website"}
+    } %}
+    {% if m.revised %}{% set article = dict(article, dateModified=(m.revised | string)) %}{% endif %}
+    {% set graph = graph + [article] %}
+    {% set ns = namespace(items=[]) %}
+    {% for c in (m.crumb_links or []) if c.url %}
+      {% set ns.items = ns.items + [{"@type": "ListItem", "position": (ns.items | length) + 1, "name": c.title, "item": c.url}] %}
+    {% endfor %}
+    {% if ns.items %}
+      {% set ns.items = ns.items + [{"@type": "ListItem", "position": (ns.items | length) + 1, "name": title}] %}
+      {% set graph = graph + [{"@type": "BreadcrumbList", "itemListElement": ns.items}] %}
+    {% endif %}
+  {% endif %}
+  <script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": graph} | tojson }}</script>
+  {% endif %}
+{% endblock %}
+
+{% block tabs %}{% endblock %}
+
+{% block container %}
+  {% set layout = (page.meta.layout if page and page.meta and page.meta.layout else "page") %}
+  <div class="md-content rn-layout-{{ layout }}" data-md-component="content">
+    <article class="md-content__inner md-typeset">
+      {% block content %}
+        {% include "partials/content.html" %}
+      {% endblock %}
+    </article>
+  </div>
+{% endblock %}

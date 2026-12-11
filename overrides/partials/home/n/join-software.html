@@ -1,0 +1,215 @@
+<style>
+/* the Software tab of a scan: reported versions matched against NVD, ranked by exploitation.
+   Follows routes/(app)/scans/[id]/+page.svelte, software-table.svelte, software/software-row.svelte,
+   software/columns.ts and evidence-mark.svelte. The Asset column is switched off in View. 1em = 16px of the app. */
+.n-join-software { aspect-ratio: 16 / 10; --n-btn: var(--x-bg); --n-soft: color-mix(in srgb, var(--x-mute) 45%, transparent); }
+.n-join-software:where([data-md-color-scheme="slate"] *) { --n-btn: color-mix(in srgb, var(--x-input) 30%, transparent); --n-soft: color-mix(in srgb, var(--x-mute) 25%, transparent); }
+.n-join-software .rn-app__inset svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-join-software .js-mono { font-family: var(--md-code-font-family); font-variant-ligatures: none; }
+.n-join-software .js-pg { height: 100%; overflow: hidden; white-space: nowrap; color: var(--x-m); }
+
+/* scan header */
+.n-join-software .js-top { padding: 1.5em 1.5em 0; }
+.n-join-software .js-back { display: flex; align-items: center; gap: .5em; font-size: .875em; line-height: 1.43; }
+.n-join-software .js-head { display: flex; align-items: flex-start; gap: .75em; margin-top: 1.5em; }
+.n-join-software .js-head__ico { width: 2.5em; height: 2.5em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .5em; background: var(--n-soft); }
+.n-join-software .js-head__ico svg { width: 1.25em; height: 1.25em; }
+.n-join-software .js-head__main { flex: 1; min-width: 0; }
+.n-join-software .js-head__t { display: flex; align-items: center; gap: .5em; }
+.n-join-software .js-head__t b { font: 600 1.5em/1.333 var(--md-code-font-family); letter-spacing: -.025em; color: var(--x-fg); }
+.n-join-software .js-head__t i { font-style: normal; font-size: .75em; line-height: 1.333; padding: .167em .667em; border: 1px solid var(--x-line); border-radius: 999px; }
+.n-join-software .js-head__m { display: flex; align-items: center; gap: .571em; margin-top: .429em; font-size: .875em; line-height: 1.43; }
+.n-join-software .js-head__m s { text-decoration: none; opacity: .6; }
+.n-join-software .js-head__m .js-mono { color: var(--x-fg); margin-left: -.15em; }
+.n-join-software .js-done { display: inline-flex; align-items: center; gap: .333em; height: 1.667em; padding: 0 .667em; border: 1px solid color-mix(in srgb, var(--x-ok) 25%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--x-ok) 10%, transparent); color: var(--x-ok); font-size: .857em; font-weight: 500; }
+.n-join-software .js-tags { display: flex; margin-top: .5em; }
+.n-join-software .js-tags span { display: inline-flex; align-items: center; gap: .5em; height: 2em; padding: 0 .833em; border: 1px solid var(--x-input); border-radius: .5em; background: var(--n-btn); font-size: .75em; font-weight: 500; color: var(--x-fg); }
+.n-join-software .js-head__a { display: flex; gap: .5em; flex: none; }
+.n-join-software .js-btn { display: inline-flex; align-items: center; gap: .5em; height: 2.286em; padding: 0 .786em; border: 1px solid var(--x-input); border-radius: .571em; background: var(--n-btn); font-size: .875em; font-weight: 500; color: var(--x-fg); }
+.n-join-software .js-btn svg { width: 1.143em; height: 1.143em; }
+.n-join-software .js-btn--p { border-color: var(--x-a); background: var(--x-a); color: var(--x-afg); }
+.n-join-software .js-btn--off { opacity: .5; }
+.n-join-software .js-btn--icon { width: 2.286em; padding: 0; justify-content: center; }
+.n-join-software .js-btn .js-dim { color: var(--x-m); }
+
+/* scan tabs */
+/* section-tabs.svelte through the kit's .rn-x-tab: 16px icon, 14px medium label, 12px count. The strip is
+   scrolled to the active tab as in the app (endAt): the first tab in view starts 2em from the left edge. It is the
+   earliest tab for which the run up to the end of Software fits in the strip less 4em, so Overview and Exposures sit
+   off to the left. A Previous tabs and a Next tabs button lie over the ends, which fade from 2em to 1.25em. */
+.n-join-software .js-tabs { display: flex; align-items: stretch; gap: .25em; height: 2.5em; margin-top: 1.5em; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); }
+.n-join-software .js-strip { position: relative; flex: 1; min-width: 0; display: flex; margin-right: 1em; }
+.n-join-software .js-tablist { flex: 1; min-width: 0; display: flex; gap: .25em; padding-left: 2em; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 1.25em, black 2em, black calc(100% - 2em), transparent calc(100% - 1.25em)); mask-image: linear-gradient(to right, transparent 1.25em, black 2em, black calc(100% - 2em), transparent calc(100% - 1.25em)); }
+.n-join-software .js-tablist > .js-off { display: none; }
+.n-join-software .js-pager { position: absolute; top: 50%; transform: translateY(-50%); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .375em; color: var(--x-m); }
+.n-join-software .js-pager--prev { left: 0; }
+.n-join-software .js-pager--next { right: 0; }
+.n-join-software .rn-x-tab > svg { width: 1.1429em; height: 1.1429em; }
+.n-join-software .js-tabs__end { margin-left: auto; display: flex; align-items: center; gap: 1.2em; flex: none; }
+.n-join-software .js-tabs__end svg { color: var(--x-fg); }
+.n-join-software .js-tabs__end em { display: inline-flex; align-items: center; gap: .333em; font-style: normal; font-size: .75em; }
+.n-join-software .js-tabs__end em svg { width: 1.167em; height: 1.167em; }
+
+/* the card: query bar, severity tabs, coverage, toolbar, table */
+.n-join-software .js-body { padding: 2.6em 1.5em 0; }
+.n-join-software .js-card { border: 1px solid var(--x-line); border-radius: .75em; background: var(--x-card); overflow: hidden; }
+.n-join-software .js-qb { display: flex; align-items: center; gap: .875em; height: 3.5em; padding: 0 1.7em 0 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-sec) 30%, transparent); }
+.n-join-software .js-qb__ico { width: 2em; height: 2em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-input); border-radius: .5em; background: var(--x-bg); color: var(--x-t); }
+.n-join-software .js-qb__ph { flex: 1; font-size: .875em; }
+.n-join-software .js-qb__ph .js-mono { font-size: .96em; color: var(--x-t); }
+.n-join-software .js-kbd { display: inline-grid; place-items: center; min-width: 1.82em; height: 1.82em; border-radius: .364em; background: var(--x-mute); font: 500 .6875em var(--md-code-font-family); color: var(--x-m); }
+.n-join-software .js-qb__sep { width: 1px; height: 1.25em; background: var(--x-line); margin: 0 .3em; }
+.n-join-software .js-qb__syn { display: inline-flex; align-items: center; gap: .43em; font-size: .875em; color: var(--x-t); }
+.n-join-software .js-qb__syn svg { width: 1.143em; height: 1.143em; color: var(--x-m); }
+.n-join-software .js-ctabs { display: flex; align-items: stretch; gap: .25em; height: 2.5em; padding: 0 .75em 0 .9375em; border-bottom: 1px solid var(--x-line); }
+.n-join-software .js-ctabs > i { align-self: center; margin-left: auto; font-style: normal; font-size: .6875em; font-weight: 500; line-height: 1.6; padding: 0 .545em; border: 1px solid var(--x-line); border-radius: 999px; color: var(--x-fg); }
+.n-join-software .js-cov { padding: .667em 1.333em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 10%, transparent); font-size: .75em; line-height: 1.333; }
+.n-join-software .js-tools { display: flex; align-items: center; gap: .5em; padding: .5625em .75em; border-bottom: 1px solid var(--x-line); }
+.n-join-software .js-sug { display: inline-flex; align-items: center; gap: .6em; height: 2.667em; padding: 0 .75em; border: 1px dashed var(--x-input); border-radius: .5em; font: .75em var(--md-code-font-family); font-variant-ligatures: none; }
+.n-join-software .js-sug small { font: .917em var(--md-text-font-family); font-variant-numeric: tabular-nums; }
+.n-join-software .js-tools__end { margin-left: auto; display: flex; gap: .5em; }
+
+.n-join-software .js-row { position: relative; display: grid; grid-template-columns: 1em 14em 14em 7em 9em 8em 8em minmax(0, 1fr); column-gap: .75em; align-items: center; padding-left: 1em; }
+.n-join-software .js-th { height: 2.0625em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 20%, transparent); }
+.n-join-software .js-th > span { font-size: .6875em; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; }
+.n-join-software .js-check { width: 1em; height: 1em; border: 1px solid var(--x-input); border-radius: .25em; background: var(--n-btn); }
+.n-join-software .js-tr { min-height: 3.6875em; border-bottom: 1px solid color-mix(in srgb, var(--x-line) 50%, transparent); color: var(--x-fg); font-size: 1em; }
+/* the 3px severity edge is SEVERITY_FILL (the --x-*-e fills), not the ink */
+.n-join-software .js-tr::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--bar); }
+.n-join-software .js-cve { display: grid; gap: .25em; justify-items: start; }
+.n-join-software .js-cve > span { display: flex; flex-wrap: wrap; align-items: center; gap: .375em; }
+.n-join-software .js-cve b { font: 400 .75em/1.333 var(--md-code-font-family); }
+/* kev-badge.svelte (flame and KEV) and the Ransomware badge: destructive, px-1.5, text-2xs, font-normal */
+.n-join-software .rn-x-kev > svg { width: .9091em; height: .9091em; }
+.n-join-software .js-ransom { padding-inline: .5455em; }
+.n-join-software .js-cav { position: relative; padding: 0 .364em; border-radius: .18em; background: var(--x-mute); font-size: .6875em; line-height: 1.4545; color: var(--x-m); }
+.n-join-software .js-cav--fix { color: var(--x-fg); }
+.n-join-software .js-cve > span + span { gap: .25em; }
+.n-join-software .js-tip { position: absolute; z-index: 2; left: -1.4em; top: calc(100% + .6em); width: max-content; max-width: 17.5em; padding: .5em 1em; border-radius: .5em; background: var(--x-fg); color: var(--x-bg); font-size: 1.09em; line-height: 1.333; white-space: normal; text-wrap: balance; }
+.n-join-software .js-tip::after { content: ""; position: absolute; left: 4.6em; top: -.3em; width: .8em; height: .8em; border-radius: 2px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+.n-join-software .js-sw { padding: .75em 0; font-size: .875em; line-height: 1.43; overflow: hidden; text-overflow: ellipsis; }
+.n-join-software .js-sw svg { display: block; width: 1em; height: 1em; margin-bottom: .1em; stroke: none; }
+.n-join-software .js-sw i { font-style: normal; color: var(--x-m); }
+/* severity cell: severity-mark.svelte (8px dot, 11px semibold uppercase label) then the CVSS in 12px muted, gap-2 */
+.n-join-software .js-sev { display: flex; align-items: center; gap: .571em; font-size: .875em; }
+.n-join-software .js-sev small { font-size: .857em; color: var(--x-m); font-variant-numeric: tabular-nums; opacity: 1; }
+.n-join-software .js-epss { font-size: .75em; font-variant-numeric: tabular-nums; }
+.n-join-software .js-ev { display: flex; align-items: center; gap: .5em; font-size: .75em; }
+.n-join-software .js-ev > i { display: flex; align-items: flex-end; gap: 1px; height: .834em; }
+.n-join-software .js-ev > i u { width: .167em; border-radius: 1px; background: var(--x-input); }
+.n-join-software .js-ev > i u:nth-child(1) { height: 40%; }
+.n-join-software .js-ev > i u:nth-child(2) { height: 60%; }
+.n-join-software .js-ev > i u:nth-child(3) { height: 80%; }
+.n-join-software .js-ev > i u:nth-child(4) { height: 100%; }
+.n-join-software .js-ev > i u.on { background: var(--x-fg); }
+.n-join-software .js-conf { font-size: .875em; }
+.n-join-software .js-conf--med { color: var(--x-m); }
+.n-join-software .js-more { justify-self: end; width: 1.75em; height: 1.75em; display: grid; place-items: center; }
+
+/* the narrow frame is 62.5em wide: the tab strip is scrolled to Software and the table keeps its first five columns */
+@container (max-width: 75em) {
+  .n-join-software .js-pg .js-narrow-off, .n-join-software .js-tip, .n-join-software .js-back, .n-join-software .js-tags, .n-join-software .js-cov, .n-join-software .js-check, .n-join-software .js-more, .n-join-software .js-conf, .n-join-software .js-row > i:first-child { display: none; }
+  .n-join-software .js-head { margin-top: 0; }
+  .n-join-software .js-tabs { margin-top: 1em; }
+  .n-join-software .js-body { padding-top: 1em; }
+  .n-join-software .js-row { grid-template-columns: 9.6em 11.6em 6em 5.6em minmax(0, 1fr); column-gap: .6em; }
+}
+</style>
+{% macro ev(rank, label) %}<span class="js-ev"><i>{% for n in range(4) %}<u{% if n <= rank %} class="on"{% endif %}></u>{% endfor %}</i>{{ label }}</span>{% endmacro %}
+{% macro apache() %}<svg viewBox="0 0 32 32"><defs><linearGradient id="n-js-ap" x1="3" y1="30" x2="30" y2="2" gradientUnits="userSpaceOnUse"><stop stop-color="#662E8D"/><stop offset=".45" stop-color="#C92037"/><stop offset=".8" stop-color="#E97826"/><stop offset="1" stop-color="#F69923"/></linearGradient></defs><path fill="url(#n-js-ap)" d="M31 1c-4-1.600-9.500 1.300-14.500 6.800C11.500 13.300 7.500 21 5.500 26.500L2.800 31.400l1.500.6 2.600-4.800C14 25 21 20 26 13.500 29.500 9 31.800 4.200 31 1Z"/></svg>{% endmacro %}
+{% macro nginx() %}<svg viewBox="0 0 32 32"><path fill="#019639" d="M16 0c.4.200.8.400 1.100.600l12.400 7.100c.300.200.500.500.500.900v15c0 .300-.200.500-.400.600L16.400 31.900a.7.7 0 0 1-.8 0L2.500 24.300a.9.900 0 0 1-.5-.800v-15c0-.300.200-.600.400-.800L14.800.600C15.200.400 15.600.200 16 0Z"/><path fill="white" d="M7.700 9.800v12.400a1.800 1.800 0 0 0 3.600 0v-9l8.200 9.800c.800.800 2 1.100 3 .900.800-.200 1.400-.800 1.500-1.600V9.600a1.800 1.800 0 0 0-3.600 0v9.200l-8-9.500c-.700-.900-1.900-1.400-3-1.200-.900.100-1.600.800-1.700 1.700Z"/></svg>{% endmacro %}
+{% call shell.app(active="scans", crumbs=["Scans", "example.com", "Scan · Nov 8, 2026"], cls="n-join-software") %}
+<div class="js-pg">
+  <div class="js-top">
+    <span class="js-back"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>example.com</span>
+    <div class="js-head">
+      <span class="js-head__ico"><svg viewBox="0 0 24 24"><use href="#rni-globe"/></svg></span>
+      <div class="js-head__main">
+        <div class="js-head__t"><b>example.com</b><i>Domain</i></div>
+        <div class="js-head__m"><span class="js-done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Completed</span><span>2d ago · took 41m 12s</span><s>·</s><span>Default</span><s>·</s><span>engine defaults</span><s>·</s><span>Source IP</span><span class="js-mono">198.51.100.24</span></div>
+        <div class="js-tags"><span><svg viewBox="0 0 24 24"><use href="#rni-plus"/></svg>Add tag</span></div>
+      </div>
+      <div class="js-head__a">
+        <span class="js-btn js-btn--off js-narrow-off"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><path d="M12 6h5a2 2 0 0 1 2 2v7M15 9l-3-3 3-3"/><circle cx="19" cy="18" r="3"/><path d="M12 18H7a2 2 0 0 1-2-2V9M9 15l3 3-3 3"/></svg>Compare</span>
+        <span class="js-btn"><svg viewBox="0 0 24 24"><use href="#rni-file"/></svg>Report</span>
+        <span class="js-btn js-btn--p"><svg viewBox="0 0 24 24"><path d="M6 3 20 12 6 21Z"/></svg>Rescan</span>
+        <span class="js-btn js-btn--icon"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg></span>
+      </div>
+    </div>
+  </div>
+  <div class="js-tabs">
+    <div class="js-strip"><div class="js-tablist"><span class="rn-x-tab js-off"><svg><use href="#rni-dashboard"/></svg>Overview</span><span class="rn-x-tab js-off"><svg><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span><span class="rn-x-tab js-narrow-off"><svg><use href="#rni-globe"/></svg>Web assets <small>148</small></span><span class="rn-x-tab js-narrow-off"><svg><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span><span class="rn-x-tab js-narrow-off"><svg><use href="#rni-servercog"/></svg>Services <small>96</small></span><span class="rn-x-tab"><svg><use href="#rni-network"/></svg>IP addresses <small>41</small></span><span class="rn-x-tab"><svg><use href="#rni-shield"/></svg>Vulnerabilities <small>37</small></span><span class="rn-x-tab is-on"><svg><use href="#rni-package"/></svg>Software <small>64</small></span><span class="rn-x-tab"><svg><use href="#rni-key"/></svg>Secrets <small>3</small></span></div><span class="js-pager js-pager--prev"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span><span class="js-pager js-pager--next"><svg viewBox="0 0 24 24"><use href="#rni-chev"/></svg></span></div>
+    <span class="js-tabs__end"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg><em>Across all targets<svg viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></svg></em></span>
+  </div>
+  <div class="js-body">
+    <div class="js-card">
+      <div class="js-qb">
+        <span class="js-qb__ico"><svg viewBox="0 0 24 24"><use href="#rni-search"/></svg></span>
+        <span class="js-qb__ph">Search, or filter with <span class="js-mono">severity:critical and is:stated</span></span>
+        <span class="js-kbd">/</span><i class="js-qb__sep"></i>
+        <span class="js-qb__syn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.090 9a3 3 0 0 1 5.830 1c0 2-3 3-3 3M12 17h.01"/></svg>Syntax</span><span class="js-kbd">?</span>
+      </div>
+      <div class="js-ctabs">
+        <span class="rn-x-tab is-on">All <small>64</small></span><span class="rn-x-tab">Critical <small>7</small></span><span class="rn-x-tab">High <small>22</small></span><span class="rn-x-tab">Medium <small>26</small></span><span class="rn-x-tab">Low <small>9</small></span>
+        <i>Inferred</i>
+      </div>
+      <div class="js-cov">38 of 44 reported components map to an NVD product.</div>
+      <div class="js-tools">
+        <span class="js-btn"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg>Filter</span>
+        <span class="js-sug"><svg viewBox="0 0 24 24"><use href="#rni-plus"/></svg>is:kev and is:firm <small>3</small></span>
+        <span class="js-sug js-narrow-off"><svg viewBox="0 0 24 24"><use href="#rni-plus"/></svg>severity:critical and is:stated <small>4</small></span>
+        <span class="js-sug js-narrow-off"><svg viewBox="0 0 24 24"><use href="#rni-plus"/></svg>epss&gt;=0.5 <small>9</small></span>
+        <span class="js-tools__end">
+          <span class="js-btn"><svg viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg>Exploitation rank<svg class="js-dim" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span>
+          <span class="js-btn"><svg viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>View</span>
+          <span class="js-btn js-btn--icon"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg></span>
+        </span>
+      </div>
+      <div class="js-row js-th"><i class="js-check"></i><span>CVE</span><span>Software</span><span>Severity</span><span>Exploitation</span><span>Evidence</span><span class="js-conf">Confidence</span><span class="js-more"></span></div>
+
+      <div class="js-row js-tr" style="--bar: var(--x-crit-e)"><i></i>
+        <span class="js-cve"><span><b>CVE-2021-42013</b><span class="rn-x-kev"><svg><use href="#rni-flame"/></svg>KEV</span><span class="rn-x-badge rn-x-badge--dest rn-x-badge--2xs js-ransom js-narrow-off">Ransomware</span></span></span>
+        <span class="js-sw">{{ apache() }}Apache HTTP Server <i>2.4.49</i></span>
+        <span class="js-sev"><span class="rn-x-sm rn-x-sm--crit"><i></i><b>Critical</b></span><small>9.8</small></span>
+        <span class="js-epss">94%</span>{{ ev(2, "Cross-checked") }}<span class="js-conf">High</span>
+        <span class="js-more"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg></span>
+      </div>
+      <div class="js-row js-tr" style="--bar: var(--x-high-e)"><i></i>
+        <span class="js-cve"><span><b>CVE-2021-41773</b><span class="rn-x-kev"><svg><use href="#rni-flame"/></svg>KEV</span><span class="rn-x-badge rn-x-badge--dest rn-x-badge--2xs js-ransom js-narrow-off">Ransomware</span></span><span><span class="js-cav">Fingerprinted version</span></span></span>
+        <span class="js-sw">{{ apache() }}Apache HTTP Server <i>2.4.49</i></span>
+        <span class="js-sev"><span class="rn-x-sm rn-x-sm--high"><i></i><b>High</b></span><small>7.5</small></span>
+        <span class="js-epss">94%</span>{{ ev(2, "Cross-checked") }}<span class="js-conf js-conf--med">Medium</span>
+        <span class="js-more"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg></span>
+      </div>
+      <div class="js-row js-tr" style="--bar: var(--x-high-e)"><i></i>
+        <span class="js-cve"><span><b>CVE-2023-44487</b><span class="rn-x-kev"><svg><use href="#rni-flame"/></svg>KEV</span></span></span>
+        <span class="js-sw">{{ nginx() }}nginx <i>1.18.0</i></span>
+        <span class="js-sev"><span class="rn-x-sm rn-x-sm--high"><i></i><b>High</b></span><small>7.5</small></span>
+        <span class="js-epss">94%</span>{{ ev(0, "Inferred") }}<span class="js-conf">High</span>
+        <span class="js-more"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg></span>
+      </div>
+      <div class="js-row js-tr" style="--bar: var(--x-high-e)"><i></i>
+        <span class="js-cve"><span><b>CVE-2024-6387</b></span><span><span class="js-cav js-cav--fix">Fixed in 9.8p1<span class="js-tip">Not affected: OpenSSH 9.8p1, 2 assets on the same target</span></span><span class="js-cav">Distribution build</span></span></span>
+        <span class="js-sw">OpenSSH <i>8.9p1</i></span>
+        <span class="js-sev"><span class="rn-x-sm rn-x-sm--high"><i></i><b>High</b></span><small>8.1</small></span>
+        <span class="js-epss">43%</span>{{ ev(0, "Inferred") }}<span class="js-conf js-conf--med">Medium</span>
+        <span class="js-more"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg></span>
+      </div>
+      <div class="js-row js-tr" style="--bar: var(--x-high-e)"><i></i>
+        <span class="js-cve"><span><b>CVE-2021-23017</b></span></span>
+        <span class="js-sw">{{ nginx() }}nginx <i>1.18.0</i></span>
+        <span class="js-sev"><span class="rn-x-sm rn-x-sm--high"><i></i><b>High</b></span><small>7.7</small></span>
+        <span class="js-epss">12%</span>{{ ev(0, "Inferred") }}<span class="js-conf">High</span>
+        <span class="js-more"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg></span>
+      </div>
+      <div class="js-row js-tr" style="--bar: var(--x-high-e)"><i></i>
+        <span class="js-cve"><span><b>CVE-2022-41741</b></span></span>
+        <span class="js-sw">{{ nginx() }}nginx <i>1.18.0</i></span>
+        <span class="js-sev"><span class="rn-x-sm rn-x-sm--high"><i></i><b>High</b></span><small>7.8</small></span>
+        <span class="js-epss">0.12%</span>{{ ev(0, "Inferred") }}<span class="js-conf">High</span>
+        <span class="js-more"><svg viewBox="0 0 24 24"><use href="#rni-more"/></svg></span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endcall %}

@@ -1,158 +1,219 @@
 ---
-template: index.html
-title: 'reNgine 2.0 Redefining the future of reconnaissance!!'
+template: home.html
+title: reNgine 3.0
+description: reNgine is an open-source attack surface management (ASM) platform for reconnaissance and vulnerability scanning. You host it on your own server.
+sources:
+- README.md
+- VERSION
+- frontend/src/lib/components/scans/results/query-bar/query-suggestions.svelte
+- frontend/src/lib/components/bounty-hub/watch-dialog.svelte
+- frontend/src/lib/components/bounty-hub/watch-host-row.svelte
+- frontend/src/lib/components/tripwires/tripwire-button.svelte
+- shared/definitions/notifications.py
+- shared/definitions/correlation.py
+- shared/definitions/threat_intel.py
+- shared/definitions/secrets.py
+- frontend/src/lib/config/ai-services.ts
+- channels/dispatch.py
+- mcp/tools/resolve_target.py
+- mcp/tools/query_assets.py
+- frontend/src/lib/components/modals/add-target-modal.svelte
+- frontend/src/lib/components/targets/list/prefs.svelte.ts
+- frontend/src/lib/components/ask/estate-composer.svelte
+- frontend/src/lib/components/ask/ask-page.svelte
+- shared/definitions/estate.py
+- shared/definitions/timeline.py
+- shared/definitions/investigate.py
+- frontend/src/lib/components/targets/target-detail/
+- frontend/src/lib/components/scans/results/vulnerabilities/investigate/investigate-tab.svelte
+- mcp/tools/what_changed.py
+- shared/definitions/new_checks.py
+- shared/definitions/ask.py
+- shared/definitions/tripwires.py
+- docs:data/stages.json
+revised: '2026-12-11'
 hide:
-  - navigation
-hero:
-  title: 'reNgine <small>2.0</small></br> Redefining the future of reconnaissance!'
-  subtitle: '<strong>The only web application recon tool</strong> you will ever need!'
-  description: Quickly discover the attack surface, identify vulnerabilities using highly customizable and powerful scan engines. <br><br>Enjoy peace of mind with reNgine's continous monitoring, deeper reconnaissance and open-source powered Vulnerability Scanner.
-  install_button: Getting Started
-features:
-  - title: Reconnaissance like no other!
-    description: reNgine has advanced reconnaissance capabilities, harnessing a range of open-source tools to deliver a comprehensive web application reconnaissance experience. With it's intuitive User Interface, it excels in subdomain discovery, pinpointing IP addresses and open ports, collecting endpoints, conducting directory and file fuzzing, capturing screenshots, and performing vulnerability scans. To summarize, it does end-to-end reconnaissance. With WHOIS identification and WAF detection, it offers deep insights into target domains. Additionally, it also identifies misconfigured S3 buckets and find interesting subdomains and URLS, based on specific keywords to helps you identify your next target, making it an go to tool for efficient reconnaissance.
-  - title: Configurable Scan Engines!
-    description: reNgine offers unparalleled flexibility through its highly configurable scan engines, based on a YAML-based configuration. It offers the freedom to create and customize recon scan engines based on any kind of requirement. Users can tailor them to their specific objectives and preferences, from thread management to timeout settings and rate-limit configurations, everything is customizable. Additionally, reNgine offers a range of pre-configured scan engines right out of the box, including Full Scan, Passive Scan, Screenshot Gathering, and the OSINT Scan Engine. These ready-to-use engines eliminate the need for extensive manual setup, aligning perfectly with reNgine's core mission of simplifying the reconnaissance process and enabling users to effortlessly access the right reconnaissance data with minimal effort.
-  - title: Multiple Users, Roles and Permissions <small class="red_badge">2.0</small>
-    description: Begining reNgine 2.0, we've taken your web application reconnaissance to a whole new level of control and security. Now, you can assign distinct roles to your team members—Sys Admin, Penetration Tester, and Auditor—each with precisely defined permissions to tailor their access and actions within the reNgine ecosystem. Sys Admin is a super user that has permission to modify system and scan related configurations, scan engines, create new users, add new tools etc. Super user can initiate scans and subscans effortlessly. Penetration Tester will be allowed to modify and initiate scans and subscans, add or update targets, etc. A penetration tester will not be allowed to modify system configurations. Auditor can only view and download the report. An auditor can not change any system or scan related configurations nor can initiate any scans or subscans.
-  - title: LLM Report Generation <small class="red_badge">2.0</small>
-    description: In addition to its robust reconnaissance capabilities, reNgine goes the extra mile by simplifying the report generation process, recognizing the crucial role that PDF reports play in the realm of end-to-end reconnaissance. Users can effortlessly generate and customize PDF reports to suit their exact needs. Whether it's a Full Scan Report, Vulnerability Report, or a concise reconnaissance report, reNgine provides the flexibility to choose the report type that best communicates your findings. Moreover, the level of customization is unparalleled, allowing users to select report colors, fine-tune executive summaries, and even add personalized touches like company names and footers. With LLM integration, your reports aren't just a report, with remediation steps, and impacts, you get 360-degree view of the vulnerabilities you've uncovered.
-  - title: Projects <small class="red_badge">2.0</small>
-    description: Say Hello to Projects! reNgine 2.0 introduces a powerful addition that enables you to efficiently organize your web application reconnaissance efforts. With this feature, you can create distinct project spaces, each tailored to a specific purpose, such as personal bug bounty hunting, client engagements, or any other specialized recon task. Each projects will have separate dashboard and all the scan results will be separated from each projects, while scan engines and configuration will be shared across all the projects.
-  - title: Support for Subscans!
-    description:  Subscan is a game-changing feature in reNgine, setting it apart as the only open-source tool of its kind to offer this capability. With Subscan, waiting for the entire pipeline to complete is a thing of the past. Now, users can swiftly respond to newfound discoveries during reconnaissance. Whether you've stumbled upon an intriguing subdomain and wish to conduct a focused port scan or want to delve deeper with a vulnerability assessment, reNgine has you covered.
-  - title: Continuous Monitoring
-    description:  Continuous monitoring is at the core of reNgine's mission, and it's robust continuous monitoring feature ensures that their targets are under constant scrutiny. With the flexibility to schedule scans at regular intervals, penetration testers can effortlessly stay informed about their targets. What sets reNgine apart is its seamless integration with popular notification channels such as Discord, Slack, and Telegram, delivering real-time alerts for newly discovered subdomains, vulnerabilities, or any changes in reconnaissance data. One can run clocked scan (Run reconnaissance exactly at X Hours and Y minutes) and Periodic Scans (Runs reconnaissance every X minutes/hours/days/week).
-  - title: LLM-Powered Attack Surface Generation <small class="red_badge">2.0</small>
-    description: With reNgine 2.0, reNgine seamlessly integrates with LLM to identify the attacks that you can likely perform on a subdomain. By making use of reconnaissance data such as page title, open ports, subdomain name etc, reNgine can advice you the attacks you could perform on a target. reNgine will also provide you the rationale on why the specific attack is likely to be successful.
-  - title: Tools Arsenal
-    description: Don't like our subdomain discovery tools? Wish to install any external tools? reNgine supports tools of your choice, update them, add them or remove simply from Tools Arsenal section.
-  - title: Powerful Recon filtering!
-    description: reNgine supports advanced recon lookup queries such as <code>name=admin&http_status=200</code> or <code>cve_id=CVE-1234-5678</code>! Combine multiple queries with operators such as &,| etc.
-  - title: Recon data changes!
-    description: reNgine can also identify recon data changes. If any new vulnerabilities has been identified, or any subdomain no longer found, reNgine can detect the changes. reNgine can also send recon data changes notifications on your favourite notification channels.
-  - title: Customizable Alerts!
-    description: Send scan related notifications on your favourite channel such as Discord, Slack or Telegram.
+- navigation
+- toc
+audiences:
+- title: Pentesters
+  text: Install reNgine, run scans and read the results
+  surface: Interface
+  link: pentesters/index.md
+- title: Developers
+  text: Architecture, the HTTP API and extension guides
+  surface: HTTP API
+  link: developers/index.md
+- title: Agents
+  text: The MCP server and files for AI agents
+  surface: MCP
+  link: agents/index.md
+burp_link: pentesters/burp-suite.md
+install_link: pentesters/install.md
+install: curl -fsSL https://github.com/yogeshojha/rengine/releases/latest/download/install.sh -o install.sh && sudo bash install.sh
+trailer_url: https://www.youtube.com/watch?v=8l2zLbxgTm0
+hero_title: Open-source attack surface management
+joins_title: Correlation
+joins:
+- key: origin
+  title: Origin IP detection
+  text: The origin probe stage looks for IP addresses that serve a CDN-protected host directly, and reports them as **Origin reachable outside the CDN**.
+  link: reference/stages/origin_probe.md
+  label: Origin probe
+- key: evidence
+  title: Evidence levels
+  text: Every finding is marked Observed, Cross-checked or Proven, depending on how much evidence backs it. A software CVE is Inferred or Cross-checked.
+  link: pentesters/exploit-intelligence.md#the-evidence-ladder
+  label: Evidence levels
+- key: software
+  title: Software CVEs
+  text: Detected software versions are checked against a local copy of the NVD, along with EPSS scores and the CISA KEV list.
+  link: pentesters/exploit-intelligence.md#software-cve-inference
+  label: Exploit intelligence
+- key: replay
+  title: Duplicate hosts
+  text: When several hostnames serve the same application, reNgine scans one of them and replays each finding on the rest.
+  link: pentesters/scan-surface.md
+  label: How the vulnerability scan picks its targets
+- key: leaks
+  title: Infostealer logins
+  text: Pulls infostealer data for the target domain from Hudson Rock and shows which hostnames have leaked logins.
+  link: pentesters/infostealers.md
+  label: Infostealer infections
+burp_title: Burp Suite integration
+burp_intro: The reNgine extension works with Burp Suite Community and Professional. Press **b** on any finding and its request opens in Repeater.
+burp_back_text: Requests from Burp that no scan found show up in the **Missed by scans** tab on the Connectors page. To save a request as a finding, right-click it in Burp and select **Report to reNgine**.
+burp_text: Send findings, web assets or endpoints to Repeater, Intruder, Organizer or the Site map.
+tg_title: Telegram bot
+tg_intro: Pair a private Telegram chat with your reNgine account to start scans and check results from your phone.
+tg_link: pentesters/telegram.md
+tg_points:
+- title: Scans
+  text: Start, pause and stop scans.
+- title: Results
+  text: Read findings by severity and see what's new over the last 7, 14 or 30 days.
+- title: Lookups
+  text: Look up a CVE, a domain or an IP address.
+- title: Access
+  text: Private chats only. An administrator approves each chat and decides what it can do. **Launch** is off by default.
+- title: Notifications
+  text: Scan notifications can come through the same bot.
+trust_title: Verification
+trust:
+- key: plan
+  title: What ran
+  text: The **What ran** button on the Vulnerabilities tab lists every check group, with its status and how many checks, targets and requests it used.
+  link: pentesters/scan-surface.md
+  label: How the vulnerability scan picks its targets
+- key: levels
+  title: Finding sheet
+  text: Shows the evidence level, the exploitation rank, the EPSS score and the web assets affected.
+  link: pentesters/exploit-intelligence.md#the-evidence-ladder
+  label: Evidence levels
+- key: investigate
+  title: Investigate
+  text: An optional AI agent reads a finding's saved request and response and gives a verdict. It won't send a request until someone selects **Approve**.
+  link: pentesters/investigate.md
+  label: Investigate a finding
+detections_title: New in 3.0
+detections:
+- key: ai
+  title: AI detection
+  text: Finds 64 AI products and MCP servers running on web assets.
+  link: pentesters/ai-detection.md
+  label: AI detection
+- key: ownership
+  title: Hostname ownership
+  text: Flags hostnames that serve content from another domain, or point to a server that has no site for them.
+  link: reference/stages/name_ownership.md
+  label: Hostname ownership
+- key: links
+  title: Broken link hijacking
+  text: Finds scripts, frames, stylesheets, images and links loaded from domains nobody has registered.
+  link: pentesters/broken-links.md
+  label: Broken link hijacking
+- key: stealer
+  title: Infostealer infections
+  text: Counts infected computers with saved logins for the target domain.
+  link: pentesters/infostealers.md
+  label: Infostealer infections
+- key: secrets
+  title: Secret mining
+  text: 44 detectors look through saved responses for API keys, tokens and passwords.
+  link: pentesters/secret-mining.md
+  label: Secret mining
+- key: lookalike
+  title: Lookalike domains
+  text: Lists registered domains that look like the target domain, with a page similarity score.
+  link: pentesters/lookalike-domains.md
+  label: Lookalike domains
+- key: exposures
+  title: Exposures
+  text: Scores web assets like admin panels and staging hosts from 0 to 100.
+  link: pentesters/exposures.md
+  label: Exposures
+- key: buckets
+  title: Cloud storage
+  text: Finds buckets on six cloud providers that the target references or that carry its name, and checks if they can be listed or read.
+  link: pentesters/cloud-storage.md
+  label: Cloud storage
+between_title: Monitoring
+between:
+- key: watch
+  title: Program watches
+  text: Watches certificate transparency logs for a bug bounty program's scope and notifies you about each new in-scope host.
+  link: pentesters/program-watches.md
+  label: Program watches
+- key: tripwire
+  title: Tripwires
+  text: A saved condition that reNgine checks after or during a scan, or daily for leaked logins. It sends a notification or starts a scan when a result matches.
+  link: pentesters/tripwires.md
+  label: Tripwires
+- key: newchecks
+  title: New checks
+  text: With **Monitor against new checks** on, reNgine looks for new nuclei templates once a day and tests the target's web assets with those only.
+  link: pentesters/focused-rescans.md#monitor-against-new-checks
+  label: Focused rescans
+strip:
+- title: MCP server
+  text: Connect Claude, Cursor or any other MCP client.
+  link: agents/mcp/connect.md
+- title: Telegram
+  text: List targets and control scans from a chat.
+  link: pentesters/telegram.md
+- title: Issue trackers
+  text: Jira, GitHub and GitLab.
+  link: pentesters/issue-trackers.md
+- title: Query language
+  text: One syntax for every results table.
+  link: pentesters/query.md
+- title: All features
+  text: The full feature list.
+  link: pentesters/capabilities.md
+hero_text: reNgine is a self-hosted, open-source Attack Surface Management (ASM) platform. Give it a domain, IP, CIDR range, URL or ASN, and reNgine identifies the attack surface and vulnerabilities. With deep recon tool integration, AI and the Burp Suite connector, reNgine is a very powerful recon and attack suite for pentesters and organizations doing their asset monitoring.
+ask_title: Ask
+ask_text: Ask anything about your scans, vulnerabilities and more. reNgine replies with actionable insights. You need an AI provider to use Ask.
+ask_link: pentesters/ask.md
+reports_title: Reports
+reports_text: Generate a report for a scan or a target and export it as PDF, HTML, Markdown or JSON.
+reports_link: pentesters/reports.md
+changes_title: Compare scans
+changes:
+- key: compare
+  title: Compare runs
+  label: Compare runs
+  link: pentesters/compare-runs.md
+  text: See what appeared, changed and disappeared between two runs of a target, sorted by risk.
+- key: visual
+  title: Screenshots
+  label: What's new
+  link: pentesters/compare-runs.md
+  text: Compare screenshots of a web asset across runs, in **Wipe**, **Side by side** or **Diff** mode.
+dyk_title: Did you know
+dyk:
+- key: org
+  title: Find an organization's domains
+  label: The Toolbox
+  link: pentesters/toolbox.md
+  text: The Toolbox can find an organization's domains from its name, one of its domains or a registrant email.
 ---
-
-## 🥷 Introduction
-
-reNgine is your go-to web application reconnaissance suite that's designed to simplify and streamline the reconnaissance process for security professionals, penetration testers, and bug bounty hunters. With its highly configurable engines, data correlation capabilities, continuous monitoring, database-backed reconnaissance data, and an intuitive user interface, reNgine redefines how you gather critical information about your target web applications.
-
-Traditional reconnaissance tools often fall short in terms of configurability and efficiency. reNgine addresses these shortcomings and emerges as a excellent alternative to existing commercial tools.
-
-reNgine was created to address the limitations of traditional reconnaissance tools and provide a better alternative, even surpassing some commercial offerings. Whether you're a bug bounty hunter, a penetration tester, or a corporate security team, reNgine is your go-to solution for automating and enhancing your information-gathering efforts.
-
-reNgine is not an ordinary reconnaissance suite; it's a game-changer! With the 2.0 release we've turbocharged the traditional workflow with groundbreaking features that is sure to ease your reconnaissance game. reNgine redefines the art of reconnaissance!
-
-
-## 🧭 Workflow
-
-<img src="https://github.com/yogeshojha/rengine/assets/17223002/10c475b8-b4a8-440d-9126-77fe2038a386">
-
-## ⭐ Features
-
-**reNgine** is packed with features that no any open other source tool provides. Here are some list of cool features supported by reNgine:
-
-* Reconnaissance:
-  * Subdomain Discovery
-  * IP and Open Ports Identification
-  * Endpoints Discovery
-  * Directory/Files fuzzing
-  * Screenshot Gathering
-  * Vulnerability Scan
-    * Nuclei
-    * Dalfox XSS Scanner
-    * CRLFuzzer
-    * Misconfigured S3 Scanner
-  * WHOIS Identification
-  * WAF Detection
-* OSINT Capabilities
-  * Meta info Gathering
-  * Employees Gathering
-  * Email Address gathering
-  * Google Dorking for sensitive info and urls
-* Projects, create distinct project spaces, each tailored to a specific purpose, such as personal bug bounty hunting, client engagements, or any other specialized recon task.
-* Perform Advanced Query lookup using natural language alike and, or, not operations
-* Highly configurable YAML-based Scan Engines
-* Support for Parallel Scans
-* Support for Subscans
-* Recon Data visualization
-* LLM Vulnerability Description, Impact and Remediation generation
-* LLM Attack Surface Generator
-* LLM Toolkit to download and manage LLM models
-* Multiple Roles and Permissions to cater a team's need
-* Customizable Alerts/Notifications on Slack, Discord, and Telegram
-* Automatically report Vulnerabilities to HackerOne
-* Recon Notes and Todos
-* Clocked Scans (Run reconnaissance exactly at X Hours and Y minutes) and Periodic Scans (Runs reconnaissance every X minutes/- hours/days/week)
-* Proxy Support
-* Screenshot Gallery with Filters
-* Powerful recon data filtering with autosuggestions
-* Recon Data changes, find new/removed subdomains/endpoints
-* Tag targets into the Organization
-* Smart Duplicate endpoint removal based on page title and content length to cleanup the reconnaissance data
-* Identify Interesting Subdomains
-* Custom GF patterns and custom Nuclei Templates
-* Edit tool-related configuration files (Nuclei, Subfinder, Naabu, amass)
-* Add external tools from Github/Go
-* Interoperable with other tools, Import/Export Subdomains/Endpoints
-* Import Targets via IP and/or CIDRs
-* Report Generation
-* Toolbox: Comes bundled with most commonly used tools during penetration testing such as whois lookup, CMS detector, CVE lookup, etc.
-* Identification of related domains and related TLDs for targets
-* Find actionable insights such as Most Common Vulnerability, Most Common CVE ID, Most Vulnerable Target/Subdomain, etc.
-
-!!! tip
-    Follow [me on Twitter](//twitter.com/ojhayogesh11) to keep yourself updated about new features.
-
-## 🚀 Getting Started
-
-* If this is your first time visiting reNgine, here is a guide on [🚀 Getting Started ](getting-started.md).
-
-* If are already using reNgine and wish to Update/Upgrade, head to [🔥 Update ](update/index.md).
-
-## ⚡ Usage Guide
-
-If have already installed reNgine, and want to learn how to use, head to [⚡ Usage](usage/index.md).
-
-## 💻 Developer's Guide
-
-If you wish to add new features or want to contribute to reNgine, head to [Developer's Guide](developer/index.html)
-
-## 🙋 Need Help
-
-If [⚡ Usage](usage/index.md) documentation is not sufficient, and you still need help, head to [💁 Discord](community/discord.md) section. This section contains instructions on how to join reNgine discord server.
-
-## 📹 Community published blogs/videos
-
-Community may have published blogs/videos on your own language. Please check the [community published blogs/videos here](community/blog-videos.md).
-
-## 🛡️ Reporting Security Issues
-
-If you have found any security issues on reNgine, we recommend reporting them immediately. reNgine also has it's bug bounty program and is your chance to get paid for security issues.
-
-!!! danger
-    Please do not disclose any security vulnerabilities on Github issues.
-
-Guide on [How to report security issues](security/index.md) is available.
-
-## 🤖 Changelogs
-
-If you want to know the latest changes in reNgine, head to [🤖 Changelog](changelog.md).
-
-## Support
-
-Over the last few years I have been working insane on reNgine to bring new features with the only goal to make this as De-facto standard for reconnaissance. Most of my out of office hours and weeknds are spent on working on reNgine. I do this with addition to my primary job. I am happy to have received such an overwhelming support from community. But to keep this project alive, I am seeking financial support.
-
-|                                                                       Paypal                                                                       |                                                            Bitcoin                                                             |                                                            Ethereum                                                            |
-| :-------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------: |
-|[https://www.paypal.com/paypalme/yogeshojha11](https://www.paypal.com/paypalme/yogeshojha11)                                 |                                              `35AiKyNswNZ4TZUSdriHopSCjNMPi63BCX`                                              |                                          `0xe7A337Da6ff98A28513C26A7Fec8C9b42A63d346`                                          |
-
-It takes a considerable amount of time to add new features and make sure everything is working. A donation is your way saying: **reNgine is awesome**
-
-Any support is greatly appreciated! _Thank you!_
-
-## License
-
-reNgine is licensed under the GNU General Public License v3.0

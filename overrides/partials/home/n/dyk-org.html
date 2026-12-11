@@ -1,0 +1,348 @@
+<style>
+/* Toolbox dialog (Ctrl+Shift+K), the tool "Domains by organization", played from the empty input to the added targets,
+   in pure CSS on one 15 s loop. A cropped view of the dialog alone: the frame is the dialog.
+   Follows toolbox-dialog.svelte, tool-list.svelte, tool-form.svelte, recent-runs.svelte, run-section.svelte, hero-block.svelte,
+   result-block.svelte, selectable-table.svelte, result-cell.svelte, selection-action-bar.svelte and toolbox/tools/org_domains.py.
+   1em = 16px of the app. Timeline (s): 0 empty input, .7 to 2 typing, 2.4 Run pressed, 2.5 running, 3.6 result,
+   5.6 to 6.8 scroll to the table, 7.4 / 8 / 8.6 three rows ticked, 10.2 Add pressed, 10.3 adding, 11 rows read Target added,
+   14.4 fade, 15 restart. Every animation runs on the same 15 s clock with no delay, so the keyframe percentages are t / 15.
+   .o-t is a piece that is collapsed (font-size 0) outside its window. */
+.n-dyk-org { position: relative; display: flex; flex-direction: column; aspect-ratio: 25 / 17; background: var(--x-card); color: var(--x-fg); line-height: 1.45; --o-in: var(--x-bg); --o-soft: color-mix(in srgb, var(--x-sec) 25%, transparent); }
+/* Material dims every <small> to .75; the app draws this text at full strength */
+.n-dyk-org.rn-x small { opacity: 1; }
+.n-dyk-org:where([data-md-color-scheme="slate"] *) { --o-in: color-mix(in srgb, var(--x-input) 30%, transparent); }
+.n-dyk-org *, .n-dyk-org *::before, .n-dyk-org *::after { box-sizing: border-box; }
+.n-dyk-org svg { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-dyk-org b, .n-dyk-org i, .n-dyk-org small { font: inherit; }
+.n-dyk-org .o-mono { font-family: var(--md-code-font-family); }
+.n-dyk-org .o-num { font-variant-numeric: tabular-nums; }
+.n-dyk-org .o-cap { font-size: .6875em; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); line-height: 1.45; }
+.n-dyk-org .o-t { font-size: 0; animation: 15s step-end infinite; }
+
+/* ----- dialog header ----- */
+.n-dyk-org .o-head { flex: none; padding: 1em; border-bottom: 1px solid var(--x-line); }
+.n-dyk-org .o-head > b { display: block; font-size: 1.125em; line-height: 1; font-weight: 600; }
+.n-dyk-org .o-close { position: absolute; top: 1em; right: 1em; display: flex; opacity: .7; }
+/* the app's column is 13.5rem; 13.8em keeps "Subdomain finder" on one line in the site's wider body face, as the app draws it */
+.n-dyk-org .o-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 13.8em minmax(0, 1fr); }
+
+/* ----- tool list ----- */
+.n-dyk-org .o-side { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--x-line); }
+.n-dyk-org .o-find { position: relative; padding: .5em; border-bottom: 1px solid var(--x-line); }
+.n-dyk-org .o-find > span { display: flex; align-items: center; height: 2.286em; padding: 0 .857em 0 2em; border: 1px solid var(--x-input); border-radius: .43em; background: var(--o-in); color: var(--x-m); font-size: .875em; }
+.n-dyk-org .o-find > svg { position: absolute; left: 1em; top: 50%; width: .875em; height: .875em; margin-top: -.4375em; color: var(--x-m); }
+.n-dyk-org .o-list { flex: 1; min-height: 0; overflow: hidden; display: grid; align-content: start; gap: .75em; padding: .5em; }
+.n-dyk-org .o-list .o-cap { display: block; padding: 0 .727em .364em; }
+.n-dyk-org .o-item { display: flex; align-items: center; gap: .571em; padding: .43em .571em; border-radius: .43em; font-size: .875em; line-height: 1.43; color: var(--x-m); }
+.n-dyk-org .o-item > span { flex: 1; min-width: 0; }
+.n-dyk-org .o-item > small { flex: none; font-size: .786em; color: var(--x-m); }
+.n-dyk-org .o-item > small.is-active { color: var(--x-warn); }
+.n-dyk-org .o-item.is-on { background: var(--x-accent); color: var(--x-fg); }
+.n-dyk-org .o-recent { flex: none; padding: .5em; border-top: 1px solid var(--x-line); visibility: hidden; animation: n-dyk-org-res-v 15s step-end infinite; }
+.n-dyk-org .o-recent > div:first-child { display: flex; align-items: center; justify-content: space-between; padding: 0 .5em .25em; }
+.n-dyk-org .o-recent > div:first-child > small { display: inline-flex; align-items: center; height: 1.82em; padding: 0 .545em; font-size: .6875em; font-weight: 500; color: var(--x-m); }
+.n-dyk-org .o-recent > div:last-child { display: flex; align-items: center; gap: .5em; padding: .25em .5em; border-radius: .375em; background: var(--x-accent); white-space: nowrap; }
+.n-dyk-org .o-recent > div:last-child > i { width: .375em; height: .375em; margin: 0 .1875em; border-radius: 50%; background: color-mix(in srgb, var(--x-m) 50%, transparent); }
+.n-dyk-org .o-recent > div:last-child > span { flex: 1; min-width: 0; font: .6875em/1.45 var(--md-code-font-family); }
+.n-dyk-org .o-recent > div:last-child > small { font-size: .6875em; color: var(--x-m); }
+
+/* ----- the tool: title, input, Run ----- */
+.n-dyk-org .o-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.n-dyk-org .o-narrow { display: none; gap: .5em; padding: .75em 1em; border-bottom: 1px solid var(--x-line); }
+.n-dyk-org .o-narrow > span { display: inline-flex; align-items: center; justify-content: space-between; gap: .571em; height: 2.571em; padding: 0 .857em; border: 1px solid var(--x-input); border-radius: .43em; background: var(--o-in); font-size: .875em; white-space: nowrap; }
+.n-dyk-org .o-narrow > span:first-child { flex: 1; min-width: 0; }
+.n-dyk-org .o-narrow > span:first-child svg { opacity: .5; }
+.n-dyk-org .o-narrow > span:last-child { gap: .33em; height: 3em; padding: 0 .83em; font-size: .75em; font-weight: 500; }
+.n-dyk-org .o-narrow > span:last-child svg { width: 1.17em; height: 1.17em; }
+.n-dyk-org .o-tool { flex: none; display: grid; gap: .625em; padding: .75em 1em; border-bottom: 1px solid var(--x-line); }
+.n-dyk-org .o-tool__h { display: flex; align-items: flex-start; gap: .5em; }
+.n-dyk-org .o-tool__h > svg { margin-top: .125em; }
+.n-dyk-org .o-tool__h b { display: block; font-size: .875em; line-height: 1.43; font-weight: 600; }
+.n-dyk-org .o-tool__h small { display: block; font-size: .75em; line-height: 1.375; color: var(--x-m); }
+.n-dyk-org .o-form { display: flex; align-items: center; gap: .5em; }
+.n-dyk-org .o-input { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; height: 2.571em; padding: 0 .857em; border: 1px solid var(--x-input); border-radius: .43em; background: var(--o-in); font: .875em var(--md-code-font-family); white-space: pre; animation: n-dyk-org-focus 15s step-end infinite; }
+.n-dyk-org .o-input__ph { position: absolute; left: .857em; color: var(--x-m); animation: n-dyk-org-ph 15s step-end infinite; }
+.n-dyk-org .o-input__v { display: inline-block; width: 0; overflow: hidden; animation: n-dyk-org-type 15s infinite; }
+.n-dyk-org .o-caret { width: 1.5px; height: 1.2em; background: var(--x-fg); animation: n-dyk-org-blink 1s step-end infinite, n-dyk-org-caret 15s step-end infinite; }
+.n-dyk-org .o-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; height: 2.571em; padding: 0 .857em; border-radius: .43em; background: var(--x-a); color: var(--x-afg); font-size: .875em; font-weight: 500; white-space: nowrap; }
+.n-dyk-org .o-btn .o-t > span { display: inline-flex; align-items: center; gap: .571em; }
+.n-dyk-org .o-btn--sm { height: 2.286em; padding: 0 .714em; } .n-dyk-org .o-btn--sm .o-t > span { gap: .43em; }
+.n-dyk-org .o-btn--sm svg { width: 1em; height: 1em; }
+.n-dyk-org .o-btn svg.is-spin { animation: n-dyk-org-spin 1s linear infinite; }
+.n-dyk-org .o-run { opacity: .5; animation: n-dyk-org-run-o 15s step-end infinite, n-dyk-org-run-p 15s infinite; }
+
+/* ----- the result area: three layers, one visible at a time ----- */
+.n-dyk-org .o-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.n-dyk-org .o-layer { position: absolute; inset: 0 0 auto; padding: .75em 1em; }
+.n-dyk-org .o-ex { animation: n-dyk-org-ex-v 15s step-end infinite; }
+.n-dyk-org .o-ex > span { display: block; padding: 1.143em 0; font-size: .875em; line-height: 1.43; color: var(--x-m); }
+.n-dyk-org .o-wait { visibility: hidden; animation: n-dyk-org-wait-v 15s step-end infinite; }
+.n-dyk-org .o-res { visibility: hidden; animation: n-dyk-org-res-v 15s step-end infinite, n-dyk-org-res-o 15s infinite, n-dyk-org-scroll 15s cubic-bezier(.45, 0, .25, 1) infinite; }
+.n-dyk-org .o-sec { display: grid; gap: 1em; }
+.n-dyk-org .o-sec > * { min-width: 0; }
+.n-dyk-org .o-rh { display: flex; align-items: center; gap: .5em; padding-bottom: .375em; border-bottom: 1px solid var(--x-line); color: var(--x-m); white-space: nowrap; }
+.n-dyk-org .o-rh > svg { width: .875em; height: .875em; }
+.n-dyk-org .o-rh > i { flex: 1; }
+.n-dyk-org .o-rh > small { display: inline-flex; align-items: center; gap: .545em; font-size: .6875em; }
+.n-dyk-org .o-rh > small svg { width: 1.09em; height: 1.09em; animation: n-dyk-org-spin 1s linear infinite; }
+.n-dyk-org .o-rh > span { display: grid; place-items: center; width: 1.75em; height: 1.25em; }
+.n-dyk-org .o-rh > span svg { width: .875em; height: .875em; }
+.n-dyk-org .o-skel { display: grid; gap: .5em; }
+.n-dyk-org .o-skel i { display: block; height: .75em; border-radius: .375em; background: var(--x-accent); animation: n-dyk-org-pulse 2s ease-in-out infinite; }
+.n-dyk-org .o-skel i:nth-child(1) { height: 5em; border-radius: .5em; } .n-dyk-org .o-skel i:nth-child(2) { width: 66.6%; } .n-dyk-org .o-skel i:nth-child(3) { width: 50%; }
+
+.n-dyk-org .o-hero { padding: .875em 1em; border: 1px solid var(--x-line); border-radius: .5em; background: var(--o-soft); }
+.n-dyk-org .o-hero__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5em; }
+.n-dyk-org .o-hero__top > span { display: flex; align-items: center; gap: .625em; min-width: 0; height: 1.5em; }
+.n-dyk-org .o-hero__top > span svg { width: 1.25em; height: 1.25em; }
+.n-dyk-org .o-hero__top > span b { font-size: 1.125em; line-height: 1.333; font-weight: 600; letter-spacing: -.025em; white-space: nowrap; }
+.n-dyk-org .o-hero__top > div { flex: none; text-align: right; }
+.n-dyk-org .o-hero__top > div b { display: block; font-size: 1.5em; line-height: 1.167; font-weight: 600; font-variant-numeric: tabular-nums; }
+.n-dyk-org .o-hero__top > div small { display: block; font-size: .6875em; line-height: 1.45; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); }
+.n-dyk-org .o-marks { display: flex; flex-wrap: wrap; gap: .375em 1.25em; margin-top: .75em; padding-top: .625em; border-top: 1px solid var(--x-line); }
+.n-dyk-org .o-marks > span { display: flex; align-items: center; gap: .5em; font-size: .75em; line-height: 1.333; color: var(--x-m); }
+.n-dyk-org .o-marks i { width: .5em; height: .5em; border-radius: 50%; background: var(--x-info); }
+.n-dyk-org .o-marks b { font-weight: 400; color: var(--x-info); }
+.n-dyk-org .o-marks .is-ok i { background: var(--x-ok); } .n-dyk-org .o-marks .is-ok b { color: var(--x-ok); }
+
+.n-dyk-org .o-sh { display: flex; align-items: baseline; gap: .727em; padding-bottom: .545em; }
+.n-dyk-org .o-sh > b { font-size: 1.09em; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.n-dyk-org .o-facts > div { display: flex; align-items: flex-start; gap: .75em; padding: .375em 0; border-bottom: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); }
+.n-dyk-org .o-facts > div:last-child { border-bottom: 0; }
+.n-dyk-org .o-facts small { flex: none; width: 12em; font-size: .75em; line-height: 1.667; color: var(--x-m); }
+.n-dyk-org .o-facts span { flex: 1; min-width: 0; font-size: .875em; line-height: 1.43; }
+
+/* ----- the selectable table ----- */
+.n-dyk-org .o-tr { display: grid; grid-template-columns: 1.75em 10fr 8.5fr 9.5fr 8.5fr 8fr; border-bottom: 1px solid var(--x-line); animation: 15s step-end infinite; }
+.n-dyk-org .o-tr:last-child { border-bottom: 0; }
+.n-dyk-org .o-tr > * { min-width: 0; padding: .5em .75em; }
+.n-dyk-org .o-tr > :first-child { display: flex; align-items: center; height: 2.25em; padding-right: 0; }
+.n-dyk-org .o-tr--h { background: color-mix(in srgb, var(--x-sec) 20%, transparent); }
+.n-dyk-org .o-tr--h > * { display: flex; align-items: center; height: 2em; padding-top: 0; padding-bottom: 0; }
+.n-dyk-org .o-tr--h > small { font-size: .6875em; height: 2.91em; padding: 0 1.09em; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; white-space: nowrap; color: var(--x-m); }
+.n-dyk-org .o-td { font-size: .875em; line-height: 1.43; overflow-wrap: break-word; }
+.n-dyk-org .o-tr > .o-td { padding: .571em .857em; }
+.n-dyk-org .o-td.o-mono { font-size: .75em; line-height: 1.667; padding: .667em 1em; word-break: break-all; }
+.n-dyk-org .o-td small { font-size: .857em; color: var(--x-m); }
+.n-dyk-org .is-ok { color: var(--x-ok); } .n-dyk-org .is-muted { color: var(--x-m); }
+.n-dyk-org .o-cb { position: relative; display: block; width: 1em; height: 1em; border: .0625em solid var(--x-input); border-radius: .25em; background: var(--o-in); box-shadow: 0 .0625em .125em color-mix(in srgb, var(--x-shade) 12%, transparent); }
+.n-dyk-org .o-cb > i { position: absolute; inset: -.0625em; display: grid; place-items: center; border-radius: .25em; background: var(--x-a); color: var(--x-afg); opacity: 0; animation: 15s step-end infinite; }
+.n-dyk-org .o-cb > i svg { width: .875em; height: .875em; }
+.n-dyk-org .o-cb.is-on > i { opacity: 1; animation: none; }
+.n-dyk-org .o-cb--all > i { background: none; color: var(--x-fg); animation-name: n-dyk-org-some; }
+.n-dyk-org .o-done { display: flex; color: var(--x-ok); }
+.n-dyk-org .o-tr[data-k="1"] { animation-name: n-dyk-org-sel1; } .n-dyk-org .o-tr[data-k="1"] .o-cb > i { animation-name: n-dyk-org-tick1; }
+.n-dyk-org .o-tr[data-k="2"] { animation-name: n-dyk-org-sel2; } .n-dyk-org .o-tr[data-k="2"] .o-cb > i { animation-name: n-dyk-org-tick2; }
+.n-dyk-org .o-tr[data-k="3"] { animation-name: n-dyk-org-sel3; } .n-dyk-org .o-tr[data-k="3"] .o-cb > i { animation-name: n-dyk-org-tick3; }
+
+/* ----- the selection bar ----- */
+.n-dyk-org .o-barw { animation-name: n-dyk-org-bar; }
+.n-dyk-org .o-barw > div { display: flex; justify-content: center; padding-top: .75em; }
+.n-dyk-org .o-bar { display: flex; align-items: center; gap: .125em; padding: .375em; border-radius: .5em; background: var(--x-pop); box-shadow: 0 0 0 .0625em var(--x-line), 0 .25em .4em -.06em color-mix(in srgb, var(--x-shade) 35%, transparent); white-space: nowrap; }
+.n-dyk-org .o-bar > small { padding: .5em .83em; font-size: .75em; line-height: 1.333; font-weight: 500; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-dyk-org .o-bar > i { width: .0625em; height: 1em; margin: 0 .125em; background: var(--x-line); }
+.n-dyk-org .o-bar__g { display: inline-flex; align-items: center; gap: .43em; height: 2.286em; padding: 0 .714em; border-radius: .43em; font-size: .875em; font-weight: 500; }
+.n-dyk-org .o-bar__g svg { width: 1em; height: 1em; }
+.n-dyk-org .o-bar__l { display: inline-flex; align-items: center; gap: .5em; padding: 0 .667em; font-size: .75em; }
+.n-dyk-org .o-bar__l b { font-weight: 500; }
+.n-dyk-org .o-bar__l .o-cb { font-size: 1.333em; }
+.n-dyk-org .o-bar__x { display: grid; place-items: center; width: 2em; height: 2em; color: var(--x-m); }
+.n-dyk-org .o-bar__x svg { width: .875em; height: .875em; }
+.n-dyk-org .o-add { animation: n-dyk-org-add-o 15s step-end infinite, n-dyk-org-add-p 15s infinite; }
+.n-dyk-org .o-tags { display: flex; }
+.n-dyk-org .o-tags > span { display: inline-flex; align-items: center; gap: .5em; padding: .167em .667em; border: 1px solid var(--x-line); border-radius: 999px; background: color-mix(in srgb, var(--x-sec) 40%, transparent); font-size: .75em; line-height: 1.333; }
+.n-dyk-org .o-note { font-size: .75em; line-height: 1.667; color: var(--x-m); }
+
+/* ----- the clock ----- */
+.n-dyk-org .o-t[data-w="run"] { animation-name: n-dyk-org-w-run; }
+.n-dyk-org .o-t[data-w="running"] { animation-name: n-dyk-org-w-running; }
+.n-dyk-org .o-t[data-w="new"] { animation-name: n-dyk-org-w-new; }
+.n-dyk-org .o-t[data-w="done"] { animation-name: n-dyk-org-w-done; }
+.n-dyk-org .o-t[data-w="n1"] { animation-name: n-dyk-org-w-n1; }
+.n-dyk-org .o-t[data-w="n2"] { animation-name: n-dyk-org-w-n2; }
+.n-dyk-org .o-t[data-w="n3"] { animation-name: n-dyk-org-w-n3; }
+.n-dyk-org .o-t[data-w="add"] { animation-name: n-dyk-org-w-add; }
+.n-dyk-org .o-t[data-w="adding"] { animation-name: n-dyk-org-w-adding; }
+@keyframes n-dyk-org-type { 0%, 4.67% { width: 0; animation-timing-function: steps(12, end); } 13.33%, 99% { width: 12ch; animation-timing-function: step-end; } 99.1%, 100% { width: 0; } }
+@keyframes n-dyk-org-ph { 0% { opacity: 1; } 5.3% { opacity: 0; } 99.1% { opacity: 1; } }
+@keyframes n-dyk-org-focus { 0% { border-color: var(--x-a); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--x-a) 55%, transparent); } 16% { border-color: var(--x-input); box-shadow: none; } 99.1% { border-color: var(--x-a); box-shadow: 0 0 0 .2em color-mix(in srgb, var(--x-a) 55%, transparent); } }
+@keyframes n-dyk-org-caret { 0% { visibility: visible; } 16% { visibility: hidden; } 99.1% { visibility: visible; } }
+@keyframes n-dyk-org-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes n-dyk-org-run-o { 0% { opacity: .5; } 5.3% { opacity: 1; } 16.7% { opacity: .5; } 24% { opacity: 1; } 99.1% { opacity: .5; } }
+@keyframes n-dyk-org-run-p { 0%, 15.3% { transform: none; } 16% { transform: scale(.93); } 16.7%, 100% { transform: none; } }
+@keyframes n-dyk-org-w-run { 0% { font-size: 1em; } 16.7% { font-size: 0; } 24% { font-size: 1em; } }
+@keyframes n-dyk-org-w-running { 0% { font-size: 0; } 16.7% { font-size: 1em; } 24% { font-size: 0; } }
+@keyframes n-dyk-org-ex-v { 0% { visibility: visible; } 16.7% { visibility: hidden; } 99.1% { visibility: visible; } }
+@keyframes n-dyk-org-wait-v { 0% { visibility: hidden; } 16.7% { visibility: visible; } 24% { visibility: hidden; } }
+@keyframes n-dyk-org-res-v { 0% { visibility: hidden; } 24% { visibility: visible; } 99.1% { visibility: hidden; } }
+@keyframes n-dyk-org-res-o { 0%, 96% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@keyframes n-dyk-org-scroll { 0%, 37.3% { transform: none; } 45.3%, 99% { transform: translateY(var(--o-scroll, -20.3em)); animation-timing-function: step-end; } 99.1%, 100% { transform: none; } }
+@keyframes n-dyk-org-tick1 { 0% { opacity: 0; } 49.3% { opacity: 1; } 73.3% { opacity: 0; } }
+@keyframes n-dyk-org-tick2 { 0% { opacity: 0; } 53.3% { opacity: 1; } 73.3% { opacity: 0; } }
+@keyframes n-dyk-org-tick3 { 0% { opacity: 0; } 57.3% { opacity: 1; } 73.3% { opacity: 0; } }
+@keyframes n-dyk-org-sel1 { 0% { background: none; } 49.3% { background: color-mix(in srgb, var(--x-a) 5%, transparent); } 73.3% { background: none; } }
+@keyframes n-dyk-org-sel2 { 0% { background: none; } 53.3% { background: color-mix(in srgb, var(--x-a) 5%, transparent); } 73.3% { background: none; } }
+@keyframes n-dyk-org-sel3 { 0% { background: none; } 57.3% { background: color-mix(in srgb, var(--x-a) 5%, transparent); } 73.3% { background: none; } }
+@keyframes n-dyk-org-some { 0% { opacity: 0; } 49.3% { opacity: 1; } 73.3% { opacity: 0; } }
+@keyframes n-dyk-org-bar { 0% { font-size: 0; } 49.3% { font-size: 1em; } 73.3% { font-size: 0; } }
+@keyframes n-dyk-org-w-n1 { 0% { font-size: 0; } 49.3% { font-size: 1em; } 53.3% { font-size: 0; } }
+@keyframes n-dyk-org-w-n2 { 0% { font-size: 0; } 53.3% { font-size: 1em; } 57.3% { font-size: 0; } }
+@keyframes n-dyk-org-w-n3 { 0% { font-size: 0; } 57.3% { font-size: 1em; } 99.1% { font-size: 0; } }
+@keyframes n-dyk-org-w-add { 0% { font-size: 1em; } 68.7% { font-size: 0; } 99.1% { font-size: 1em; } }
+@keyframes n-dyk-org-w-adding { 0% { font-size: 0; } 68.7% { font-size: 1em; } 99.1% { font-size: 0; } }
+@keyframes n-dyk-org-add-o { 0% { opacity: 1; } 68.7% { opacity: .5; } 99.1% { opacity: 1; } }
+@keyframes n-dyk-org-add-p { 0%, 67.3% { transform: none; } 68% { transform: scale(.94); } 68.7%, 100% { transform: none; } }
+@keyframes n-dyk-org-w-new { 0% { font-size: 1em; } 73.3% { font-size: 0; } 99.1% { font-size: 1em; } }
+@keyframes n-dyk-org-w-done { 0% { font-size: 0; } 73.3% { font-size: 1em; } 99.1% { font-size: 0; } }
+@keyframes n-dyk-org-spin { to { transform: rotate(360deg); } }
+@keyframes n-dyk-org-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+
+/* a narrow frame draws the dialog as the app does under its md breakpoint: no tool list, a tool select and the Recent toggle */
+@container (max-width: 480px) {
+  .n-dyk-org.rn-x:is(.md-typeset .rn-frame > *) { font-size: 2.1cqw; aspect-ratio: 1 / 1; --o-scroll: -20.3em; }
+  .n-dyk-org .o-body { grid-template-columns: minmax(0, 1fr); }
+  .n-dyk-org .o-side { display: none; }
+  .n-dyk-org .o-narrow { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n-dyk-org *, .n-dyk-org *::before, .n-dyk-org *::after { animation: none !important; }
+  .n-dyk-org .o-input__ph, .n-dyk-org .o-caret, .n-dyk-org .o-ex, .n-dyk-org .o-wait { display: none; }
+  .n-dyk-org .o-input__v { width: auto; }
+  .n-dyk-org .o-run { opacity: 1; }
+  .n-dyk-org .o-recent, .n-dyk-org .o-res { visibility: visible; }
+  .n-dyk-org .o-res { transform: translateY(var(--o-scroll, -20.3em)); }
+  .n-dyk-org .o-t[data-w="run"], .n-dyk-org .o-t[data-w="done"] { font-size: 1em; }
+}
+</style>
+{# lucide icons of the Toolbox, as the app draws them #}
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+  <symbol id="dyo-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+  <symbol id="dyo-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/></symbol>
+  <symbol id="dyo-scroll" viewBox="0 0 24 24"><path d="M15 12h-5M15 8h-5M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="dyo-tree" viewBox="0 0 24 24"><path d="M8 5h13M13 12h8M13 19h8M3 10a2 2 0 0 0 2 2h3M3 5v12a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="dyo-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
+  <symbol id="dyo-fork" viewBox="0 0 24 24"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9M12 12v3"/></symbol>
+  <symbol id="dyo-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="dyo-org" viewBox="0 0 24 24"><path d="M10 12h4M10 8h4M14 21v-3a2 2 0 0 0-4 0v3M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></symbol>
+  <symbol id="dyo-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+  <symbol id="dyo-spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+  <symbol id="dyo-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="dyo-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="dyo-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="dyo-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="dyo-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="dyo-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="dyo-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+  <symbol id="dyo-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="dyo-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+</defs></svg>
+{% macro ico(n, cls="") %}<svg{% if cls %} class="{{ cls }}"{% endif %}><use href="#dyo-{{ n }}"/></svg>{% endmacro %}
+{% set org = "Example Corp" %}
+{# domain, evidence, registered, registrar, last certificate, status; ordered as org_lookup.rank orders them: new, seen, target #}
+{% set rows = [
+  ("example-login.com", "Certificate, Registration", "2019-03-14", "MarkMonitor Inc.", "2026-10-02", "new"),
+  ("examplecdn.net", "Certificate, Registration", "2016-08-22", "MarkMonitor Inc.", "2026-09-18", "new"),
+  ("examplecorp.example", "Certificate", "", "", "2026-07-30", "new"),
+  ("example-mail.net", "Registration", "2021-05-09", "Namecheap, Inc.", "", "new"),
+  ("example.net", "Certificate, Registration", "1995-08-14", "MarkMonitor Inc.", "2026-10-21", "seen"),
+  ("example.com", "Certificate, Registration", "1995-08-14", "MarkMonitor Inc.", "2026-11-03", "target"),
+  ("example.org", "Certificate", "", "", "2026-08-11", "target"),
+] %}
+<div class="rn-x n-dyk-org">
+  <div class="o-head"><b>Toolbox</b><span class="o-close">{{ ico("x") }}</span></div>
+  <div class="o-body">
+    <div class="o-side">
+      <div class="o-find">{{ ico("search") }}<span>Find a tool</span></div>
+      <div class="o-list">
+        <div><span class="o-cap">Lookup</span>
+          <div class="o-item">{{ ico("network") }}<span>IP address</span><small>Passive</small></div>
+          <div class="o-item">{{ ico("scroll") }}<span>WHOIS</span><small>Passive</small></div>
+          <div class="o-item">{{ ico("tree") }}<span>DNS records</span><small class="is-active">Active</small></div>
+        </div>
+        <div><span class="o-cap">Discovery</span>
+          <div class="o-item">{{ ico("globe") }}<span>HTTP probe</span><small class="is-active">Active</small></div>
+          <div class="o-item">{{ ico("fork") }}<span>Subdomain finder</span><small>Passive</small></div>
+        </div>
+        <div><span class="o-cap">Intelligence</span>
+          <div class="o-item">{{ ico("shield") }}<span>CVE</span><small>Passive</small></div>
+          <div class="o-item is-on">{{ ico("org") }}<span>Domains by organization</span><small>Passive</small></div>
+        </div>
+      </div>
+      <div class="o-recent">
+        <div><span class="o-cap">Recent</span><small>Clear</small></div>
+        <div><i></i><span>{{ org }}</span><small>just now</small></div>
+      </div>
+    </div>
+
+    <div class="o-main">
+      <div class="o-narrow"><span>Domains by organization{{ ico("down") }}</span><span>{{ ico("history") }}Recent</span></div>
+      <div class="o-tool">
+        <div class="o-tool__h">{{ ico("org") }}<div><b>Domains by organization</b><small>Domains and networks registered to an organization, from certificate transparency, reverse WHOIS and the routing registry.</small></div></div>
+        <div class="o-form">
+          <span class="o-input"><span class="o-input__ph">Cloudflare, Inc. or github.com</span><span class="o-input__v">{{ org }}</span><i class="o-caret"></i></span>
+          <span class="o-btn o-run"><span class="o-t" data-w="run"><span>{{ ico("play") }}Run</span></span><span class="o-t" data-w="running"><span>{{ ico("spin", "is-spin") }}Running</span></span></span>
+        </div>
+      </div>
+
+      <div class="o-view">
+        {# 1: nothing run yet #}
+        <div class="o-layer o-ex"><span>Examples: Cloudflare, Inc., github.com, O'Reilly Media</span></div>
+
+        {# the run in flight #}
+        <div class="o-layer o-wait"><div class="o-sec">
+          <div class="o-rh">{{ ico("org") }}<span class="o-cap">Domains by organization</span><i></i><small>{{ ico("spin") }}Running</small></div>
+          <div class="o-skel"><i></i><i></i><i></i></div>
+        </div></div>
+
+        {# 2 to 4: the result #}
+        <div class="o-layer o-res"><div class="o-sec">
+          <div class="o-rh">{{ ico("org") }}<span class="o-cap">Domains by organization</span><i></i><small class="o-num">4.2s</small><span>{{ ico("copy") }}</span></div>
+          <div class="o-hero">
+            <div class="o-hero__top"><span>{{ ico("org") }}<b>{{ org }}</b></span><div><b>{{ rows | length }}</b><small>Domains</small></div></div>
+            <div class="o-marks"><span><i></i>New<b>4</b></span><span class="is-ok"><i></i>Targets<b>2</b></span><span><i></i>Networks<b>1</b></span></div>
+          </div>
+          <div class="o-sh o-cap">Sources</div>
+          <div class="o-facts">
+            <div><small>Certificate transparency</small><span>crt.sh · 212 certificates naming this organization · 6 domains</span></div>
+            <div><small>Reverse WHOIS</small><span>ViewDNS · 5 domains</span></div>
+            <div><small>Routing registry</small><span>RIPEstat · 1 network</span></div>
+          </div>
+          <div class="o-sh o-cap">Domains<b>{{ rows | length }}</b></div>
+          <div>
+            <div class="o-tbl">
+              <div class="o-tr o-tr--h"><span><span class="o-cb o-cb--all"><i>{{ ico("minus") }}</i></span></span><small>Domain</small><small>Evidence</small><small>Registered</small><small>Last certificate</small><small>Status</small></div>
+              {% for name, evidence, registered, registrar, cert, status in rows %}
+              {% set pick = loop.index <= 3 %}
+              <div class="o-tr"{% if pick %} data-k="{{ loop.index }}"{% endif %}>
+                <span>{% if pick %}<span class="o-t" data-w="new"><span class="o-cb"><i>{{ ico("check") }}</i></span></span><span class="o-t" data-w="done"><span class="o-done">{{ ico("done") }}</span></span>{% elif status != "target" %}<span class="o-cb"></span>{% endif %}</span>
+                <span class="o-td o-mono">{{ name }}</span>
+                <span class="o-td{% if ',' in evidence %} is-ok{% endif %}">{{ evidence }}</span>
+                <span class="o-td">{{ registered }}{% if registrar %} <small>{{ registrar }}</small>{% endif %}</span>
+                <span class="o-td">{{ cert }}</span>
+                {% if pick %}<span class="o-td"><span class="o-t is-muted" data-w="new">New</span><span class="o-t" data-w="done"><span class="is-ok">Target</span> <small>added</small></span></span>
+                {% elif status == "new" %}<span class="o-td is-muted">New</span>
+                {% elif status == "seen" %}<span class="o-td">Seen in a scan</span>
+                {% else %}<span class="o-td is-ok">Target</span>{% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            {# 3: the selection bar, counting up as rows are ticked #}
+            <div class="o-t o-barw"><div><div class="o-bar">
+              <small><span class="o-t" data-w="n1">1 row selected</span><span class="o-t" data-w="n2">2 rows selected</span><span class="o-t" data-w="n3">3 rows selected</span></small>
+              <i></i>
+              <span class="o-bar__g">{{ ico("copy") }}Copy</span>
+              <span class="o-bar__l"><span class="o-cb is-on"><i>{{ ico("check") }}</i></span><span>Group under <b>{{ org }}</b></span></span>
+              <span class="o-btn o-btn--sm o-add"><span class="o-t" data-w="add"><span>{{ ico("plus") }}<span>Add <span class="o-t" data-w="n1">1 target</span><span class="o-t" data-w="n2">2 targets</span><span class="o-t" data-w="n3">3 targets</span></span></span></span><span class="o-t" data-w="adding"><span>{{ ico("spin", "is-spin") }}Adding</span></span></span>
+              <i></i>
+              <span class="o-bar__x">{{ ico("x") }}</span>
+            </div></div></div>
+          </div>
+          <div class="o-sh o-cap">Networks</div>
+          <div class="o-tags"><span>{{ ico("route") }}AS64500</span></div>
+          <div class="o-note">Registration matches come from the registrant name and are not checked against a certificate.</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>

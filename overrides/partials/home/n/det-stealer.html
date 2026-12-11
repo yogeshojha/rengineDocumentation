@@ -1,0 +1,43 @@
+<style>
+/* the "Infostealer infections" cell of the target Overview (infostealer-cell.svelte in cell.svelte) */
+.n-det-stealer { aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center; overflow: hidden; background: var(--x-card); color: var(--x-fg); line-height: 1.5; }
+/* Material dims every <small> to .75; the app draws this text at full strength */
+.n-det-stealer.rn-x small { opacity: 1; }
+.n-det-stealer svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-det-stealer__z { font-size: 1.06em; min-width: 0; }
+.n-det-stealer__top { display: flex; align-items: flex-start; justify-content: space-between; gap: .75em; padding: .875em 1em 0; }
+.n-det-stealer__top b { font-size: .875em; line-height: 1.43; font-weight: 600; color: var(--x-fg); }
+.n-det-stealer__open { display: flex; align-items: center; gap: .33em; font-size: .75em; color: var(--x-m); }
+.n-det-stealer__body { display: flex; flex-direction: column; gap: .75em; padding: .75em 1em 1em; }
+.n-det-stealer__counts { display: grid; grid-template-columns: 1fr 1fr; gap: .75em; }
+.n-det-stealer__counts > span { display: grid; gap: .25em; }
+.n-det-stealer__counts small { display: flex; align-items: center; gap: .55em; font-size: .6875em; letter-spacing: .025em; text-transform: uppercase; color: var(--x-m); }
+.n-det-stealer__counts small svg { width: 1.27em; height: 1.27em; stroke-width: 1.75; }
+.n-det-stealer__counts b { font-size: 1.125em; line-height: 1.555; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--x-fg); }
+.n-det-stealer__last { font-size: .75em; color: var(--x-m); }
+.n-det-stealer__hosts { display: grid; gap: .25em; padding-top: .625em; border-top: 1px solid var(--x-line); }
+.n-det-stealer__hosts > span { display: flex; align-items: center; gap: .667em; font-size: .75em; }
+.n-det-stealer__hosts svg { width: 1.167em; height: 1.167em; stroke-width: 1.75; }
+.n-det-stealer__hosts .is-dim { color: var(--x-m); }
+.n-det-stealer__hosts em { flex: 1; min-width: 0; font-style: normal; font-family: var(--md-code-font-family); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--x-fg); }
+.n-det-stealer__hosts b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--x-fg); }
+.n-det-stealer__foot { display: flex; justify-content: space-between; gap: 1em; padding: .667em 1.333em; border-top: 1px solid var(--x-line); font-size: .75em; color: var(--x-m); }
+.n-det-stealer__foot span { font-size: 1em; }
+</style>
+<div class="rn-x n-det-stealer">
+  <div class="n-det-stealer__z">
+    <div class="n-det-stealer__top"><b>Infostealer infections</b><span class="n-det-stealer__open">Open <svg viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span></div>
+    <div class="n-det-stealer__body">
+      <div class="n-det-stealer__counts">
+        <span><small><svg viewBox="0 0 24 24"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>Employees</small><b>9</b></span>
+        <span><small><svg viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg>Users</small><b>55</b></span>
+      </div>
+      <span class="n-det-stealer__last">Last employee infection 20 days ago</span>
+      <div class="n-det-stealer__hosts">
+        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><em>sso.example.com</em><b>5</b></span>
+        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><em>vpn.example.com</em><b>3</b></span>
+      </div>
+    </div>
+    <div class="n-det-stealer__foot"><span>5 of 6 hostnames in scan</span><span>Hudson Rock</span></div>
+  </div>
+</div>

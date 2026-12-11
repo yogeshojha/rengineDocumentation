@@ -1,0 +1,270 @@
+<style>
+/* The Scans page, its top row a new-checks run opened on the Engine tab of its brief.
+   Follows routes/(app)/scans/+page.svelte, scans/scan-history-table.svelte, history/history-chart.svelte, history/scan-row.svelte,
+   history/columns.ts, target-cell, status-cell, severity-chips, assets-cell, run-brief and brief-engine.
+   The run label is shared/definitions/new_checks.py:run_label. 1em = 16px of the app.
+   Wide frame (the app at about 1450px): strip in two columns, table with Assets and Duration (@container/scans 64rem and 70rem).
+   Narrow frame (the app at 1000px): the strip and the tab row wrap, the table keeps its 720px minimum under a pinned actions
+   column, and the page is drawn scrolled down to the open row, as the app shows it after the click. */
+.n-between-newchecks { aspect-ratio: 16 / 10; --nc-series: color-mix(in srgb, var(--x-m) 70%, var(--x-t)); }
+[data-md-color-scheme="default"] .n-between-newchecks { --nc-series: color-mix(in srgb, var(--x-m) 60%, var(--x-t)); }
+.n-between-newchecks svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-between-newchecks .nc { height: 100%; padding: 1.5em; overflow: hidden; }
+.n-between-newchecks .nc__page { display: flex; flex-direction: column; gap: 1.5em; }
+@container (width < 64em) { .n-between-newchecks .nc__page { margin-top: -20em; } }
+.n-between-newchecks .nc__card { overflow: hidden; white-space: nowrap; }
+.md-typeset .n-between-newchecks small { opacity: 1; }
+
+/* strip: stats, With findings, the 30-day chart (lg: two columns) */
+.n-between-newchecks .nc__strip { display: grid; gap: 1em 2em; padding: 1em; border-bottom: 1px solid var(--x-line); }
+@container (min-width: 64em) { .n-between-newchecks .nc__strip { grid-template-columns: auto minmax(0, 1fr); } }
+.n-between-newchecks .nc__stats { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75em 2em; }
+.n-between-newchecks .nc__wf { display: flex; flex-direction: column; gap: .25em; }
+.n-between-newchecks .nc__wf > span { color: var(--x-m); font-size: .6875em; letter-spacing: .025em; line-height: 1.4545; text-transform: uppercase; }
+.n-between-newchecks .nc__wf > div { display: flex; align-items: center; gap: .375em; height: 2em; }
+.n-between-newchecks .nc__chart { display: flex; flex-direction: column; gap: .25em; min-width: 0; }
+.n-between-newchecks .nc__bars { display: flex; align-items: flex-end; gap: .125em; height: 3.5em; }
+.n-between-newchecks .nc__bars > span { display: flex; flex-direction: column; justify-content: flex-end; flex: 1; min-width: 0; height: 100%; }
+.n-between-newchecks .nc__bars i { width: 100%; height: calc(var(--v) * 1%); border-radius: .1875em .1875em 0 0; background: var(--nc-series); }
+.n-between-newchecks .nc__bars i.is-zero { height: 1px; }
+.n-between-newchecks .nc__bars b { width: 100%; height: .1875em; margin-top: .1875em; border-radius: 999px; }
+.n-between-newchecks .nc__bars b.is-crit { background: var(--x-crit-e); }
+.n-between-newchecks .nc__bars b.is-high { background: var(--x-high-e); }
+.n-between-newchecks .nc__bars b.is-med { background: var(--x-med-e); }
+.n-between-newchecks .nc__axis { display: flex; justify-content: space-between; color: var(--x-m); font-size: .6875em; line-height: 1.4545; }
+
+/* tabs row: status tabs, then View, Cancel all and New scan on the right */
+.n-between-newchecks .nc__tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5em; padding: 0 .5em; border-bottom: 1px solid var(--x-line); }
+.n-between-newchecks .nc__tabs .rn-x-tabs { border-bottom: 0; }
+.n-between-newchecks .rn-x-tab > small.is-fail { color: var(--x-dest); }
+.n-between-newchecks .nc__tacts { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin-left: auto; padding: .375em .5em .375em 0; }
+.n-between-newchecks .nc__tg { display: inline-flex; border-radius: .625em; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+.n-between-newchecks .nc__tg > span { display: inline-flex; align-items: center; height: 2.6667em; padding: 0 1em; border: 1px solid var(--x-input); border-left-width: 0; color: var(--x-fg); font-size: .75em; font-weight: 500; }
+.n-between-newchecks .nc__tg > span:first-child { border-left-width: 1px; border-radius: .8333em 0 0 .8333em; }
+.n-between-newchecks .nc__tg > span:last-child { border-radius: 0 .8333em .8333em 0; }
+.n-between-newchecks .nc__tg > .is-on { border-color: var(--x-fg); background: var(--x-mute); }
+.n-between-newchecks .nc__off { opacity: .5; }
+
+/* filters row: search, then Tag (the app shows it when scans carry tags), Engine, Columns and density, Refresh, Keyboard shortcuts */
+.n-between-newchecks .nc__bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5em; padding: .75em 1em; border-bottom: 1px solid var(--x-line); }
+.n-between-newchecks .nc__q { flex: 1; min-width: 15em; display: flex; align-items: center; gap: .5em; height: 2em; padding: 0 .375em 0 .75em; border: 1px solid var(--x-input); border-radius: .5em; background: var(--x-ob); color: var(--x-m); box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+.n-between-newchecks .nc__q > svg { width: 1em; height: 1em; }
+.n-between-newchecks .nc__q > span { flex: 1; min-width: 0; padding-left: .1429em; overflow: hidden; text-overflow: ellipsis; font-size: .875em; }
+.md-typeset .n-between-newchecks kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6667em; height: 1.6667em; padding: 0 .3333em; border-radius: .4167em; background: var(--x-sec); box-shadow: none; color: var(--x-m); font: 500 .75em/1 var(--md-text-font-family); }
+.n-between-newchecks .nc__ibtns { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; }
+
+/* saved views */
+.n-between-newchecks .nc__views { display: flex; flex-wrap: wrap; gap: .375em; padding: .5em 1em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 10%, transparent); }
+.n-between-newchecks .nc__views span { display: inline-flex; align-items: center; height: 2.3334em; padding: 0 .8334em; border: 1px solid var(--x-input); border-radius: 999px; color: var(--x-fg); font-size: .75em; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+
+/* the table: 720px minimum, scrolled under the pinned actions column (columns.ts) */
+.n-between-newchecks .nc__scroll { container-type: inline-size; overflow: hidden; }
+.n-between-newchecks .nc__tbl { width: 100%; min-width: 45em; }
+.n-between-newchecks .nc__tr { display: flex; align-items: center; gap: .75em; padding: .75em 1em; }
+.n-between-newchecks .nc__th { padding-block: .5em; border-bottom: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-mute) 20%, transparent); }
+.n-between-newchecks .nc__th .rn-x-th { display: block; }
+.n-between-newchecks .nc__th .is-sort { display: flex; align-items: center; gap: .3636em; color: var(--x-fg); }
+.n-between-newchecks .nc__th .is-sort svg { width: 1.0909em; height: 1.0909em; }
+.n-between-newchecks .nc__row { border-bottom: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); }
+.n-between-newchecks .nc__row.is-open { background: color-mix(in srgb, var(--x-mute) 25%, transparent); }
+.n-between-newchecks .c-sel { width: 1.5em; flex: none; display: flex; align-items: center; }
+.n-between-newchecks .nc__row .c-sel .rn-x-cb { visibility: hidden; }
+.n-between-newchecks .c-target { flex: 1; min-width: 12.5em; max-width: 26.25em; }
+.n-between-newchecks .c-status { width: 7.75em; flex: none; margin-left: auto; }
+.n-between-newchecks .c-findings { width: 9.375em; flex: none; display: flex; align-items: center; gap: .25em; }
+.n-between-newchecks .c-assets { width: 15em; flex: none; display: none; align-items: center; gap: .25em; }
+.n-between-newchecks .c-duration { width: 4em; flex: none; display: none; justify-content: flex-end; }
+@container (min-width: 64em) { .n-between-newchecks .c-assets { display: flex; } }
+@container (min-width: 70em) { .n-between-newchecks .c-duration { display: flex; } }
+.n-between-newchecks .c-started { width: 4.5em; flex: none; display: flex; justify-content: flex-end; }
+.n-between-newchecks .c-act { position: sticky; right: 0; z-index: 1; width: 5em; flex: none; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; gap: .125em; margin: -.75em -1em -.75em 0; padding: 0 1em 0 .25em; background: var(--x-card); }
+.n-between-newchecks .nc__th .c-act { margin-block: -.5em; background: color-mix(in srgb, var(--x-mute) 20%, var(--x-card)); }
+.n-between-newchecks .nc__row.is-open .c-act { background: color-mix(in srgb, var(--x-mute) 25%, var(--x-card)); }
+.n-between-newchecks .c-act > span { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: .5em; color: var(--x-fg); }
+.n-between-newchecks .c-act svg { width: 1em; height: 1em; }
+.n-between-newchecks .nc__name { display: flex; align-items: center; min-height: 1.75em; }
+.n-between-newchecks .nc__name > span { overflow: hidden; text-overflow: ellipsis; color: var(--x-fg); font: 500 .875em/1.4286 var(--md-code-font-family); }
+.n-between-newchecks .nc__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .1818em .5455em; margin-top: .125em; color: var(--x-m); font-size: .6875em; line-height: 1.4545; }
+.n-between-newchecks .nc__meta i { padding: 0 .3636em; border: 1px solid color-mix(in srgb, var(--x-line) 70%, transparent); border-radius: .3636em; font-family: var(--md-code-font-family); font-style: normal; text-transform: uppercase; }
+.n-between-newchecks .nc__status { gap: .3333em; font-weight: 400; }
+.n-between-newchecks .nc__dim { color: var(--x-m); font-size: .75em; }
+.n-between-newchecks .nc__sev { display: inline-flex; align-items: center; justify-content: center; min-width: 2.6667em; height: 2em; padding: 0 .5em; border-radius: .6667em; font: 600 .75em var(--md-text-font-family); font-variant-numeric: tabular-nums; }
+.n-between-newchecks .nc__sev.is-crit { background: var(--x-crit-w); color: var(--x-crit); }
+.n-between-newchecks .nc__sev.is-high { background: var(--x-high-w); color: var(--x-high); }
+.n-between-newchecks .nc__asset { display: inline-flex; align-items: stretch; height: 2em; border: 1px solid color-mix(in srgb, var(--x-line) 70%, transparent); border-radius: .6667em; overflow: hidden; color: var(--x-fg); font: .75em var(--md-text-font-family); font-variant-numeric: tabular-nums; }
+.n-between-newchecks .nc__asset.is-live { border-color: color-mix(in srgb, var(--x-ok) 30%, transparent); }
+.n-between-newchecks .nc__asset > span { display: inline-flex; align-items: center; gap: .3333em; padding: 0 .5em; }
+.n-between-newchecks .nc__asset svg { width: 1em; height: 1em; color: var(--x-m); }
+.n-between-newchecks .nc__asset .is-ok { border-left: 1px solid color-mix(in srgb, var(--x-ok) 30%, transparent); background: color-mix(in srgb, var(--x-ok) 10%, transparent); color: var(--x-ok); }
+.n-between-newchecks .nc__asset .is-ok::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: currentColor; }
+.n-between-newchecks .nc__num { color: var(--x-m); font-size: .75em; font-variant-numeric: tabular-nums; }
+
+/* the run brief of the open row, on its Engine tab */
+.n-between-newchecks .nc__brief { padding: .25em 1em 1em 3.25em; white-space: normal; }
+.n-between-newchecks .nc__btabs { display: flex; gap: .25em; height: 2em; padding: .1875em; }
+.n-between-newchecks .nc__btabs > span { position: relative; display: inline-flex; align-items: center; gap: .5em; padding: 0 1em; color: color-mix(in srgb, var(--x-fg) 60%, transparent); font-size: .75em; font-weight: 500; }
+[data-md-color-scheme="slate"] .n-between-newchecks .nc__btabs > span { color: var(--x-m); }
+.n-between-newchecks .nc__btabs > span kbd { font-size: 1em; }
+.n-between-newchecks .nc__btabs > .is-on, [data-md-color-scheme="slate"] .n-between-newchecks .nc__btabs > .is-on { color: var(--x-fg); }
+.n-between-newchecks .nc__btabs > .is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.25em; height: 2px; background: var(--x-a); }
+.n-between-newchecks .nc__engine { display: flex; flex-direction: column; gap: 1em; padding: 1em 0 .5em; }
+.n-between-newchecks .nc__ehead { display: flex; flex-wrap: wrap; align-items: center; gap: .75em; padding: 0 .25em; }
+.n-between-newchecks .nc__ehead b { color: var(--x-fg); font-size: 1em; font-weight: 600; line-height: 1.5; }
+.n-between-newchecks .nc__ehead i { padding: .1667em .6667em; border: 1px solid var(--x-line); border-radius: 999px; color: var(--x-fg); font-size: .75em; font-style: normal; line-height: 1.3334; }
+.n-between-newchecks .nc__ehead small { color: var(--x-m); font-size: .75em; font-variant-numeric: tabular-nums; }
+.md-typeset .n-between-newchecks .nc__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em 2em; margin: 0; padding: 0 .25em; }
+@container (min-width: 64em) { .md-typeset .n-between-newchecks .nc__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.n-between-newchecks .nc__facts div { display: flex; align-items: baseline; justify-content: space-between; gap: .75em; min-width: 0; padding-bottom: .375em; border-bottom: 1px solid color-mix(in srgb, var(--x-line) 40%, transparent); }
+.md-typeset .n-between-newchecks .nc__facts dt { margin: 0; flex: none; color: var(--x-m); font-size: .75em; font-weight: 400; }
+.md-typeset .n-between-newchecks .nc__facts dd { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--x-fg); font-size: .875em; line-height: 1.4286; text-align: right; }
+.n-between-newchecks .nc__facts .nc-mono { font-family: var(--md-code-font-family); }
+.n-between-newchecks .nc__stages { display: flex; flex-wrap: wrap; gap: .25em; padding: 0 .25em; }
+.n-between-newchecks .nc__stages span { padding: .1818em .5455em; border: 1px solid color-mix(in srgb, var(--x-line) 70%, transparent); border-radius: .3636em; color: var(--x-m); font-size: .6875em; line-height: 1.4545; }
+.n-between-newchecks .nc__bfoot { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin-top: .75em; }
+.n-between-newchecks .nc__bfoot .rn-x-btn > svg { width: 1em; height: 1em; }
+</style>
+{% macro ok() %}<span class="rn-x-badge rn-x-badge--ok nc__status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Completed</span>{% endmacro %}
+{% macro assets(web, live, endpoints, services) %}
+<span class="nc__asset is-live"><span><svg><use href="#rni-globe"/></svg>{{ web }}</span><span class="is-ok">{{ live }}</span></span>
+{% if endpoints %}<span class="nc__asset"><span><svg><use href="#rni-waypoints"/></svg>{{ endpoints }}</span></span>{% endif %}
+{% if services %}<span class="nc__asset"><span><svg><use href="#rni-servercog"/></svg>{{ services }}</span></span>{% endif %}
+{% endmacro %}
+{% macro acts(open=false) %}<span class="c-act"><span><svg><use href="#rni-{{ 'up' if open else 'down' }}"/></svg></span><span><svg><use href="#rni-more"/></svg></span></span>{% endmacro %}
+{% call shell.app(active="scans", crumbs=["Scans"], cls="n-between-newchecks") %}
+<div class="nc">
+ <div class="nc__page">
+  <div class="rn-x-ph rn-x-ph--center"><div><div class="rn-x-h1">Scans</div></div></div>
+  <div class="rn-x-card nc__card">
+    <div class="nc__strip">
+      <div class="nc__stats">
+        <div class="rn-x-stat"><span class="rn-x-stat__l">Scans · 30 days</span><b class="rn-x-stat__v">41</b></div>
+        <div class="rn-x-stat"><span class="rn-x-stat__l">Running now</span><b class="rn-x-stat__v is-quiet">0</b><small class="rn-x-stat__c">0 queued · 0 paused</small></div>
+        <div class="nc__wf"><span>With findings</span>
+          <div><span class="rn-x-scc rn-x-scc--crit"><small>Critical</small><b>9</b></span><span class="rn-x-scc rn-x-scc--high"><small>High</small><b>14</b></span><span class="rn-x-scc rn-x-scc--med"><small>Medium</small><b>3</b></span></div>
+        </div>
+      </div>
+      <div class="nc__chart">
+        <div class="nc__bars">
+          {% set runs = [1, 1, 2, 2, 0, 1, 2, 1, 0, 1, 2, 1, 1, 0, 2, 1, 1, 2, 0, 1, 1, 2, 1, 1, 5, 1, 2, 1, 1, 2, 2] %}
+          {% set worst = ["high", "", "crit", "high", "", "", "high", "", "", "med", "crit", "", "high", "", "high", "", "", "crit", "", "", "high", "crit", "", "high", "crit", "", "high", "", "crit", "med", "crit"] %}
+          {% for n in runs %}<span>{% if n %}<i style="--v:{{ [n * 20, 6] | max }}"></i>{% else %}<i class="is-zero"></i>{% endif %}<b{% if worst[loop.index0] %} class="is-{{ worst[loop.index0] }}"{% endif %}></b></span>{% endfor %}
+        </div>
+        <div class="nc__axis"><span>Oct 11, 2026</span><span>max 5 scans a day</span><span>Today</span></div>
+      </div>
+    </div>
+    <div class="nc__tabs">
+      <div class="rn-x-tabs">
+        <span class="rn-x-tab is-on">All <small>58</small></span>
+        <span class="rn-x-tab">Active <small>0</small></span>
+        <span class="rn-x-tab">Paused <small>0</small></span>
+        <span class="rn-x-tab">Completed <small>56</small></span>
+        <span class="rn-x-tab">Failed <small class="is-fail">1</small></span>
+        <span class="rn-x-tab">Cancelled <small>1</small></span>
+      </div>
+      <div class="nc__tacts">
+        <span class="nc__tg"><span class="is-on">All scans</span><span>Latest per target</span></span>
+        <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm nc__off"><svg><use href="#rni-ban"/></svg>Cancel all</span>
+        <span class="rn-x-btn rn-x-btn--primary rn-x-btn--sm"><svg><use href="#rni-plus"/></svg>New scan</span>
+      </div>
+    </div>
+    <div class="nc__bar">
+      <span class="nc__q"><svg><use href="#rni-search"/></svg><span>target:acme severity:critical status:failed is:added</span><kbd>/</kbd></span>
+      <div class="nc__ibtns">
+        <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm rn-x-btn--icon"><svg viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>
+        <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm rn-x-btn--icon"><svg><use href="#rni-workflow"/></svg></span>
+        <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm rn-x-btn--icon"><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></svg></span>
+        <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm rn-x-btn--icon"><svg><use href="#rni-refresh"/></svg></span>
+        <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm rn-x-btn--icon"><svg viewBox="0 0 24 24"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg></span>
+      </div>
+    </div>
+    <div class="nc__views"><span>Critical findings</span><span>Failed</span><span>Added web assets</span><span>Partial coverage</span></div>
+    <div class="nc__scroll"><div class="nc__tbl">
+      <div class="nc__tr nc__th">
+        <span class="c-sel"><i class="rn-x-cb"></i></span>
+        <span class="c-target"><span class="rn-x-th">Target</span></span>
+        <span class="c-status"><span class="rn-x-th">Status</span></span>
+        <span class="c-findings"><span class="rn-x-th">Findings</span></span>
+        <span class="c-assets"><span class="rn-x-th">Assets</span></span>
+        <span class="c-duration"><span class="rn-x-th">Duration</span></span>
+        <span class="c-started"><span class="rn-x-th is-sort">Started<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span></span>
+        <span class="c-act"></span>
+      </div>
+
+      <div class="nc__row is-open">
+        <div class="nc__tr">
+          <span class="c-sel"><i class="rn-x-cb"></i></span>
+          <span class="c-target"><span class="nc__name"><span>example.com</span></span><span class="nc__meta"><i>Domain</i><span>Focused · 148 assets</span></span></span>
+          <span class="c-status">{{ ok() }}</span>
+          <span class="c-findings"><span class="nc__sev is-crit">1</span><span class="nc__sev is-high">2</span></span>
+          <span class="c-assets">{{ assets("148", "97", none, none) }}</span>
+          <span class="c-duration"><span class="nc__num">3m 12s</span></span>
+          <span class="c-started"><span class="nc__num">2h ago</span></span>
+          {{ acts(open=true) }}
+        </div>
+        <div class="nc__brief">
+          <div class="nc__btabs"><span>Findings <kbd>1</kbd></span><span>Changes <kbd>2</kbd></span><span>Coverage <kbd>3</kbd></span><span class="is-on">Engine <kbd>4</kbd></span></div>
+          <div class="nc__engine">
+            <div class="nc__ehead"><b>New checks · 12</b><i>Normal</i><small>2 stages</small></div>
+            <dl class="nc__facts">
+              <div><dt>Scope</dt><dd>Focused · 148 assets</dd></div>
+              <div><dt>Context</dt><dd>No scan context</dd></div>
+              <div><dt>Authentication</dt><dd>None</dd></div>
+              <div><dt>Protocol</dt><dd>HTTP and HTTPS</dd></div>
+              <div><dt>Exclusions</dt><dd>None</dd></div>
+              <div><dt>Rate ceiling</dt><dd>None</dd></div>
+              <div><dt>Schedule</dt><dd>Manual</dd></div>
+              <div><dt>Started</dt><dd>Nov 10, 6:02 AM</dd></div>
+              <div><dt>Duration</dt><dd>3m 12s</dd></div>
+              <div><dt>Source IP</dt><dd class="nc-mono">198.51.100.24</dd></div>
+            </dl>
+            <div class="nc__stages"><span>HTTP probe</span><span>Vulnerability scan</span></div>
+          </div>
+          <div class="nc__bfoot">
+            <span class="rn-x-btn rn-x-btn--primary rn-x-btn--sm"><svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Open results</span>
+            <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg>Compare with previous</span>
+            <span class="rn-x-btn rn-x-btn--outline rn-x-btn--sm"><svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>Rescan</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nc__row">
+        <div class="nc__tr">
+          <span class="c-sel"><i class="rn-x-cb"></i></span>
+          <span class="c-target"><span class="nc__name"><span>example.com</span></span><span class="nc__meta"><i>Domain</i></span></span>
+          <span class="c-status">{{ ok() }}</span>
+          <span class="c-findings"><span class="nc__sev is-crit">5</span><span class="nc__sev is-high">12</span></span>
+          <span class="c-assets">{{ assets("148", "97", "2,341", "96") }}</span>
+          <span class="c-duration"><span class="nc__num">41m 12s</span></span>
+          <span class="c-started"><span class="nc__num">2d ago</span></span>
+          {{ acts() }}
+        </div>
+      </div>
+      <div class="nc__row">
+        <div class="nc__tr">
+          <span class="c-sel"><i class="rn-x-cb"></i></span>
+          <span class="c-target"><span class="nc__name"><span>example.org</span></span><span class="nc__meta"><i>Domain</i></span></span>
+          <span class="c-status">{{ ok() }}</span>
+          <span class="c-findings"><span class="nc__dim">None</span></span>
+          <span class="c-assets">{{ assets("43", "16", none, "99") }}</span>
+          <span class="c-duration"><span class="nc__num">5m 16s</span></span>
+          <span class="c-started"><span class="nc__num">2d ago</span></span>
+          {{ acts() }}
+        </div>
+      </div>
+      <div class="nc__row">
+        <div class="nc__tr">
+          <span class="c-sel"><i class="rn-x-cb"></i></span>
+          <span class="c-target"><span class="nc__name"><span>shop.example.net</span></span><span class="nc__meta"><i>Domain</i></span></span>
+          <span class="c-status">{{ ok() }}</span>
+          <span class="c-findings"><span class="nc__dim">Not scanned</span></span>
+          <span class="c-assets">{{ assets("17", "15", none, "23") }}</span>
+          <span class="c-duration"><span class="nc__num">31m</span></span>
+          <span class="c-started"><span class="nc__num">3d ago</span></span>
+          {{ acts() }}
+        </div>
+      </div>
+    </div></div>
+  </div>
+ </div>
+</div>
+{% endcall %}

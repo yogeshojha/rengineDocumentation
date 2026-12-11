@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>reNgine link preview</title>
+<style>
+  @font-face { font-family: "DM Sans"; font-weight: 400 700; src: url("../docs/assets/fonts/dm-sans-latin.woff2") format("woff2"); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 400 700; src: url("../docs/assets/fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { font-family: "DM Sans", sans-serif; background: #f7f8fa; color: #0b0d12; position: relative; -webkit-font-smoothing: antialiased; }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(#e4e7ec 1px, transparent 1px), linear-gradient(90deg, #e4e7ec 1px, transparent 1px); background-size: 60px 60px; opacity: .55; mask-image: linear-gradient(115deg, rgba(0,0,0,.9) 30%, transparent 85%); -webkit-mask-image: linear-gradient(115deg, rgba(0,0,0,.9) 30%, transparent 85%); }
+  .card { position: absolute; inset: 0; padding: 72px 84px; display: flex; flex-direction: column; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 20px; }
+  .brand svg { width: 64px; height: 64px; }
+  .brand .word { font-size: 44px; font-weight: 600; letter-spacing: -0.02em; }
+  .brand .tag { font-family: "JetBrains Mono", monospace; font-size: 20px; color: #646a77; margin-left: 10px; padding: 6px 14px; border: 1.5px solid #e4e7ec; border-radius: 999px; background: #fff; }
+  h1 { margin: 0; font-size: 82px; line-height: 1.04; font-weight: 600; letter-spacing: -0.028em; max-width: 1000px; }
+  h1 span { color: #3969d9; }
+  .sub { margin: 26px 0 0; font-size: 31px; line-height: 1.35; color: #2e323b; max-width: 980px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 24px; color: #646a77; }
+  .foot b { color: #0b0d12; font-weight: 500; }
+  .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: #3969d9; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="bar"></div>
+  <div class="card">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#3969d9"/><path d="M12.5 23.5V11.5M12.5 17.5c0-3.6 2.4-6 6-6h1.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="word">reNgine</span>
+      <span class="tag">3.0 · Sirius</span>
+    </div>
+    <div>
+      <h1>Open-source <span>attack surface</span> management</h1>
+      <p class="sub">Reconnaissance and vulnerability scanning you run on your own host, with an MCP server for your AI agents.</p>
+    </div>
+    <div class="foot"><span><b>rengine.wiki</b></span><span>Documentation · GNU GPL v3</span></div>
+  </div>
+</body>
+</html>
