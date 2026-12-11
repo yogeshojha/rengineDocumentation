@@ -1,0 +1,236 @@
+# reNgine Documentation
+
+> Documentation for reNgine 3.0, a self-hosted attack surface management platform: install and operate an instance, query the attack surface, and use the HTTP API and the MCP server.
+
+reNgine 3.0.0. Each page is available as Markdown at its URL with `.md` in place of the trailing slash, for example https://rengine.wiki/pentesters/install.md. The full text of every page is at https://rengine.wiki/llms-full.txt.
+
+## Home
+
+- [reNgine 3.0](https://rengine.wiki/index.md): reNgine is an open-source attack surface management (ASM) platform for reconnaissance and vulnerability scanning. You host it on your own server.
+
+## Pentesters
+
+- [Pentesters](https://rengine.wiki/pentesters.md): Guides for installing reNgine, running scans, reading the results and connecting Burp Suite and other tools.
+
+## Pentesters: Start
+
+- [Install reNgine](https://rengine.wiki/pentesters/install.md): The installer sets up reNgine on a Linux host as a Docker Compose stack and sizes it for the memory of the host. It runs from one command.
+- [Sign in and set up](https://rengine.wiki/pentesters/first-sign-in.md): The first sign-in uses the administrator account that the installer printed. The setup wizard sets the instance name, the mode, provider keys, AI, notifications and the first project.
+- [Bug bounty and corporate modes](https://rengine.wiki/pentesters/instance-modes.md): reNgine runs in bug bounty mode or corporate mode. The mode applies to the whole instance and decides whether the bug bounty features are shown.
+- [The Toolbox](https://rengine.wiki/pentesters/toolbox.md): The Toolbox is a set of seven lookup tools that run without a scan. The tools are WHOIS, DNS records, IP address, HTTP probe, Subdomain finder, CVE and Domains by organization. reNgine keeps the results for seven days.
+- [What reNgine can do](https://rengine.wiki/pentesters/capabilities.md): A list of the features in reNgine 3.0, grouped by area. Each row describes one feature and links to its guide.
+
+## Pentesters: Scanning
+
+- [Projects and targets](https://rengine.wiki/pentesters/targets.md): A target is a domain, IP address, CIDR range, URL or ASN that reNgine scans. A project is a group of targets with their scan engines, scan contexts and schedules. This page describes how to add, import and delete targets.
+- [Run a scan](https://rengine.wiki/pentesters/run-a-scan.md): A scan runs a set of stages against one target at one intensity. This page documents the New scan dialog, the run page, the concurrent scan limit, tags and the source IP.
+- [Scan engines and intensity](https://rengine.wiki/pentesters/scan-engines.md): A scan engine is a saved list of scan stages, their settings and an intensity. The intensity sets the request rate and threads of each tool.
+- [Scan contexts](https://rengine.wiki/pentesters/scan-contexts.md): A scan context is a saved set of credentials, scope lists, rate limits and a proxy. A run applies it on top of its scan engine.
+- [Schedule scans](https://rengine.wiki/pentesters/schedules.md): A schedule starts scans of chosen targets with a saved scan engine. It runs once, at an interval, daily at a set time or on a cron expression.
+- [Focused rescans](https://rengine.wiki/pentesters/focused-rescans.md): A focused rescan runs selected stages again on selected assets, without scanning the whole target. It starts from a row selection, a query, the HTTP API or MCP.
+- [How the vulnerability scan picks its targets](https://rengine.wiki/pentesters/scan-surface.md): The vulnerability scan groups web assets with the same backend into origins and ranks them. It runs the checks in tiers inside a time budget and runs each finding's check again on the equivalent web assets.
+- [Fuzzing and callbacks](https://rengine.wiki/pentesters/fuzzing.md): The Fuzzing stage sends payloads to the parameters and directories that a scan found, with nuclei and dalfox. Out-of-band checks confirm a finding when the target calls a callback server. Both are off by default.
+
+## Pentesters: Results
+
+- [Your attack surface](https://rengine.wiki/pentesters/attack-surface.md): The attack surface is everything reNgine found on the targets of a project, stored in seven result tables called dimensions. This page describes what one row is, which runs a page reads, and how counts and new rows work.
+- [Search the attack surface](https://rengine.wiki/pentesters/query.md): The query language filters the seven result tables. The same query works in the interface, over the HTTP API and over MCP.
+- [Ask across your attack surface](https://rengine.wiki/pentesters/ask.md): Ask answers a question about scan results that is typed in plain words. An AI model writes a query, and reNgine runs it and shows the rows.
+- [Investigate a finding](https://rengine.wiki/pentesters/investigate.md): Investigate runs an AI agent that checks one finding against the stored evidence and records a verdict. It sends nothing to the target without approval. The query terms `verification:` and `is:verified` match the verdict.
+- [Findings and triage](https://rengine.wiki/pentesters/findings.md): A finding is one problem that a check reported at one location. Each finding has a review state that applies to every run of the target. Findings go to Burp Suite, an issue tracker or an export.
+- [Exploit intelligence](https://rengine.wiki/pentesters/exploit-intelligence.md): Exploit intelligence adds EPSS, CISA KEV and NVD data, an exploitation rank from 0 to 100 and an evidence level to each finding and software CVE.
+- [Correlation](https://rengine.wiki/pentesters/correlation.md): Correlation groups web assets that share an address, a certificate, a favicon, a page title or a rendered page. It also links the targets of a project that share a value.
+- [Candidate targets](https://rengine.wiki/pentesters/candidate-targets.md): Candidate targets are domains that reNgine found during scans and that are not targets in the project yet. Each one lists the signals that relate it to a target. A candidate can be added as a target or dismissed.
+- [Exposures](https://rengine.wiki/pentesters/exposures.md): Exposures are the web assets that reNgine flags for review, such as administrative interfaces, staging hosts and dangling aliases. Each one has a score, a band and the reasons it was flagged.
+- [Compare runs and What's new](https://rengine.wiki/pentesters/compare-runs.md): Compare runs lists what appeared, changed and disappeared between two runs of a target. What's new is a project feed of new critical and high findings.
+- [Timeline](https://rengine.wiki/pentesters/timeline.md): The Timeline view shows the state of each web asset, service or finding in the last 10, 25 or 50 full runs of a target. It is a view of the Web assets, Services and Vulnerabilities tabs of a full run.
+- [Notes](https://rengine.wiki/pentesters/notes.md): A note is plain text with tags, written on a target, a scan or an asset. The Notes page lists every note of the project.
+- [Reports and exports](https://rengine.wiki/pentesters/reports.md): A report is a PDF, HTML, Markdown or JSON document about one scan or one target, with optional AI-written text. An export is a file with the rows of one result table.
+
+## Pentesters: Detections
+
+- [Secret mining](https://rengine.wiki/pentesters/secret-mining.md): Secret mining searches saved HTTP responses for credentials, tokens, keys and email addresses. The `secret_mining` stage sends no requests. Each distinct value is one row in the Secrets table.
+- [Lookalike domains](https://rengine.wiki/pentesters/lookalike-domains.md): The `lookalike_domains` stage finds registered typo, homoglyph and other-TLD variants of the target's domain. It saves each one with its DNS records, its web page, its registration date and a verdict.
+- [Tripwires](https://rengine.wiki/pentesters/tripwires.md): A tripwire is a saved query that reNgine checks on the runs of the targets in its scope, or a daily check of their leaked logins. When it matches, reNgine sends a notification and can start a focused scan.
+- [AI detection](https://rengine.wiki/pentesters/ai-detection.md): AI detection is the `ai_detection` scan stage. It identifies AI services on web assets, such as model servers, AI gateways, AI applications, cloud AI endpoints and MCP servers, and saves the models each one lists.
+- [Broken link hijacking](https://rengine.wiki/pentesters/broken-links.md): The `broken_links` stage reads the pages a scan stored. It reports each script, frame, stylesheet, image or link loaded from a domain that no longer resolves and can be registered.
+- [Cloud storage buckets](https://rengine.wiki/pentesters/cloud-storage.md): The `cloud_storage` stage builds bucket names from the target's domain, its hostnames and the pages a scan read. It checks six cloud providers without credentials and records every bucket that exists.
+- [Infostealer infections](https://rengine.wiki/pentesters/infostealers.md): The infostealer report lists the infected machines that had saved logins for a target's domain, for employees and for users. reNgine asks Hudson Rock's free endpoint once per domain and stores the login URLs.
+
+## Pentesters: Integrations
+
+- [Burp Suite](https://rengine.wiki/pentesters/burp-suite.md): The Burp Suite connector is a Burp extension that links Burp Suite to reNgine. reNgine sends findings, web assets and endpoints to Burp tools. The extension sends the requests browsed in Burp back as endpoints.
+- [Control reNgine from Telegram](https://rengine.wiki/pentesters/telegram.md): Remote control runs reNgine commands from a private Telegram chat. Slash commands list targets and findings, start and stop scans and run lookups. Commands that change something ask for the account's authenticator code.
+- [Notifications](https://rengine.wiki/pentesters/notifications.md): A notification is a message that reNgine writes for an event, such as new findings or a failed run. Notifications are listed under the bell and sent to chat, email or webhook channels.
+- [Issue trackers](https://rengine.wiki/pentesters/issue-trackers.md): reNgine files findings as issues in Jira Cloud, Jira Data Center, GitHub Issues or GitLab Issues. It writes the issue with the evidence, comments when a later scan sees a change, and shows the issue status next to the finding.
+- [AI providers](https://rengine.wiki/pentesters/ai-providers.md): An AI provider is the language model service that reNgine calls for its AI features. AI is off on a new instance until an administrator turns it on.
+
+## Pentesters: Bug bounty
+
+- [Bounty Hub](https://rengine.wiki/pentesters/bounty-hub.md): Bounty Hub lists bug bounty programs from HackerOne, Intigriti, Bugcrowd and YesWeHack with their scope. It adds scope to a project as targets and records scope changes. It works only in bug bounty mode.
+- [Program watches](https://rengine.wiki/pentesters/program-watches.md): A program watch follows certificate transparency logs for the scope of a bug bounty program. It sends an alert when a certificate for a new in-scope name is logged, and it keeps the program's scope as targets in the project.
+
+## Pentesters: Administration
+
+- [Users and two-factor authentication](https://rengine.wiki/pentesters/users.md): A reNgine account is a standard user or an administrator and supports two-factor authentication. An administrator sets the projects and features of each standard user.
+- [Access keys](https://rengine.wiki/pentesters/access-keys.md): An access key lets a script call the reNgine API as your account, without a browser session. Each user creates their own keys on the Profile page.
+- [Settings](https://rengine.wiki/pentesters/settings.md): The Settings page holds the instance settings, such as the name, mode, concurrent scan limit, retention, API keys, proxies, notifications, AI and users. Administrators change the settings.
+- [API keys](https://rengine.wiki/pentesters/api-keys.md): An API key is the credential reNgine uses for an outside service, such as a subdomain source, Shodan, a bug bounty platform, a callback server or a Telegram bot.
+- [Arsenal](https://rengine.wiki/pentesters/arsenal.md): Arsenal is the page for the data that scans use. It has three tabs, for the Nuclei check library, the wordlists and the threat intelligence feeds. Administrators sync the data and upload custom checks and wordlists.
+- [Back up and restore](https://rengine.wiki/pentesters/backup.md): A backup is one archive file that `rengine backup` writes. `rengine restore` replaces an instance with it, on the same host or a new one.
+- [Update and roll back](https://rengine.wiki/pentesters/update.md): The `rengine update` command moves an install to a new release. It saves a database snapshot first. The earlier release and the snapshot can be restored to roll back.
+- [Uninstall reNgine](https://rengine.wiki/pentesters/uninstall.md): The `rengine uninstall` command removes the reNgine containers and data volumes from a host. It keeps the install directory, with the backups and `.env`, and the Docker images.
+- [Troubleshooting](https://rengine.wiki/pentesters/troubleshooting.md): Troubleshooting lists the health checks, logs and messages of a reNgine install, with the fix for each message. It also has sections on disk space, memory, ports, TLS and reporting an issue.
+- [Security model](https://rengine.wiki/pentesters/security-model.md): The security model of a reNgine instance. It lists the account privileges, the sign-in, session and stored secret rules, the ports of each exposure mode, and the limits on agent keys and connector tokens.
+- [Run reNgine inside a private network](https://rengine.wiki/pentesters/private-network.md): This page lists what works and what does not when the reNgine host cannot be reached from the internet, sends its traffic through an egress proxy, or must reach Jira, a SIEM or a webhook on a private address.
+
+## Developers
+
+- [Developers](https://rengine.wiki/developers.md): The Developers section describes how reNgine works inside, its HTTP API, and how to add stages, tools and connectors. It also has the development setup and the checks a change has to pass.
+
+## Developers: Foundations
+
+- [How reNgine works](https://rengine.wiki/developers/architecture.md): reNgine runs as one Docker Compose stack with a FastAPI api, a SvelteKit frontend and Celery workers. This page lists the services and describes how a request reaches the api and how a scan runs.
+- [Where the code lives](https://rengine.wiki/developers/repository-layout.md): The reNgine repository has the api, the worker, the frontend, shared Python packages, deployment files and tests. This page lists each directory, the image it is built into, the root files and the four Python projects.
+- [How data is stored](https://rengine.wiki/developers/data-model.md): reNgine stores targets, scans and results in PostgreSQL 16. This page lists the tables, the identity key of each result dimension, and how reNgine compares runs and deletes old data.
+- [How reNgine is configured](https://rengine.wiki/developers/configuration.md): reNgine is configured by environment variables that each service reads when it starts, and by instance settings in one database row. This page lists the settings classes, the environment files and the startup checks.
+
+## Developers: HTTP API
+
+- [Get started with the API](https://rengine.wiki/developers/api.md): The reNgine HTTP API returns JSON under /api/v1 at the address of the interface. This page lists the base URL of each install option and the rules every call follows.
+- [Sign in to the API](https://rengine.wiki/developers/api/authentication.md): A script calls the reNgine API with an access key, or signs in with a user account and gets a session in two cookies. This page lists what an access key can call, the sign-in calls, the sign-in limits and the administrator-only operations.
+- [Errors, limits and counts](https://rengine.wiki/developers/api/errors.md): This page lists the status codes, error bodies, query errors, rate limits and body size limits of the reNgine API. It also has the count cap of 10,000 and the responses where no count was computed.
+- [Search web assets](https://rengine.wiki/developers/api/search-web-assets.md): `POST /api/v1/subdomains/search` searches web assets with a query. It returns the matching rows and their count. The Web assets table of the reNgine interface uses the same operation.
+- [Search endpoints](https://rengine.wiki/developers/api/search-endpoints.md): `POST /api/v1/endpoints/search` searches endpoints with a query. It returns the matching rows and their count. The Endpoints table of the reNgine interface uses the same operation.
+- [Search services](https://rengine.wiki/developers/api/search-services.md): `POST /api/v1/ports/search` searches services with a query. It returns the matching rows and their count. The Services table of the reNgine interface uses the same operation.
+- [Search IP addresses](https://rengine.wiki/developers/api/search-ips.md): `POST /api/v1/ips/search` searches addresses with a query. It returns the matching rows and their count. The IP addresses table of the reNgine interface uses the same operation.
+- [Search vulnerabilities](https://rengine.wiki/developers/api/search-vulnerabilities.md): `POST /api/v1/vulnerabilities/search` searches findings with a query. It returns the matching rows and their count. The Vulnerabilities table of the reNgine interface uses the same operation.
+- [Search software](https://rengine.wiki/developers/api/search-software.md): `POST /api/v1/software/search` searches software CVEs with a query. It returns the matching rows and their count. The Software table of the reNgine interface uses the same operation.
+- [Search secrets](https://rengine.wiki/developers/api/search-secrets.md): `POST /api/v1/secrets/search` searches secrets with a query. It returns the matching rows and their count. The Secrets table of the reNgine interface uses the same operation.
+- [Count several queries at once](https://rengine.wiki/developers/api/search-counts.md): POST /api/v1/<dimension>/search/counts returns the number of rows for up to 32 queries in one request, over the same scope as the search. Every result dimension has a counts route. A count stops at 10,000.
+- [Read a timeline](https://rengine.wiki/developers/api/timelines.md): The timeline routes return how the web assets, screenshots, services or findings of a target changed over its last runs. Each answer has one column per run and one row per asset.
+- [Add a target](https://rengine.wiki/developers/api/create-target.md): POST /api/v1/targets adds a domain, IP address, CIDR range, URL or ASN to a project. reNgine cleans up the value, works out its type and queues its WHOIS, DNS or BGP lookups.
+- [Start a scan](https://rengine.wiki/developers/api/start-scan.md): The route POST /api/v1/scans/batch starts one run for each target, for up to 500 targets in one call. The runs use a saved scan engine or the stages set in the request.
+- [Follow a scan](https://rengine.wiki/developers/api/get-scan.md): GET /api/v1/scans/{id} returns the status, stages, commands and result counts of a run. GET /api/v1/events/stream sends scan events as server-sent events.
+- [Compare two runs](https://rengine.wiki/developers/api/compare-runs.md): GET /api/v1/scans/compare reports what changed on a target between two runs, such as new web assets, closed services or new findings. The response has a verdict on whether the two runs can be compared fairly.
+- [Export results](https://rengine.wiki/developers/api/export.md): POST /api/v1/exports writes the results of a run, a target or a project to a CSV, JSON or plain text file. A worker writes the file in the background. A file has up to 50,000 rows and is kept for 30 days.
+- [Tag runs](https://rengine.wiki/developers/api/scan-tags.md): A run tag is a short label on a run, such as `quarterly` or `pre-release`. The API sets tags at launch or on existing runs and filters runs by tag. A tag belongs to a project.
+- [Cloud storage buckets](https://rengine.wiki/developers/api/cloud-storage.md): GET /api/v1/cloud-storage returns the storage buckets that a run found and the access each one allows. PATCH /api/v1/cloud-storage/triage saves a review state for each target.
+- [Investigate a finding](https://rengine.wiki/developers/api/investigate.md): POST /api/v1/investigate/run starts the Investigate agent on one finding. The agent reads the stored evidence, proposes checks and records a verdict. The API sends its steps as server-sent events.
+- [Ask about your scan results](https://rengine.wiki/developers/api/ask.md): The Ask routes answer a question about the targets of a project or about one run with an AI model. Each number in the answer is a block, which is a saved query. The answer is a stream of server-sent events.
+
+## Developers: Extend
+
+- [Write a stage](https://rengine.wiki/developers/write-a-stage.md): A stage reads what earlier stages found, runs a tool or a lookup, and writes rows into a result dimension. This page documents the class attributes, settings, execution order, transport and result writing.
+- [Write a tool wrapper](https://rengine.wiki/developers/write-a-tool-wrapper.md): A tool wrapper is a client under tools/ that runs one external tool through CLIToolRunner. This page documents the runner, tool args and measured flags.
+- [Write a toolbox tool](https://rengine.wiki/developers/write-a-toolbox-tool.md): A toolbox tool is a one-off lookup, such as the DNS records or the WHOIS record of a domain, that users run from the **Toolbox** dialog without a scan. It is one Python module under `toolbox/tools/`.
+- [Write an MCP tool](https://rengine.wiki/developers/write-an-mcp-tool.md): An MCP tool is one question or action that an AI agent can call on reNgine. It is one Python module under `mcp/tools/`. Every key that has the capability of the tool can call it, and a tool can also be a chat command.
+- [Write a connector](https://rengine.wiki/developers/write-a-connector.md): A connector links a web proxy to reNgine. This page documents the ProxyConnector class, the connector token, the client endpoints and their limits.
+- [Write a report section](https://rengine.wiki/developers/write-a-report-section.md): A report section is one block of a reNgine report, such as a table of addresses or a page of text. This page documents the Section class, the config helpers and the render context.
+- [Write an exposure provider](https://rengine.wiki/developers/write-an-interest-provider.md): An exposure provider is a Python class that adds a reason for reNgine to flag a web asset on the **Exposures** page. It returns a reason and a weight for each web asset it flags.
+
+## Developers: Contribute
+
+- [Set up a development environment](https://rengine.wiki/developers/development-environment.md): A development environment runs reNgine from a source checkout with Docker Compose. The api and the interface reload when a file changes. This page lists the first run, the addresses and which services need a restart.
+- [Make commands](https://rengine.wiki/developers/make-targets.md): The Makefile at the repository root has targets that start the stack, run the checks that CI runs, create and apply migrations, and open a shell in a container.
+- [Tests and CI](https://rengine.wiki/developers/tests-and-ci.md): reNgine has a pytest suite and a vitest suite. This page lists the test directories, the source checks, the commands that run them and the CI workflows.
+- [Product copy rules](https://rengine.wiki/developers/copy-rules.md): Product copy is the text inside reNgine, which is interface text, backend messages and code comments. This page lists its rules and the CI tests that check some of them.
+- [Report a vulnerability](https://rengine.wiki/developers/security-reporting.md): Security vulnerabilities in reNgine are reported in private through GitHub's private vulnerability reporting on the yogeshojha/rengine repository.
+
+## Agents
+
+- [Agents](https://rengine.wiki/agents.md): The Agents section documents the reNgine MCP server, the keys for AI agents, the agent files for the repository and the plain-text copies of these docs.
+
+## Agents: MCP server
+
+- [Connect your agent](https://rengine.wiki/agents/mcp/connect.md): An agent connects to the reNgine MCP server with a key from the **Agents** page. reNgine writes the configuration for Claude Code, Claude Desktop, Cursor, VS Code and other MCP clients.
+- [Control what an agent can do](https://rengine.wiki/agents/mcp/capabilities.md): A key sets what an agent can read and change in reNgine, which projects it can use and when it expires. Administrators create, edit and turn off keys on the **Agents** page.
+- [Tools](https://rengine.wiki/agents/mcp/tools.md): The reNgine MCP server has 26 tools that an AI agent can call. This page lists them by the capability a key needs.
+- [Server instructions](https://rengine.wiki/agents/mcp/server-instructions.md): reNgine sends a short text to every MCP client that connects. The text explains how to use the tools. This page shows that text and lists the protocol details of the server.
+- [Limits and errors](https://rengine.wiki/agents/mcp/limits.md): The MCP server returns every tool result in one form and limits rows, queries and requests. This page lists the result fields, the limits and the errors.
+- [Secrets in agent answers](https://rengine.wiki/agents/mcp/secrets.md): reNgine does not return secret values to agents over MCP, in Telegram or in Ask. An agent gets the count, kind and location of the secrets, and the server masks credentials in every other answer.
+- [Triage a target](https://rengine.wiki/agents/mcp/recipe-triage.md): Five MCP calls check what a scan covered, list the findings to review, explain one finding and save a review decision. The calls send no traffic to the target.
+- [Track what changed](https://rengine.wiki/agents/mcp/recipe-changes.md): what_changed reports new rows across a project, compare_runs compares two runs of one target, and query_assets with is:new lists the new rows of one run.
+- [Plan and launch a scan](https://rengine.wiki/agents/mcp/recipe-launch.md): plan_scan lists the stages a scan would run and sends no traffic. start_scan starts the scan and sends traffic, so an administrator has to allow the launch capability first.
+
+## Agents: Agent files
+
+- [AGENTS.md](https://rengine.wiki/agents/files/agents-md.md): AGENTS.md is a file of instructions for coding agents that work on the reNgine repository. It lists the layout, the commands, the checks and the conventions. It goes at the root of a reNgine checkout.
+- [CLAUDE.md](https://rengine.wiki/agents/files/claude-md.md): CLAUDE.md is the file that Claude Code loads when a session starts in a reNgine checkout. It imports AGENTS.md and adds notes for Claude Code. It goes next to AGENTS.md.
+- [Claude Code skill](https://rengine.wiki/agents/files/skill.md): The rengine skill is a file of instructions for Claude Code. It states which MCP tool to call first, how to read counts and coverage, and when to ask before a scan starts.
+
+## Agents: Machine-readable docs
+
+- [Give these docs to your agent](https://rengine.wiki/agents/machine-readable.md): Every page of this site is also published as plain Markdown. `/llms.txt` is the index of all pages and `/llms-full.txt` has every page in one file.
+
+## Reference
+
+- [Reference](https://rengine.wiki/reference.md): The reference lists the query fields, stages, MCP tools, API paths, commands and settings of reNgine 3.0. Most of its pages are generated from the reNgine source.
+
+## Reference: Query language
+
+- [Query language](https://rengine.wiki/reference/query.md): This page describes the reNgine query language. It has the rules for fields, operators, connectors, lists, ranges, regular expressions, dates and free text. It also lists the limits and the error messages.
+- [Web assets](https://rengine.wiki/reference/query/web-assets.md): The Web assets dimension holds web assets. This page lists every field and flag used to search, group and sort them, with example queries.
+- [Endpoints](https://rengine.wiki/reference/query/endpoints.md): The Endpoints dimension holds endpoints. This page lists every field and flag used to search, group and sort them, with example queries.
+- [Services](https://rengine.wiki/reference/query/services.md): The Services dimension holds services. This page lists every field and flag used to search, group and sort them, with example queries.
+- [IP addresses](https://rengine.wiki/reference/query/ips.md): The IP addresses dimension holds addresses. This page lists every field and flag used to search, group and sort them, with example queries.
+- [Vulnerabilities](https://rengine.wiki/reference/query/vulnerabilities.md): The Vulnerabilities dimension holds findings. This page lists every field and flag used to search, group and sort them, with example queries.
+- [Software](https://rengine.wiki/reference/query/software.md): The Software dimension holds software CVEs. This page lists every field and flag used to search and sort them, with example queries.
+- [Secrets](https://rengine.wiki/reference/query/secrets.md): The Secrets dimension holds secrets. This page lists every field and flag used to search, group and sort them, with example queries.
+
+## Reference: Scanning
+
+- [Stages](https://rengine.wiki/reference/stages.md): Stages are the steps of a scan. This page lists every stage, the order the stages run in, and whether each one sends traffic to the target.
+- [Seed assets](https://rengine.wiki/reference/stages/asset_seed.md): Start a run from stored assets and assets chosen in an earlier run. The stage sends no traffic to the target.
+- [Seed resolution](https://rengine.wiki/reference/stages/seed_resolution.md): Expand an IP, netblock, ASN or URL seed into individual addresses. The stage sends no traffic to the target.
+- [Target enrichment](https://rengine.wiki/reference/stages/target_enrichment.md): Resolve the target and attach DNS, WHOIS, BGP and infostealer context. The stage sends no traffic to the target.
+- [Subdomain discovery](https://rengine.wiki/reference/stages/subdomain_discovery.md): Enumerate subdomains from passive sources, certificates, wordlists and permutations. The stage sends traffic to the target.
+- [Session check](https://rengine.wiki/reference/stages/session_check.md): Check the scan context's credentials before the scan runs. The stage sends traffic to the target.
+- [Host discovery](https://rengine.wiki/reference/stages/host_discovery.md): Sweep a netblock for addresses that answer before port scanning. The stage sends traffic to the target.
+- [Subdomain takeover](https://rengine.wiki/reference/stages/takeover.md): Report hostnames whose CNAME points at a hosting provider but resolves nowhere. The stage sends no traffic to the target.
+- [Zone transfer](https://rengine.wiki/reference/stages/zone_transfer.md): Report a zone that handed over its whole contents during discovery. The stage sends no traffic to the target.
+- [Netblock sweep](https://rengine.wiki/reference/stages/netblock_sweep.md): Find hosts by resolving reverse DNS across the network ranges the organisation announces. The stage sends no traffic to the target.
+- [Reverse DNS](https://rengine.wiki/reference/stages/reverse_dns.md): Resolve PTR records for every discovered IP. The stage sends no traffic to the target.
+- [CDN and cloud attribution](https://rengine.wiki/reference/stages/cdn_check.md): Identify which addresses are fronted by a CDN, WAF or cloud provider. The stage sends no traffic to the target.
+- [Passive port discovery](https://rengine.wiki/reference/stages/passive_ports.md): Read ports indexed for each address by internet-wide scanners. The stage sends no traffic to the target.
+- [Port scan](https://rengine.wiki/reference/stages/port_scan.md): Find listening TCP services on every address in scope. The stage sends traffic to the target.
+- [Virtual host discovery](https://rengine.wiki/reference/stages/vhost.md): Find virtual hosts that DNS does not resolve, by varying the Host header. The stage sends traffic to the target.
+- [HTTP probe](https://rengine.wiki/reference/stages/http_probe.md): Probe every name and port for HTTP, technologies and titles. The stage sends traffic to the target.
+- [Origin probe](https://rengine.wiki/reference/stages/origin_probe.md): Request each address by IP and record what it serves without a hostname. The stage sends traffic to the target.
+- [Service fingerprint](https://rengine.wiki/reference/stages/service_fingerprint.md): Identify the software behind every non-web port from its service banner. The stage sends traffic to the target.
+- [WAF detection](https://rengine.wiki/reference/stages/waf_detect.md): Fingerprint web application firewalls in front of live web assets. The stage sends traffic to the target.
+- [Broken link hijacking](https://rengine.wiki/reference/stages/broken_links.md): Report embedded resources loaded from a domain that can now be registered. The stage sends no traffic to the target.
+- [Content discovery](https://rengine.wiki/reference/stages/content_discovery.md): Guess common paths and files on every web asset. The stage sends traffic to the target.
+- [URL discovery](https://rengine.wiki/reference/stages/url_discovery.md): Collect the URLs and paths that exist on every live web asset. The stage sends traffic to the target.
+- [Lookalike domains](https://rengine.wiki/reference/stages/lookalike_domains.md): Registered typo, homoglyph and TLD variants of the target's domain. The stage sends traffic to the target.
+- [Cloud storage](https://rengine.wiki/reference/stages/cloud_storage.md): Find storage buckets named after the target and report which are open. The stage sends traffic to the target.
+- [Screenshots](https://rengine.wiki/reference/stages/screenshot.md): Render live web assets to images. The stage sends traffic to the target.
+- [Domain posture](https://rengine.wiki/reference/stages/dns_posture.md): SPF, DMARC, DKIM, MTA-STS, DNSSEC and CAA read from each zone. The stage sends traffic to the target.
+- [AI detection](https://rengine.wiki/reference/stages/ai_detection.md): Identify model servers, AI gateways, AI applications and MCP servers on every web asset. The stage sends traffic to the target.
+- [Endpoint verification](https://rengine.wiki/reference/stages/endpoint_probe.md): Request the discovered URLs and record each status. The stage sends traffic to the target.
+- [IP enrichment](https://rengine.wiki/reference/stages/ip_enrichment.md): Resolve ASN, network operator and country for every IP address the scan found. The stage sends no traffic to the target.
+- [Hostname ownership](https://rengine.wiki/reference/stages/name_ownership.md): Report hostnames that serve third-party content or resolve to a server with no site for them. The stage sends no traffic to the target.
+- [Vulnerability scan](https://rengine.wiki/reference/stages/vulnerability_scan.md): Run the selected checks against every origin this scan found. The stage sends traffic to the target.
+- [Fuzzing](https://rengine.wiki/reference/stages/dast_scan.md): Send payloads to the parameters and directories this scan discovered. The stage sends traffic to the target.
+- [Response secret mining](https://rengine.wiki/reference/stages/secret_mining.md): Credentials, tokens, keys and contacts read from stored responses. No request is sent. The stage sends no traffic to the target.
+- [Default scan engine](https://rengine.wiki/reference/default-engine.md): The Default engine is the scan engine that comes with reNgine. This page shows what it runs on each type of target, and the YAML behind it.
+
+## Reference: Interfaces
+
+- [MCP tools](https://rengine.wiki/reference/mcp-tools.md): The reNgine MCP server has 26 tools. This page lists what each tool does, the capability it needs, whether it sends traffic to the target, its parameters and what it returns.
+- [HTTP API paths](https://rengine.wiki/reference/http-api.md): The reNgine HTTP API has 481 operations on 413 paths in 63 tags. This page lists each operation and the access it needs.
+- [Remote control commands](https://rengine.wiki/reference/remote-control-commands.md): Remote control has 24 Telegram commands. This page lists the arguments of each command, the capability it needs, and whether it asks for an authenticator code.
+- [Keyboard shortcuts](https://rengine.wiki/reference/keyboard-shortcuts.md): This page lists the keyboard shortcuts of the reNgine interface, page by page.
+
+## Reference: Running reNgine
+
+- [rengine CLI](https://rengine.wiki/reference/cli.md): The `rengine` command manages a reNgine install on its server. It starts, stops, updates, backs up and restores reNgine, checks its health, prints its logs and resets a password. This page lists all 15 commands and what each one runs.
+- [Installer flags](https://rengine.wiki/reference/installer.md): `install.sh` is the script that installs reNgine. This page lists its 19 flags and the one environment variable the installer reads.
+- [Configuration variables](https://rengine.wiki/reference/configuration.md): This page lists the settings that reNgine reads from its environment files. It has the 59 variables of `.env.example` and the ones an installed instance adds. For each variable it shows what it does and the value the installer writes.
+- [Pinned tool versions](https://rengine.wiki/reference/tool-versions.md): This page lists the exact version of every scanning tool, runtime and base image in reNgine 3.0.0.
+
+## Reference: Project
+
+- [Glossary](https://rengine.wiki/reference/glossary.md): The glossary defines the terms that the reNgine interface and these pages use.
+- [Release notes 3.0.0](https://rengine.wiki/reference/release-notes.md): reNgine 3.0.0, codename Sirius, is a new code base with a new data model. This page lists what it contains and what changes for a 2.x instance.
+- [About the project](https://rengine.wiki/reference/about.md): The licence, source code, releases, support channels and contribution guide of reNgine.

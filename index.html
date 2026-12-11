@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="reNgine is an automated reconnaissance framework meant for information gathering during penetration testing of web applications. reNgine has customizable scan engines, which can be used to scan the websites, endpoints, and gather information.">
+        <meta name="description" content="reNgine is an open-source attack surface management (ASM) platform for reconnaissance and vulnerability scanning. You host it on your own server.">
       
       
         <meta name="author" content="Yogesh Ojha">
@@ -16,96 +16,107 @@
       
       
       
-        <link rel="next" href="getting-started/">
-      
-      
-      <link rel="icon" href="static/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.0, mkdocs-material-9.5.29">
-    
-    
-      
-        <title>reNgine 2.0 Redefining the future of reconnaissance!! - reNgine</title>
-      
-    
-    
-      <link rel="stylesheet" href="assets/stylesheets/main.76a95c52.min.css">
       
         
-        <link rel="stylesheet" href="assets/stylesheets/palette.06af60db.min.css">
       
       
+      <link rel="icon" href="assets/images/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+  
+  
+    <title>reNgine Documentation · Open-source attack surface management</title>
+  
 
-
     
-    
-      
-    
-    
+      <link rel="stylesheet" href="assets/stylesheets/main.ec1eaa64.min.css">
       
         
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
       
     
     
-      <link rel="stylesheet" href="assets/style.css">
+      
     
-      <link rel="stylesheet" href="assets/stylesheets/badge.css">
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+      <link rel="stylesheet" href="assets/stylesheets/fonts.css">
+    
+      <link rel="stylesheet" href="assets/stylesheets/rengine.css">
+    
+      <link rel="stylesheet" href="assets/stylesheets/home.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
     
     
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0b0f" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/images/favicon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="reNgine Documentation">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="reNgine Documentation · Open-source attack surface management">
+  <meta property="og:description" content="reNgine is an open-source attack surface management (ASM) platform for reconnaissance and vulnerability scanning. You host it on your own server.">
+  <meta property="og:url" content="https://rengine.wiki/">
+  <meta property="og:image" content="https://rengine.wiki/assets/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="reNgine, open-source attack surface management. Documentation at rengine.wiki.">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="reNgine Documentation · Open-source attack surface management">
+  <meta name="twitter:description" content="reNgine is an open-source attack surface management (ASM) platform for reconnaissance and vulnerability scanning. You host it on your own server.">
+  <meta name="twitter:image" content="https://rengine.wiki/assets/images/og.png">
+  <meta name="twitter:image:alt" content="reNgine, open-source attack surface management. Documentation at rengine.wiki.">
+  
+  
+  
+  
     
-
-<!-- Determine title -->
-
-<!-- prettier-ignore -->
-
-
-
-<!-- Open graph meta tags -->
-<meta property="og:type" content="website" />
-<meta property="og:title" content="reNgine" />
-<meta property="og:description" content="reNgine is an automated reconnaissance framework meant for information gathering during penetration testing of web applications. reNgine has customizable scan engines, which can be used to scan the websites, endpoints, and gather information." />
-<meta property="og:url" content="https://rengine.wiki/" />
-<meta property="og:image" content="" />
-<meta property="og:image:type" content="image/png" />
-<meta property="og:image:width" content="1080" />
-<meta property="og:image:height" content="568" />
-
-<!-- Twitter meta tags -->
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:site" content="@ojhayogesh11" />
-<meta name="twitter:creator" content="@ojhayogesh11" />
-<meta name="twitter:title" content="reNgine" />
-<meta name="twitter:description" content="reNgine is an automated reconnaissance framework meant for information gathering during penetration testing of web applications. reNgine has customizable scan engines, which can be used to scan the websites, endpoints, and gather information." />
-<meta name="twitter:image" content="" />
+    
+  
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@id": "https://rengine.wiki/#website", "@type": "WebSite", "author": {"@id": "https://rengine.wiki/#author"}, "description": "Documentation for reNgine 3.0, a self-hosted attack surface management platform: install and operate an instance, query the attack surface, and use the HTTP API and the MCP server.", "inLanguage": "en", "name": "reNgine Documentation", "url": "https://rengine.wiki/"}, {"@id": "https://rengine.wiki/#author", "@type": "Person", "name": "Yogesh Ojha", "sameAs": ["https://github.com/yogeshojha"], "url": "https://github.com/yogeshojha"}, {"@id": "https://rengine.wiki/#software", "@type": "SoftwareApplication", "applicationCategory": "SecurityApplication", "author": {"@id": "https://rengine.wiki/#author"}, "description": "reNgine is an open-source attack surface management (ASM) platform for reconnaissance and vulnerability scanning. You host it on your own server.", "downloadUrl": "https://github.com/yogeshojha/rengine/releases", "image": "https://rengine.wiki/assets/images/og.png", "isAccessibleForFree": true, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "name": "reNgine", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "operatingSystem": "Linux", "sameAs": ["https://github.com/yogeshojha/rengine"], "softwareHelp": {"@type": "CreativeWork", "url": "https://rengine.wiki/"}, "softwareVersion": "3.0.0", "url": "https://rengine.wiki/"}]}</script>
+  
 
   </head>
   
   
     
     
+      
     
     
     
-    <body dir="ltr" data-md-color-scheme="light" data-md-color-primary="indigo" data-md-color-accent="indigo">
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
     <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
     <label class="md-overlay" for="__drawer"></label>
     <div data-md-component="skip">
-      
-        
-        <a href="#introduction" class="md-skip">
-          Skip to content
-        </a>
       
     </div>
     <div data-md-component="announce">
@@ -114,64 +125,84 @@
     
     
       
-
-  
-
-<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
-  <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="." title="reNgine" class="md-header__button md-logo" aria-label="reNgine" data-md-component="logo">
+<header class="md-header rn-header" data-md-component="header">
+  <nav class="md-header__inner md-grid rn-header__inner" aria-label="Header">
+    <label class="md-header__button md-icon rn-header__menu" for="__drawer" aria-label="Navigation">
       
-  <img src="static/logo.png" alt="logo">
-
-    </a>
-    <label class="md-header__button md-icon" for="__drawer">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
     </label>
-    <div class="md-header__title" data-md-component="header-title">
-      <div class="md-header__ellipsis">
-        <div class="md-header__topic">
-          <span class="md-ellipsis">
-            reNgine
-          </span>
-        </div>
-        <div class="md-header__topic" data-md-component="header-topic">
-          <span class="md-ellipsis">
-            
-              reNgine 2.0 Redefining the future of reconnaissance!!
-            
-          </span>
-        </div>
-      </div>
-    </div>
-    
-      
-    
-    
-    
-    
-      <label class="md-header__button md-icon" for="__search">
+    <a href="." class="rn-brand" aria-label="reNgine Documentation, home" data-md-component="logo">
+      <svg class="rn-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7"/><path d="M12.5 23.5V11.5M12.5 17.5c0-3.6 2.4-6 6-6h1.5"/></svg>
+      <span class="rn-brand__name">reNgine</span>
+      <span class="rn-brand__sub">Documentation</span>
+    </a>
+    <div class="rn-sections" role="navigation" aria-label="Sections">
+      <div class="rn-seg">
         
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
-      </label>
-      <div class="md-search" data-md-component="search" role="dialog">
+          
+            
+            <a href="pentesters/" class="rn-seg__item">Pentesters<small>UI</small></a>
+          
+        
+          
+            
+            <a href="developers/" class="rn-seg__item">Developers<small>API</small></a>
+          
+        
+          
+            
+            <a href="agents/" class="rn-seg__item">Agents<small>MCP</small></a>
+          
+        
+          
+        
+      </div>
+      
+        
+      
+        
+      
+        
+      
+        
+          
+          <a href="reference/" class="rn-reflink">Reference</a>
+        
+      
+    </div>
+    <div class="rn-header__tools">
+      
+        
+        
+          <label class="md-header__button md-icon rn-header__search-btn" for="__search" aria-label="Search">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+          </label>
+          <div class="md-search" data-md-component="search" role="dialog">
   <label class="md-search__overlay" for="__search"></label>
   <div class="md-search__inner" role="search">
     <form class="md-search__form" name="search">
       <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
       <label class="md-search__icon md-icon" for="__search">
         
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
         
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
       </label>
       <nav class="md-search__options" aria-label="Search">
         
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
         <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
           
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
       </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
       
     </form>
     <div class="md-search__output">
@@ -186,932 +217,937 @@
     </div>
   </div>
 </div>
+        
+      
+      <span class="rn-version" title="reNgine release this documentation applies to">3.0.0</span>
+      
+        
+          <form class="md-header__option" data-md-component="palette">
+  
     
     
-      <div class="md-header__source">
-        <a href="https://github.com/yogeshojha/rengine" title="Go to repository" class="md-source" data-md-component="source">
-  <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg>
-  </div>
-  <div class="md-source__repository">
-    reNgine
-  </div>
-</a>
-      </div>
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
     
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Follow the system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Follow the system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+        
+      
+      
+        <a class="md-header__button md-icon rn-header__repo" href="https://github.com/yogeshojha/rengine" aria-label="Source on GitHub" title="Source on GitHub">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+        </a>
+      
+    </div>
   </nav>
   
-    
-      
-<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
-  <div class="md-grid">
-    <ul class="md-tabs__list">
-      
-        
-  
-  
-    
-  
-  
-    <li class="md-tabs__item md-tabs__item--active">
-      <a href="." class="md-tabs__link">
-        
-  
-    
-  
-  Home
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="getting-started/" class="md-tabs__link">
-        
-  
-    
-  
-  Getting Started
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="usage/" class="md-tabs__link">
-        
-  
-    
-  
-  Usage
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="usage/scan_engine/" class="md-tabs__link">
-        
-  
-    
-  
-  Scan Engine Configuration
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="changelog/" class="md-tabs__link">
-        
-  
-    
-  
-  Changelog
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="whats-new/2_2_0/" class="md-tabs__link">
-        
-  
-    
-  
-  What's New
-
-      </a>
-    </li>
-  
-
-      
-    </ul>
-  </div>
-</nav>
-    
+    <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
   
 </header>
     
     <div class="md-container" data-md-component="container">
       
-       
-        
       
-<style>
-  .mdx-container {
-    padding: 2rem 0;
-    background: rgb(34, 28, 62);
-    background: url('data:image/svg+xml;utf8,<svg width="1931" height="244" viewBox="0 0 1931 244" xmlns="http://www.w3.org/2000/svg"><path style="fill: white" fill-rule="evenodd" clip-rule="evenodd" d="M1931 67.2018V244H0V56.912C49.8764 40.1141 103.36 31 159 31C292.072 31 412.805 83.1324 501.369 167.83C530.03 150.797 563.606 141 599.5 141C654.788 141 704.576 164.244 739.375 201.37C755.063 195.321 772.138 192 790 192C795.742 192 801.403 192.343 806.963 193.01C841.158 160.788 887.488 141 938.5 141C965.516 141 991.218 146.55 1014.5 156.557C1028.51 150.533 1043.41 146.124 1058.93 143.569C1107.91 105.034 1169.97 82 1237.5 82C1297.66 82 1353.49 100.283 1399.58 131.521C1428.15 122.102 1458.72 117 1490.5 117C1497.96 117 1505.36 117.281 1512.68 117.834C1564.68 46.4753 1649.58 0 1745.5 0C1816.25 0 1881.02 25.2897 1931 67.2018Z" fill="white"/></svg>'),
-      linear-gradient(
-        180deg,
-        var(--md-primary-fg-color),
-        var(--md-accent-fg-color) 99%,
-        var(--md-default-bg-color) 0
-      );
-    background-repeat: no-repeat;
-    background-position: bottom;
-    background-size: contain;
-  }
-
-  [data-md-color-scheme="slate"] .mdx-container {
-    background: url('data:image/svg+xml;utf8,<svg width="1931" height="244" viewBox="0 0 1931 244" xmlns="http://www.w3.org/2000/svg"><path style="fill: hsl(260, 15%, 21%)" fill-rule="evenodd" clip-rule="evenodd" d="M1931 67.2018V244H0V56.912C49.8764 40.1141 103.36 31 159 31C292.072 31 412.805 83.1324 501.369 167.83C530.03 150.797 563.606 141 599.5 141C654.788 141 704.576 164.244 739.375 201.37C755.063 195.321 772.138 192 790 192C795.742 192 801.403 192.343 806.963 193.01C841.158 160.788 887.488 141 938.5 141C965.516 141 991.218 146.55 1014.5 156.557C1028.51 150.533 1043.41 146.124 1058.93 143.569C1107.91 105.034 1169.97 82 1237.5 82C1297.66 82 1353.49 100.283 1399.58 131.521C1428.15 122.102 1458.72 117 1490.5 117C1497.96 117 1505.36 117.281 1512.68 117.834C1564.68 46.4753 1649.58 0 1745.5 0C1816.25 0 1881.02 25.2897 1931 67.2018Z" fill="white"/></svg>'),
-      linear-gradient(
-        180deg,
-        var(--md-primary-fg-color),
-        var(--md-accent-fg-color) 99%,
-        var(--md-default-bg-color) 0
-      );
-    background-repeat: no-repeat;
-    background-position: bottom;
-    background-size: contain;
-  }
-
-  .md-header {
-    position: initial;
-  }
-
-  .mdx-hero {
-    color: var(--md-primary-bg-color);
-    margin-bottom: 4rem;
-  }
-
-  .mdx-hero .md-button {
-    margin-top: 0.5rem;
-    margin-right: 0.5rem;
-    color: var(--md-primary-bg-color);
-  }
-
-  .mdx-hero .md-button--primary {
-    color: rgba(195, 68, 53, 1);
-    background-color: var(--md-primary-bg-color);
-    border-color: var(--md-primary-bg-color);
-  }
-
-  .mdx-hero__image {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-  }
-
-  .mdx-hero__content {
-    text-align: center;
-  }
-
-  .mdx-hero__content h1 {
-    margin-bottom: 1rem;
-    font-weight: 700;
-    color: currentColor;
-  }
-
-  .mdx-features {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    grid-gap: 1rem;
-    margin-bottom: 1rem;
-  }
-
-  @media screen and (min-width: 960px) {
-    .md-sidebar--secondary {
-      display: none;
-    }
-
-    .mdx-hero {
-      display: flex;
-      align-items: stretch;
-    }
-
-    .mdx-hero__image {
-      order: 1;
-      width: 50%;
-    }
-
-    .mdx-hero__content {
-      width: 50%;
-      margin-top: 5rem;
-      padding-bottom: 20vh;
-      text-align: left;
-    }
-  }
-</style>
-<section class="mdx-container">
-  <div class="md-grid md-typeset">
-    <div class="mdx-hero">
-      <div class="mdx-hero__image">
-        <img
-          src="/static/logo.png"
-          alt=""
-          width="45%"
-          draggable="false"
-        />
-      </div>
-      <div class="mdx-hero__content">
-        <h1>reNgine <small>2.0</small></br> Redefining the future of reconnaissance!</h1>
-        <h2><strong>The only web application recon tool</strong> you will ever need!</h2>
-        <p>Quickly discover the attack surface, identify vulnerabilities using highly customizable and powerful scan engines. <br><br>Enjoy peace of mind with reNgine's continous monitoring, deeper reconnaissance and open-source powered Vulnerability Scanner.</p>
-        <a
-          href="getting-started/"
-          title="Getting Started"
-          class="md-button md-button--primary"
-        >
-          Getting Started
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
       <main class="md-main" data-md-component="main">
         <div class="md-main__inner md-grid">
           
-            
-              
-                
-              
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
+          
 
-
-  
-
-
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
-  <label class="md-nav__title" for="__drawer">
-    <a href="." title="reNgine" class="md-nav__button md-logo" aria-label="reNgine" data-md-component="logo">
-      
-  <img src="static/logo.png" alt="logo">
-
-    </a>
-    reNgine
-  </label>
-  
-    <div class="md-nav__source">
-      <a href="https://github.com/yogeshojha/rengine" title="Go to repository" class="md-source" data-md-component="source">
-  <div class="md-source__icon md-icon">
+<div class="md-content rn-home rn-home2" data-md-component="content">
+  <article class="md-content__inner md-typeset rn-home__inner">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg>
-  </div>
-  <div class="md-source__repository">
-    reNgine
-  </div>
-</a>
+<svg class="rn-icons" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs>
+  <symbol id="rni-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="rni-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+  <symbol id="rni-news" viewBox="0 0 24 24"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></symbol>
+  <symbol id="rni-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="rni-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol>
+  <symbol id="rni-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+  <symbol id="rni-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="rni-scaneye" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/></symbol>
+  <symbol id="rni-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34M4 6h.01M2.29 9.62A10 10 0 1 0 21.31 8.35M16.24 7.76A6 6 0 1 0 8.23 16.67M12 18h.01M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
+  <symbol id="rni-workflow" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></symbol>
+  <symbol id="rni-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="rni-file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8M16 13H8M16 17H8"/></symbol>
+  <symbol id="rni-ninja" viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><rect x="5" y="10" width="12" height="5" rx="2.5"/><path d="M9 12.5h.01"/><path d="M13 12.5h.01"/><path d="M18 9c1.5-.5 2.5-2 3-4"/><path d="M18 9c1.5 0 3 .5 4 2"/></symbol>
+  <symbol id="rni-library" viewBox="0 0 24 24"><path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/></symbol>
+  <symbol id="rni-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/></symbol>
+  <symbol id="rni-settings" viewBox="0 0 24 24"><path d="M14 17H5M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+  <symbol id="rni-gear" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="rni-updown" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
+  <symbol id="rni-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="rni-panel" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol>
+  <symbol id="rni-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+  <symbol id="rni-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+  <symbol id="rni-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="rni-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+  <symbol id="rni-toolcase" viewBox="0 0 24 24"><path d="M10 15h4"/><path d="m14.817 10.995-.971-1.45 1.034-1.232a2 2 0 0 0-2.025-3.238l-1.82.364L9.91 3.885a2 2 0 0 0-3.625.748L6.141 6.55l-1.725.426a2 2 0 0 0-.19 3.756l.657.27"/><path d="m18.822 10.995 2.26-5.38a1 1 0 0 0-.557-1.318L16.954 2.9a1 1 0 0 0-1.281.533l-.924 2.122"/><path d="M4 12.006A1 1 0 0 1 4.994 11H19a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="rni-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="rni-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></symbol>
+  <symbol id="rni-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="rni-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="rni-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="rni-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="rni-out" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+  <symbol id="rni-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
+  <symbol id="rni-waypoints" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.5"/><path d="m10.2 6.3-3.9 3.9"/><circle cx="4.5" cy="12" r="2.5"/><path d="M7 12h10"/><circle cx="19.5" cy="12" r="2.5"/><path d="m13.8 17.7 3.9-3.9"/><circle cx="12" cy="19.5" r="2.5"/></symbol>
+  <symbol id="rni-servercog" viewBox="0 0 24 24"><path d="m10.852 14.772-.383.923"/><path d="M13.148 14.772a3 3 0 1 0-2.296-5.544l-.383-.923"/><path d="m13.148 9.228.383-.923"/><path d="m13.53 15.696-.382-.924a3 3 0 1 1-2.296-5.544"/><path d="m14.772 10.852.923-.383"/><path d="m14.772 13.148.923.383"/><path d="M4.5 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-.5"/><path d="M4.5 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-.5"/><path d="M6 18h.01"/><path d="M6 6h.01"/><path d="m9.228 10.852-.923-.383"/><path d="m9.228 13.148-.923.383"/></symbol>
+  <symbol id="rni-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+  <symbol id="rni-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="rni-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="rni-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
+  <symbol id="rni-boxes" viewBox="0 0 24 24"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/><path d="m7 16.5-4.74-2.85M7 16.5l5-3M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"/><path d="m17 16.5-5-3M17 16.5l4.74-2.85M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 8 7.26 5.15M12 8l4.74-2.85M12 13.5V8"/></symbol>
+  <symbol id="rni-router" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6.01 18H6M10.01 18H10M15 10v4M17.84 7.17a4 4 0 0 0-5.66 0M20.66 4.34a8 8 0 0 0-11.31 0"/></symbol>
+  <symbol id="rni-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/></symbol>
+  <symbol id="rni-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol>
+  <symbol id="rni-checks" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol>
+  <symbol id="rni-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="rni-filter" viewBox="0 0 24 24"><path d="M2 5h20M6 12h12M9 19h6"/></symbol>
+  <symbol id="rni-sliders" viewBox="0 0 24 24"><path d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3"/></symbol>
+  <symbol id="rni-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="rni-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="rni-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+  <symbol id="rni-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="rni-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="rni-link" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="rni-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs></svg>
+
+
+    
+    <section class="rn-hx" aria-labelledby="rn-hero-title">
+      <div class="rn-hx__glow" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="rn-hx__head">
+        <p class="rn-hx__badge">reNgine 3.0.0 · Sirius · <a href="https://github.com/yogeshojha/rengine/blob/master/LICENSE">GPL v3</a></p>
+        <h1 id="rn-hero-title">Open-source attack surface management</h1>
+        <p class="rn-hx__lede">reNgine is a self-hosted, open-source Attack Surface Management (ASM) platform. Give it a domain, IP, CIDR range, URL or ASN, and reNgine identifies the attack surface and vulnerabilities. With deep recon tool integration, AI and the Burp Suite connector, reNgine is a very powerful recon and attack suite for pentesters and organizations doing their asset monitoring.</p>
+        <div class="rn-hx__cta">
+          <a class="rn-hx__btn rn-hx__btn--main" href="pentesters/install/">Install reNgine<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>
+          <a class="rn-hx__btn" href="https://github.com/yogeshojha/rengine"><svg viewBox="0 0 16 16" aria-hidden="true" class="rn-hx__gh"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2"/></svg>GitHub</a>
+          <a class="rn-hx__btn" href="https://www.youtube.com/watch?v=8l2zLbxgTm0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>Watch the trailer</a>
+        </div>
+      </div>
+      <div class="rn-hx__term">
+        <div class="rn-hx__bar">Install on a Linux server</div>
+        <div class="language-bash highlight rn-h__install"><pre><span></span><code>curl -fsSL https://github.com/yogeshojha/rengine/releases/latest/download/install.sh -o install.sh &amp;&amp; sudo bash install.sh</code></pre></div>
+      </div>
+      
+      
+      <span class="rn-actions rn-hx__page">
+        <button type="button" class="rn-action rn-copy-page" data-md-url="index.md">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10.5V4a1 1 0 0 1 1-1h6.5"/></svg>
+          <span>Copy page</span>
+        </button>
+        <a class="rn-action" href="index.md" type="text/markdown">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M4.5 10V6l1.75 2L8 6v4M10.5 6v4M9.25 8.75 10.5 10l1.25-1.25"/></svg>
+          <span>View as Markdown</span>
+        </a>
+      </span>
+      <div class="rn-hx__shot">
+        <div class="rn-frame rn-frame--hero" aria-hidden="true">
+<style>
+.n-hero { aspect-ratio: 16 / 10; height: auto; }
+.n-hero .n-hero__pg { height: 100%; padding: 1.5em 1.5em 0; overflow: hidden; color: var(--x-fg); line-height: 1.25; }
+.n-hero .n-hero__pg svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n-hero__back { display: flex; align-items: center; gap: .43em; height: 1.43em; font-size: .875em; color: var(--x-m); }
+.n-hero__back svg { font-size: 1em; }
+.n-hero__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1em; margin-top: 1.5em; }
+.n-hero__id { display: flex; align-items: flex-start; gap: .75em; min-width: 0; }
+.n-hero__ticon { width: 2.5em; height: 2.5em; flex: none; display: grid; place-items: center; border: 1px solid var(--x-line); border-radius: .625em; background: color-mix(in oklab, var(--x-mute) 40%, transparent); color: var(--x-m); }
+.n-hero__ticon svg { font-size: 1.25em; }
+.n-hero__title { display: flex; align-items: center; gap: .5em; height: 2em; }
+.n-hero__h1 { font: 600 1.5em/1 var(--md-code-font-family); letter-spacing: -.025em; color: var(--x-fg); }
+.n-hero__type { display: inline-flex; align-items: center; height: 1.83em; padding: 0 .67em; border: 1px solid var(--x-line); border-radius: 999px; font-size: .75em; color: var(--x-m); }
+.n-hero__meta { display: flex; flex-wrap: wrap; align-items: center; row-gap: .29em; min-height: 1.43em; margin-top: .43em; font-size: .875em; color: var(--x-m); white-space: nowrap; }
+.n-hero__meta > span { display: inline-flex; align-items: center; gap: .43em; }
+.n-hero__meta > span + span::before { content: "·"; width: 1.14em; margin-right: -.43em; text-align: center; }
+.n-hero__status { display: inline-flex; align-items: center; gap: .33em; height: 1.67em; margin-right: .24em; padding: 0 .67em; border: 1px solid color-mix(in oklab, var(--x-ok) 25%, transparent); border-radius: 999px; background: color-mix(in oklab, var(--x-ok) 10%, transparent); font-size: .857em; color: var(--x-ok); }
+.n-hero__meta b { font: 400 1em var(--md-code-font-family); color: var(--x-fg); }
+.n-hero__tag { display: inline-flex; align-items: center; gap: .36em; height: 2.18em; margin-top: .73em; padding: 0 .9em 0 .72em; border: 1px solid var(--x-line); border-radius: .55em; background: var(--x-bg); font-size: .6875em; font-weight: 500; color: var(--x-fg); }
+.n-hero__tag svg { font-size: 1.1em; }
+.n-hero__acts { display: flex; align-items: center; gap: .5em; flex: none; }
+.n-hero__btn { display: inline-flex; align-items: center; gap: .43em; height: 2.286em; padding: 0 .72em; border: 1px solid var(--x-line); border-radius: .57em; background: var(--x-bg); box-shadow: 0 .07em .14em color-mix(in oklab, var(--x-shade) 18%, transparent); font-size: .875em; font-weight: 500; color: var(--x-fg); white-space: nowrap; }
+.n-hero__btn.is-off { opacity: .5; }
+.n-hero__btn--p { border-color: var(--x-a); background: var(--x-a); color: var(--x-afg); }
+.n-hero__btn--icon { width: 2.286em; padding: 0; justify-content: center; }
+.n-hero__btn--icon svg { font-size: 1.14em; }
+.n-hero__tabs { display: flex; align-items: center; gap: .5em; height: 2.5em; margin: 1.5em -1.5em 0; padding: 0 1.5em; border-bottom: 1px solid var(--x-line); }
+/* section-tabs.svelte: the strip is not scrolled, so only the right end fades (2em to 1.25em) under the Next tabs button */
+.n-hero__strip { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; }
+.n-hero__tablist { flex: 1; min-width: 0; display: flex; gap: .25em; height: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(to right, black calc(100% - 2em), transparent calc(100% - 1.25em)); mask-image: linear-gradient(to right, black calc(100% - 2em), transparent calc(100% - 1.25em)); }
+.n-hero__next { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: .375em; color: var(--x-m); }
+.n-hero .n-hero__pg .rn-x-tab > svg { width: 1.1429em; height: 1.1429em; }
+.n-hero__more { width: 2em; height: 2em; flex: none; display: grid; place-items: center; color: var(--x-m); }
+.n-hero__body { display: grid; gap: 1.25em; margin-top: 2.06em; }
+.n-hero__card { border: 1px solid var(--x-line); border-radius: .875em; background: var(--x-card); box-shadow: 0 .06em .13em color-mix(in oklab, var(--x-shade) 22%, transparent); overflow: hidden; }
+.n-hero__sum { display: grid; gap: .5em; padding: 1.25em 1.25em 1em; }
+.n-hero__headline { font-size: 1.5em; line-height: 1.333; font-weight: 600; letter-spacing: -.025em; color: var(--x-fg); }
+.n-hero__subline { font-size: .875em; line-height: 1.43; color: var(--x-m); }
+.n-hero__ribbon { display: grid; gap: .625em; padding: 0 1.25em 1.25em; }
+.n-hero__bar { display: flex; gap: .125em; height: .375em; }
+.n-hero__bar i { flex: var(--w) 1 0; min-width: .375em; border-radius: 999px; background: var(--x-ok); }
+.n-hero__caption { display: flex; align-items: center; gap: .5em; height: 2em; font-size: .75em; color: var(--x-m); }
+.n-hero__caption svg { font-size: 1.17em; }
+.n-hero__kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-left: -1px; }
+.n-hero .n-hero__kpi { padding: 1em 1.25em; border-top: 1px solid var(--x-line); border-left: 1px solid var(--x-line); }
+.n-hero__sub { display: flex; flex-wrap: wrap; align-items: center; column-gap: .6667em; max-width: 100%; min-height: 1.3333em; font-size: .75em; line-height: 1.3333; color: var(--x-m); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.n-hero__phead { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5em; padding: 1em 1.25em; border-bottom: 1px solid var(--x-line); }
+.n-hero__phead b { font-size: 1em; line-height: 1.5; font-weight: 600; color: var(--x-fg); }
+.n-hero__phead > span { display: flex; align-items: center; gap: 1em; font-size: .75em; line-height: 1.333; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-hero__phead > span > span { display: inline-flex; align-items: center; gap: .5em; }
+.n-hero__dot { width: .375rem; height: .375rem; flex: none; border-radius: 50%; background: var(--x-crit); }
+.n-hero__phead .n-hero__dot, .n-hero__tile .n-hero__dot { width: .545em; height: .545em; }
+.n-hero__phead .n-hero__dot { width: .5em; height: .5em; }
+.n-hero__dot--med { background: var(--x-warn); }
+.n-hero__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75em; padding: 1.25em; }
+.n-hero__tile { display: grid; align-content: start; gap: .75em; padding: 1em; border: 1px solid color-mix(in oklab, var(--x-line) 70%, transparent); border-radius: .625em; }
+.n-hero__tile > span:first-child { display: flex; align-items: center; justify-content: space-between; height: 2.18em; font-size: .6875em; color: var(--x-m); }
+.n-hero__tile > span:first-child > span { display: inline-flex; align-items: center; gap: .545em; }
+.n-hero__tile > span:first-child svg { font-size: 1.27em; opacity: .7; }
+.n-hero__tile b { font-size: 1.5em; line-height: 1; font-weight: 600; letter-spacing: -.025em; color: var(--x-fg); font-variant-numeric: tabular-nums; }
+.n-hero__tile em { font-size: .875em; line-height: 1.43; font-style: normal; color: var(--x-m); }
+.n-hero { --x-series: oklch(0.45 0.02 265); }
+.n-hero:is([data-md-color-scheme="slate"] *) { --x-series: oklch(0.75 0.02 265); }
+.n-hero__split { display: grid; grid-template-columns: minmax(0, 1fr) 22em; }
+.n-hero__main { display: flex; flex-direction: column; min-width: 0; }
+.n-hero__main .n-hero__kpis { margin-top: auto; }
+.n-hero__chips { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin-top: .25em; }
+.n-hero__chip { display: inline-flex; align-items: center; gap: .33em; height: 2em; padding: 0 .67em; border: 1px solid var(--x-line); border-radius: .5em; font-size: .75em; color: var(--x-fg); }
+.n-hero__chip b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.n-hero__chip svg { font-size: 1.17em; color: var(--x-series); }
+.n-hero__chip--gone { border-style: dashed; color: var(--x-m); }
+.n-hero__chip--gone svg { color: var(--x-m); }
+.n-hero__chip small { font-size: 1em; color: var(--x-m); font-variant-numeric: tabular-nums; }
+/* history-popover.svelte trigger: gap-2, a size-3 muted chevron */
+.n-hero__chip--hist { gap: .6667em; }
+.n-hero .n-hero__chip--hist svg { font-size: 1em; color: var(--x-m); }
+.n-hero__kpi { position: relative; }
+.n-hero__sub > span { display: inline-flex; align-items: center; }
+.n-hero__sub > .n-hero__up { color: var(--x-series); }
+.n-hero .n-hero__pg svg.n-hero__spark { position: absolute; stroke: none; right: 1.25em; bottom: 1em; width: 5em; height: 2.25em; }
+.n-hero__geo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25em; padding: 1.25em; border-left: 1px solid var(--x-line); }
+.n-hero .n-hero__pg svg.n-hero__globe { width: 14em; height: 14em; overflow: visible; stroke: none; }
+.n-hero__geolist { display: flex; flex-direction: column; gap: .75em; width: 100%; }
+.n-hero__dom { display: flex; align-items: center; gap: .625em; padding: .375em 0; }
+.n-hero__dom span { flex: 1; font-size: .875em; font-weight: 500; color: var(--x-fg); }
+.n-hero__dom b { font-size: .875em; font-weight: 500; color: var(--x-fg); font-variant-numeric: tabular-nums; }
+.n-hero__dom em { width: 3em; text-align: right; font-size: .75em; font-style: normal; color: var(--x-m); font-variant-numeric: tabular-nums; }
+.n-hero__flag { width: 1.33em !important; height: 1em !important; border-radius: .15em; stroke: none !important; flex: none; box-shadow: 0 0 0 1px color-mix(in oklab, var(--x-line) 80%, transparent); }
+.n-hero__dom .n-hero__flag { width: 1.5em !important; height: 1.1em !important; }
+.n-hero__else { font-size: .75em; color: var(--x-m); }
+.n-hero__else b { font-weight: 500; color: var(--x-fg); }
+.n-hero__cc { display: flex; flex-wrap: wrap; gap: .375em; }
+.n-hero__cc > span { display: inline-flex; align-items: center; gap: .5em; height: 2em; padding: 0 .67em; border: 1px solid var(--x-line); border-radius: .5em; font-size: .75em; color: var(--x-fg); }
+.n-hero__cc > span small { font-size: 1em; color: var(--x-m); }
+.n-hero__cc .n-hero__flag { font-size: .9em; }
+.n-hero__all { display: inline-flex; align-items: center; gap: .25em; font-size: .75em; font-weight: 500; color: var(--x-a); }
+/* the app's breakpoints, read on the drawn app's width: sparklines and the 22rem geo column from xl, the geo column from lg */
+@container (max-width: 79.99em) {
+  .n-hero .n-hero__pg svg.n-hero__spark { display: none; }
+  .n-hero .n-hero__pg svg.n-hero__globe { width: 13em; height: 13em; }
+  .n-hero__split { grid-template-columns: minmax(0, 1fr) 19em; }
+  .n-hero__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 63.99em) {
+  .n-hero__split { grid-template-columns: minmax(0, 1fr); }
+  .n-hero__geo { border-left: 0; border-top: 1px solid var(--x-line); }
+  .n-hero__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+
+
+<div class="rn-x rn-app n-hero" data-app>
+  <aside class="rn-app__side">
+    <div class="rn-app__proj">
+      <span class="rn-app__pico"><svg><use href="#rni-folder"/></svg></span>
+      <span class="rn-app__ptext"><b>acme</b><small>Bug bounty</small></span>
+      <svg class="rn-app__updown"><use href="#rni-updown"/></svg>
     </div>
-  
-  <ul class="md-nav__list" data-md-scrollfix>
-    
+    <nav class="rn-app__nav">
       
-      
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  <span class="md-ellipsis">
-    Home
-  </span>
-  
 
-          <span class="md-nav__icon md-icon"></span>
-        </label>
+<span class="rn-app__item" data-nav="dashboard"><svg><use href="#rni-dashboard"/></svg><span>Dashboard</span></span>
+
       
-      <a href="." class="md-nav__link md-nav__link--active">
+
+<span class="rn-app__item" data-nav="ask"><svg><use href="#rni-sparkles"/></svg><span>Ask</span></span>
+
+      
+
+<span class="rn-app__item" data-nav="whats-new"><svg><use href="#rni-news"/></svg><span>What's new</span><i class="rn-app__badge">3</i></span>
+
+      
+
+<span class="rn-app__item" data-nav="targets"><svg><use href="#rni-target"/></svg><span>Targets</span></span>
+
+      
+
+<span class="rn-app__item" data-nav="notes"><svg><use href="#rni-note"/></svg><span>Notes</span></span>
+
+      <div class="rn-app__group">Attack surface</div>
+      
+
+<span class="rn-app__item" data-nav="assets"><svg><use href="#rni-layers"/></svg><span>Assets</span><svg class="rn-app__arrow"><use href="#rni-chev"/></svg></span>
+
+      
+      
+
+<span class="rn-app__item" data-nav="findings"><svg><use href="#rni-shield"/></svg><span>Vulnerabilities</span></span>
+
+      
+
+<span class="rn-app__item" data-nav="exposures"><svg><use href="#rni-scaneye"/></svg><span>Exposures</span></span>
+
+      <div class="rn-app__group">Operations</div>
+      
+
+<span class="rn-app__item is-active" data-nav="scans"><svg><use href="#rni-radar"/></svg><span>Scans</span></span>
+
+      
+
+<span class="rn-app__item" data-nav="scan-setup"><svg><use href="#rni-workflow"/></svg><span>Scan setup</span><svg class="rn-app__arrow"><use href="#rni-chev"/></svg></span>
+
+      
+      
+
+<span class="rn-app__item" data-nav="tripwires"><svg><use href="#rni-zap"/></svg><span>Tripwires</span></span>
+
+      
+
+<span class="rn-app__item" data-nav="reports"><svg><use href="#rni-file"/></svg><span>Reports</span></span>
+
+      
+
+<span class="rn-app__item" data-nav="bounty-hub"><svg><use href="#rni-ninja"/></svg><span>Bounty Hub</span><svg class="rn-app__arrow"><use href="#rni-chev"/></svg></span>
+
+      
+    </nav>
+    <div class="rn-app__foot">
+      
+
+<span class="rn-app__item" data-nav="arsenal"><svg><use href="#rni-library"/></svg><span>Arsenal</span></span>
+
+      
+
+<span class="rn-app__item" data-nav="integrations"><svg><use href="#rni-plug"/></svg><span>Integrations</span><svg class="rn-app__arrow"><use href="#rni-chev"/></svg></span>
+
+      
+      
+
+<span class="rn-app__item" data-nav="settings"><svg><use href="#rni-settings"/></svg><span>Settings</span></span>
+
+      <div class="rn-app__user"><span class="rn-app__avatar">Y</span><span class="rn-app__ptext"><b>yogesh</b><small>yogesh@example.com</small></span><svg class="rn-app__updown"><use href="#rni-updown"/></svg></div>
+    </div>
+  </aside>
+  <div class="rn-app__main">
+    <header class="rn-app__top">
+      <span class="rn-app__trigger"><svg><use href="#rni-panel"/></svg></span>
+      <i class="rn-app__vsep"></i>
+      <nav class="rn-app__crumbs" data-crumbs><span>Scans</span><svg><use href="#rni-chev"/></svg><span>example.com</span><svg><use href="#rni-chev"/></svg><span class="is-cur">Scan · Nov 8, 2026</span></nav>
+      <span class="rn-app__glance"><svg><use href="#rni-activity"/></svg></span>
+      <span class="rn-app__grow"></span>
+      <span class="rn-app__cmd"><svg><use href="#rni-search"/></svg><span>Search…</span><kbd>Ctrl+K</kbd></span>
+      <span class="rn-app__ibtn rn-app__toolbox"><svg><use href="#rni-toolcase"/></svg></span>
+      <span class="rn-app__ibtn rn-app__act"><svg><use href="#rni-activity"/></svg></span>
+      <span class="rn-app__ibtn"><svg><use href="#rni-bell"/></svg><i class="rn-app__count rn-app__count--warn">3</i></span>
+      <span class="rn-app__ibtn"><svg><use href="#rni-plus"/></svg></span>
+    </header>
+    <div class="rn-app__inset">
+<div class="n-hero__pg">
+  <div class="n-hero__back"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>example.com</div>
+
+  <div class="n-hero__head">
+    <div class="n-hero__id">
+      <span class="n-hero__ticon"><svg><use href="#rni-globe"/></svg></span>
+      <div>
+        <div class="n-hero__title"><span class="n-hero__h1">example.com</span><span class="n-hero__type">Domain</span></div>
+        <div class="n-hero__meta">
+          <span><span class="n-hero__status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Completed</span>2d ago · took 41m 12s</span>
+          <span>Default</span>
+          <span>engine defaults</span>
+          <span>Source IP <b>198.51.100.24</b></span>
+        </div>
+        <span class="n-hero__tag"><svg><use href="#rni-plus"/></svg>Add tag</span>
+      </div>
+    </div>
+    <div class="n-hero__acts">
+      <span class="n-hero__btn"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><path d="M12 6h5a2 2 0 0 1 2 2v7M15 9l-3-3 3-3"/><circle cx="19" cy="18" r="3"/><path d="M12 18H7a2 2 0 0 1-2-2V9M9 15l3 3-3 3"/></svg>Compare</span>
+      <span class="n-hero__btn"><svg><use href="#rni-file"/></svg>Report</span>
+      <span class="n-hero__btn n-hero__btn--p"><svg><use href="#rni-play"/></svg>Rescan</span>
+      <span class="n-hero__btn n-hero__btn--icon"><svg><use href="#rni-more"/></svg></span>
+    </div>
+  </div>
+
+  <div class="n-hero__tabs">
+    <div class="n-hero__strip">
+    <div class="n-hero__tablist">
+      <span class="rn-x-tab is-on"><svg><use href="#rni-dashboard"/></svg>Overview</span>
+      <span class="rn-x-tab"><svg><use href="#rni-scaneye"/></svg>Exposures <small>13</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-globe"/></svg>Web assets <small>148</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-waypoints"/></svg>Endpoints <small>2,310</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-servercog"/></svg>Services <small>96</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-network"/></svg>IP addresses <small>41</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-shield"/></svg>Vulnerabilities <small>37</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-package"/></svg>Software <small>64</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-key"/></svg>Secrets <small>3</small></span>
+      <span class="rn-x-tab"><svg><use href="#rni-boxes"/></svg>Cloud storage</span>
+    </div>
+    <span class="n-hero__next"><svg><use href="#rni-chev"/></svg></span>
+    </div>
+    <span class="n-hero__more"><svg><use href="#rni-more"/></svg></span>
+  </div>
+
+  <div class="n-hero__body">
+    <div class="n-hero__card">
+      <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="n-hero-sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--x-series)" stop-opacity=".35"/><stop offset="1" stop-color="var(--x-series)" stop-opacity="0"/></linearGradient></defs></svg>
+      <div class="n-hero__split">
+      <div class="n-hero__main">
+      <div class="n-hero__sum">
+        <span class="n-hero__headline">6 new web assets</span>
+        <span class="n-hero__subline">Compared with the Default scan on Nov 1, 2:10 PM.</span>
+        <div class="n-hero__chips">
+          <span class="n-hero__chip"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg><b>6</b>new</span>
+          <span class="n-hero__chip n-hero__chip--gone"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7v10H7"/></svg><b>2</b>not seen</span>
+          <span class="n-hero__chip n-hero__chip--hist">Scan history<small>5</small><svg><use href="#rni-down"/></svg></span>
+        </div>
+      </div>
+      <div class="n-hero__ribbon">
+        <div class="n-hero__bar">
+          <i style="--w:3"></i><i style="--w:8"></i><i style="--w:3"></i><i style="--w:5"></i><i style="--w:12"></i><i style="--w:3"></i><i style="--w:4"></i><i style="--w:3"></i><i style="--w:9"></i><i style="--w:3"></i><i style="--w:16"></i><i style="--w:4"></i><i style="--w:7"></i><i style="--w:3"></i><i style="--w:3"></i><i style="--w:10"></i><i style="--w:3"></i><i style="--w:5"></i><i style="--w:3"></i><i style="--w:3"></i><i style="--w:6"></i><i style="--w:30"></i><i style="--w:4"></i>
+        </div>
+        <span class="n-hero__caption">All 23 stages completed in 41m 12s<svg><use href="#rni-down"/></svg></span>
+      </div>
+      <div class="n-hero__kpis">
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Web assets</span><b class="rn-x-stat__v">148</b><span class="n-hero__sub"><span class="n-hero__up"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg>6</span><span><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7v10H7"/></svg>2</span></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,25.9 L40.0,21.7 L58.5,14.6 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,25.9 40.0,21.7 58.5,14.6 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Resolved</span><b class="rn-x-stat__v">131</b><span class="n-hero__sub"><span>89% of web assets</span></span></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Live web assets</span><b class="rn-x-stat__v">97</b><span class="n-hero__sub"><span>87% of those answering HTTP</span></span></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Answering HTTP</span><b class="rn-x-stat__v">112</b><span class="n-hero__sub"></span></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">IP addresses</span><b class="rn-x-stat__v">41</b><span class="n-hero__sub"></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,23.4 L40.0,23.4 L58.5,13.8 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,23.4 40.0,23.4 58.5,13.8 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Open ports</span><b class="rn-x-stat__v">96</b><span class="n-hero__sub"></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,27.0 L40.0,18.0 L58.5,18.0 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,27.0 40.0,18.0 58.5,18.0 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Vulnerabilities</span><b class="rn-x-stat__v">37</b><span class="n-hero__sub"></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,9.0 L21.5,15.0 L40.0,27.0 L58.5,21.0 L77.0,33.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,9.0 21.5,15.0 40.0,27.0 58.5,21.0 77.0,33.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rn-x-stat n-hero__kpi"><span class="rn-x-stat__l">Endpoints</span><b class="rn-x-stat__v">2,310</b><span class="n-hero__sub"></span><svg class="n-hero__spark" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M3.0,36 L3.0,33.0 L21.5,27.9 L40.0,17.7 L58.5,14.1 L77.0,9.0 L77.0,36 Z" fill="url(#n-hero-sg)"/><polyline points="3.0,33.0 21.5,27.9 40.0,17.7 58.5,14.1 77.0,9.0" fill="none" stroke="var(--x-series)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+      </div>
+      </div>
+      <div class="n-hero__geo">
+        <svg class="n-hero__globe" viewBox="0 0 240 240">
+<circle cx="120" cy="120" r="116.00" fill="none" stroke="var(--x-series)" stroke-width="4" opacity=".05"/>
+<circle cx="120" cy="120" r="112.50" fill="none" stroke="var(--x-series)" stroke-width="3" opacity=".1"/>
+<path d="M120,230L116,230L112,230L109,229L105,229L101,228L97,228L93,227L90,226L86,225L82,223L79,222L75,220L72,219L68,217L65,215L62,213L58,211L55,209L52,207L49,204L46,202L44,199L41,196L38,194L36,191L33,188L31,185L29,182L27,178L25,175L23,172L21,168L20,165L18,161L17,158L15,154L14,150L13,147L12,143L12,139L11,135L11,131L10,128L10,124L10,120L10,116L10,112L11,109L11,105L12,101L12,97L13,93L14,90L15,86L17,82L18,79L20,75L21,72L23,68L25,65L27,62L29,58L31,55L33,52L36,49L38,46L41,44L44,41L46,38L49,36L52,33L55,31L58,29L62,27L65,25L68,23L72,21L75,20L79,18L82,17L86,15L90,14L93,13L97,12L101,12L105,11L109,11L112,10L116,10L120,10L124,10L128,10L131,11L135,11L139,12L143,12L147,13L150,14L154,15L158,17L161,18L165,20L168,21L172,23L175,25L178,27L182,29L185,31L188,33L191,36L194,38L196,41L199,44L202,46L204,49L207,52L209,55L211,58L213,62L215,65L217,68L219,72L220,75L222,79L223,82L225,86L226,90L227,93L228,97L228,101L229,105L229,109L230,112L230,116L230,120L230,124L230,128L229,131L229,135L228,139L228,143L227,147L226,150L225,154L223,158L222,161L220,165L219,168L217,172L215,175L213,178L211,182L209,185L207,188L204,191L202,194L199,196L196,199L194,202L191,204L188,207L185,209L182,211L178,213L175,215L172,217L168,219L165,220L161,222L158,223L154,225L150,226L147,227L143,228L139,228L135,229L131,229L128,230L124,230L120,230Z" fill="var(--x-series)" opacity=".1"/>
+<path d="M92,14L106,13L120,17M75,221L66,215L58,209L50,201L44,191L39,180L36,169L34,156L33,143L35,122L39,102L48,82L58,63L72,47L87,33L103,23L120,17M148,226L156,223L164,218L171,210L176,201L181,190L184,178L186,164L187,150L186,129L182,108L176,87L167,68L157,51L146,36L133,24L120,17M165,19L154,16L143,14L132,14L120,17M10,120L10,120L10,122L10,123L11,125L12,127L13,128L14,130L15,131L17,133L18,134L20,136L23,137L25,139L27,140L30,142L33,143L36,144L39,145L42,147L46,148L49,149L53,150L57,151L61,152L65,152L69,153L74,154L78,155L83,155L87,156L92,156L96,157L101,157L106,157L111,157L115,157L120,157L125,157L130,157L135,157L139,157L144,157L149,156L153,156L158,155L162,155L167,154L171,153L175,152L179,152L183,151L187,150L191,149L194,148L198,146L201,145L204,144L207,143L210,141L213,140L215,139L218,137L220,136L222,134L223,133L225,131L226,130L227,128L228,126L229,125L230,123L230,122L230,120M82,17L93,14L106,14M68,23L85,17L104,15M50,35L61,27L74,21L88,17L102,16M28,60L41,44L59,30L79,21L101,17M11,107L12,100L16,85L23,71L31,58L42,46L55,36L69,28L85,22L101,18M18,160L14,147L11,134L11,120L13,107L17,91L23,77L32,63L43,50L56,40L70,31L85,24L101,19M39,195L27,178L19,158L15,136L17,113L21,97L27,82L35,68L46,55L58,43L72,33L86,26L102,20M60,212L50,205L42,195L35,185L29,173L25,161L23,147L23,133L24,119L28,103L34,88L41,73L51,59L62,47L75,36L89,28L103,21M87,225L77,220L68,213L60,203L54,192L49,178L47,163L46,146L47,129L50,113L54,97L60,81L68,66L76,53L86,41L96,31L107,23M97,228L88,224L80,218L74,209L68,197L64,183L62,168L61,151L62,133L68,100L78,69L85,55L93,43L101,32L110,24M105,229L98,226L92,221L87,212L83,201L80,187L79,171L79,136L83,103L90,71L101,44L113,24M112,230L108,228L105,223L100,203L97,174L97,138L99,105L103,73L109,45L116,25M118,230L117,223L116,204L115,175L115,139L116,105L117,73L118,46L119,25M125,230L127,228L129,223L133,204L134,175L134,139L133,105L130,73L127,45L123,25M132,229L137,227L142,222L146,213L149,202L153,173L153,137L150,104L144,72L135,45L126,24M139,228L147,225L154,219L160,210L165,199L168,185L170,170L171,153L170,135L165,102L156,70L144,44L136,33L129,24M158,223L169,218L179,210L187,200L193,188L198,174L200,159L201,143L200,127L197,111L192,95L186,79L177,65L168,52L158,40L146,30L134,23M172,217L183,210L192,201L199,191L206,179L210,166L212,152L213,137L211,122L208,106L202,90L195,75L186,61L175,48L163,38L150,29L136,22M190,205L199,197L206,187L212,177L217,166L220,154L221,142L222,129L220,116L216,100L210,85L202,70L192,57L180,45L167,35L153,27L138,21M212,180L221,164L226,146L227,128L226,110L222,94L215,79L207,65L196,53L184,41L170,32L155,25L139,20M229,133L230,118L228,104L224,88L217,74L209,60L198,48L185,38L171,29L155,23L139,18M222,80L217,68L209,57L200,46L190,38L179,30L166,24L153,20L139,17M201,45L188,34L173,25L156,19L138,16M180,28L170,22L160,18L149,16L137,15M153,15L143,13L133,13M143,12L137,12L130,13M135,11L127,12M128,10L124,12M122,10L121,12M115,10L117,12M108,11L114,12M101,12L111,12M117,230L117,230L118,230L120,230L122,230L123,230L123,230M77,221L78,222L80,222L81,223L83,223L85,224L87,224L89,225L91,225L93,226L95,226L97,227L99,227L101,227L104,227L106,228L108,228L111,228L113,228L115,228L118,228L120,228L122,228L125,228L127,228L130,228L132,228L134,228L137,227L139,227L141,227L143,227L145,226L148,226L150,225L152,225L154,224L155,224L157,223L159,223L161,222L162,222L163,221M56,210L57,210L59,211L60,212L62,213L64,214L66,215L68,216L70,216L72,217L75,218L77,218L80,219L82,220L85,220L87,221L90,221L93,221L96,222L99,222L102,223L105,223L108,223L111,223L114,223L117,223L120,223L123,223L126,223L129,223L132,223L135,223L138,222L141,222L144,222L147,221L150,221L153,221L155,220L158,220L161,219L163,218L166,218L168,217L170,216L172,215L174,215L176,214L178,213L180,212L181,211L183,210L184,210M40,195L41,196L42,198L44,199L45,200L47,201L49,202L51,203L53,204L56,205L58,206L61,207L63,208L66,209L69,209L72,210L75,211L78,211L81,212L85,213L88,213L91,213L95,214L98,214L102,215L106,215L109,215L113,215L116,215L120,215L124,215L127,215L131,215L135,215L138,214L142,214L145,214L149,213L152,213L156,212L159,212L162,211L165,211L168,210L171,209L174,208L177,208L180,207L182,206L185,205L187,204L189,203L191,202L193,201L195,200L196,199L198,197L199,196L200,195M27,179L27,179L28,180L29,182L31,183L32,184L34,185L36,187L38,188L40,189L42,190L45,192L47,193L50,194L53,195L56,196L59,197L62,197L65,198L69,199L73,200L76,201L80,201L84,202L88,202L92,203L96,203L100,203L104,204L108,204L112,204L116,204L120,204L124,204L128,204L133,204L137,204L141,203L145,203L149,203L153,202L157,202L160,201L164,200L168,200L171,199L175,198L178,197L181,197L184,196L187,195L190,194L193,193L196,191L198,190L200,189L203,188L205,187L206,185L208,184L210,183L211,181L212,180L213,179L213,179M18,160L18,160L18,162L19,163L20,165L21,166L23,167L25,169L26,170L28,172L31,173L33,174L35,176L38,177L41,178L44,179L47,180L50,181L54,182L57,183L61,184L65,185L68,186L72,187L76,187L81,188L85,188L89,189L93,189L98,190L102,190L107,190L111,190L116,191L120,191L125,191L129,190L134,190L138,190L143,190L147,189L151,189L156,188L160,188L164,187L168,187L172,186L176,185L179,184L183,183L187,182L190,181L193,180L196,179L199,178L202,177L205,176L207,174L210,173L212,172L214,170L216,169L217,167L219,166L220,164L221,163L222,161L222,160M12,140L12,141L13,143L13,144L14,146L15,148L17,149L18,151L20,152L22,154L24,155L26,156L29,158L31,159L34,160L37,162L40,163L44,164L47,165L51,166L54,167L58,168L62,169L66,170L70,171L74,171L79,172L83,173L88,173L92,174L97,174L101,174L106,175L111,175L115,175L120,175L125,175L130,175L134,175L139,174L144,174L148,174L153,173L157,173L162,172L166,171L170,171L174,170L178,169L182,168L186,167L190,166L193,165L197,164L200,163L203,162L206,160L209,159L211,158L214,156L216,155L218,153L220,152L222,151L223,149L225,147L226,146L227,144L227,143L228,141L228,140M12,100L12,100L12,102L12,104L12,105L13,107L13,109L14,110L15,112L17,113L18,115L20,116L22,118L24,119L26,121L29,122L31,123L34,125L37,126L40,127L44,128L47,129L51,130L54,131L58,132L62,133L66,134L70,135L74,136L79,136L83,137L88,137L92,138L97,138L101,138L106,139L111,139L115,139L120,139L125,139L130,139L134,139L139,138L144,138L148,138L153,137L157,137L162,136L166,135L170,135L174,134L178,133L182,132L186,131L190,130L193,129L197,128L200,127L203,126L206,124L209,123L211,122L214,120L216,119L218,118L220,116L222,115L223,113L225,112L226,110L227,108L227,107L228,105L228,104L228,102L228,100L228,100M18,80L17,80L17,82L17,83L17,85L17,86L17,88L18,89L18,91L19,92L20,94L21,95L23,97L25,98L26,100L28,101L31,102L33,104L35,105L38,106L41,107L44,108L47,110L50,111L54,112L57,113L61,114L65,114L68,115L72,116L76,117L81,117L85,118L89,118L93,119L98,119L102,119L107,120L111,120L116,120L120,120L125,120L129,120L134,120L138,119L143,119L147,119L151,118L156,118L160,117L164,117L168,116L172,115L176,114L179,113L183,113L187,112L190,111L193,109L196,108L199,107L202,106L205,105L207,103L210,102L212,101L214,99L216,98L217,97L219,95L220,94L221,92L222,91L223,89L223,88L223,86L223,85L223,83L223,81L222,80M27,61L26,63L26,64L25,66L25,67L25,68L25,70L25,71L26,73L26,74L27,75L28,77L29,78L31,79L32,81L34,82L36,83L38,85L40,86L42,87L45,88L47,89L50,90L53,91L56,92L59,93L62,94L65,95L69,96L73,96L76,97L80,98L84,98L88,99L92,99L96,100L100,100L104,100L108,100L112,101L116,101L120,101L124,101L128,101L133,100L137,100L141,100L145,100L149,99L153,99L157,98L160,98L164,97L168,96L171,96L175,95L178,94L181,93L184,92L187,91L190,90L193,89L196,88L198,87L200,86L203,84L205,83L206,82L208,81L210,79L211,78L212,77L213,75L214,74L214,72L215,71L215,70L215,68L215,67L215,65L214,64L214,63L213,61M40,45L40,45L39,46L38,47L37,49L36,50L36,51L36,52L36,54L36,55L36,56L36,57L37,59L38,60L39,61L40,62L41,63L42,65L44,66L45,67L47,68L49,69L51,70L53,71L56,72L58,73L61,74L63,75L66,76L69,76L72,77L75,78L78,78L81,79L85,80L88,80L91,81L95,81L98,81L102,82L106,82L109,82L113,82L116,82L120,82L124,82L127,82L131,82L135,82L138,82L142,81L145,81L149,80L152,80L156,80L159,79L162,78L165,78L168,77L171,76L174,75L177,75L180,74L182,73L185,72L187,71L189,70L191,69L193,68L195,67L196,66L198,64L199,63L200,62L201,61L202,60L203,58L204,57L204,56L204,55L204,53L204,52L204,51L204,50L203,48L202,47L201,46L200,45L200,45M56,30L56,31L55,32L54,33L53,34L52,35L51,36L50,37L50,38L50,39L49,40L49,41L49,42L50,43L50,44L50,45L51,46L52,47L53,48L54,49L55,50L56,51L57,52L59,53L60,54L62,55L64,55L66,56L68,57L70,58L72,59L75,59L77,60L80,61L82,61L85,62L87,62L90,63L93,63L96,63L99,64L102,64L105,64L108,65L111,65L114,65L117,65L120,65L123,65L126,65L129,65L132,64L135,64L138,64L141,64L144,63L147,63L150,63L153,62L155,62L158,61L161,60L163,60L166,59L168,59L170,58L172,57L174,56L176,55L178,55L180,54L181,53L183,52L184,51L185,50L186,49L187,48L188,47L189,46L190,45L190,44L190,43L191,42L191,41L191,40L190,39L190,38L190,37L189,36L188,35L187,33L186,32L185,32L184,31L184,30M77,19L76,19L75,20L74,20L72,21L71,22L70,23L69,23L68,24L68,25L67,26L66,26L66,27L65,28L65,29L65,30L65,30L65,31L65,32L65,33L66,34L66,35L67,35L68,36L68,37L69,38L70,38L71,39L72,40L74,41L75,41L76,42L78,43L80,43L81,44L83,44L85,45L87,45L89,46L91,46L93,47L95,47L97,47L99,48L101,48L104,48L106,49L108,49L111,49L113,49L115,49L118,49L120,49L122,49L125,49L127,49L130,49L132,49L134,49L137,48L139,48L141,48L143,47L145,47L148,47L150,46L152,46L154,45L155,45L157,44L159,44L161,43L162,42L164,42L165,41L166,40L168,40L169,39L170,38L171,38L172,37L172,36L173,35L174,34L174,34L175,33L175,32L175,31L175,30L175,30L175,29L175,28L174,27L174,26L173,26L172,25L172,24L171,23L170,22L169,22L168,21L166,20L165,20L164,19L163,19M97,13L96,13L95,13L93,14L92,14L91,15L90,15L89,15L88,16L87,16L87,17L86,17L85,18L85,18L84,19L84,20L83,20L83,21L83,21L83,22L82,22L82,23L82,23L83,24L83,25L83,25L83,26L84,26L84,27L85,27L85,28L86,28L87,29L87,29L88,30L89,30L90,31L91,31L92,31L93,32L95,32L96,33L97,33L98,33L100,34L101,34L103,34L104,34L106,35L107,35L109,35L110,35L112,35L114,35L115,36L117,36L118,36L120,36L122,36L123,36L125,36L127,35L128,35L130,35L131,35L133,35L134,35L136,34L137,34L139,34L140,34L142,33L143,33L144,33L145,32L147,32L148,31L149,31L150,31L151,30L152,30L153,29L153,29L154,28L155,28L155,27L156,27L156,26L157,26L157,25L157,24L157,24L158,23L158,23L158,22L157,22L157,21L157,21L157,20L156,19L156,19L155,18L155,18L154,17L153,17L153,16L152,16L151,15L150,15L149,15L148,14L147,14L145,13L144,13L143,13L142,12L140,12L139,12L137,11L136,11L134,11L133,11L131,11L130,10L128,10L126,10L125,10L123,10M117,10L115,10L113,10L112,10L110,10L109,11L107,11L106,11L104,11L103,11L101,12L100,12L98,12L97,13M108,13L108,13L107,13L106,14L106,14L105,14L105,14L104,14L104,15L103,15L103,15L103,15L102,16L102,16L102,16L102,16L101,17L101,17L101,17L101,18L101,18L101,18L101,18L101,19L101,19L101,19L101,20L102,20L102,20L102,20L102,21L103,21L103,21L103,21L104,22L104,22L105,22L105,22L106,23L107,23L107,23L108,23L108,23L109,23L110,24L110,24L111,24L112,24L113,24L113,24L114,24L115,24L116,25L117,25L118,25L118,25L119,25L120,25L121,25L122,25L123,25L123,25L124,25L125,24L126,24L127,24L127,24L128,24L129,24L130,24L130,24L131,23L132,23L132,23L133,23L134,23L134,23L135,22L135,22L136,22L136,22L137,21L137,21L137,21L138,21L138,20L138,20L138,20L139,20L139,19L139,19L139,19L139,18L139,18L139,18L139,18L139,17L139,17L139,17L138,16L138,16L138,16L138,16L137,15L137,15L137,15L136,15L136,14L135,14L135,14L134,14L133,14L133,13L132,13L132,13L131,13L130,13L130,13L129,12L128,12L127,12L127,12L126,12L125,12L124,12L123,12L122,12L122,12L121,12L120,12L119,12L118,12L117,12L117,12L116,12L115,12L114,12L113,12L113,12L112,12L111,12L110,13L110,13L109,13L108,13" fill="none" stroke="var(--x-line)" stroke-width=".5" opacity=".8"/>
+<path d="M99,228L99,228L99,228L99,228L99,228L99,228L99,228L100,228L100,228L100,228L101,228L101,228L102,228L102,228L102,228L103,228L104,228L103,228L103,228L103,228L102,228L101,228L101,228L101,228L100,228L101,228L101,228L102,228L101,228L101,228L101,228L100,228L100,228L100,228L100,228ZM87,223L89,223L91,224L91,224L90,224L89,223L89,224L88,224L87,223L86,223L85,223L84,222L82,222L80,220L81,221L83,222L84,222L84,222L84,222L85,221L86,222L86,222ZM95,222L96,223L96,223L95,223L94,223L94,223L93,223L94,222L95,223ZM220,166L220,165L221,164L221,163L221,163L222,162L222,160L223,159L223,159L223,158L224,156L224,155L225,154L225,153L225,153L225,152L225,152L226,151L226,151L224,155L223,158L222,162L220,166ZM77,136L76,136L75,135L76,135L76,134L77,134L77,134ZM71,119L70,119L69,119L68,119L68,118L69,118L70,118L71,119ZM54,116L53,116L52,116L52,115L52,114L53,114L53,114L54,115L55,116L55,116ZM61,114L62,114L62,114L63,114L64,115L65,115L65,116L66,116L65,116L66,117L67,118L66,118L65,118L65,118L64,117L64,118L63,118L63,117L63,117L62,118L61,118L61,117L60,117L60,117L59,117L58,117L57,116L58,115L59,116L60,116L61,116L60,115L60,114L59,114L60,113ZM52,106L52,106L54,107L54,107L55,109L56,110L56,110L57,110L57,111L58,111L59,112L58,113L57,113L56,113L55,112L53,112L54,111L54,110L53,110L53,109L53,108L52,108L51,107L51,107L49,106L49,105L49,105L48,104L47,105L46,105L46,105L45,105L45,105L46,105L46,104L47,104L48,104L49,104L49,104L50,104L51,105ZM55,105L55,105L55,103L55,103L55,102L56,102L56,104ZM56,99L55,99L55,98L56,99L57,99ZM58,100L57,101L57,101L57,100L57,99L57,98ZM205,69L205,70L205,70L206,70L205,72L205,72L204,71L205,71L205,71L205,70L205,70ZM198,74L199,75L200,74L200,74L200,74L201,74L201,74L200,75L200,75L199,75ZM189,74L190,75L190,76L190,77L189,76L189,76L187,76L186,75L188,75L189,74ZM180,71L182,72L183,74L182,74L182,75L181,75L180,73L180,72L180,72ZM180,69L180,71L180,71L179,70L179,69L179,68ZM87,68L88,68L89,69L88,69L87,69L86,68L86,68L87,67ZM90,64L90,64L89,63L88,62L88,62L90,63L91,64ZM47,44L47,44L48,43L48,42L49,42L49,41L49,41L50,40L50,40L50,40L50,41L50,41L49,42L49,43L48,43ZM98,62L97,64L98,63L98,64L98,64L99,65L99,65L100,65L100,66L101,66L101,67L101,68L100,70L99,70L99,69L99,68L99,68L97,69L96,69L97,68L96,68L95,67L93,67L93,67L94,66L93,66L94,65L96,62L97,61L99,61L99,61L99,62ZM56,34L56,35L54,36L53,37L53,37L53,36L54,35L55,35L55,34L56,34ZM154,58L153,59L152,59L152,57L150,56L151,55L151,54L152,53L154,54L154,55L155,56ZM168,48L168,49L167,49L166,48L167,48ZM66,24L66,24L67,24L67,24L67,24L67,24L67,24L66,24ZM153,48L153,49L153,49L154,49L155,50L155,52L156,51L158,53L159,53L160,55L161,55L162,55L163,56L162,57L163,58L163,59L162,59L160,60L160,60L159,60L158,60L158,61L157,61L158,59L159,58L157,59L156,58L157,57L156,57L156,56L157,55L157,54L156,54L154,54L154,53L154,53L153,52L153,53L152,52L151,51L151,49L151,48L152,48ZM78,18L78,18L77,19L77,19L77,19L77,19L77,19ZM86,42L85,42L85,42L85,42L85,42L86,41L86,41ZM85,40L83,41L83,41L83,40L84,40L85,40ZM85,16L85,16L84,16L83,16L83,17L83,17L83,16L84,16L84,16L84,16L85,16ZM87,36L86,37L87,37L87,37L87,38L87,38L87,39L87,39L87,39L86,40L86,39L86,38L84,39L83,39L84,38L83,38L84,38L85,37L86,36ZM137,39L138,40L139,41L138,42L137,43L136,43L135,43L132,43L133,42L131,42L132,41L132,41L130,41L131,40L132,40L133,40L134,40L135,40L136,39ZM94,36L93,36L93,35L94,35L95,35L95,35L94,36L94,36ZM203,53L203,54L204,54L204,54L204,55L205,56L205,56L206,57L206,58L207,59L207,58L208,59L208,58L208,57L208,57L207,56L206,54L205,54L204,53L204,53L203,52L203,52L203,51L202,51L202,50L202,51L203,52L202,51L202,51L201,50L201,50L200,50L199,49L199,49L198,48L198,48L197,47L197,46L197,46L196,45L195,44L195,45L195,45L196,46L196,47L197,48L197,48L198,50L199,51L200,52L202,53ZM218,70L218,71L219,71L219,72L219,72L218,70L218,70L218,71L218,73L218,73L217,72L217,72L216,71L215,69L215,70L215,70L215,71L215,71L215,71L216,72L216,73L217,74L217,74L218,75L218,75L219,75L219,76L219,77L219,77L220,77L220,78L219,76L219,75L219,75L219,75L220,76L220,78L220,78L220,78L220,78L220,78L220,77L220,77L220,75L219,74L219,72L218,72L218,72L219,72L219,73L220,74L220,75L220,75L220,75L220,75L221,76L221,76L221,76L221,76L221,77L222,78L222,79L223,80L223,80L223,81L223,82L224,83L224,83L224,83L224,84L224,85L224,86L225,86L225,87L225,88L225,88L225,89L225,90L225,90L226,91L226,92L226,92L226,94L226,96L227,97L226,98L226,98L227,99L226,100L226,100L226,101L226,101L226,101L226,102L226,102L226,103L226,103L226,102L225,101L225,101L225,100L225,99L225,99L224,98L224,98L224,97L224,96L224,96L223,95L223,95L222,94L222,93L221,92L221,92L220,90L219,89L219,88L218,87L217,86L217,86L216,85L216,85L216,84L215,84L215,83L214,82L213,81L212,81L212,80L212,80L211,79L211,79L212,80L212,81L212,82L212,83L212,82L211,82L210,80L210,80L211,81L212,83L214,85L214,86L215,87L216,88L216,88L217,89L218,90L218,91L219,92L219,93L220,94L221,96L221,96L222,97L222,98L223,100L223,100L224,101L225,102L225,103L226,103L226,103L226,104L226,104L226,105L226,105L227,105L227,106L227,107L227,106L227,105L228,104L228,103L228,103L228,102L228,102L228,102L228,101L228,100L228,100L228,99L228,100L228,101L228,102L228,103L229,105L229,107L229,110L229,113L229,115L229,119L229,121L229,124L229,126L228,128L228,129L228,130L228,131L228,132L227,133L227,134L227,135L227,136L227,137L226,139L226,140L226,141L226,141L226,142L226,143L226,144L226,145L226,146L226,146L226,147L225,149L225,150L224,153L224,154L224,155L223,156L223,158L222,159L221,160L220,163L220,163L219,165L219,166L218,167L218,168L218,169L217,169L218,169L217,171L216,171L216,171L216,172L216,173L215,174L214,176L213,176L213,177L213,177L213,178L212,179L211,180L211,181L210,182L209,183L209,183L208,184L207,186L205,188L204,189L203,190L202,191L202,191L202,192L201,192L201,192L200,193L200,193L199,193L198,194L197,195L196,195L196,196L196,195L196,196L196,195L195,195L196,195L196,194L196,194L197,193L197,192L198,191L198,190L198,190L198,189L198,188L198,187L198,186L199,185L199,183L200,181L200,180L200,180L200,179L200,177L200,176L199,175L200,174L200,173L200,172L201,170L201,169L202,168L202,167L203,165L204,165L204,163L204,162L204,162L204,161L204,160L204,160L204,159L204,157L204,156L204,155L204,155L204,155L203,153L202,152L201,151L200,149L200,148L200,147L200,147L200,145L201,144L200,144L201,141L201,140L200,139L200,139L199,138L199,138L199,137L198,138L197,139L197,139L196,139L195,139L194,137L193,136L192,137L191,137L190,138L188,138L186,140L185,141L184,142L182,142L182,142L181,142L180,142L178,143L177,144L175,145L175,145L174,145L172,144L171,143L169,142L168,141L168,141L166,141L165,140L165,139L165,138L164,137L163,136L163,136L162,136L162,135L162,134L161,134L160,134L160,133L159,133L159,133L159,132L158,132L158,131L158,130L157,128L156,128L157,127L158,126L158,125L158,124L158,123L158,121L158,119L158,118L158,117L157,116L156,116L156,115L156,114L157,113L157,112L157,112L157,110L158,109L158,109L159,107L158,106L159,105L160,104L160,102L161,101L162,101L163,99L164,99L165,97L164,95L164,93L164,92L165,91L166,90L166,89L167,87L167,85L168,85L169,86L170,85L172,86L172,85L173,84L174,83L175,83L176,82L178,81L179,80L180,80L181,79L182,79L183,79L183,79L184,78L185,77L185,78L186,77L186,78L186,79L186,80L187,80L188,81L187,82L188,83L188,83L189,84L190,84L191,84L191,84L192,84L194,84L195,85L196,85L198,85L199,86L200,85L200,84L199,83L199,82L199,81L199,80L201,80L201,80L202,80L202,80L203,80L203,80L204,80L205,80L206,80L207,80L207,79L207,78L207,78L208,77L208,78L208,77L209,77L209,77L209,76L209,76L209,76L209,75L208,73L208,73L208,73L207,71L207,70L207,70L206,69L206,68L205,67L205,67L205,67L204,67L204,68L204,69L203,69L202,69L202,70L202,71L201,70L200,71L199,70L198,69L197,68L196,67L196,65L197,64L196,63L197,62L197,61L197,60L198,59L200,59L201,59L201,58L201,58L201,57L200,56L199,55L199,55L199,55L198,55L197,54L196,54L195,54L195,53L194,52L193,51L193,50L193,50L193,50L192,51L193,52L192,52L193,53L193,54L194,54L194,53L195,54L194,55L195,56L194,56L194,55L193,55L193,55L193,54L192,54L191,54L191,54L190,54L191,55L191,57L192,57L192,58L191,58L193,59L193,60L194,62L194,62L195,63L196,63L196,63L195,64L195,65L196,66L195,65L195,65L194,65L194,65L193,66L194,67L194,67L194,68L193,67L193,67L194,68L195,69L194,69L195,70L196,70L197,71L196,71L196,72L196,72L197,73L197,74L196,73L195,72L194,71L193,71L192,70L192,69L191,69L191,69L190,69L190,68L189,67L189,66L189,66L188,66L188,66L187,66L186,65L185,65L184,65L183,64L183,64L182,63L182,63L181,63L181,64L181,63L180,63L180,63L180,62L179,62L179,63L180,64L180,65L181,65L182,66L183,67L185,68L186,67L186,68L186,68L187,68L188,69L189,69L190,69L190,70L189,69L188,69L188,71L189,71L190,72L190,72L190,74L190,74L189,74L189,73L189,72L188,71L187,71L187,71L186,70L185,70L185,70L184,70L183,69L181,69L180,68L179,66L178,66L177,66L177,67L177,67L176,68L176,69L174,69L172,70L173,71L173,72L173,74L172,74L172,75L171,76L172,78L172,78L172,79L172,81L172,81L171,83L170,83L168,83L168,84L167,85L167,85L166,84L165,83L164,83L164,84L163,84L162,84L162,83L162,82L161,82L160,81L160,80L160,79L160,78L160,77L160,77L159,76L159,75L159,74L158,74L159,72L161,72L162,72L164,72L165,71L167,71L167,70L165,67L163,65L162,64L160,64L160,63L161,62L163,62L161,61L163,61L164,59L164,58L164,57L165,57L165,56L164,54L165,53L166,53L166,52L166,52L167,52L167,51L166,51L166,50L165,50L163,48L163,48L163,47L164,47L164,46L164,46L164,47L165,47L165,47L166,48L166,48L165,48L166,49L167,50L167,50L168,50L168,51L169,50L169,50L170,50L171,50L171,50L172,49L172,48L173,48L173,48L174,48L173,47L174,46L172,45L171,44L171,43L171,42L172,43L173,43L172,42L171,41L171,41L170,41L169,41L169,40L170,39L170,39L171,39L170,38L169,38L169,38L169,39L168,40L167,39L166,39L165,38L163,37L163,36L162,35L161,34L161,33L161,33L159,33L159,33L160,34L161,35L161,36L161,38L163,40L164,40L166,41L167,42L166,43L168,45L169,47L168,47L169,48L168,48L167,47L165,46L163,44L161,44L162,46L161,46L159,46L158,45L155,42L155,41L155,39L155,37L154,35L153,33L153,32L152,30L152,29L152,29L152,28L152,28L152,27L154,27L154,28L156,28L155,27L157,27L158,27L160,27L161,27L163,28L163,29L163,29L161,30L161,30L163,30L165,32L166,32L167,32L166,31L165,31L165,30L166,30L166,30L165,29L163,28L163,28L164,28L163,27L162,27L161,26L160,26L161,25L162,26L162,26L163,27L163,27L163,26L162,26L161,25L160,23L160,23L161,24L161,23L160,23L160,23L159,22L160,22L159,21L158,21L158,21L158,21L158,20L159,20L158,20L158,20L157,20L157,20L156,20L155,19L155,19L153,18L151,18L151,18L151,17L151,18L153,18L153,18L155,18L157,19L158,19L159,19L162,20L162,20L161,20L160,20L159,19L158,19L158,19L156,18L157,19L156,18L154,18L153,18L151,17L150,17L150,17L151,17L152,17L152,17L151,17L150,17L150,16L150,16L149,16L147,16L147,15L146,15L145,15L145,15L143,15L143,14L142,14L141,14L140,14L139,13L139,13L138,13L137,13L137,13L136,13L134,13L134,12L135,13L134,12L135,12L134,12L133,12L133,12L133,12L133,12L134,12L136,12L136,12L136,12L135,12L135,12L135,12L135,11L134,11L132,11L133,11L131,11L130,11L129,11L128,11L128,10L128,10L128,10L128,10L127,10L126,10L125,10L124,10L123,10L123,10L122,10L122,10L121,10L116,10L115,10L113,10L111,10L110,11L109,11L109,11L108,11L107,11L106,11L105,11L104,11L102,12L101,12L102,11L102,11L100,12L99,12L97,13L96,13L96,13L94,13L91,14L90,14L90,14L91,14L89,15L87,15L87,15L88,15L86,15L86,15L87,15L88,15L89,14L90,14L90,14L91,14L92,14L92,14L92,13L92,14L92,14L92,14L95,13L99,12L103,11L107,11L111,10L114,10L118,10L122,10L126,10L130,10L134,11L137,11L141,12L145,13L149,14L152,15L156,16L160,17L163,19L167,20L170,22L173,24L177,26L180,28L183,30L186,32L189,35L192,37L195,40L198,42L201,45L203,48L206,51L208,54L210,57L212,60L214,63L216,67L218,70ZM87,30L86,31L86,30L86,30L86,29L87,29L87,29L87,29L87,30L87,30ZM99,13L98,13L98,12L99,12ZM99,13L99,13L98,13L97,13L97,13L97,13L98,13ZM69,23L69,23L69,23L69,23L69,23L70,22L71,22L71,22L71,22L71,22L72,21L72,21L72,21L72,21L73,21L74,20L74,20L75,20L75,19L76,19L77,19L78,18L79,18L79,18L80,18L80,18L80,18L79,18L80,18L79,18L79,18L80,18L81,18L81,18L81,18L81,17L81,17L82,17L82,17L83,16L84,16L86,16L85,16L85,16L85,16L84,16L83,17L84,17L85,16L86,16L87,15L89,15L89,15L88,15L88,16L89,15L89,16L89,16L89,16L89,16L89,16L88,17L88,17L88,17L87,17L87,17L86,18L86,18L85,18L84,19L84,19L84,19L83,20L83,20L82,21L81,21L81,21L82,21L82,22L82,22L82,22L83,22L82,23L82,23L83,22L83,23L81,24L83,23L81,24L82,24L82,24L82,24L82,25L81,26L81,26L81,26L81,27L80,27L79,28L80,28L81,28L80,29L81,29L82,28L82,28L83,28L83,29L83,29L82,30L83,30L82,31L83,31L84,31L85,31L85,31L85,31L84,32L85,31L86,32L87,31L88,30L88,29L90,28L91,28L91,28L91,29L90,30L89,30L89,31L89,31L88,32L89,32L89,32L88,33L87,34L89,33L90,33L92,32L92,32L93,32L93,33L92,34L91,34L91,35L90,35L88,36L88,36L87,35L87,36L85,36L84,37L83,37L82,37L81,37L80,38L79,38L77,39L75,40L74,41L72,42L73,43L72,44L71,45L72,45L73,46L73,47L73,48L74,49L74,49L75,50L76,50L75,52L74,53L73,55L74,57L75,56L76,55L77,53L77,52L79,51L81,51L82,50L82,49L83,48L83,46L85,45L85,44L87,42L88,41L88,42L89,42L90,42L90,43L91,44L90,44L92,45L91,46L90,48L91,48L91,49L93,49L94,47L95,47L95,48L96,50L96,52L95,53L96,54L97,55L98,56L99,56L98,57L99,58L100,58L99,60L98,61L97,61L95,62L93,63L91,63L89,62L87,62L86,62L85,62L83,63L80,65L78,66L80,66L82,64L85,63L87,63L88,64L86,65L86,67L86,68L87,70L89,70L91,68L90,69L91,70L89,71L86,71L85,72L83,73L82,72L82,71L85,70L83,70L82,70L82,70L80,71L79,71L77,71L76,72L76,73L75,74L75,75L76,75L76,74L76,74L76,75L75,75L75,75L73,75L73,75L72,75L71,75L73,75L73,76L71,76L70,76L71,75L70,76L70,76L70,77L68,78L68,78L68,78L68,77L68,78L68,78L68,79L67,80L66,81L66,81L66,80L66,79L67,77L66,78L66,79L65,79L66,80L65,81L65,81L65,82L65,84L63,85L62,85L61,86L60,86L59,86L59,87L57,88L56,88L55,89L54,90L54,92L54,93L54,95L54,96L54,98L53,99L53,100L52,101L52,101L51,101L51,100L51,99L51,97L51,96L51,95L52,94L52,93L51,91L51,90L49,91L49,91L49,90L49,89L47,89L46,88L46,88L45,88L45,89L45,89L45,90L45,90L44,89L44,90L43,89L43,88L42,88L41,87L41,87L40,87L38,88L37,88L36,89L36,89L35,90L35,91L35,92L35,92L35,92L34,93L33,95L32,97L32,98L32,99L32,100L31,101L31,103L31,104L31,105L32,106L33,107L34,107L34,107L35,107L36,107L37,107L37,106L38,105L38,104L39,104L41,104L42,105L42,105L42,105L42,106L41,107L41,108L41,108L40,109L40,110L40,110L39,110L39,110L39,110L39,111L39,111L39,112L39,112L39,112L38,113L38,114L38,114L37,114L38,115L38,114L38,115L38,115L39,115L39,115L39,115L39,115L40,115L40,116L41,116L41,115L41,116L42,116L42,116L42,116L43,116L43,116L43,117L43,118L44,118L44,119L44,119L44,119L44,120L43,120L43,121L43,122L43,122L43,123L43,123L42,124L42,125L42,125L42,126L42,126L42,127L43,128L43,129L44,130L44,130L44,130L44,130L45,131L45,131L46,131L47,131L47,130L48,131L48,131L49,131L50,132L50,132L50,133L51,133L52,132L53,132L53,132L54,130L55,129L56,130L56,129L57,130L58,129L59,129L60,128L60,128L61,129L60,129L60,130L59,130L60,131L59,132L59,133L59,134L60,134L60,133L60,132L60,131L62,131L62,130L62,129L63,131L64,131L65,132L65,133L66,133L68,133L69,134L70,135L71,134L71,134L74,134L76,134L74,135L75,136L76,136L77,137L77,139L78,139L79,139L80,140L81,142L81,142L82,143L83,144L83,144L86,145L86,145L87,145L89,145L90,146L91,146L93,148L93,149L94,149L94,150L95,153L96,153L96,155L95,156L96,157L99,157L99,159L100,158L103,159L106,160L107,161L107,162L109,162L113,163L115,163L118,164L121,166L122,167L124,167L125,167L125,169L125,170L125,173L124,174L121,177L120,178L118,180L118,180L117,181L118,184L117,186L117,187L116,188L116,190L114,192L114,193L113,194L112,195L110,195L108,195L106,196L105,196L103,197L101,198L101,199L102,200L101,201L101,202L100,202L99,205L97,205L96,206L96,207L95,207L95,208L93,209L92,208L91,208L90,208L89,208L88,207L88,207L90,209L90,209L91,210L91,210L90,212L88,212L86,212L84,211L85,212L85,213L85,213L85,213L83,213L82,213L82,213L82,214L83,214L84,214L85,215L84,215L83,215L83,216L84,217L82,216L82,217L82,217L84,218L85,218L85,219L84,219L84,220L84,220L84,220L85,221L86,222L85,221L84,221L84,221L84,221L84,222L84,222L83,221L81,221L79,220L78,219L78,219L77,219L75,217L75,216L75,216L73,215L74,215L73,214L74,214L73,212L72,212L73,213L72,213L71,211L70,210L70,209L69,208L68,207L69,207L69,205L69,203L68,202L67,200L67,199L66,197L66,196L66,193L65,190L65,187L64,185L63,182L62,181L62,181L58,178L55,176L54,175L53,173L53,173L52,170L50,167L48,163L47,162L47,161L46,159L45,158L45,157L44,155L44,154L46,154L46,153L46,152L45,152L45,151L45,151L45,149L45,149L45,148L46,147L46,146L46,146L47,146L47,145L48,145L48,144L48,144L49,144L50,143L50,142L50,141L50,140L50,139L50,138L50,137L49,135L49,135L49,134L49,133L49,133L49,132L48,132L47,131L47,132L46,132L46,132L46,133L46,134L46,134L46,134L45,134L45,133L45,133L44,133L44,132L44,132L43,131L43,131L43,132L43,131L42,131L42,130L42,130L42,129L42,129L41,128L41,128L41,127L40,127L40,127L40,128L40,127L39,127L39,126L39,126L40,125L39,125L40,125L39,124L39,123L39,122L38,121L38,120L38,120L38,120L38,120L38,120L38,119L38,120L37,119L37,119L36,119L35,118L35,118L35,117L34,117L34,116L33,115L32,112L32,112L31,111L31,111L30,111L29,111L29,110L28,109L27,108L27,107L26,106L26,104L26,104L25,103L25,102L25,101L24,99L24,98L24,97L25,97L25,96L25,96L25,95L25,95L26,94L26,93L26,90L26,89L26,87L26,86L26,85L26,84L26,84L27,83L27,81L27,81L27,80L27,79L27,78L28,77L28,75L29,74L29,73L29,73L29,73L28,73L28,74L27,75L27,76L27,78L27,78L27,78L26,79L26,79L26,80L26,81L26,82L25,83L25,85L25,86L24,86L24,87L24,88L24,89L24,90L24,90L23,90L23,90L24,89L24,88L24,86L24,86L24,85L25,84L25,83L25,82L25,82L25,81L25,80L25,79L25,79L25,79L26,79L26,78L26,77L26,76L27,75L27,73L28,72L29,70L29,69L30,68L30,68L30,67L30,67L30,66L30,65L30,65L31,64L32,62L33,60L33,59L34,59L35,57L36,56L36,55L37,54L38,52L39,51L41,50L43,48L45,46L46,45L47,44L47,44L47,45L45,46L46,46L47,45L48,44L48,44L49,42L50,41L51,40L52,39L53,38L53,37L55,36L56,35L57,34L57,34L58,33L59,32L61,31L62,30L63,30L63,29L63,28L66,27L66,26L67,26L67,25L69,24L70,24L70,23L68,24L69,24L69,24L68,24L69,23L69,23L71,22L71,23L71,22L71,22L70,22L70,23L69,23L68,23L68,23L68,23L68,23L68,23L67,24L67,23L67,23ZM89,24L88,24L89,24L88,25L89,24L89,25L87,26L88,26L90,25L90,25L90,25L90,25L88,26L87,27L87,28L86,29L86,29L85,29L85,29L84,29L84,29L84,28L83,28L82,28L81,27L81,27L82,27L82,26L82,26L83,25L83,25L84,25L84,26L84,26L84,25L84,25L84,25L84,24L85,24L85,24L86,24L87,23L88,23L89,23ZM91,25L90,25L91,25L91,25L91,25ZM100,30L100,30L99,30L99,30L98,30L98,29L98,29L99,28L99,28L100,29ZM96,28L95,29L97,28L98,28L98,29L97,30L98,30L99,30L99,31L99,31L99,32L100,32L100,32L101,33L101,34L101,35L99,35L100,36L101,37L101,38L102,38L102,39L99,40L99,40L99,38L98,38L97,39L97,40L98,41L98,41L98,42L97,43L96,43L95,41L95,43L95,44L95,44L93,43L92,42L92,41L93,41L92,40L92,39L91,40L89,39L89,39L90,38L91,38L93,38L93,38L94,37L96,36L96,36L96,35L96,35L95,34L96,34L96,33L95,33L95,32L95,32L94,32L92,32L92,31L91,30L91,30L93,30L92,29L93,28L95,28L96,28L97,28ZM93,25L93,26L93,26L93,26L92,27L92,27L90,28L89,28L89,28L89,27L90,26L91,26L91,26L92,26ZM119,10L120,10L121,10L121,10L121,10L120,10L119,10ZM93,27L92,28L91,28L93,27L93,26L94,26L95,26L95,26L96,27L94,28ZM85,23L84,23L85,23L86,22L86,22L88,22L89,21L90,21L91,21L90,22L90,22L90,23L89,23L89,23L87,23L86,23ZM116,11L116,10L117,10L118,10L118,11L117,11ZM96,26L96,26L95,26L95,25L96,25L97,25L97,25ZM119,11L119,10L121,10L122,10L123,10L122,11L122,11L120,11ZM98,24L97,24L97,24L95,25L95,25L95,24L96,24L95,24L96,23L97,23L97,23L98,24ZM95,23L95,23L95,23L95,23L94,23L93,24L93,23L92,23L91,23L92,23L93,23L92,22L92,22L94,21L95,21L95,22L94,23L94,23L95,22L96,22L96,22ZM156,21L156,21L156,22L155,22L155,22L154,22L154,22L153,21L151,20L151,21L149,20L148,20L147,19L146,18L145,18L144,17L144,17L145,17L145,17L146,18L148,18L150,19L151,20L153,21L155,21ZM99,24L99,24L100,24L99,25L99,25L99,25L99,26L99,26L99,26L100,26L101,26L101,26L101,27L101,27L100,28L99,28L99,27L98,27L97,27L97,26L96,26L97,25L98,25L98,24L98,24L98,24L99,23ZM97,21L96,21L95,21L95,21L94,21L93,21L94,20L95,20L96,20L97,20ZM100,24L100,23L100,23L100,23L101,23L100,23ZM98,21L97,21L97,21L98,21L98,21L98,21ZM140,23L141,23L140,23L140,23L139,23L139,22L140,23ZM99,21L99,21L99,21L99,21L100,21L100,21ZM101,23L100,23L100,23L101,22L101,22L102,22L102,22L101,23ZM100,22L100,23L100,22L100,22L100,22L100,22L100,21L101,21L101,21L101,22ZM134,13L136,13L134,13L133,13L133,13L133,13ZM136,22L138,22L138,23L139,23L139,24L140,24L140,24L139,24L138,24L138,24L136,23L135,23L135,22L135,22L136,22L135,22L135,22ZM136,21L137,21L138,21L138,22L137,22L136,22L136,22L135,22L135,21L136,21L136,21ZM138,18L138,18L138,18L139,19L139,19L139,19L138,19L138,19L138,19L138,18L138,18L138,18L137,18L138,18ZM134,13L135,13L135,14L135,14L134,14L134,14L133,14L132,14L132,14L133,13ZM105,23L105,23L104,23L103,23L102,23L102,23L102,23L103,22L103,22L103,22L103,22L104,21L105,21L105,21L106,21L106,21L106,21L106,22L106,22L106,22ZM113,21L114,21L114,22L114,22L114,22L113,22L112,22L112,23L112,23L111,23L111,23L109,24L108,24L108,24L107,24L107,24L107,24L107,25L106,25L105,25L104,25L104,25L103,26L104,26L104,26L102,26L102,26L100,25L100,25L100,25L100,24L101,24L102,24L102,24L103,24L103,24L103,24L104,23L104,23L105,23L105,23L106,22L106,22L106,23L107,22L107,22L106,22L106,22L107,21L107,21L107,21L108,21L108,21L109,21L110,21L110,21L110,21L110,21L111,21L111,21L112,21L112,21L113,21L113,21ZM122,21L124,22L124,22L123,22L121,23L122,23L123,23L123,23L124,23L124,23L124,23L125,23L126,23L127,23L127,23L127,24L127,24L126,24L126,24L126,25L127,26L127,27L128,27L127,27L127,28L128,28L129,29L128,29L129,30L128,30L129,31L129,31L128,31L128,31L129,32L129,33L128,32L127,33L128,33L129,33L130,34L129,35L128,34L127,34L128,34L127,35L129,35L130,35L128,36L127,37L125,38L124,38L123,38L123,40L121,41L120,41L119,41L118,41L117,42L117,43L117,44L115,45L116,46L115,48L114,49L113,49L112,48L110,48L109,47L109,45L108,43L108,43L108,41L108,40L108,39L108,39L109,37L110,37L111,36L111,35L110,36L110,36L109,36L109,36L109,35L110,34L110,34L111,35L111,34L110,33L110,33L109,33L110,32L110,32L110,31L110,30L110,29L110,29L109,28L109,28L107,27L106,27L106,27L106,26L108,26L108,26L107,26L107,25L107,25L109,25L110,24L111,24L110,24L111,23L113,23L113,23L113,23L114,22L115,22L116,22L116,23L117,22L117,23L118,23L118,23L118,23L118,22L119,22L119,22L120,21L121,21Z" fill="var(--x-m)" opacity=".45"/>
+<path d="M120,230L116,230L112,230L109,229L105,229L101,228L97,228L93,227L90,226L86,225L82,223L79,222L75,220L72,219L68,217L65,215L62,213L58,211L55,209L52,207L49,204L46,202L44,199L41,196L38,194L36,191L33,188L31,185L29,182L27,178L25,175L23,172L21,168L20,165L18,161L17,158L15,154L14,150L13,147L12,143L12,139L11,135L11,131L10,128L10,124L10,120L10,116L10,112L11,109L11,105L12,101L12,97L13,93L14,90L15,86L17,82L18,79L20,75L21,72L23,68L25,65L27,62L29,58L31,55L33,52L36,49L38,46L41,44L44,41L46,38L49,36L52,33L55,31L58,29L62,27L65,25L68,23L72,21L75,20L79,18L82,17L86,15L90,14L93,13L97,12L101,12L105,11L109,11L112,10L116,10L120,10L124,10L128,10L131,11L135,11L139,12L143,12L147,13L150,14L154,15L158,17L161,18L165,20L168,21L172,23L175,25L178,27L182,29L185,31L188,33L191,36L194,38L196,41L199,44L202,46L204,49L207,52L209,55L211,58L213,62L215,65L217,68L219,72L220,75L222,79L223,82L225,86L226,90L227,93L228,97L228,101L229,105L229,109L230,112L230,116L230,120L230,124L230,128L229,131L229,135L228,139L228,143L227,147L226,150L225,154L223,158L222,161L220,165L219,168L217,172L215,175L213,178L211,182L209,185L207,188L204,191L202,194L199,196L196,199L194,202L191,204L188,207L185,209L182,211L178,213L175,215L172,217L168,219L165,220L161,222L158,223L154,225L150,226L147,227L143,228L139,228L135,229L131,229L128,230L124,230L120,230Z" fill="none" stroke="var(--x-line)" stroke-width="1"/>
+<path d="M20,73L20,75L19,77L19,80L18,82L18,85L19,88L19,91L20,94L21,97L23,100L24,103L26,107L29,110L31,113L34,117L37,120L40,123L43,127L47,130L50,133L54,137L59,140L63,143L67,146L72,149L77,152L82,155L87,158L92,161L97,163L102,166L107,168L113,170L118,172L123,174L129,176L134,177L139,179L144,180L150,181L155,182L160,183L164,184L169,184L174,184L178,184L182,184L187,184L190,184L194,183L198,182L201,181L204,180L207,179L210,177L212,176L214,174L216,172L218,170L219,168L220,167" fill="none" stroke="var(--x-series)" stroke-width=".75" opacity=".2"/>
+<path d="M206,143L208,138L209,132L211,127L212,121L213,116L213,110L213,105L213,99L213,94L213,89L212,83L211,78L210,73L208,68L207,64L205,59L202,54L200,50L197,46L194,42L191,39L188,35L185,32L181,29L177,26L173,24L170,22M70,218L71,218L75,220L79,222L84,223L88,224L93,225L98,226L102,226L107,226L112,225L117,225L122,224L127,223L132,221L136,219L141,217L146,215L151,212L155,210L160,206L164,203L168,200L172,196L176,192L180,188L184,183L187,179L191,174L194,169L197,164L199,159L202,154L204,149L206,143" fill="none" stroke="var(--x-series)" stroke-width=".75" opacity=".2"/>
+<path d="M20,167L20,166L20,165L20,164L21,163L21,162L22,160L24,159L25,157L27,155L29,154L31,152L34,150L36,148L39,145L42,143L46,141L49,139L53,136L57,134L61,131L66,129L70,126L75,124L80,121L84,118L89,116L94,113L99,111L105,108L110,106L115,103L120,101L125,99L131,96L136,94L141,92L146,90L151,88L156,86L161,84L166,83L170,81L175,79L179,78L183,77L187,76L191,75L194,74L198,73L201,72L204,72L207,71L209,71L211,71L213,71L215,71L217,71L218,72L219,72L219,73L220,73" fill="none" stroke="var(--x-series)" stroke-width=".75" opacity=".2"/>
+<circle cx="45.39" cy="71.36" r="9.00" fill="none" stroke="var(--x-series)" stroke-width="1" opacity=".2"/><circle cx="45.39" cy="71.36" r="5.50" fill="var(--x-series)" stroke="var(--x-bg)" stroke-width=".75"/>
+<circle cx="170.30" cy="55.83" r="8.05" fill="none" stroke="var(--x-series)" stroke-width="1" opacity=".2"/><circle cx="170.30" cy="55.83" r="4.55" fill="var(--x-series)" stroke="var(--x-bg)" stroke-width=".75"/>
+<circle cx="165.97" cy="54.54" r="7.46" fill="none" stroke="var(--x-series)" stroke-width="1" opacity=".2"/><circle cx="165.97" cy="54.54" r="3.96" fill="var(--x-series)" stroke="var(--x-bg)" stroke-width=".75"/>
+<circle cx="157.64" cy="54.24" r="7.28" fill="none" stroke="var(--x-series)" stroke-width="1" opacity=".2"/><circle cx="157.64" cy="54.24" r="3.78" fill="var(--x-series)" stroke="var(--x-bg)" stroke-width=".75"/>
+<circle cx="168.71" cy="65.67" r="6.83" fill="none" stroke="var(--x-series)" stroke-width="1" opacity=".2"/><circle cx="168.71" cy="65.67" r="3.33" fill="var(--x-series)" stroke="var(--x-bg)" stroke-width=".75"/>
+</svg>
+        <div class="n-hero__geolist">
+          <div class="n-hero__dom"><svg class="n-hero__flag" viewBox="0 0 19 13"><rect width="19" height="13" fill="#fff"/><path d="M0 0h19v1H0zm0 2h19v1H0zm0 2h19v1H0zm0 2h19v1H0zm0 2h19v1H0zm0 2h19v1H0zm0 2h19v1H0z" fill="#b22234"/><rect width="8" height="7" fill="#3c3b6e"/></svg><span>United States</span><b>18</b><em>44%</em></div>
+          <p class="n-hero__else" style="margin:0"><b>23</b> addresses in 6 other countries</p>
+          <div class="n-hero__cc"><span><svg class="n-hero__flag" viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#d00"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>DE<small>9</small></span><span><svg class="n-hero__flag" viewBox="0 0 9 6"><rect width="9" height="2" fill="#ae1c28"/><rect y="2" width="9" height="2" fill="#fff"/><rect y="4" width="9" height="2" fill="#21468b"/></svg>NL<small>5</small></span><span><svg class="n-hero__flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0 0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0 0 20" stroke="#c8102e" stroke-width="1.5"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="3.5"/></svg>GB<small>4</small></span><span><svg class="n-hero__flag" viewBox="0 0 3 2"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ed2939"/></svg>FR<small>2</small></span><span><svg class="n-hero__flag" viewBox="0 0 3 2"><rect width="3" height="1" fill="#ef3340"/><rect y="1" width="3" height="1" fill="#fff"/></svg>SG<small>2</small></span><span><svg class="n-hero__flag" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>JP<small>1</small></span></div>
+          <span class="n-hero__all">View all addresses<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="n-hero__card">
+      <div class="n-hero__phead">
+        <b>Needs attention</b>
+        <span><span><i class="n-hero__dot"></i>4 high</span><span><i class="n-hero__dot n-hero__dot--med"></i>5 medium</span></span>
+      </div>
+      <div class="n-hero__tiles">
+        <div class="n-hero__tile">
+          <span><span><i class="n-hero__dot"></i>High</span><svg><use href="#rni-plug"/></svg></span>
+          <b>6</b><em>Web assets with a sensitive service</em>
+        </div>
+        <div class="n-hero__tile">
+          <span><span><i class="n-hero__dot"></i>High</span><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <b>3</b><em>Expired certificates</em>
+        </div>
+        <div class="n-hero__tile">
+          <span><span><i class="n-hero__dot"></i>High</span><svg viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7M15 7h2a5 5 0 0 1 4 8M8 12h4M2 2l20 20"/></svg></span>
+          <b>2</b><em>Dangling CNAME records</em>
+        </div>
+        <div class="n-hero__tile">
+          <span><span><i class="n-hero__dot"></i>High</span><svg viewBox="0 0 24 24"><path d="m2 2 20 20M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg></span>
+          <b>1</b><em>Origin reachable outside the CDN</em>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+  </div>
+</div>
+</div>
+      </div>
+      <nav class="rn-start rn-start--row" aria-label="Audiences">
         
-  
-  <span class="md-ellipsis">
-    Home
-  </span>
-  
-
-      </a>
-      
+          <a class="rn-start__row" href="pentesters/"><b>Pentesters</b><span>Install reNgine, run scans and read the results</span><em>Interface</em></a>
         
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#introduction" class="md-nav__link">
-    <span class="md-ellipsis">
-      🥷 Introduction
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#workflow" class="md-nav__link">
-    <span class="md-ellipsis">
-      🧭 Workflow
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
-    <span class="md-ellipsis">
-      ⭐ Features
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#getting-started" class="md-nav__link">
-    <span class="md-ellipsis">
-      🚀 Getting Started
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#usage-guide" class="md-nav__link">
-    <span class="md-ellipsis">
-      ⚡ Usage Guide
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#developers-guide" class="md-nav__link">
-    <span class="md-ellipsis">
-      💻 Developer's Guide
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#need-help" class="md-nav__link">
-    <span class="md-ellipsis">
-      🙋 Need Help
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#community-published-blogsvideos" class="md-nav__link">
-    <span class="md-ellipsis">
-      📹 Community published blogs/videos
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reporting-security-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      🛡️ Reporting Security Issues
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#changelogs" class="md-nav__link">
-    <span class="md-ellipsis">
-      🤖 Changelogs
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#support-and-sponsoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      Support and Sponsoring
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#license" class="md-nav__link">
-    <span class="md-ellipsis">
-      License
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="getting-started/" class="md-nav__link">
+          <a class="rn-start__row" href="developers/"><b>Developers</b><span>Architecture, the HTTP API and extension guides</span><em>HTTP API</em></a>
         
-  
-  <span class="md-ellipsis">
-    Getting Started
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="usage/" class="md-nav__link">
+          <a class="rn-start__row" href="agents/"><b>Agents</b><span>The MCP server and files for AI agents</span><em>MCP</em></a>
         
-  
-  <span class="md-ellipsis">
-    Usage
-  </span>
-  
+      </nav>
+    </section>
 
-      </a>
-    </li>
-  
+    <section class="rn-home__section rn-sec rn-ask" aria-labelledby="rn-ask-title">
+      <div class="rn-sec__head"><h2 id="rn-ask-title">Ask</h2><p>Ask anything about your scans, vulnerabilities and more. reNgine replies with actionable insights. You need an AI provider to use Ask.</p>
+        <a class="rn-step__more" href="pentesters/ask/">Ask<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+      <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="ask-stage" hidden></span></div>
+    </section>
 
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="usage/scan_engine/" class="md-nav__link">
+    <section class="rn-home__section rn-sec rn-ask" aria-labelledby="rn-reports-title">
+      <div class="rn-sec__head"><h2 id="rn-reports-title">Reports</h2><p>Generate a report for a scan or a target and export it as PDF, HTML, Markdown or JSON.</p>
+        <a class="rn-step__more" href="pentesters/reports/">Reports and exports<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+      <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="reports-stage" hidden></span></div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-joins-title">
+      <div class="rn-sec__head"><h2 id="rn-joins-title">Correlation</h2></div>
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          <button type="button" role="tab" class="rn-tabs__tab is-on" aria-selected="true" data-tab="origin">Origin IP detection</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="evidence">Evidence levels</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="software">Software CVEs</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="replay">Duplicate hosts</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="leaks">Infostealer logins</button>
+        </div>
         
-  
-  <span class="md-ellipsis">
-    Scan Engine Configuration
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="changelog/" class="md-nav__link">
+          <div class="rn-tabs__panel is-on" data-panel="origin" role="tabpanel">
+            <div class="rn-tabs__text"><p>The origin probe stage looks for IP addresses that serve a CDN-protected host directly, and reports them as <strong>Origin reachable outside the CDN</strong>.</p><a class="rn-step__more" href="reference/stages/origin_probe/">Origin probe<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="join-origin" hidden></span></div>
+          </div>
         
-  
-  <span class="md-ellipsis">
-    Changelog
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="whats-new/2_2_0/" class="md-nav__link">
+          <div class="rn-tabs__panel" data-panel="evidence" role="tabpanel">
+            <div class="rn-tabs__text"><p>Every finding is marked Observed, Cross-checked or Proven, depending on how much evidence backs it. A software CVE is Inferred or Cross-checked.</p><a class="rn-step__more" href="pentesters/exploit-intelligence/#the-evidence-ladder">Evidence levels<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="join-evidence" hidden></span></div>
+          </div>
         
-  
-  <span class="md-ellipsis">
-    What's New
-  </span>
-  
+          <div class="rn-tabs__panel" data-panel="software" role="tabpanel">
+            <div class="rn-tabs__text"><p>Detected software versions are checked against a local copy of the NVD, along with EPSS scores and the CISA KEV list.</p><a class="rn-step__more" href="pentesters/exploit-intelligence/#software-cve-inference">Exploit intelligence<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="join-software" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="replay" role="tabpanel">
+            <div class="rn-tabs__text"><p>When several hostnames serve the same application, reNgine scans one of them and replays each finding on the rest.</p><a class="rn-step__more" href="pentesters/scan-surface/">How the vulnerability scan picks its targets<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="join-replay" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="leaks" role="tabpanel">
+            <div class="rn-tabs__text"><p>Pulls infostealer data for the target domain from Hudson Rock and shows which hostnames have leaked logins.</p><a class="rn-step__more" href="pentesters/infostealers/">Infostealer infections<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="join-leaks" hidden></span></div>
+          </div>
+        
+      </div>
+    </section>
 
-      </a>
-    </li>
-  
-
-    
-  </ul>
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-            
-              
-                
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#introduction" class="md-nav__link">
-    <span class="md-ellipsis">
-      🥷 Introduction
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#workflow" class="md-nav__link">
-    <span class="md-ellipsis">
-      🧭 Workflow
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
-    <span class="md-ellipsis">
-      ⭐ Features
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#getting-started" class="md-nav__link">
-    <span class="md-ellipsis">
-      🚀 Getting Started
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#usage-guide" class="md-nav__link">
-    <span class="md-ellipsis">
-      ⚡ Usage Guide
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#developers-guide" class="md-nav__link">
-    <span class="md-ellipsis">
-      💻 Developer's Guide
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#need-help" class="md-nav__link">
-    <span class="md-ellipsis">
-      🙋 Need Help
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#community-published-blogsvideos" class="md-nav__link">
-    <span class="md-ellipsis">
-      📹 Community published blogs/videos
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reporting-security-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      🛡️ Reporting Security Issues
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#changelogs" class="md-nav__link">
-    <span class="md-ellipsis">
-      🤖 Changelogs
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#support-and-sponsoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      Support and Sponsoring
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#license" class="md-nav__link">
-    <span class="md-ellipsis">
-      License
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-          
-          
-            <div class="md-content" data-md-component="content">
-              <article class="md-content__inner md-typeset">
-                
-<h1>reNgine 2.2.0 is released, <a href="/whats-new/2_2_0/">checkout what is new in 2.2.0!</a></h1>
-<h1>Everything you would expect 🚀</h1>
-<div class="mdx-features">
-  
-  <div>
-    <h2>Reconnaissance like no other!</h2>
-    <p>reNgine has advanced reconnaissance capabilities, harnessing a range of open-source tools to deliver a comprehensive web application reconnaissance experience. With it's intuitive User Interface, it excels in subdomain discovery, pinpointing IP addresses and open ports, collecting endpoints, conducting directory and file fuzzing, capturing screenshots, and performing vulnerability scans. To summarize, it does end-to-end reconnaissance. With WHOIS identification and WAF detection, it offers deep insights into target domains. Additionally, it also identifies misconfigured S3 buckets and find interesting subdomains and URLS, based on specific keywords to helps you identify your next target, making it an go to tool for efficient reconnaissance.</p>
+    <section class="rn-home__section rn-burp" aria-labelledby="rn-burp-title">
+      <div class="rn-burp__intro">
+        <h2 id="rn-burp-title" class="rn-bx__claim">Burp Suite integration</h2>
+        <p class="rn-burp__lede">The reNgine extension works with Burp Suite Community and Professional. Press <strong>b</strong> on any finding and its request opens in Repeater.</p>
+      </div>
+      <style>
+/* Burp flow infographic: scanners -> reNgine finding -> four Burp tools. Site tokens only. */
+.md-typeset .rn-bf { --bf-burp: #ff6633; position: relative; display: grid; grid-template-columns: minmax(0, .8fr) 4.5rem minmax(0, 1.15fr) 4.5rem minmax(0, 1.3fr); align-items: stretch; margin: 1.4rem 0 1rem; padding: 1.4rem; border: 1px solid var(--rn-l); border-radius: .9rem; background: var(--rn-g); overflow: hidden; }
+.md-typeset .rn-bf__col { display: flex; flex-direction: column; min-width: 0; }
+.md-typeset .rn-bf__cap { font-size: .58rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--rn-m); margin: 0 0 .5rem; }
+.md-typeset .rn-bf__stack { flex: 1; display: flex; flex-direction: column; }
+.md-typeset .rn-bf__slot { flex: 1; display: flex; align-items: center; min-height: 3.4rem; }
+.md-typeset .rn-bf__chip { display: flex; align-items: center; gap: .55rem; width: 100%; padding: .55rem .7rem; border: 1px solid var(--rn-l); border-radius: .6rem; background: var(--rn-bg, var(--md-default-bg-color)); font-size: .7rem; color: var(--rn-h); }
+.md-typeset .rn-bf__chip code { font-size: .68rem; padding: 0; background: none; color: var(--rn-h); font-weight: 600; }
+.md-typeset .rn-bf__chip small { display: block; font-size: .58rem; color: var(--rn-m); font-weight: 400; }
+.md-typeset .rn-bf__dot { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--rn-a); }
+.md-typeset .rn-bf__wire { position: relative; }
+.md-typeset .rn-bf__wire svg { position: absolute; inset: 1.4rem 0 0; width: 100%; height: calc(100% - 1.4rem); overflow: visible; }
+.md-typeset .rn-bf__wire path { fill: none; stroke: var(--rn-a); stroke-width: 1.5; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; opacity: .75; }
+.md-typeset .rn-bf__wire--out path { stroke: var(--bf-burp); }
+.md-typeset .rn-bf__core { flex: 1; display: flex; align-items: center; }
+.md-typeset .rn-bf__card { width: 100%; border: 1px solid color-mix(in srgb, var(--rn-a) 55%, var(--rn-l)); border-radius: .75rem; background: var(--rn-bg, var(--md-default-bg-color)); box-shadow: none; padding: .8rem .9rem; font-size: .66rem; }
+.md-typeset .rn-bf__head { display: flex; align-items: center; gap: .45rem; margin-bottom: .15rem; }
+.md-typeset .rn-bf__sev { font-size: .52rem; font-weight: 700; padding: .05rem .4rem; border-radius: .3rem; background: #fde68a; color: #854d0e; }
+.md-typeset .rn-bf__title { font-weight: 600; color: var(--rn-h); font-size: .74rem; }
+.md-typeset .rn-bf__sub { font-family: var(--md-code-font-family); font-size: .58rem; color: var(--rn-m); margin-bottom: .6rem; }
+.md-typeset .rn-bf__row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .32rem 0; border-top: 1px dashed var(--rn-l); color: var(--rn-t); }
+.md-typeset .rn-bf__row b { font-weight: 500; }
+.md-typeset .rn-bf__ok { color: #16a34a; font-weight: 600; font-size: .6rem; }
+.md-typeset .rn-bf__press { display: flex; align-items: center; justify-content: center; gap: .45rem; margin-top: .6rem; padding: .45rem; border-radius: .5rem; background: color-mix(in srgb, var(--rn-a) 10%, transparent); color: var(--rn-h); font-size: .64rem; }
+.md-typeset .rn-bf__press kbd { font-size: .8rem; font-weight: 700; min-width: 1.6rem; text-align: center; padding: .1rem .4rem; border-radius: .35rem; border: 1px solid var(--rn-a); box-shadow: 0 .14rem 0 var(--rn-a); background: var(--rn-bg, var(--md-default-bg-color)); color: var(--rn-a); }
+.md-typeset .rn-bf__tool { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .1rem .6rem; width: 100%; padding: .5rem .7rem; border: 1px solid color-mix(in srgb, var(--bf-burp) 35%, var(--rn-l)); border-left: 3px solid var(--bf-burp); border-radius: .55rem; background: var(--rn-bg, var(--md-default-bg-color)); }
+.md-typeset .rn-bf__tool b { font-size: .72rem; color: var(--rn-h); }
+.md-typeset .rn-bf__tool span { grid-column: 2; font-size: .6rem; color: var(--rn-m); line-height: 1.35; }
+.md-typeset .rn-bf__tool i { grid-row: span 2; width: 1.5rem; height: 1.5rem; border-radius: .4rem; display: grid; place-items: center; background: color-mix(in srgb, var(--bf-burp) 14%, transparent); color: var(--bf-burp); font-style: normal; font-weight: 700; font-size: .62rem; }
+.md-typeset .rn-bf__arrow { display: none; }
+@media (max-width: 60em) {
+  .md-typeset .rn-bf { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .md-typeset .rn-bf__wire { display: none; }
+  .md-typeset .rn-bf__arrow { display: block; text-align: center; color: var(--rn-a); font-size: 1rem; line-height: 1; margin: .5rem 0; }
+  .md-typeset .rn-bf__arrow--out { color: var(--bf-burp); }
+  .md-typeset .rn-bf__col--src .rn-bf__stack { flex-direction: row; gap: .5rem; }
+  .md-typeset .rn-bf__slot { min-height: 0; padding: .2rem 0; }
+}
+</style>
+<div class="rn-bf" role="img" aria-label="Findings from nuclei and dalfox are stored in reNgine with the request and response. Pressing b sends the request to Burp Repeater, Intruder, Organizer or the Site map.">
+  <div class="rn-bf__col rn-bf__col--src" aria-hidden="true">
+    <p class="rn-bf__cap">Scanners</p>
+    <div class="rn-bf__stack">
+      <div class="rn-bf__slot"><div class="rn-bf__chip"><span class="rn-bf__dot"></span><span><code>nuclei</code><small>Template checks</small></span></div></div>
+      <div class="rn-bf__slot"><div class="rn-bf__chip"><span class="rn-bf__dot"></span><span><code>dalfox</code><small>XSS checks</small></span></div></div>
+    </div>
   </div>
-  
-  <div>
-    <h2>Configurable Scan Engines!</h2>
-    <p>reNgine offers unparalleled flexibility through its highly configurable scan engines, based on a YAML-based configuration. It offers the freedom to create and customize recon scan engines based on any kind of requirement. Users can tailor them to their specific objectives and preferences, from thread management to timeout settings and rate-limit configurations, everything is customizable. Additionally, reNgine offers a range of pre-configured scan engines right out of the box, including Full Scan, Passive Scan, Screenshot Gathering, and the OSINT Scan Engine. These ready-to-use engines eliminate the need for extensive manual setup, aligning perfectly with reNgine's core mission of simplifying the reconnaissance process and enabling users to effortlessly access the right reconnaissance data with minimal effort.</p>
+  <div class="rn-bf__wire" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 25 C55 25 45 50 100 50"/><path d="M0 75 C55 75 45 50 100 50"/></svg>
   </div>
-  
-  <div>
-    <h2>BountyHub! <small class="red_badge">NEW</small></h2>
-    <p>BountyHub is a central place to manage your bug bounty targets. As of reNgine 2.2.0 Hackerone is fully supported, you can import your hackerone programs directly into reNgine, you can also sync your favourite bookmarked programs to reNgine. All the targets in scope will be automatically imported.</p>
+  <div class="rn-bf__arrow" aria-hidden="true">↓</div>
+  <div class="rn-bf__col" aria-hidden="true">
+    <p class="rn-bf__cap">reNgine stores</p>
+    <div class="rn-bf__core">
+      <div class="rn-bf__card">
+        <div class="rn-bf__head"><span class="rn-bf__sev">MEDIUM</span><span class="rn-bf__title">Reflected Cross-Site Scripting</span></div>
+        <div class="rn-bf__sub">reflected-xss · shop.example.com</div>
+        <div class="rn-bf__row"><b>Exact request sent</b><span class="rn-bf__ok">stored</span></div>
+        <div class="rn-bf__row"><b>Response</b><span class="rn-bf__ok">stored</span></div>
+        <div class="rn-bf__row"><b>Masked headers</b><span class="rn-bf__ok">restorable</span></div>
+        <div class="rn-bf__press">Press <kbd>b</kbd> on the finding</div>
+      </div>
+    </div>
   </div>
-  
-  <div>
-    <h2>Projects</h2>
-    <p>Say Hello to Projects! reNgine 2.0 introduces a powerful addition that enables you to efficiently organize your web application reconnaissance efforts. With this feature, you can create distinct project spaces, each tailored to a specific purpose, such as personal bug bounty hunting, client engagements, or any other specialized recon task. Each projects will have separate dashboard and all the scan results will be separated from each projects, while scan engines and configuration will be shared across all the projects.</p>
+  <div class="rn-bf__wire rn-bf__wire--out" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50 C50 50 50 12.5 100 12.5"/><path d="M0 50 C50 50 50 37.5 100 37.5"/><path d="M0 50 C50 50 50 62.5 100 62.5"/><path d="M0 50 C50 50 50 87.5 100 87.5"/></svg>
   </div>
-  
-  <div>
-    <h2>Multiple Users, Roles and Permissions</h2>
-    <p>Begining reNgine 2.0, we've taken your web application reconnaissance to a whole new level of control and security. Now, you can assign distinct roles to your team members—Sys Admin, Penetration Tester, and Auditor—each with precisely defined permissions to tailor their access and actions within the reNgine ecosystem. Sys Admin is a super user that has permission to modify system and scan related configurations, scan engines, create new users, add new tools etc. Super user can initiate scans and subscans effortlessly. Penetration Tester will be allowed to modify and initiate scans and subscans, add or update targets, etc. A penetration tester will not be allowed to modify system configurations. Auditor can only view and download the report. An auditor can not change any system or scan related configurations nor can initiate any scans or subscans.</p>
-  </div>
-  
-  <div>
-    <h2>LLM Report Generation</h2>
-    <p>In addition to its robust reconnaissance capabilities, reNgine goes the extra mile by simplifying the report generation process, recognizing the crucial role that PDF reports play in the realm of end-to-end reconnaissance. Users can effortlessly generate and customize PDF reports to suit their exact needs. Whether it's a Full Scan Report, Vulnerability Report, or a concise reconnaissance report, reNgine provides the flexibility to choose the report type that best communicates your findings. Moreover, the level of customization is unparalleled, allowing users to select report colors, fine-tune executive summaries, and even add personalized touches like company names and footers. With LLM integration, your reports aren't just a report, with remediation steps, and impacts, you get 360-degree view of the vulnerabilities you've uncovered.</p>
-  </div>
-  
-  <div>
-    <h2>Support for Subscans!</h2>
-    <p>Subscan is a game-changing feature in reNgine, setting it apart as the only open-source tool of its kind to offer this capability. With Subscan, waiting for the entire pipeline to complete is a thing of the past. Now, users can swiftly respond to newfound discoveries during reconnaissance. Whether you've stumbled upon an intriguing subdomain and wish to conduct a focused port scan or want to delve deeper with a vulnerability assessment, reNgine has you covered.</p>
-  </div>
-  
-  <div>
-    <h2>Continuous Monitoring</h2>
-    <p>Continuous monitoring is at the core of reNgine's mission, and it's robust continuous monitoring feature ensures that their targets are under constant scrutiny. With the flexibility to schedule scans at regular intervals, penetration testers can effortlessly stay informed about their targets. What sets reNgine apart is its seamless integration with popular notification channels such as Discord, Slack, and Telegram, delivering real-time alerts for newly discovered subdomains, vulnerabilities, or any changes in reconnaissance data. One can run clocked scan (Run reconnaissance exactly at X Hours and Y minutes) and Periodic Scans (Runs reconnaissance every X minutes/hours/days/week).</p>
-  </div>
-  
-  <div>
-    <h2>LLM-Powered Attack Surface Generation</h2>
-    <p>With reNgine 2.0, reNgine seamlessly integrates with LLM to identify the attacks that you can likely perform on a subdomain. By making use of reconnaissance data such as page title, open ports, subdomain name etc, reNgine can advice you the attacks you could perform on a target. reNgine will also provide you the rationale on why the specific attack is likely to be successful.</p>
-  </div>
-  
-  <div>
-    <h2>Tools Arsenal</h2>
-    <p>Don't like our subdomain discovery tools? Wish to install any external tools? reNgine supports tools of your choice, update them, add them or remove simply from Tools Arsenal section.</p>
-  </div>
-  
-  <div>
-    <h2>Powerful Recon filtering!</h2>
-    <p>reNgine supports advanced recon lookup queries such as <code>name=admin&http_status=200</code> or <code>cve_id=CVE-1234-5678</code>! Combine multiple queries with operators such as &,| etc.</p>
-  </div>
-  
-  <div>
-    <h2>Recon data changes!</h2>
-    <p>reNgine can also identify recon data changes. If any new vulnerabilities has been identified, or any subdomain no longer found, reNgine can detect the changes. reNgine can also send recon data changes notifications on your favourite notification channels.</p>
-  </div>
-  
-  <div>
-    <h2>Customizable Alerts!</h2>
-    <p>Send scan related notifications on your favourite channel such as Discord, Slack or Telegram.</p>
-  </div>
-  
-  <div>
-    <h2>And More...</h2>
+  <div class="rn-bf__arrow rn-bf__arrow--out" aria-hidden="true">↓</div>
+  <div class="rn-bf__col" aria-hidden="true">
+    <p class="rn-bf__cap">Burp Suite receives</p>
+    <div class="rn-bf__stack">
+      <div class="rn-bf__slot"><div class="rn-bf__tool"><i>Re</i><b>Repeater</b><span>One tab per request, named <code>reNgine reflected-xss</code></span></div></div>
+      <div class="rn-bf__slot"><div class="rn-bf__tool"><i>In</i><b>Intruder</b><span>One attack per request</span></div></div>
+      <div class="rn-bf__slot"><div class="rn-bf__tool"><i>Or</i><b>Organizer</b><span>Request, response, the finding as a note, highlight by severity</span></div></div>
+      <div class="rn-bf__slot"><div class="rn-bf__tool"><i>Sm</i><b>Site map</b><span>Request and response</span></div></div>
+    </div>
   </div>
 </div>
 
-                  
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          <button type="button" role="tab" class="rn-tabs__tab is-on" aria-selected="true" data-tab="to">reNgine to Burp</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="from">Burp to reNgine</button>
+        </div>
+        <div class="rn-tabs__panel is-on" data-panel="to" role="tabpanel">
+          <div class="rn-tabs__text"><p>Send findings, web assets or endpoints to Repeater, Intruder, Organizer or the Site map.</p>
+            <span class="rn-burp__links">
+              <a class="rn-step__more" href="pentesters/burp-suite/">Burp Suite connector guide<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>
+              <button type="button" class="rn-action rn-burp__toggle" aria-pressed="false" hidden>
+                <svg class="rn-burp__ico-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg>
+                <svg class="rn-burp__ico-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>
+                <span>Pause</span>
+              </button>
+            </span>
+          </div>
+          <span class="rn-defer" data-rn-defer="burp-stage" hidden></span>
+        </div>
+        <div class="rn-tabs__panel" data-panel="from" role="tabpanel">
+          <div class="rn-tabs__text"><p>Requests from Burp that no scan found show up in the <strong>Missed by scans</strong> tab on the Connectors page. To save a request as a finding, right-click it in Burp and select <strong>Report to reNgine</strong>.</p><a class="rn-step__more" href="pentesters/burp-suite/">Burp Suite connector guide<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+          <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="burp-back" hidden></span></div>
+        </div>
+      </div>
+    </section>
 
-  
-  
+    <section class="rn-home__section rn-tgs" aria-labelledby="rn-tg-title">
+      <div class="rn-tgs__grid">
+        <div class="rn-tgs__text">
+          <h2 id="rn-tg-title" class="rn-bx__claim">Telegram bot</h2>
+          <p class="rn-burp__lede">Pair a private Telegram chat with your reNgine account to start scans and check results from your phone.</p>
+          <dl class="rn-tgs__points">
+            <div><dt>Scans</dt><dd>Start, pause and stop scans.</dd></div><div><dt>Results</dt><dd>Read findings by severity and see what's new over the last 7, 14 or 30 days.</dd></div><div><dt>Lookups</dt><dd>Look up a CVE, a domain or an IP address.</dd></div><div><dt>Access</dt><dd>Private chats only. An administrator approves each chat and decides what it can do. <strong>Launch</strong> is off by default.</dd></div><div><dt>Notifications</dt><dd>Scan notifications can come through the same bot.</dd></div>
+          </dl>
+          <a class="rn-step__more" href="pentesters/telegram/">Control reNgine from Telegram<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>
+        </div>
+        <div class="rn-tgs__phone"><style>
+/* Telegram remote control: a phone with a chat to the reNgine bot. Reply text is the bot's real
+   output (channels/render.py, mcp/tools/start_scan.py), host names replaced with example.com.
+   tgScene() in rengine.js plays the messages in order; without JS every message shows. */
+.md-typeset .rn-tg { --tg-bg: #d6e3c8; --tg-pat: rgba(255,255,255,.35); --tg-head: #ffffff; --tg-in: #ffffff; --tg-out: #e2fbc9; --tg-tx: #0f1419; --tg-mut: #7a8a99; --tg-link: #168acd; --tg-ok: #4fae4e; --tg-bar: #ffffff; --tg-line: #e3e6ea;
+  position: relative; width: 100%; max-width: 23rem; margin: 0 auto; aspect-ratio: 9 / 17.5; border-radius: 2.3rem; padding: .55rem; background: #0b0d10; box-shadow: 0 0 0 1px #2a2f37, 0 2.2rem 4rem -1.8rem rgba(10,20,40,.55); }
+[data-md-color-scheme="slate"] .md-typeset .rn-tg { --tg-bg: #0e1621; --tg-pat: rgba(255,255,255,.025); --tg-head: #17212b; --tg-in: #182533; --tg-out: #2b5278; --tg-tx: #f1f4f7; --tg-mut: #7f91a4; --tg-link: #6ab3f3; --tg-ok: #6dc26c; --tg-bar: #17212b; --tg-line: #0b1118; }
+.md-typeset .rn-tg__screen { position: relative; height: 100%; border-radius: 1.85rem; overflow: hidden; display: flex; flex-direction: column; background: var(--tg-bg); background-image: radial-gradient(var(--tg-pat) 1px, transparent 1.2px); background-size: 14px 14px; font-family: -apple-system, "Segoe UI", Roboto, var(--md-text-font-family), sans-serif; color: var(--tg-tx); }
+.md-typeset .rn-tg__notch { position: absolute; top: .45rem; left: 50%; width: 5.2rem; height: 1.15rem; margin-left: -2.6rem; border-radius: 1rem; background: #0b0d10; z-index: 3; }
+.md-typeset .rn-tg__head { flex: none; display: flex; align-items: center; gap: .55rem; padding: 2rem .8rem .55rem; background: var(--tg-head); border-bottom: 1px solid var(--tg-line); }
+.md-typeset .rn-tg__back { color: var(--tg-link); font-size: .9rem; line-height: 1; }
+.md-typeset .rn-tg__ava { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #4c8cf5, #2d5fd3); color: #fff; font-weight: 700; font-size: .72rem; }
+.md-typeset .rn-tg__who { display: grid; line-height: 1.25; }
+.md-typeset .rn-tg__who b { font-size: .72rem; }
+.md-typeset .rn-tg__who span { font-size: .58rem; color: var(--tg-mut); }
+.md-typeset .rn-tg__body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: .32rem; padding: .6rem .55rem; }
+.md-typeset .rn-tg__m { position: relative; max-width: 86%; padding: .38rem .55rem .42rem; border-radius: .85rem; font-size: .6rem; line-height: 1.42; white-space: pre-line; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(0,0,0,.08); background: var(--tg-in); align-self: flex-start; border-bottom-left-radius: .25rem; transition: opacity .35s, transform .35s, max-height .45s, margin .45s, padding .45s; }
+.md-typeset .rn-tg__m--out { align-self: flex-end; background: var(--tg-out); border-bottom-left-radius: .85rem; border-bottom-right-radius: .25rem; }
+.md-typeset .rn-tg__m b { font-weight: 600; }
+.md-typeset .rn-tg__m i { color: inherit; opacity: .78; }
+.md-typeset .rn-tg__m code { font-size: .92em; padding: 0 .2em; border-radius: .2rem; background: rgba(127,127,127,.16); color: inherit; }
+.md-typeset .rn-tg__m u { color: var(--tg-link); text-decoration: none; }
+.md-typeset .rn-tg__t { float: right; margin: .25rem 0 -.1rem .5rem; font-size: .48rem; color: var(--tg-mut); }
+.md-typeset .rn-tg__m--out .rn-tg__t { color: var(--tg-ok); }
+.md-typeset .rn-tg__m--list { max-height: 11.5rem; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.md-typeset .rn-tg__typing { align-self: flex-start; display: none; gap: .18rem; padding: .5rem .6rem; border-radius: .85rem; border-bottom-left-radius: .25rem; background: var(--tg-in); }
+.md-typeset .rn-tg__typing i { width: .3rem; height: .3rem; border-radius: 50%; background: var(--tg-mut); animation: rn-tg-dot 1s infinite; }
+.md-typeset .rn-tg__typing i:nth-child(2) { animation-delay: .15s; } .md-typeset .rn-tg__typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes rn-tg-dot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
+.md-typeset .rn-tg__bar { flex: none; display: flex; align-items: center; gap: .45rem; padding: .5rem .6rem .9rem; background: var(--tg-bar); border-top: 1px solid var(--tg-line); font-size: .62rem; }
+.md-typeset .rn-tg__menu { padding: .22rem .5rem; border-radius: .8rem; background: var(--tg-link); color: #fff; font-weight: 600; font-size: .55rem; }
+.md-typeset .rn-tg__input { flex: 1; color: var(--tg-mut); white-space: nowrap; overflow: hidden; }
+.md-typeset .rn-tg__input.is-typing { color: var(--tg-tx); }
+.md-typeset .rn-tg__input.is-typing::after { content: ""; display: inline-block; width: 1px; height: .8em; margin-left: 1px; vertical-align: -.1em; background: var(--tg-link); animation: rn-tg-caret .8s steps(1) infinite; }
+@keyframes rn-tg-caret { 50% { opacity: 0; } }
+.md-typeset .rn-tg__send { width: 1.35rem; height: 1.35rem; border-radius: 50%; display: grid; place-items: center; background: var(--tg-link); color: #fff; font-size: .62rem; }
+/* scene states */
+.md-typeset .rn-tg.is-live .rn-tg__m { display: none; }
+.md-typeset .rn-tg.is-live .rn-tg__m[data-keep] { display: block; }
+.md-typeset .rn-tg__day { align-self: center; margin-bottom: auto; padding: .12rem .55rem; border-radius: 1rem; background: rgba(0,0,0,.18); color: #fff; font-size: .52rem; font-weight: 600; }
+.md-typeset .rn-tg.is-live .rn-tg__m.is-shown { display: block; animation: rn-tg-in .3s ease-out; }
+.md-typeset .rn-tg .rn-tg__m.is-gone { opacity: 0; transform: scale(.9); max-height: 0; padding-top: 0; padding-bottom: 0; margin: -.32rem 0 0; }
+.md-typeset .rn-tg.is-live .rn-tg__typing.is-shown { display: flex; }
+@keyframes rn-tg-in { from { opacity: 0; transform: translateY(.4rem) scale(.97); } }
+.md-typeset .rn-tg:not(.is-live) .rn-tg__m--code { display: none; }
+@media (prefers-reduced-motion: reduce) { .md-typeset .rn-tg__typing i { animation: none; } }
+</style>
+<div class="rn-tg" role="img" aria-label="A Telegram chat with the reNgine bot. The user sends /scan example.com, the bot asks for the authenticator code, the user sends it and the bot deletes it, then replies Scan started on example.com. The user sends /vulns example.com and the bot lists 21 findings by severity.">
+  <div class="rn-tg__screen" aria-hidden="true">
+    <span class="rn-tg__notch"></span>
+    <div class="rn-tg__head"><span class="rn-tg__back">‹</span><span class="rn-tg__ava">rN</span><span class="rn-tg__who"><b>acme_asm_bot</b><span>bot</span></span></div>
+    <div class="rn-tg__body">
+      <span class="rn-tg__day">Today</span>
+      <div class="rn-tg__m" data-keep>Paired. Send /help for the command list.<span class="rn-tg__t">09:40</span></div>
+      <div class="rn-tg__m rn-tg__m--out" data-type="/scan example.com">/scan example.com<span class="rn-tg__t">09:41 ✓✓</span></div>
+      <div class="rn-tg__m">Send the 6-digit authenticator code to confirm. The request expires in 2 minutes.<span class="rn-tg__t">09:41</span></div>
+      <div class="rn-tg__m rn-tg__m--out rn-tg__m--code" data-type="482913" data-delete>482913<span class="rn-tg__t">09:41 ✓✓</span></div>
+      <div class="rn-tg__m"><b>Scan started on example.com</b>
+Default
+Scan: <code>8a1f2c3d</code>
+
+<i>Traffic is being sent to the target.</i>
+<i>/progress follows the run. /cancel stops it.</i>
+<i>Started by telegram:@alice.</i>
+
+<u>Open in reNgine</u><span class="rn-tg__t">09:41</span></div>
+      <div class="rn-tg__m rn-tg__m--out" data-type="/vulns example.com">/vulns example.com<span class="rn-tg__t">09:42 ✓✓</span></div>
+      <div class="rn-tg__m rn-tg__m--list"><b>21 findings match on example.com · showing 20</b>
+
+• critical · Apache 2.4.49/2.4.50 - Path Traversal and Remote Code Execut · shop.example.com · 203.0.113.11
+• critical · Confluence - Remote Code Execution · wiki.example.com:8090 · wiki.example.com
+• critical · Atlassian Confluence - Privilege Escalation · wiki.example.com:8090 · wiki.example.com
+• high · Grafana v8.x - Arbitrary File Read · grafana.example.com:3000 · grafana.example.com
+• high · Generic Env File Disclosure · staging.example.com · 203.0.113.22
+• high · Grafana Default Login · grafana.example.com:3000 · grafana.example.com</div>
+      <div class="rn-tg__typing"><i></i><i></i><i></i></div>
+    </div>
+    <div class="rn-tg__bar"><span class="rn-tg__menu">≡ Menu</span><span class="rn-tg__input">Message</span><span class="rn-tg__send">➤</span></div>
+  </div>
+</div></div>
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-changes-title">
+      <div class="rn-sec__head"><h2 id="rn-changes-title">Compare scans</h2></div>
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          <button type="button" role="tab" class="rn-tabs__tab is-on" aria-selected="true" data-tab="compare">Compare runs</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="visual">Screenshots</button>
+        </div>
+        
+          <div class="rn-tabs__panel is-on" data-panel="compare" role="tabpanel">
+            <div class="rn-tabs__text"><p>See what appeared, changed and disappeared between two runs of a target, sorted by risk.</p><a class="rn-step__more" href="pentesters/compare-runs/">Compare runs<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="changes-compare" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="visual" role="tabpanel">
+            <div class="rn-tabs__text"><p>Compare screenshots of a web asset across runs, in <strong>Wipe</strong>, <strong>Side by side</strong> or <strong>Diff</strong> mode.</p><a class="rn-step__more" href="pentesters/compare-runs/">What's new<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="changes-visual" hidden></span></div>
+          </div>
+        
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-trust-title">
+      <div class="rn-sec__head"><h2 id="rn-trust-title">Verification</h2></div>
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          <button type="button" role="tab" class="rn-tabs__tab is-on" aria-selected="true" data-tab="plan">What ran</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="levels">Finding sheet</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="investigate">Investigate</button>
+        </div>
+        
+          <div class="rn-tabs__panel is-on" data-panel="plan" role="tabpanel">
+            <div class="rn-tabs__text"><p>The <strong>What ran</strong> button on the Vulnerabilities tab lists every check group, with its status and how many checks, targets and requests it used.</p><a class="rn-step__more" href="pentesters/scan-surface/">How the vulnerability scan picks its targets<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="trust-plan" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="levels" role="tabpanel">
+            <div class="rn-tabs__text"><p>Shows the evidence level, the exploitation rank, the EPSS score and the web assets affected.</p><a class="rn-step__more" href="pentesters/exploit-intelligence/#the-evidence-ladder">Evidence levels<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="trust-levels" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="investigate" role="tabpanel">
+            <div class="rn-tabs__text"><p>An optional AI agent reads a finding's saved request and response and gives a verdict. It won't send a request until someone selects <strong>Approve</strong>.</p><a class="rn-step__more" href="pentesters/investigate/">Investigate a finding<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="trust-investigate" hidden></span></div>
+          </div>
+        
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-det-title">
+      <div class="rn-sec__head"><h2 id="rn-det-title">New in 3.0</h2></div>
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          <button type="button" role="tab" class="rn-tabs__tab is-on" aria-selected="true" data-tab="ai">AI detection</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="ownership">Hostname ownership</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="links">Broken link hijacking</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="stealer">Infostealer infections</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="secrets">Secret mining</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="lookalike">Lookalike domains</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="exposures">Exposures</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="buckets">Cloud storage</button>
+        </div>
+        
+          <div class="rn-tabs__panel is-on" data-panel="ai" role="tabpanel">
+            <div class="rn-tabs__text"><p>Finds 64 AI products and MCP servers running on web assets.</p><a class="rn-step__more" href="pentesters/ai-detection/">AI detection<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame rn-frame--mini" aria-hidden="true"><span class="rn-defer" data-rn-defer="det-ai" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="ownership" role="tabpanel">
+            <div class="rn-tabs__text"><p>Flags hostnames that serve content from another domain, or point to a server that has no site for them.</p><a class="rn-step__more" href="reference/stages/name_ownership/">Hostname ownership<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame rn-frame--mini" aria-hidden="true"><span class="rn-defer" data-rn-defer="det-ownership" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="links" role="tabpanel">
+            <div class="rn-tabs__text"><p>Finds scripts, frames, stylesheets, images and links loaded from domains nobody has registered.</p><a class="rn-step__more" href="pentesters/broken-links/">Broken link hijacking<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame rn-frame--mini" aria-hidden="true"><span class="rn-defer" data-rn-defer="det-links" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="stealer" role="tabpanel">
+            <div class="rn-tabs__text"><p>Counts infected computers with saved logins for the target domain.</p><a class="rn-step__more" href="pentesters/infostealers/">Infostealer infections<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame rn-frame--mini" aria-hidden="true"><span class="rn-defer" data-rn-defer="det-stealer" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="secrets" role="tabpanel">
+            <div class="rn-tabs__text"><p>44 detectors look through saved responses for API keys, tokens and passwords.</p><a class="rn-step__more" href="pentesters/secret-mining/">Secret mining<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame rn-frame--mini" aria-hidden="true"><span class="rn-defer" data-rn-defer="det-secrets" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="lookalike" role="tabpanel">
+            <div class="rn-tabs__text"><p>Lists registered domains that look like the target domain, with a page similarity score.</p><a class="rn-step__more" href="pentesters/lookalike-domains/">Lookalike domains<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame rn-frame--mini" aria-hidden="true"><span class="rn-defer" data-rn-defer="det-lookalike" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="exposures" role="tabpanel">
+            <div class="rn-tabs__text"><p>Scores web assets like admin panels and staging hosts from 0 to 100.</p><a class="rn-step__more" href="pentesters/exposures/">Exposures<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame rn-frame--mini" aria-hidden="true"><span class="rn-defer" data-rn-defer="det-exposures" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="buckets" role="tabpanel">
+            <div class="rn-tabs__text"><p>Finds buckets on six cloud providers that the target references or that carry its name, and checks if they can be listed or read.</p><a class="rn-step__more" href="pentesters/cloud-storage/">Cloud storage<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame rn-frame--mini" aria-hidden="true"><span class="rn-defer" data-rn-defer="det-buckets" hidden></span></div>
+          </div>
+        
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-between-title">
+      <div class="rn-sec__head"><h2 id="rn-between-title">Monitoring</h2></div>
+      <div class="rn-tabs" data-rn-tabs>
+        <div class="rn-tabs__list" role="tablist">
+          <button type="button" role="tab" class="rn-tabs__tab is-on" aria-selected="true" data-tab="watch">Program watches</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="tripwire">Tripwires</button><button type="button" role="tab" class="rn-tabs__tab" aria-selected="false" data-tab="newchecks">New checks</button>
+        </div>
+        
+          <div class="rn-tabs__panel is-on" data-panel="watch" role="tabpanel">
+            <div class="rn-tabs__text"><p>Watches certificate transparency logs for a bug bounty program's scope and notifies you about each new in-scope host.</p><a class="rn-step__more" href="pentesters/program-watches/">Program watches<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="between-watch" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="tripwire" role="tabpanel">
+            <div class="rn-tabs__text"><p>A saved condition that reNgine checks after or during a scan, or daily for leaked logins. It sends a notification or starts a scan when a result matches.</p><a class="rn-step__more" href="pentesters/tripwires/">Tripwires<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="between-tripwire" hidden></span></div>
+          </div>
+        
+          <div class="rn-tabs__panel" data-panel="newchecks" role="tabpanel">
+            <div class="rn-tabs__text"><p>With <strong>Monitor against new checks</strong> on, reNgine looks for new nuclei templates once a day and tests the target's web assets with those only.</p><a class="rn-step__more" href="pentesters/focused-rescans/#monitor-against-new-checks">Focused rescans<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+            <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="between-newchecks" hidden></span></div>
+          </div>
+        
+      </div>
+    </section>
+
+    <section class="rn-home__section rn-sec" aria-labelledby="rn-dyk-title">
+      <div class="rn-sec__head"><h2 id="rn-dyk-title">Did you know</h2></div>
+      
+        <div class="rn-dyk">
+          <div class="rn-dyk__text"><h3>Find an organization's domains</h3><p>The Toolbox can find an organization's domains from its name, one of its domains or a registrant email.</p><a class="rn-step__more" href="pentesters/toolbox/">The Toolbox<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a></div>
+          <div class="rn-frame" aria-hidden="true"><span class="rn-defer" data-rn-defer="dyk-org" hidden></span></div>
+        </div>
+      
+    </section>
+
+    <section class="rn-home__section" aria-labelledby="rn-more-title">
+      <div class="rn-home__head"><h2 id="rn-more-title">More features</h2></div>
+      <ul class="rn-strip">
+        <li><a href="agents/mcp/connect/"><b>MCP server</b><span>Connect Claude, Cursor or any other MCP client.</span></a></li><li><a href="pentesters/telegram/"><b>Telegram</b><span>List targets and control scans from a chat.</span></a></li><li><a href="pentesters/issue-trackers/"><b>Issue trackers</b><span>Jira, GitHub and GitLab.</span></a></li><li><a href="pentesters/query/"><b>Query language</b><span>One syntax for every results table.</span></a></li><li><a href="pentesters/capabilities/"><b>All features</b><span>The full feature list.</span></a></li>
+      </ul>
+    </section>
+
+    <section class="rn-home__section rn-home__agent">
+      
 
 
-  <h1>Home</h1>
+<aside class="rn-agent" aria-labelledby="rn-agent-title">
+  <div class="rn-agent__head">
+    <p class="rn-agent__eyebrow" id="rn-agent-title">For agents</p>
+    <p class="rn-agent__text">This page is also written as Markdown. Copy it into a conversation with an AI agent, or give the agent the address so it reads the page itself.</p>
+  </div>
+  <div class="rn-agent__row">
+    <code class="rn-agent__url">https://rengine.wiki/index.md</code>
+    <span class="rn-actions">
+      <button type="button" class="rn-action rn-copy-page" data-md-url="index.md" data-label="Copy as Markdown">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10.5V4a1 1 0 0 1 1-1h6.5"/></svg>
+        <span>Copy as Markdown</span>
+      </button>
+      <button type="button" class="rn-action rn-copy-text" data-copy="https://rengine.wiki/index.md" data-label="Copy address">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg>
+        <span>Copy address</span>
+      </button>
+      <a class="rn-action" href="index.md" type="text/markdown">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M4.5 10V6l1.75 2L8 6v4M10.5 6v4M9.25 8.75 10.5 10l1.25-1.25"/></svg>
+        <span>Open Markdown</span>
+      </a>
+    </span>
+  </div>
+  <p class="rn-agent__more">Every page is listed in <a href="llms.txt">llms.txt</a>, and <a href="llms-full.txt">llms-full.txt</a> holds the full text of the site. To let an agent work with reNgine itself, see <a href="agents/mcp/connect/">Connect your agent</a>.</p>
+</aside>
 
-<h2 id="introduction">🥷 Introduction<a class="headerlink" href="#introduction" title="Permanent link">&para;</a></h2>
-<p>reNgine is your go-to web application reconnaissance suite that's designed to simplify and streamline the reconnaissance process for security professionals, penetration testers, and bug bounty hunters. With its highly configurable engines, data correlation capabilities, continuous monitoring, database-backed reconnaissance data, and an intuitive user interface, reNgine redefines how you gather critical information about your target web applications.</p>
-<p>Traditional reconnaissance tools often fall short in terms of configurability and efficiency. reNgine addresses these shortcomings and emerges as a excellent alternative to existing commercial tools.</p>
-<p>reNgine was created to address the limitations of traditional reconnaissance tools and provide a better alternative, even surpassing some commercial offerings. Whether you're a bug bounty hunter, a penetration tester, or a corporate security team, reNgine is your go-to solution for automating and enhancing your information-gathering efforts.</p>
-<p>reNgine is not an ordinary reconnaissance suite; it's a game-changer! With the 2.0 release we've turbocharged the traditional workflow with groundbreaking features that is sure to ease your reconnaissance game. reNgine redefines the art of reconnaissance!</p>
-<h2 id="workflow">🧭 Workflow<a class="headerlink" href="#workflow" title="Permanent link">&para;</a></h2>
-<p><img src="https://github.com/yogeshojha/rengine/assets/17223002/10c475b8-b4a8-440d-9126-77fe2038a386"></p>
-<h2 id="features">⭐ Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
-<p><strong>reNgine</strong> is packed with features that no any open other source tool provides. Here are some list of cool features supported by reNgine:</p>
-<ul>
-<li>Reconnaissance:</li>
-<li>Subdomain Discovery</li>
-<li>IP and Open Ports Identification</li>
-<li>Endpoints Discovery</li>
-<li>Directory/Files fuzzing</li>
-<li>Screenshot Gathering</li>
-<li>Vulnerability Scan<ul>
-<li>Nuclei</li>
-<li>Dalfox XSS Scanner</li>
-<li>CRLFuzzer</li>
-<li>Misconfigured S3 Scanner</li>
-</ul>
-</li>
-<li>WHOIS Identification</li>
-<li>WAF Detection</li>
-<li>OSINT Capabilities</li>
-<li>Meta info Gathering</li>
-<li>Employees Gathering</li>
-<li>Email Address gathering</li>
-<li>Google Dorking for sensitive info and urls</li>
-<li>Projects, create distinct project spaces, each tailored to a specific purpose, such as personal bug bounty hunting, client engagements, or any other specialized recon task.</li>
-<li>Perform Advanced Query lookup using natural language alike and, or, not operations</li>
-<li>Highly configurable YAML-based Scan Engines</li>
-<li>Support for Parallel Scans</li>
-<li>Support for Subscans</li>
-<li>Recon Data visualization</li>
-<li>LLM Vulnerability Description, Impact and Remediation generation</li>
-<li>LLM Attack Surface Generator</li>
-<li>LLM Toolkit to download and manage LLM models</li>
-<li>Multiple Roles and Permissions to cater a team's need</li>
-<li>Customizable Alerts/Notifications on Slack, Discord, and Telegram</li>
-<li>Automatically report Vulnerabilities to HackerOne</li>
-<li>Recon Notes and Todos</li>
-<li>Clocked Scans (Run reconnaissance exactly at X Hours and Y minutes) and Periodic Scans (Runs reconnaissance every X minutes/- hours/days/week)</li>
-<li>Proxy Support</li>
-<li>Screenshot Gallery with Filters</li>
-<li>Powerful recon data filtering with autosuggestions</li>
-<li>Recon Data changes, find new/removed subdomains/endpoints</li>
-<li>Tag targets into the Organization</li>
-<li>Smart Duplicate endpoint removal based on page title and content length to cleanup the reconnaissance data</li>
-<li>Identify Interesting Subdomains</li>
-<li>Custom GF patterns and custom Nuclei Templates</li>
-<li>Edit tool-related configuration files (Nuclei, Subfinder, Naabu, amass)</li>
-<li>Add external tools from Github/Go</li>
-<li>Interoperable with other tools, Import/Export Subdomains/Endpoints</li>
-<li>Import Targets via IP and/or CIDRs</li>
-<li>Report Generation</li>
-<li>Toolbox: Comes bundled with most commonly used tools during penetration testing such as whois lookup, CMS detector, CVE lookup, etc.</li>
-<li>Identification of related domains and related TLDs for targets</li>
-<li>Find actionable insights such as Most Common Vulnerability, Most Common CVE ID, Most Vulnerable Target/Subdomain, etc.</li>
-<li>You can now use local LLMs for Attack surface identification and vulnerability description (NEW: reNgine 2.1.0)</li>
-<li>BountyHub, a central hub to manage your hackerone targets</li>
-</ul>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>Follow <a href="//twitter.com/ojhayogesh11">me on Twitter</a> to keep yourself updated about new features.</p>
+    </section>
+
+  <span hidden data-rn-previews="assets/home-previews.json?v=60a59ee459"></span></article>
 </div>
-<h2 id="getting-started">🚀 Getting Started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h2>
-<ul>
-<li>
-<p>If this is your first time visiting reNgine, here is a guide on <a href="getting-started/">🚀 Getting Started </a>.</p>
-</li>
-<li>
-<p>If are already using reNgine and wish to Update/Upgrade, head to <a href="update/">🔥 Update </a>.</p>
-</li>
-</ul>
-<h2 id="usage-guide">⚡ Usage Guide<a class="headerlink" href="#usage-guide" title="Permanent link">&para;</a></h2>
-<p>If have already installed reNgine, and want to learn how to use, head to <a href="usage/">⚡ Usage</a>.</p>
-<h2 id="developers-guide">💻 Developer's Guide<a class="headerlink" href="#developers-guide" title="Permanent link">&para;</a></h2>
-<p>If you wish to add new features or want to contribute to reNgine, head to <a href="developer/index.html">Developer's Guide</a></p>
-<h2 id="need-help">🙋 Need Help<a class="headerlink" href="#need-help" title="Permanent link">&para;</a></h2>
-<p>If <a href="usage/">⚡ Usage</a> documentation is not sufficient, and you still need help, head to <a href="community/discord/">💁 Discord</a> section. This section contains instructions on how to join reNgine discord server.</p>
-<h2 id="community-published-blogsvideos">📹 Community published blogs/videos<a class="headerlink" href="#community-published-blogsvideos" title="Permanent link">&para;</a></h2>
-<p>Community may have published blogs/videos on your own language. Please check the <a href="community/blog-videos/">community published blogs/videos here</a>.</p>
-<h2 id="reporting-security-issues">🛡️ Reporting Security Issues<a class="headerlink" href="#reporting-security-issues" title="Permanent link">&para;</a></h2>
-<p>If you have found any security issues on reNgine, we recommend reporting them immediately. reNgine also has it's bug bounty program and is your chance to get paid for security issues.</p>
-<div class="admonition danger">
-<p class="admonition-title">Danger</p>
-<p>Please do not disclose any security vulnerabilities on Github issues.</p>
-</div>
-<p>Guide on <a href="security/">How to report security issues</a> is available.</p>
-<h2 id="changelogs">🤖 Changelogs<a class="headerlink" href="#changelogs" title="Permanent link">&para;</a></h2>
-<p>If you want to know the latest changes in reNgine, head to <a href="changelog/">🤖 Changelog</a>.</p>
-<h2 id="support-and-sponsoring">Support and Sponsoring<a class="headerlink" href="#support-and-sponsoring" title="Permanent link">&para;</a></h2>
-<p>reNgine is a passion project developed in my free time, alongside my day job. Your support helps keep this project alive and growing. Here's how you can contribute:</p>
-<ul>
-<li>Add a <a href="https://github.com/yogeshojha/rengine">GitHub Star</a> to the project.</li>
-<li>Share about reNgine on social media or in blog posts</li>
-<li>Nominate me for <a href="https://stars.github.com/nominate/">GitHub Stars?</a></li>
-<li>Use my <a href="https://m.do.co/c/e353502d19fc">DigitalOcean referral link</a> to get $100 credit (I receive $25)</li>
-</ul>
-<p>Your support, whether through donations or simply giving a star, tells me that reNgine is valuable to you. It motivates me to continue improving and adding features to make reNgine the go-to tool for reconnaissance.</p>
-<p>Thank you for your support!</p>
-<h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
-<p>reNgine is licensed under the GNU General Public License v3.0</p>
 
-
-
-
-
-
-
-  
-  
-
-
-
-
-  
-
-
-
-                 
-              </article>
-            </div>
-          
           
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
           <button type="button" class="md-top md-icon" data-md-component="top" hidden>
   
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
   Back to top
 </button>
         
@@ -1119,23 +1155,21 @@
       
         <footer class="md-footer">
   
+    
+  
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      Copyright &copy; 2023 Yogesh Ojha
+      reNgine by <a href="https://github.com/yogeshojha">Yogesh Ojha</a> and <a href="https://github.com/yogeshojha/rengine/graphs/contributors">contributors</a> · GNU GPL v3 · <a href="/reference/about/">About the project</a>
     </div>
   
   
-    Made with
-    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
-      Material for MkDocs
-    </a>
-  
 </div>
       
-        <div class="md-social">
+        
+<div class="md-social">
   
     
     
@@ -1145,29 +1179,7 @@
       
     
     <a href="https://github.com/yogeshojha/rengine" target="_blank" rel="noopener" title="github.com" class="md-social__link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg>
-    </a>
-  
-    
-    
-    
-    
-      
-      
-    
-    <a href="https://discord.gg/H6WzebwX3H" target="_blank" rel="noopener" title="discord.gg" class="md-social__link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M524.531 69.836a1.5 1.5 0 0 0-.764-.7A485.065 485.065 0 0 0 404.081 32.03a1.816 1.816 0 0 0-1.923.91 337.461 337.461 0 0 0-14.9 30.6 447.848 447.848 0 0 0-134.426 0 309.541 309.541 0 0 0-15.135-30.6 1.89 1.89 0 0 0-1.924-.91 483.689 483.689 0 0 0-119.688 37.107 1.712 1.712 0 0 0-.788.676C39.068 183.651 18.186 294.69 28.43 404.354a2.016 2.016 0 0 0 .765 1.375 487.666 487.666 0 0 0 146.825 74.189 1.9 1.9 0 0 0 2.063-.676A348.2 348.2 0 0 0 208.12 430.4a1.86 1.86 0 0 0-1.019-2.588 321.173 321.173 0 0 1-45.868-21.853 1.885 1.885 0 0 1-.185-3.126 251.047 251.047 0 0 0 9.109-7.137 1.819 1.819 0 0 1 1.9-.256c96.229 43.917 200.41 43.917 295.5 0a1.812 1.812 0 0 1 1.924.233 234.533 234.533 0 0 0 9.132 7.16 1.884 1.884 0 0 1-.162 3.126 301.407 301.407 0 0 1-45.89 21.83 1.875 1.875 0 0 0-1 2.611 391.055 391.055 0 0 0 30.014 48.815 1.864 1.864 0 0 0 2.063.7A486.048 486.048 0 0 0 610.7 405.729a1.882 1.882 0 0 0 .765-1.352c12.264-126.783-20.532-236.912-86.934-334.541ZM222.491 337.58c-28.972 0-52.844-26.587-52.844-59.239s23.409-59.241 52.844-59.241c29.665 0 53.306 26.82 52.843 59.239 0 32.654-23.41 59.241-52.843 59.241Zm195.38 0c-28.971 0-52.843-26.587-52.843-59.239s23.409-59.241 52.843-59.241c29.667 0 53.307 26.82 52.844 59.239 0 32.654-23.177 59.241-52.844 59.241Z"/></svg>
-    </a>
-  
-    
-    
-    
-    
-      
-      
-    
-    <a href="https://twitter.com/ojhayogesh11" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
     </a>
   
 </div>
@@ -1182,12 +1194,15 @@
     </div>
     
     
-    <script id="__config" type="application/json">{"base": ".", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.instant"], "search": "assets/javascripts/workers/search.b8dbb3d2.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
     
-    
-      <script src="assets/javascripts/bundle.fe8b6f2b.min.js"></script>
       
-        <script src="assets/javascripts/badge.js" async></script>
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "toc.follow"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="assets/javascripts/rengine.js"></script>
       
     
   </body>

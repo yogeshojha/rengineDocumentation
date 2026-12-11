@@ -1,0 +1,7798 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="reNgine runs as one Docker Compose stack with a FastAPI api, a SvelteKit frontend and Celery workers.">
+      
+      
+        <meta name="author" content="Yogesh Ojha">
+      
+      
+        <link rel="canonical" href="https://rengine.wiki/developers/architecture/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../repository-layout/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+  
+  
+    
+    
+    
+    <title>How reNgine works · reNgine Documentation</title>
+  
+
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/fonts.css">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/rengine.css">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/home.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0b0f" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/images/favicon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/images/favicon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="reNgine Documentation">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="How reNgine works">
+  <meta property="og:description" content="reNgine runs as one Docker Compose stack with a FastAPI api, a SvelteKit frontend and Celery workers.">
+  <meta property="og:url" content="https://rengine.wiki/developers/architecture/">
+  <meta property="og:image" content="https://rengine.wiki/assets/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="reNgine, open-source attack surface management. Documentation at rengine.wiki.">
+  
+  <meta property="article:modified_time" content="2026-12-07">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How reNgine works">
+  <meta name="twitter:description" content="reNgine runs as one Docker Compose stack with a FastAPI api, a SvelteKit frontend and Celery workers.">
+  <meta name="twitter:image" content="https://rengine.wiki/assets/images/og.png">
+  <meta name="twitter:image:alt" content="reNgine, open-source attack surface management. Documentation at rengine.wiki.">
+  
+  
+  
+  
+    
+    
+    
+    
+    
+      
+    
+    
+      
+      
+    
+  
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@id": "https://rengine.wiki/#website", "@type": "WebSite", "author": {"@id": "https://rengine.wiki/#author"}, "description": "Documentation for reNgine 3.0, a self-hosted attack surface management platform: install and operate an instance, query the attack surface, and use the HTTP API and the MCP server.", "inLanguage": "en", "name": "reNgine Documentation", "url": "https://rengine.wiki/"}, {"@id": "https://rengine.wiki/#author", "@type": "Person", "name": "Yogesh Ojha", "sameAs": ["https://github.com/yogeshojha"], "url": "https://github.com/yogeshojha"}, {"@id": "https://rengine.wiki/developers/architecture/#article", "@type": "TechArticle", "author": {"@id": "https://rengine.wiki/#author"}, "dateModified": "2026-12-07", "description": "reNgine runs as one Docker Compose stack with a FastAPI api, a SvelteKit frontend and Celery workers.", "headline": "How reNgine works", "image": "https://rengine.wiki/assets/images/og.png", "inLanguage": "en", "isPartOf": {"@id": "https://rengine.wiki/#website"}, "mainEntityOfPage": "https://rengine.wiki/developers/architecture/", "url": "https://rengine.wiki/developers/architecture/"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://rengine.wiki/developers/", "name": "Developers", "position": 1}, {"@type": "ListItem", "name": "How reNgine works", "position": 2}]}]}</script>
+  
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#services" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+<header class="md-header rn-header" data-md-component="header">
+  <nav class="md-header__inner md-grid rn-header__inner" aria-label="Header">
+    <label class="md-header__button md-icon rn-header__menu" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <a href="../.." class="rn-brand" aria-label="reNgine Documentation, home" data-md-component="logo">
+      <svg class="rn-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7"/><path d="M12.5 23.5V11.5M12.5 17.5c0-3.6 2.4-6 6-6h1.5"/></svg>
+      <span class="rn-brand__name">reNgine</span>
+      <span class="rn-brand__sub">Documentation</span>
+    </a>
+    <div class="rn-sections" role="navigation" aria-label="Sections">
+      <div class="rn-seg">
+        
+          
+            
+            <a href="../../pentesters/" class="rn-seg__item">Pentesters<small>UI</small></a>
+          
+        
+          
+            
+            <a href="../" class="rn-seg__item is-active" aria-current="true">Developers<small>API</small></a>
+          
+        
+          
+            
+            <a href="../../agents/" class="rn-seg__item">Agents<small>MCP</small></a>
+          
+        
+          
+        
+      </div>
+      
+        
+      
+        
+      
+        
+      
+        
+          
+          <a href="../../reference/" class="rn-reflink">Reference</a>
+        
+      
+    </div>
+    <div class="rn-header__tools">
+      
+        
+        
+          <label class="md-header__button md-icon rn-header__search-btn" for="__search" aria-label="Search">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+          </label>
+          <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+        
+      
+      <span class="rn-version" title="reNgine release this documentation applies to">3.0.0</span>
+      
+        
+          <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Follow the system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Follow the system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+        
+      
+      
+        <a class="md-header__button md-icon rn-header__repo" href="https://github.com/yogeshojha/rengine" aria-label="Source on GitHub" title="Source on GitHub">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+        </a>
+      
+    </div>
+  </nav>
+  
+    <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="reNgine Documentation" class="md-nav__button md-logo" aria-label="reNgine Documentation" data-md-component="logo">
+      <svg class="rn-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7"/><path d="M12.5 23.5V11.5M12.5 17.5c0-3.6 2.4-6 6-6h1.5"/></svg>
+    </a>
+    reNgine Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/yogeshojha/rengine" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yogeshojha/rengine
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../pentesters/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pentesters
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Pentesters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_2" id="__nav_1_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install reNgine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/first-sign-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sign in and set up
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/instance-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bug bounty and corporate modes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Toolbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/capabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What reNgine can do
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_3" id="__nav_1_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scanning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/targets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projects and targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/run-a-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run a scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/scan-engines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scan engines and intensity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/scan-contexts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scan contexts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/schedules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schedule scans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/focused-rescans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Focused rescans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/scan-surface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the vulnerability scan picks its targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/fuzzing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fuzzing and callbacks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_4" id="__nav_1_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Results
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/attack-surface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your attack surface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/query/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search the attack surface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/ask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ask across your attack surface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/investigate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Investigate a finding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/findings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Findings and triage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/exploit-intelligence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exploit intelligence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/correlation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correlation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/candidate-targets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Candidate targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/exposures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exposures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/compare-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compare runs and What's new
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/timeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and exports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_5" id="__nav_1_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detections
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Detections
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/secret-mining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Secret mining
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/lookalike-domains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lookalike domains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/tripwires/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tripwires
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/ai-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/broken-links/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Broken link hijacking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/cloud-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloud storage buckets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/infostealers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Infostealer infections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_6" id="__nav_1_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integrations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Integrations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/burp-suite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Burp Suite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/telegram/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control reNgine from Telegram
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/issue-trackers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Issue trackers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/ai-providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_7" id="__nav_1_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bug bounty
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Bug bounty
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/bounty-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bounty Hub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/program-watches/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Program watches
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_8" id="__nav_1_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Administration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Administration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and two-factor authentication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/access-keys/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Access keys
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/api-keys/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API keys
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/arsenal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arsenal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/backup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Back up and restore
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/update/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Update and roll back
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/uninstall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uninstall reNgine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/security-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pentesters/private-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run reNgine inside a private network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developers
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How reNgine works
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How reNgine works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Services
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-the-production-containers-are-confined" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production container limits
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-request-reaches-the-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-scan-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scan pipeline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scan pipeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cancel-pause-and-resume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cancel, pause and resume
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#queues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Queues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Queues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#periodic-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Periodic tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#live-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-shared-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared package
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-mcp-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MCP server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connectors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-state-lives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data locations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-to-go-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where to go next
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repository-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Where the code lives
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How data is stored
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How reNgine is configured
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    HTTP API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/authentication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sign in to the API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors, limits and counts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/search-web-assets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search web assets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/search-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search endpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/search-services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/search-ips/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search IP addresses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/search-vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/search-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search software
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/search-secrets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search secrets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/search-counts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Count several queries at once
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/timelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read a timeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/create-target/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a target
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/start-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start a scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/get-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Follow a scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/compare-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compare two runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Export results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/scan-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tag runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cloud-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloud storage buckets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/investigate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Investigate a finding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/ask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ask about your scan results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extend
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extend
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../write-a-stage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write a stage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../write-a-tool-wrapper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write a tool wrapper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../write-a-toolbox-tool/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write a toolbox tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../write-an-mcp-tool/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write an MCP tool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../write-a-connector/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write a connector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../write-a-report-section/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write a report section
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../write-an-interest-provider/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write an exposure provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribute
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contribute
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development-environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set up a development environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../make-targets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Make commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tests-and-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tests and CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../copy-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Product copy rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security-reporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report a vulnerability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../agents/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agents
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP server
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MCP server
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/mcp/connect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect your agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/mcp/capabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control what an agent can do
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/mcp/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/mcp/server-instructions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Server instructions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/mcp/limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limits and errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/mcp/secrets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Secrets in agent answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/mcp/recipe-triage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Triage a target
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/mcp/recipe-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Track what changed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/mcp/recipe-launch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan and launch a scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent files
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agent files
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/files/agents-md/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AGENTS.md
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/files/claude-md/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLAUDE.md
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/files/skill/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claude Code skill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machine-readable docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Machine-readable docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../agents/machine-readable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Give these docs to your agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/query/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query language
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Query language
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/query/web-assets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Web assets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/query/endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Endpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/query/services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/query/ips/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IP addresses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/query/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/query/software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Software
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/query/secrets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Secrets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scanning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/stages/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stages
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_3_1" id="__nav_4_3_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Stages
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/asset_seed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seed assets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/seed_resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seed resolution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/target_enrichment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Target enrichment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/subdomain_discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subdomain discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/session_check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Session check
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/host_discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/takeover/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subdomain takeover
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/zone_transfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Zone transfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/netblock_sweep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Netblock sweep
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/reverse_dns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reverse DNS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/cdn_check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CDN and cloud attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/passive_ports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Passive port discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/port_scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Port scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/vhost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Virtual host discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/http_probe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP probe
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/origin_probe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Origin probe
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/service_fingerprint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Service fingerprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/waf_detect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WAF detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/broken_links/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Broken link hijacking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/content_discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Content discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/url_discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    URL discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/lookalike_domains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lookalike domains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/cloud_storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloud storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/screenshot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Screenshots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/dns_posture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain posture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/ai_detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/endpoint_probe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Endpoint verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/ip_enrichment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IP enrichment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/name_ownership/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hostname ownership
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/vulnerability_scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerability scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/dast_scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fuzzing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/stages/secret_mining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Response secret mining
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/default-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default scan engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interfaces
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Interfaces
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/mcp-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/http-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/remote-control-commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remote control commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/keyboard-shortcuts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Keyboard shortcuts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running reNgine
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Running reNgine
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    rengine CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/installer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installer flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/tool-versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pinned tool versions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/release-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release notes 3.0.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About the project
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Services
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-the-production-containers-are-confined" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Production container limits
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-request-reaches-the-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-scan-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scan pipeline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scan pipeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cancel-pause-and-resume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cancel, pause and resume
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#queues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Queues
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Queues">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#periodic-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Periodic tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#live-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-shared-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared package
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-mcp-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MCP server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connectors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-state-lives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data locations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-to-go-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where to go next
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+  
+  <div class="md-content rn-layout-page" data-md-component="content">
+    <article class="md-content__inner md-typeset">
+      
+        
+<div class="rn-crumbs">
+  <span class="rn-crumbs__path">
+    <span>Developers</span><span class="rn-crumbs__sep" aria-hidden="true">›</span><span>Foundations</span>
+  </span>
+  
+    <span class="rn-actions">
+      <button type="button" class="rn-action rn-copy-page" data-md-url="../architecture.md">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10.5V4a1 1 0 0 1 1-1h6.5"/></svg>
+        <span>Copy page</span>
+      </button>
+      <a class="rn-action" href="../architecture.md" type="text/markdown">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M4.5 10V6l1.75 2L8 6v4M10.5 6v4M9.25 8.75 10.5 10l1.25-1.25"/></svg>
+        <span>View as Markdown</span>
+      </a>
+    </span>
+  
+</div>
+<h1>How reNgine works</h1>
+
+
+  <p class="rn-lede">reNgine runs as one Docker Compose stack with a FastAPI api, a SvelteKit frontend and Celery workers. This page lists the services and describes how a request reaches the api and how a scan runs.</p>
+
+<p>The api, the frontend and the workers share one PostgreSQL 16 database and two Redis instances. In production, Caddy serves the interface and the API on one address. <a href="../repository-layout/">Where the code lives</a> shows which directory belongs to which service.</p>
+<h2 id="services">Services<a class="headerlink" href="#services" title="Link to this section">&para;</a></h2>
+<p><a href="../../pentesters/troubleshooting/#services">Troubleshooting</a> lists the same services for someone who runs an instance.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Image</th>
+<th>Process</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>api</code></td>
+<td>api</td>
+<td><code>uvicorn app.main:app</code>, port 8000</td>
+<td>HTTP API at <code>/api/v1</code>, server-sent events, the MCP server over HTTP</td>
+</tr>
+<tr>
+<td><code>frontend</code></td>
+<td>frontend</td>
+<td>Vite dev server on port 5173 in development, <code>node build</code> on port 3000 in production</td>
+<td>The interface</td>
+</tr>
+<tr>
+<td><code>worker-scans</code></td>
+<td>worker</td>
+<td><code>celery -A app.celery worker --queues=scans</code></td>
+<td>Runs the scan stages. Each container can run <code>CELERY_SCAN_CONCURRENCY</code> stages at the same time.</td>
+</tr>
+<tr>
+<td><code>worker-control</code></td>
+<td>worker</td>
+<td><code>celery -A app.celery worker --queues=scan_control</code></td>
+<td>Starts scans, moves a scan from one step to the next, resumes scans and finalizes them</td>
+</tr>
+<tr>
+<td><code>worker-default</code></td>
+<td>worker</td>
+<td><code>celery -A app.celery worker --queues=critical,default</code></td>
+<td>Background jobs and toolbox runs</td>
+</tr>
+<tr>
+<td><code>worker-beat</code></td>
+<td>worker</td>
+<td><code>celery -A app.celery beat</code></td>
+<td>Periodic tasks</td>
+</tr>
+<tr>
+<td><code>channels</code></td>
+<td>api</td>
+<td><code>python -m channels</code></td>
+<td>Remote control. Long-polls every chat channel that is turned on.</td>
+</tr>
+<tr>
+<td><code>ct-stream</code></td>
+<td>worker</td>
+<td><code>python -m app.ct_stream</code></td>
+<td>Certificate transparency stream for watched programs</td>
+</tr>
+<tr>
+<td><code>db</code></td>
+<td><code>postgres:16.15-alpine</code></td>
+<td><code>postgres</code> with tuning flags, data checksums on</td>
+<td>PostgreSQL 16. It gets two minutes to stop, so it can write its checkpoint first.</td>
+</tr>
+<tr>
+<td><code>redis</code></td>
+<td><code>redis:8.10-alpine</code></td>
+<td><code>redis-server --appendonly yes --maxmemory-policy noeviction</code></td>
+<td>Celery broker and results, session revocation, the SSE channel, counters</td>
+</tr>
+<tr>
+<td><code>cache</code></td>
+<td><code>redis:8.10-alpine</code></td>
+<td><code>redis-server --save "" --appendonly no --maxmemory-policy allkeys-lru</code></td>
+<td>Cached aggregates and crt.sh answers. No persistence.</td>
+</tr>
+<tr>
+<td><code>caddy</code></td>
+<td><code>caddy:2.11-alpine</code></td>
+<td>Caddy</td>
+<td>Production only. TLS. Routes <code>/api/*</code> to <code>api:8000</code> and every other path to <code>frontend:3000</code>.</td>
+</tr>
+<tr>
+<td><code>migrate</code></td>
+<td>api</td>
+<td><code>alembic upgrade head</code></td>
+<td>Production only. Runs once, before the api and the workers start.</td>
+</tr>
+<tr>
+<td><code>volume-init</code></td>
+<td>worker</td>
+<td><code>chown</code> of the data directories</td>
+<td>Production only. Runs once. Makes the image user the owner of the data volumes.</td>
+</tr>
+<tr>
+<td><code>flower</code></td>
+<td>worker</td>
+<td><code>celery -A app.celery flower --port=5555</code></td>
+<td>Celery Flower under the <code>debug</code> compose profile, on <code>127.0.0.1:5555</code></td>
+</tr>
+</tbody>
+</table>
+<p>Compose runs every Python process through <code>uv run</code>. The worker services publish no port. In production, <code>rengine scale</code> sets <code>WORKER_SCANS_REPLICAS</code> and runs more <code>worker-scans</code> containers. The production compose file pins the <code>postgres</code>, <code>redis</code> and <code>caddy</code> images by digest and by tag. A pull gets the same image until the compose file changes.</p>
+<h3 id="how-the-production-containers-are-confined">Production container limits<a class="headerlink" href="#how-the-production-containers-are-confined" title="Link to this section">&para;</a></h3>
+<p>Every production service except <code>db</code>, <code>redis</code>, <code>cache</code> and <code>flower</code> drops the Linux capabilities it does not need. The workers that start Chromium also load their own seccomp profile. The table shows the user, the capabilities and the other limits of each service.</p>
+<table>
+<thead>
+<tr>
+<th>Services</th>
+<th>User</th>
+<th>Capabilities</th>
+<th>Other</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>api</code>, <code>migrate</code>, <code>channels</code>, <code>frontend</code></td>
+<td><code>rengine</code>, uid 10001</td>
+<td><code>cap_drop: [ALL]</code></td>
+<td><code>no-new-privileges</code>. <code>channels</code> runs under <code>init: true</code>.</td>
+</tr>
+<tr>
+<td><code>worker-default</code>, <code>worker-scans</code>, <code>worker-control</code>, <code>worker-beat</code>, <code>ct-stream</code></td>
+<td><code>rengine</code>, uid 10001</td>
+<td><code>cap_drop: [ALL]</code>, <code>cap_add: [NET_RAW]</code>. The naabu binary has the file capability <code>cap_net_raw+eip</code>, so a SYN scan works without root.</td>
+<td><code>init: true</code>, <code>oom_score_adj: 300</code>. <code>worker-scans</code> has <code>oom_score_adj: 500</code> and <code>shm_size: 512m</code>. <code>worker-default</code> and <code>worker-scans</code> load <code>deploy/seccomp-chromium.json</code>.</td>
+</tr>
+<tr>
+<td><code>volume-init</code></td>
+<td>root, <code>user: "0:0"</code></td>
+<td><code>cap_drop: [ALL]</code>, <code>cap_add: [CHOWN, DAC_READ_SEARCH]</code></td>
+<td><code>network_mode: none</code>. Makes <code>rengine</code> the owner of the eight data directories, including <code>/app/beat-state</code> and <code>/app/ct-state</code>, then exits.</td>
+</tr>
+<tr>
+<td><code>caddy</code></td>
+<td>Image default</td>
+<td><code>cap_drop: [ALL]</code>, <code>cap_add: [NET_BIND_SERVICE]</code></td>
+<td><code>no-new-privileges</code>. Address <code>.253</code> of the Docker subnet, <code>172.29.0.253</code> by default, which is the address in <code>TRUSTED_PROXIES</code>.</td>
+</tr>
+<tr>
+<td><code>db</code>, <code>redis</code>, <code>cache</code></td>
+<td>Image default</td>
+<td>Image default</td>
+<td></td>
+</tr>
+<tr>
+<td><code>flower</code></td>
+<td><code>rengine</code>, uid 10001</td>
+<td>Image default</td>
+<td>Runs only under the <code>debug</code> profile.</td>
+</tr>
+</tbody>
+</table>
+<p><code>deploy/seccomp-chromium.json</code> is Docker's default profile with one more rule. The rule allows <code>chroot</code>, <code>clone</code> and <code>unshare</code>, which Chromium's namespace sandbox needs. When the api and worker images are built, they remove the setuid and setgid bits from every file.</p>
+<p>The diagram shows how the services connect.</p>
+<div class="language-text highlight"><pre><span></span><code>                          browser
+                             |
+             caddy (production: TLS, one origin)
+              | /api/*                    | other paths
+              v                           v
+   api (FastAPI) ---------------------  frontend (SvelteKit)
+    |  /api/v1           REST
+    |  /api/v1/events    server-sent events  &lt;---- redis pub/sub "rengine:sse_events"
+    |  /api/v1/mcp       MCP over HTTP                         ^
+    |                                                          |
+    |  send_task -&gt; redis (broker)                              |
+    v                                                          |
+   worker-control   (scan_control)  launch, step, resume, finalize
+   worker-scans     (scans)         one stage per slot  -------+
+   worker-default   (default, critical)  jobs, toolbox runs
+   worker-beat      schedule ticks and maintenance
+    |
+    v
+   db (PostgreSQL 16)        cache (aggregates, evicts)
+
+   channels (Telegram, api image)    ct-stream (CT log, worker image)
+</code></pre></div>
+<h2 id="images">Images<a class="headerlink" href="#images" title="Link to this section">&para;</a></h2>
+<p>The repository builds three images: api, worker and frontend. Both Python images set <code>WORKDIR /app</code> and <code>PYTHONPATH=/app</code>, so each top-level package is imported by its directory name.</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>api image</th>
+<th>worker image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app</code></td>
+<td><code>api/app</code></td>
+<td><code>worker/app</code></td>
+</tr>
+<tr>
+<td><code>shared</code>, <code>tools</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>stages</code>, <code>reports</code>, <code>interest</code>, <code>toolbox</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>mcp</code>, <code>channels</code>, <code>connectors</code></td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>alembic</code>, <code>alembic.ini</code>, <code>binaries</code></td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Scanner binaries in <code>/usr/local/bin</code></td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>In production, all three images run as the user <code>rengine</code>, uid 10001. Each Dockerfile creates this user from the build argument <code>RENGINE_UID</code>.</p>
+<h2 id="how-a-request-reaches-the-api">Request path<a class="headerlink" href="#how-a-request-reaches-the-api" title="Link to this section">&para;</a></h2>
+<p>A request from the browser goes through these steps. A request from a script goes through the same steps, starting at step 2.</p>
+<ol>
+<li>The browser calls a relative URL under <code>/api/v1</code> with <code>credentials: 'include'</code>.</li>
+<li>In production, Caddy forwards <code>/api/*</code> to <code>api:8000</code> with <code>flush_interval -1</code> and a 128 MB request body limit. In development, the Vite dev server forwards <code>/api</code> to <code>http://api:8000</code>.</li>
+<li>The middleware runs in this order: CORS, NUL rejection, the global rate limit, the body size limit.</li>
+<li>The route dependency finds the user from the <code>Authorization: Bearer</code> header or the <code>access_token</code> cookie. A bearer value that starts with <code>rngkey_</code> is an access key. For a key, <code>access_key_gate</code>, a dependency of every route, checks the key and looks up the rule of the route in <code>shared/definitions/access_keys.py</code>. <a href="../api/authentication/">Sign in to the API</a> shows where a script gets a key or a session. A route that needs an account feature also has a <code>FeatureGate</code> dependency from <code>api/app/api/features.py</code>. When the account does not hold the feature, it answers 403 with a detail such as <code>Scanning is not granted to this account.</code> For an access key, reNgine checks the features of the key's owner. <code>access_key_gate</code> refuses a key whose owner does not hold <strong>API access</strong> with 403 <code>API access is not granted to this account.</code> <a href="../../pentesters/users/#features">Features</a> lists the features.</li>
+<li>The handler gets an <code>AsyncSession</code> and calls a service class in <code>api/app/services/</code>.</li>
+</ol>
+<p>The api talks to PostgreSQL with async sessions on asyncpg. The workers use sync sessions on psycopg2.</p>
+<p>When an api process starts, its lifespan runs these steps in order:</p>
+<ol>
+<li>The signing key check.</li>
+<li>The AI call ledger.</li>
+<li>The first administrator seed.</li>
+<li>The connection pool check.</li>
+<li>The stage coverage map, <code>covering_stages</code>. It says which stages count as a scan of each dimension.</li>
+<li>The Redis SSE bridge.</li>
+</ol>
+<p>If any step fails, the process logs <code>Failed to initialize the application: &lt;error&gt;</code> and stops.</p>
+<h2 id="how-a-scan-runs">Scan pipeline<a class="headerlink" href="#how-a-scan-runs" title="Link to this section">&para;</a></h2>
+<p>A scan goes through these steps after <strong>Start scan</strong>. <a href="../../pentesters/run-a-scan/">Run a scan</a> describes <strong>Start scan</strong>.</p>
+<ol>
+<li class="rn-step--titled"><strong>Launch.</strong> <code>POST /api/v1/scans/batch</code> creates one <code>scans</code> row per target with status <code>pending</code>. <code>scans.execution_config</code> stores the resolved configuration. The header values, the proxy URL and the tool arguments in it are encrypted. When <code>instance_settings.source_ip_lookups</code> is on, <code>app.tasks.source_ip.check</code> fills in <code>scans.source_ip</code> at the start and the end of the run. It records the address that the traffic of the run comes from, and it goes through the run's proxy when the run has one. After the commit, the api sends <code>app.tasks.scan.run_scan</code> to the <code>scan_control</code> queue. The schedule tick runs every 60 seconds. It creates rows and sends <code>run_scan</code> in the same way.</li>
+<li class="rn-step--titled"><strong>Admission.</strong> Admission is the check that decides if a scan can start now. <code>run_scan</code> runs on <code>worker-control</code>. It locks the row and lets the scan start when the number of running scans stays under the instance limit, <code>instance_settings.concurrent_scans</code>. A scan that has to wait stays <code>pending</code>. It starts when another run ends.</li>
+<li class="rn-step--titled"><strong>Steps.</strong> <code>run_scan</code> sets the status to <code>running</code>, builds the canvas and starts its first step. reNgine works out the steps from <code>Stage.depends_on</code>. <code>stages/registry.py:execution_plan</code> puts each stage in a step by its longest chain of dependencies. Stages that no other stage waits for go in the last steps. A step with several stages is a Celery chord. Its callback, <code>app.tasks.scan.run_scan_step</code>, starts the next step.</li>
+<li class="rn-step--titled"><strong>Stages.</strong> Each stage is one <code>app.tasks.scan.run_scan_stage</code> task on the <code>scans</code> queue. <code>run_stage</code> creates a <code>scan_activities</code> row and sends the <code>stage_started</code> event. It records <code>skipped</code> when the target type is not in the stage's <code>applies_to</code>, or when the stage is not turned on for the run. Otherwise the stage runs and records <code>success</code>, <code>partial</code>, <code>failed</code>, <code>aborted</code> or <code>paused</code>.</li>
+<li class="rn-step--titled"><strong>Results.</strong> A stage writes rows through <code>ResultSink</code> while its tool runs. The sink commits every 500 rows or 2 seconds. After a flush, it updates the counters of the scan and sends the <code>results_found</code> event, at most once every 2 seconds.</li>
+<li class="rn-step--titled"><strong>Finalize.</strong> After the last step, <code>app.tasks.scan.finalize_scan</code> closes the scan. It turns the stage results into one status, <code>completed</code> or <code>failed</code>, and stores the counts. It lets waiting scans start. It finishes the scan surface plan and the deltas of the run, writes the activity log entry and sends the final event. A completed full scan then starts the exposure evaluation, which sends the digest notification. A failed scan sends its notification directly.</li>
+</ol>
+<p>A canvas is the Celery plan of a run. The canvas of a new run has all 32 stages in 8 steps. A stage that does not run records <code>skipped</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Stages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>asset_seed</code>, <code>seed_resolution</code>, <code>subdomain_discovery</code>, <code>target_enrichment</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>host_discovery</code>, <code>session_check</code>, <code>takeover</code>, <code>zone_transfer</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>cdn_check</code>, <code>netblock_sweep</code>, <code>passive_ports</code>, <code>reverse_dns</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>port_scan</code>, <code>vhost</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>http_probe</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>broken_links</code>, <code>content_discovery</code>, <code>origin_probe</code>, <code>service_fingerprint</code>, <code>url_discovery</code>, <code>waf_detect</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>ai_detection</code>, <code>cloud_storage</code>, <code>dns_posture</code>, <code>endpoint_probe</code>, <code>ip_enrichment</code>, <code>lookalike_domains</code>, <code>name_ownership</code>, <code>screenshot</code>, <code>vulnerability_scan</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>dast_scan</code>, <code>secret_mining</code></td>
+</tr>
+</tbody>
+</table>
+<p>Step 7 has the most stages, nine. reNgine uses that number for the automatic limit of concurrent scans. It takes the stage slots of the running <code>worker-scans</code> containers and divides them by nine. <a href="../../reference/stages/">Stages</a> describes each stage. <a href="../data-model/#writing-rows">How data is stored</a> describes the rows a stage writes.</p>
+<h3 id="cancel-pause-and-resume">Cancel, pause and resume<a class="headerlink" href="#cancel-pause-and-resume" title="Link to this section">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cancel</td>
+<td>Sets the status. Running stages check every 2 seconds if they must stop, and then stop. Queued stages record <code>aborted</code>. The api starts finalize.</td>
+</tr>
+<tr>
+<td>Pause</td>
+<td>Sets the scan and its running activities to <code>paused</code> in one transaction, then revokes the queued tasks. Running stages stop at the same check and run again when you resume.</td>
+</tr>
+<tr>
+<td>Resume</td>
+<td>Sets <code>running</code>, adds 1 to <code>scans.run_epoch</code> and starts <code>app.tasks.scan.resume_scan</code>. That task builds a new canvas from the first step that did not finish. A task with an earlier epoch returns without running.</td>
+</tr>
+</tbody>
+</table>
+<p>A scan is always in one of these statuses: <code>pending</code>, <code>running</code>, <code>paused</code>, <code>completed</code>, <code>failed</code>, <code>cancelled</code>. A stage is in one of these: <code>pending</code>, <code>running</code>, <code>paused</code>, <code>success</code>, <code>partial</code>, <code>failed</code>, <code>skipped</code>, <code>aborted</code>.</p>
+<h2 id="queues">Queues<a class="headerlink" href="#queues" title="Link to this section">&para;</a></h2>
+<p>Each worker takes tasks from its own queues. Scan stages run on <code>worker-scans</code> and do not use the slots that <code>worker-control</code> needs to start scans, move them to the next step and finalize them. The table shows each queue, the worker that reads it and its tasks.</p>
+<table>
+<thead>
+<tr>
+<th>Queue</th>
+<th>Label</th>
+<th>Worker</th>
+<th>Tasks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scan_control</code></td>
+<td>Scan control</td>
+<td><code>worker-control</code></td>
+<td><code>app.tasks.scan.*</code>: launch, step hand-over, resume, finalize, admission</td>
+</tr>
+<tr>
+<td><code>scans</code></td>
+<td>Scan stages</td>
+<td><code>worker-scans</code></td>
+<td><code>app.tasks.scan.run_scan_stage</code></td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>Background jobs</td>
+<td><code>worker-default</code></td>
+<td>Every other task, and <code>app.tasks.scan.reap_stalled</code></td>
+</tr>
+<tr>
+<td><code>critical</code></td>
+<td>Toolbox</td>
+<td><code>worker-default</code></td>
+<td><code>app.tasks.toolbox.*</code></td>
+</tr>
+</tbody>
+</table>
+<p>All workers use the same Celery settings: JSON serialisation, <code>task_acks_late</code>, <code>worker_prefetch_multiplier=1</code>, <code>task_reject_on_worker_lost</code>, prefork pool, <code>worker_max_tasks_per_child=100</code>. The soft and hard task limits are <code>TASK_SOFT_TIME_LIMIT</code> and <code>TASK_HARD_TIME_LIMIT</code>. The broker visibility timeout and the result expiry are both the hard limit plus 3,600 seconds. Workers start with <code>--without-mingle --without-gossip</code>.</p>
+<p>Each worker updates the file <code>/tmp/worker-heartbeat</code> every 30 seconds while it takes tasks and the broker answers. The compose healthcheck reads the file with <code>find /tmp/worker-heartbeat -mmin -2</code>. Sometimes a worker stops taking tasks and its process does not exit. If it is still up 60 seconds later, it logs <code>worker stopped consuming and did not exit, exiting now</code> and exits. Docker then starts it again.</p>
+<p><code>worker-beat</code> has no heartbeat file. Its healthcheck runs every 60 seconds with three retries. It looks for a <code>celerybeat-schedule*</code> file under <code>/app/beat-state</code> that was written in the last 10 minutes. <code>ct-stream</code> has no healthcheck.</p>
+<h3 id="periodic-tasks">Periodic tasks<a class="headerlink" href="#periodic-tasks" title="Link to this section">&para;</a></h3>
+<p><code>worker-beat</code> starts these tasks on a timer. Each entry expires after its own interval.</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Task</th>
+<th>Interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scan-schedule-tick</code></td>
+<td><code>app.tasks.schedule.tick</code></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><code>scan-stall-reap</code></td>
+<td><code>app.tasks.scan.reap_stalled</code></td>
+<td>5 minutes</td>
+</tr>
+<tr>
+<td><code>retention-enforce</code></td>
+<td><code>app.tasks.retention.enforce</code></td>
+<td>24 hours</td>
+</tr>
+<tr>
+<td><code>daily-jobs</code></td>
+<td><code>app.tasks.daily.run</code></td>
+<td>24 hours. Runs <code>library</code>, <code>new_checks</code>, <code>ai_prices</code> and <code>leaked_logins</code>, in that order. <code>library</code> updates the check library. <code>new_checks</code> starts follow-up runs with the checks the library gained, for the targets with <strong>Monitor against new checks</strong> on. <code>ai_prices</code> downloads the AI price list and updates the price of each saved AI provider. <code>leaked_logins</code> reads the infostealer report again for each target a daily tripwire watches, then runs the daily tripwires.</td>
+</tr>
+<tr>
+<td><code>threat-intel-refresh</code></td>
+<td><code>app.tasks.threat_intel.refresh</code></td>
+<td>24 hours</td>
+</tr>
+<tr>
+<td><code>certificate-recheck</code></td>
+<td><code>app.tasks.freshness.certificates</code></td>
+<td>4 hours</td>
+</tr>
+<tr>
+<td><code>ip-range-refresh</code></td>
+<td><code>app.tasks.ip_asn.refresh</code></td>
+<td>7 days</td>
+</tr>
+<tr>
+<td><code>ip-range-backfill</code></td>
+<td><code>app.tasks.ip_asn.backfill</code></td>
+<td>5 minutes</td>
+</tr>
+<tr>
+<td><code>hygiene-backfill</code>, <code>screenshot-backfill</code>, <code>software-backfill</code>, <code>secret-backfill</code>, <code>estate-enrich</code>, <code>scan-deltas-backfill</code></td>
+<td>One task each</td>
+<td>5 minutes</td>
+</tr>
+<tr>
+<td><code>watch-recheck</code></td>
+<td><code>app.tasks.watch.recheck</code></td>
+<td>10 minutes</td>
+</tr>
+<tr>
+<td><code>report-reap</code>, <code>export-reap</code></td>
+<td><code>app.tasks.reports.reap</code>, <code>app.tasks.export.reap</code></td>
+<td>10 minutes</td>
+</tr>
+<tr>
+<td><code>report-cleanup</code>, <code>export-cleanup</code></td>
+<td><code>app.tasks.reports.cleanup</code>, <code>app.tasks.export.cleanup</code></td>
+<td>24 hours</td>
+</tr>
+<tr>
+<td><code>notification-cleanup</code></td>
+<td><code>app.tasks.notifications.cleanup</code></td>
+<td>6 hours</td>
+</tr>
+<tr>
+<td><code>bounty-program-sync</code>, <code>bounty-report-sync</code>, <code>bounty-feed-sync</code></td>
+<td><code>app.tasks.bounty_programs.*</code></td>
+<td>1 hour. Each task does nothing in corporate mode. In bug bounty mode, <code>bounty-program-sync</code> and <code>bounty-feed-sync</code> run when their own interval has passed. <code>bounty-report-sync</code> runs on every tick unless the program sync interval is <code>off</code>.</td>
+</tr>
+<tr>
+<td><code>issue-status-refresh</code></td>
+<td><code>app.tasks.issue_trackers.refresh</code></td>
+<td><code>STATUS_REFRESH_SECONDS</code></td>
+</tr>
+<tr>
+<td><code>tripwire-prune</code></td>
+<td><code>app.tasks.tripwires.prune</code></td>
+<td>24 hours</td>
+</tr>
+</tbody>
+</table>
+<p><code>worker-beat</code> stores its state in <code>/app/beat-state/celerybeat-schedule</code> on the <code>beat_state</code> volume.</p>
+<h2 id="live-updates">Live updates<a class="headerlink" href="#live-updates" title="Link to this section">&para;</a></h2>
+<p>reNgine sends live updates to the interface as server-sent events (SSE), in three steps:</p>
+<ol>
+<li>A worker or the api publishes <code>{"channel", "event_type", "data"}</code> to the Redis channel <code>rengine:sse_events</code>.</li>
+<li>Each api process runs <code>RedisSSEBridge</code>, started in the application lifespan. It subscribes to that channel and passes each message to the <code>SSEManager</code> in the same process.</li>
+<li>The browser keeps one <code>EventSource</code> open on <code>GET /api/v1/events/stream?channels=&lt;list&gt;</code>.</li>
+</ol>
+<p><a href="../api/get-scan/#event-stream">Follow a scan</a> shows how a script reads the stream.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Channels</td>
+<td><code>broadcast</code>, <code>project:&lt;project id&gt;</code>. The server drops a <code>project:</code> channel of a project the account does not open.</td>
+</tr>
+<tr>
+<td>Event types</td>
+<td><code>notification</code> on <code>broadcast</code> for a notification of the whole instance and on <code>project:&lt;id&gt;</code> for a notification of a project. <code>activity</code> and <code>scan</code> on <code>project:&lt;id&gt;</code>.</td>
+</tr>
+<tr>
+<td>Withheld notifications</td>
+<td>The server does not send a <code>notification</code> of type <code>integration</code> or <code>watch</code> to an account without the <strong>Bounty Hub</strong> feature.</td>
+</tr>
+<tr>
+<td>Scan event kinds</td>
+<td><code>scan_started</code>, <code>scan_completed</code>, <code>scan_failed</code>, <code>scan_cancelled</code>, <code>scan_paused</code>, <code>scan_resumed</code>, <code>stage_started</code>, <code>stage_progress</code>, <code>stage_completed</code>, <code>command_started</code>, <code>command_finished</code>, <code>results_found</code>, <code>interest_ready</code></td>
+</tr>
+<tr>
+<td>Frame</td>
+<td><code>event: message</code> with <code>data: {"channel", "type", "data", "ts"}</code></td>
+</tr>
+<tr>
+<td>Heartbeat</td>
+<td>After 30 seconds without a message, the server checks the token. It sends <code>event: heartbeat</code> with <code>data: {}</code>, or it sends <code>event: unauthorized</code> and closes the stream. Before each message, the server also checks whether the tokens of the account were revoked after the stream's token was issued, and sends <code>event: unauthorized</code> and closes the stream when they were.</td>
+</tr>
+<tr>
+<td>Event id and replay</td>
+<td>No <code>id:</code> line and no <code>Last-Event-ID</code>. The server does not send missed events again after a reconnect. A client calls <code>GET /api/v1/scans</code> to get the current state.</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>1,000 streams per api process, 20 streams per user, 100 queued messages per stream</td>
+</tr>
+<tr>
+<td>Rate limit</td>
+<td>The global rate limit does not apply to <code>/api/v1/events</code></td>
+</tr>
+</tbody>
+</table>
+<p>When the stream refuses a request, it answers with one of these errors:</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td><code>At least one channel is required.</code></td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>No valid channels in request.</code> Every requested channel was malformed or belongs to a project the account does not open.</td>
+</tr>
+<tr>
+<td>503</td>
+<td><code>Too many event streams.</code></td>
+</tr>
+<tr>
+<td>429</td>
+<td><code>Too many event streams for this user.</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-shared-package">Shared package<a class="headerlink" href="#the-shared-package" title="Link to this section">&para;</a></h2>
+<p><code>shared/</code> has the code that both Python images import.</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shared/config.py</code></td>
+<td><code>BaseAppSettings</code>, <code>APP_VERSION</code> read from <code>VERSION</code></td>
+</tr>
+<tr>
+<td><code>shared/models/</code></td>
+<td>SQLModel tables and their <code>Create</code>, <code>Read</code> and <code>Update</code> schemas</td>
+</tr>
+<tr>
+<td><code>shared/definitions/</code></td>
+<td>Constants and vocabularies, one definition per concept</td>
+</tr>
+<tr>
+<td><code>shared/enums/</code></td>
+<td>Enumerations</td>
+</tr>
+<tr>
+<td><code>shared/services/</code></td>
+<td>Services used by the api and the workers: the asset query compiler, the orchestrator canvas, inventories, the notifier, retention, scan admission</td>
+</tr>
+<tr>
+<td><code>shared/utils/</code></td>
+<td>Helpers: encryption, network parsing, text scrubbing, time</td>
+</tr>
+<tr>
+<td><code>shared/plugins.py</code></td>
+<td>Finds the plug-in classes in a directory</td>
+</tr>
+<tr>
+<td><code>shared/sse.py</code>, <code>shared/redis.py</code>, <code>shared/http.py</code>, <code>shared/logging.py</code></td>
+<td>Sending SSE messages to all streams, Redis clients, outbound HTTP clients, the field logger</td>
+</tr>
+</tbody>
+</table>
+<p><code>shared/</code> does not import <code>fastapi</code> at the top of a module, because the worker image has no FastAPI.</p>
+<p>reNgine defines each enum and constant once. Lists of values that the interface shows are defined in <code>shared/definitions/</code> or <code>shared/enums/</code>. The frontend has a copy of them under <code>frontend/src/lib/config/</code> or <code>frontend/src/lib/types/</code>. Tests under <code>tests/grammar/</code> compare each copy with its definition. They read the frontend files from <code>/app/frontend-config</code>, which the development compose file mounts read-only.</p>
+<h2 id="the-mcp-server">MCP server<a class="headerlink" href="#the-mcp-server" title="Link to this section">&para;</a></h2>
+<p>The MCP server is the <code>mcp/</code> package in the api image. It has 26 tools for AI agents, reachable over three transports:</p>
+<table>
+<thead>
+<tr>
+<th>Transport</th>
+<th>How you reach it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP</td>
+<td><code>POST /api/v1/mcp</code>, with an <code>rngmcp_</code> token in <code>Authorization: Bearer</code>. The route is not part of the OpenAPI document.</td>
+</tr>
+<tr>
+<td>stdio</td>
+<td><code>docker compose exec -T -e RENGINE_MCP_TOKEN api /app/.venv/bin/python -m mcp.stdio</code></td>
+</tr>
+<tr>
+<td>Chat</td>
+<td>The <code>channels</code> service calls the same tool layer for remote control commands</td>
+</tr>
+</tbody>
+</table>
+<p>reNgine writes every tool call to a Redis list with a maximum length. This includes the calls it refused. To connect an agent, see <a href="../../agents/">Agents</a>. <a href="../../reference/mcp-tools/">MCP tools</a> lists every tool.</p>
+<h2 id="connectors">Connectors<a class="headerlink" href="#connectors" title="Link to this section">&para;</a></h2>
+<p>A connector links reNgine with a proxy tool. reNgine sends findings to the proxy, and pages browsed through the proxy come back to reNgine as endpoints. The proxy connectors are in <code>connectors/</code>, and the api serves them under <code>/api/v1/connectors</code>. Burp Suite is the only kind of connector.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extension source</td>
+<td><code>clients/burp/</code>, Java on the Montoya API</td>
+</tr>
+<tr>
+<td>Built extension</td>
+<td><code>binaries/rengine-connector-0.1.0.jar</code>, mounted read-only into the api and served for download</td>
+</tr>
+<tr>
+<td>Ingest</td>
+<td><code>POST /api/v1/connectors/ingest</code> with an <code>rngconn_</code> token</td>
+</tr>
+<tr>
+<td>Hand-off</td>
+<td><code>GET /api/v1/connectors/actions</code> returns the queued Repeater, Intruder, Organizer and site map actions</td>
+</tr>
+</tbody>
+</table>
+<p>reNgine writes what it gets from the proxy as <code>endpoints</code> rows with source <code>proxy</code>. It puts them in the scan that covers the target. When a target has no full scan, reNgine creates a <code>Browsing · &lt;connector&gt;</code> run for them. To set up a connector, see <a href="../../pentesters/burp-suite/">Burp Suite</a>.</p>
+<h2 id="where-state-lives">Data locations<a class="headerlink" href="#where-state-lives" title="Link to this section">&para;</a></h2>
+<p><a href="../../pentesters/backup/">Back up and restore</a> explains what a backup archive contains.</p>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entities, results, settings, token hashes</td>
+<td>PostgreSQL</td>
+</tr>
+<tr>
+<td>Resolved configuration of a run</td>
+<td><code>scans.execution_config</code>, with the secrets encrypted</td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td>JWTs in httpOnly cookies. Revocation state in <code>redis</code>.</td>
+</tr>
+<tr>
+<td>Access keys</td>
+<td>SHA-256 hashes in <code>access_keys</code>. For each key, <code>redis</code> holds the calls not yet written to the table, and the owner for 5 minutes after a recorded use.</td>
+</tr>
+<tr>
+<td>Celery messages and results</td>
+<td><code>redis</code>, database <code>REDIS_DB</code> and <code>REDIS_DB + 1</code></td>
+</tr>
+<tr>
+<td>Cached aggregates</td>
+<td><code>cache</code></td>
+</tr>
+<tr>
+<td>Toolbox runs, MCP call log</td>
+<td>Redis lists with a maximum length</td>
+</tr>
+<tr>
+<td>Screenshots</td>
+<td><code>scan_media/</code>, mounted at <code>/app/scan_media</code></td>
+</tr>
+<tr>
+<td>Check library, wordlists</td>
+<td>Volumes <code>vuln_templates</code>, <code>wordlists</code></td>
+</tr>
+<tr>
+<td>Reports, exports, report fonts</td>
+<td>Volumes <code>reports_out</code>, <code>exports_out</code>, <code>report_fonts</code></td>
+</tr>
+<tr>
+<td>Beat and CT stream state</td>
+<td>Volumes <code>beat_state</code>, <code>ct_state</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-to-go-next">Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this section">&para;</a></h2>
+<ul>
+<li><a href="../data-model/">How data is stored</a>: the tables that the stages write to, and how reNgine compares runs.</li>
+<li><a href="../write-a-stage/">Write a stage</a>: add a step to the pipeline described above.</li>
+<li><a href="../../pentesters/troubleshooting/">Troubleshooting</a>: check the same services on a running instance when a scan does not finish.</li>
+</ul>
+
+
+
+<aside class="rn-agent" aria-labelledby="rn-agent-title">
+  <div class="rn-agent__head">
+    <p class="rn-agent__eyebrow" id="rn-agent-title">For agents</p>
+    <p class="rn-agent__text">This page is also written as Markdown. Copy it into a conversation with an AI agent, or give the agent the address so it reads the page itself.</p>
+  </div>
+  <div class="rn-agent__row">
+    <code class="rn-agent__url">https://rengine.wiki/developers/architecture.md</code>
+    <span class="rn-actions">
+      <button type="button" class="rn-action rn-copy-page" data-md-url="../architecture.md" data-label="Copy as Markdown">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10.5V4a1 1 0 0 1 1-1h6.5"/></svg>
+        <span>Copy as Markdown</span>
+      </button>
+      <button type="button" class="rn-action rn-copy-text" data-copy="https://rengine.wiki/developers/architecture.md" data-label="Copy address">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1"/><path d="M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1"/></svg>
+        <span>Copy address</span>
+      </button>
+      <a class="rn-action" href="../architecture.md" type="text/markdown">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M4.5 10V6l1.75 2L8 6v4M10.5 6v4M9.25 8.75 10.5 10l1.25-1.25"/></svg>
+        <span>Open Markdown</span>
+      </a>
+    </span>
+  </div>
+  <p class="rn-agent__more">Every page is listed in <a href="../../llms.txt">llms.txt</a>, and <a href="../../llms-full.txt">llms-full.txt</a> holds the full text of the site. To let an agent work with reNgine itself, see <a href="../../agents/mcp/connect/">Connect your agent</a>.</p>
+</aside>
+
+
+<footer class="rn-meta" aria-label="Page facts">
+  <dl>
+    <div><dt>Applies to</dt><dd>reNgine 3.0.0</dd></div>
+    
+    
+    <div><dt>Revised</dt><dd>2026-12-07</dd></div>
+    <div><dt>Edit</dt><dd><a href="https://github.com/yogeshojha/rengineDocumentation/edit/master/docs/developers/architecture.md">This page on GitHub</a></dd></div>
+    
+      <div><dt>Sources</dt><dd>
+        <details class="rn-meta__sources">
+          <summary><i class="rn-meta__chev" aria-hidden="true"></i>37 files in yogeshojha/rengine</summary>
+          <span class="rn-meta__list"><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/docker-compose.yml"><code>docker-compose.yml</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/docker-compose.prod.yml"><code>docker-compose.prod.yml</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/api/app/main.py"><code>api/app/main.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/api/entrypoint.sh"><code>api/entrypoint.sh</code></a><a href="https://github.com/yogeshojha/rengine/tree/v3.0.0/api/Dockerfile"><code>api/Dockerfile</code></a><a href="https://github.com/yogeshojha/rengine/tree/v3.0.0/worker/Dockerfile"><code>worker/Dockerfile</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/worker/app/celery.py"><code>worker/app/celery.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/worker/app/tasks/scan.py"><code>worker/app/tasks/scan.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/worker/app/orchestrator/stage.py"><code>worker/app/orchestrator/stage.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/worker/app/orchestrator/finalize.py"><code>worker/app/orchestrator/finalize.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/shared/services/orchestrator/canvas.py"><code>shared/services/orchestrator/canvas.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/shared/services/celery_dispatch.py"><code>shared/services/celery_dispatch.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/shared/services/event_publisher.py"><code>shared/services/event_publisher.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/shared/definitions/workers.py"><code>shared/definitions/workers.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/shared/sse.py"><code>shared/sse.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/stages/registry.py"><code>stages/registry.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/stages/base.py"><code>stages/base.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/stages/sink.py"><code>stages/sink.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/api/app/api/v1/events.py"><code>api/app/api/v1/events.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/shared/services/notification_sync.py"><code>shared/services/notification_sync.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/api/app/core/redis_sse_bridge.py"><code>api/app/core/redis_sse_bridge.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/api/app/api/v1/mcp.py"><code>api/app/api/v1/mcp.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/mcp/stdio.py"><code>mcp/stdio.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/connectors/README.md"><code>connectors/README.md</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/install.sh"><code>install.sh</code></a><a href="https://github.com/yogeshojha/rengine/tree/v3.0.0/frontend/Dockerfile"><code>frontend/Dockerfile</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/deploy/seccomp-chromium.json"><code>deploy/seccomp-chromium.json</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/stages/cloud_storage/stage.py"><code>stages/cloud_storage/stage.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/shared/models/scan.py"><code>shared/models/scan.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/worker/app/tasks/source_ip.py"><code>worker/app/tasks/source_ip.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/api/app/api/access.py"><code>api/app/api/access.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/api/app/api/deps.py"><code>api/app/api/deps.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/shared/definitions/access_keys.py"><code>shared/definitions/access_keys.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/api/app/services/access_keys.py"><code>api/app/services/access_keys.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/api/app/api/features.py"><code>api/app/api/features.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/shared/definitions/features.py"><code>shared/definitions/features.py</code></a><a href="https://github.com/yogeshojha/rengine/blob/v3.0.0/worker/app/tasks/daily.py"><code>worker/app/tasks/daily.py</code></a></span>
+        </details>
+      </dd></div>
+    
+  </dl>
+</footer>
+      
+    </article>
+  </div>
+
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Developers">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Developers
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../repository-layout/" class="md-footer__link md-footer__link--next" aria-label="Next: Where the code lives">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Where the code lives
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      reNgine by <a href="https://github.com/yogeshojha">Yogesh Ojha</a> and <a href="https://github.com/yogeshojha/rengine/graphs/contributors">contributors</a> · GNU GPL v3 · <a href="/reference/about/">About the project</a>
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/yogeshojha/rengine" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../assets/javascripts/rengine.js"></script>
+      
+    
+  </body>
+</html>
