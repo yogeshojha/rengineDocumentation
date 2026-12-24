@@ -1,6 +1,6 @@
 ---
 title: Remote control commands
-description: "Remote control has 24 Telegram commands. This page lists the arguments of each command, the capability it needs, and whether it asks for an authenticator code."
+description: "Remote control has 25 Telegram commands. This page lists the arguments of each command, the capability it needs, and whether it asks for an authenticator code."
 sources:
   - channels/commands.py
   - channels/dispatch.py
@@ -48,6 +48,7 @@ Results
 /changes <window> · What changed
 
 Lookups
+/apps <domain> · Mobile apps
 /cve <cve> · CVE
 /dns <domain> · DNS records · confirm
 /http <target> · HTTP probe · confirm
@@ -84,6 +85,7 @@ This table lists every command. **Runs** shows the MCP tool or toolbox lookup th
 | [`/cancel`](#cancel) | Scans | launch | <span class="rn-tag active">Active</span> | Second factor | [`cancel_scan`](mcp-tools.md#cancel_scan) |
 | [`/vulns`](#vulns) | Results | read | <span class="rn-tag passive">Passive</span> |  | [`query_assets`](mcp-tools.md#query_assets) |
 | [`/changes`](#changes) | Results | read | <span class="rn-tag passive">Passive</span> |  | [`what_changed`](mcp-tools.md#what_changed) |
+| [`/apps`](#apps) | Lookups | read | <span class="rn-tag passive">Passive</span> |  | toolbox `mobile_apps` |
 | [`/cve`](#cve) | Lookups | read | <span class="rn-tag passive">Passive</span> |  | toolbox `cve` |
 | [`/dns`](#dns) | Lookups | launch | <span class="rn-tag active">Active</span> | Second factor | toolbox `dns` |
 | [`/http`](#http) | Lookups | launch | <span class="rn-tag active">Active</span> | Second factor | toolbox `http` |
@@ -514,6 +516,38 @@ Arguments
 ```
 
 ## Lookups { #group-lookups }
+
+### /apps { #apps }
+
+iOS and Android apps a domain declares.
+
+How to write it
+:   `/apps <domain>`
+
+Capability
+:   `read`
+
+Features
+:   **Remote control**, **Toolbox**
+
+Sends traffic to the target
+:   <span class="rn-tag passive">Passive</span> No
+
+The command takes these arguments.
+
+| Argument | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `domain` | `string` | Yes |  | example.com. |
+
+The bot replies to `/help apps` with this text.
+
+```text
+/apps <domain>
+iOS and Android apps a domain declares.
+
+Arguments
+• domain (string, required): example.com
+```
 
 ### /cve { #cve }
 
