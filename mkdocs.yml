@@ -193,6 +193,7 @@ nav:
           - Broken link hijacking: pentesters/broken-links.md
           - Cloud storage buckets: pentesters/cloud-storage.md
           - Infostealer infections: pentesters/infostealers.md
+          - Mobile apps: pentesters/mobile-apps.md
       - Integrations:
           - Burp Suite: pentesters/burp-suite.md
           - Control reNgine from Telegram: pentesters/telegram.md

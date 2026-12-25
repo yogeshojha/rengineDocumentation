@@ -19,6 +19,7 @@ Results
 /changes <window> · What changed
 
 Lookups
+/apps <domain> · Mobile apps
 /cve <cve> · CVE
 /dns <domain> · DNS records · confirm
 /http <target> · HTTP probe · confirm
@@ -36,7 +37,7 @@ Chat
 /unpair · Unpair
 
 Send /help <command> for its arguments.
------ utf16 length=802 messages=1 entities=[30]
+----- utf16 length=831 messages=1 entities=[31]
 ----- styled spans: ["bold:'reNgine commands'", "bold:'Targets'", "code:'/targets <contains>'", "code:'/target <target>'", "code:'/add <targets>'", "bold:'Scans'"] ...
 
 ===== /help start =====
@@ -185,6 +186,13 @@ Network, operator, country and reverse DNS for an address, with its scan history
 Arguments
 • ip (string, required): 8.8.8.8 · 2606:4700::1111
 
+===== /help apps =====
+/apps <domain>
+iOS and Android apps a domain declares.
+
+Arguments
+• domain (string, required): example.com
+
 ===== /help org =====
 /org <organization>
 Domains and networks registered to an organization, from certificate transparency, reverse WHOIS and the routing registry.
@@ -245,6 +253,7 @@ cve - CVE
 dns - DNS records
 http - HTTP probe
 ip - IP address
+apps - Mobile apps
 org - Domains by organization
 subs - Subdomain finder
 whois - WHOIS

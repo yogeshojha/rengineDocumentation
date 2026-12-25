@@ -529,6 +529,42 @@
     ]
   },
   {
+    "name": "apps",
+    "args": "<domain>",
+    "args_source": "registry",
+    "capability": "read",
+    "features": [
+      "remote_control",
+      "toolbox"
+    ],
+    "feature_labels": [
+      "Remote control",
+      "Toolbox"
+    ],
+    "description": "iOS and Android apps a domain declares.",
+    "usage": "/apps <domain>",
+    "title": "Mobile apps",
+    "group": "lookups",
+    "group_label": "Lookups",
+    "source": "toolbox",
+    "tool": "mobile_apps",
+    "touches_target": false,
+    "steps_up": false,
+    "value_field": "domain",
+    "takes_args": true,
+    "presets": {},
+    "arguments": [
+      {
+        "name": "domain",
+        "type": "string",
+        "required": true,
+        "description": "example.com",
+        "default": null,
+        "options": []
+      }
+    ]
+  },
+  {
     "name": "cve",
     "args": "<cve>",
     "args_source": "registry",
