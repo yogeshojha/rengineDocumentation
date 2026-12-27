@@ -350,6 +350,24 @@
   "live_lookup_feature_labels": []
  },
  {
+  "method": "POST",
+  "path": "/api/v1/ask/engine-details",
+  "access": "user",
+  "other_auth": [
+   "get_token_from_request"
+  ],
+  "features": [
+   "ai",
+   "scan_setup"
+  ],
+  "feature_labels": [
+   "AI",
+   "Scan setup"
+  ],
+  "live_lookup_features": [],
+  "live_lookup_feature_labels": []
+ },
+ {
   "method": "GET",
   "path": "/api/v1/ask/estate/scans",
   "access": "user",

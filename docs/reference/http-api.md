@@ -1,6 +1,6 @@
 ---
 title: HTTP API paths
-description: The reNgine HTTP API has 481 operations on 413 paths in 63 tags. This page lists each operation and the access it needs.
+description: The reNgine HTTP API has 482 operations on 414 paths in 63 tags. This page lists each operation and the access it needs.
 sources:
   - api/app/main.py
   - api/app/api/v1/
@@ -31,7 +31,7 @@ This table counts the operations for each kind of access.
 
 | Access | Operations |
 |---|---|
-| Signed-in user | 373 |
+| Signed-in user | 374 |
 | Administrator | 95 |
 | Connector token | 7 |
 | None | 6 |
@@ -101,6 +101,7 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 | `GET` | `/api/v1/ask/brief/software` | Brief software | Signed-in user | None |
 | `GET` | `/api/v1/ask/brief/web-asset` | Brief asset | Signed-in user | None |
 | `GET` | `/api/v1/ask/brief/{vulnerability_id}` | Brief | Signed-in user | None |
+| `POST` | `/api/v1/ask/engine-details` | Suggest engine details | Signed-in user | AI, Scan setup |
 | `GET` | `/api/v1/ask/estate/scans` | Estate scans | Signed-in user | None |
 | `GET` | `/api/v1/ask/estate/starters` | Estate starters | Signed-in user | None |
 | `GET` | `/api/v1/ask/estate/status` | Estate status | Signed-in user | None |
