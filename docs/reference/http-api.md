@@ -101,7 +101,7 @@ A tag is a group of operations for the same part of reNgine. Each tag section li
 | `GET` | `/api/v1/ask/brief/software` | Brief software | Signed-in user | None |
 | `GET` | `/api/v1/ask/brief/web-asset` | Brief asset | Signed-in user | None |
 | `GET` | `/api/v1/ask/brief/{vulnerability_id}` | Brief | Signed-in user | None |
-| `POST` | `/api/v1/ask/engine-details` | Suggest engine details | Signed-in user | AI, Scan setup |
+| `POST` | `/api/v1/ask/engine` | Ask engine | Signed-in user | AI, Scan setup |
 | `GET` | `/api/v1/ask/estate/scans` | Estate scans | Signed-in user | None |
 | `GET` | `/api/v1/ask/estate/starters` | Estate starters | Signed-in user | None |
 | `GET` | `/api/v1/ask/estate/status` | Estate status | Signed-in user | None |
