@@ -8015,7 +8015,7 @@
   {
    "name": "full",
    "title": "Full Sweep",
-   "description": "Every stage enabled.",
+   "description": "Every stage and every discovery source enabled.",
    "intensity": "normal",
    "stages": {
     "cloud_storage": {
@@ -8031,10 +8031,26 @@
      "enabled": true
     },
     "vulnerability_scan": {
-     "enabled": true
+     "enabled": true,
+     "surface": "full"
     },
     "dast_scan": {
      "enabled": true
+    },
+    "subdomain_discovery": {
+     "zone_transfer": true,
+     "bruteforce": true,
+     "permutations": true
+    },
+    "url_discovery": {
+     "providers": [
+      "response_mining",
+      "sitemap",
+      "crawl",
+      "archive",
+      "js",
+      "api_spec"
+     ]
     }
    }
   },

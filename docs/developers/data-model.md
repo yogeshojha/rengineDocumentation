@@ -107,7 +107,7 @@ Two references between result rows have no foreign key. `interest_signals.subdom
 | `scan_tags`, `scan_tag_links` | Tags on runs, and which run has which tag | `scan_tags.project_id`, unique `(project_id, name)`. `scan_tag_links` has the primary key `(scan_id, tag_id)`, and both columns cascade. |
 | `scan_activities` | One row per stage of a run: status, error, result | `scan_id` |
 | `scan_commands` | The commands that a stage ran | `activity_id`, `scan_id` |
-| `scan_engines` | Saved lists of stages | `project_id`. One built-in engine per project, `ux_scan_engines_builtin_project`. |
+| `scan_engines` | Saved lists of stages | `project_id`. One built-in engine per project and `builtin_key`, `ux_scan_engines_builtin_key`. |
 | `scan_contexts` | Scope, authentication, rate limits and proxy | `project_id` |
 | `scan_schedules` | Scans that start again on a schedule. `created_with_key` is true when the schedule was set through an access key. Its scans then start with the rights of a standard user. The revision `c3d4e5f6a7b8` added the column, false by default. | `project_id` |
 | `notes` | Notes on a target, a run or one asset | `project_id`, `target_id`. `scan_id` is set to null when the run is deleted. `dimension` and `asset_key` identify the asset. |

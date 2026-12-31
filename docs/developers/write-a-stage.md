@@ -459,7 +459,7 @@ reNgine builds the engine presets from the same flags, so the flags of a stage s
 |---|---|
 | Standard Recon | Every stage at its config default |
 | Passive Recon | Stages with `touches_target` off, or `passive_capable` on. Passive intensity. `url_discovery` reads public archives as well as stored responses. |
-| Full Sweep | Every stage |
+| Full Sweep | Every stage. Subdomain discovery also bruteforces, permutes and attempts a zone transfer, `url_discovery` reads every source and `vulnerability_scan` tests the full surface. |
 | Blank | Always-on stages only |
 
 The Default engine runs every stage at its config default, with `vulnerability_scan` on. An engine that does not mention a stage runs it at its config default, so the `enabled` default of a new stage sets whether existing engines run it.
