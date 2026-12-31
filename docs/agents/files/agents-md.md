@@ -264,7 +264,7 @@ Apply these when you add or change a stage. The steps are under Add a stage, in 
 - `always_on` marks a stage that cannot be switched off. Passive intensity still turns it off when it touches the target.
 - A support stage that writes findings declares `check_of` and `finding_severities`.
 - A PATCH of an engine's `stages` replaces the map. `merge_engine_context` is the only place defaults are filled.
-- The built-in engine is defined in `shared/definitions/default_engine.py`. It is editable and never deleted.
+- The built-in engines are defined in `shared/definitions/builtin_engines.py`. Each is editable and never deleted.
 - Never build a vulnerability scanner's target list inside a stage. `shared/services/scan_surface/` plans it.
 
 ### Results and counts

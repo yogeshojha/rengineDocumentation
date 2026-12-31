@@ -32,7 +32,7 @@ A run is one execution of a scan on a target. Each run starts with the status `p
 
 A scan engine is a saved list of stages with their settings and an intensity. Scan engines are managed under [Scan engines and intensity](../../pentesters/scan-engines.md). The launch takes a scan engine, or the stages set in the request.
 
-1. **Find the scan engine.** `GET /api/v1/engines?project_id=<project>` lists the scan engines of the project with `id`, `name` and `intensity`. The list includes the built-in engine called `Default`. <span class="rn-ref" data-tab="curl" data-mark="engines">Shown in the pane</span>
+1. **Find the scan engine.** `GET /api/v1/engines?project_id=<project>` lists the scan engines of the project with `id`, `name` and `intensity`. The list includes the five built-in engines. Each has `builtin` set to `true` and a `builtin_key`, which is `default` for the engine called `Default`. <span class="rn-ref" data-tab="curl" data-mark="engines">Shown in the pane</span>
 2. **Preview the run.** This step is optional. `POST /api/v1/scans/preview` returns the stages that would run for one target, the request rate and any warnings. It stores nothing.
 3. **Launch.** Send the targets and the engine to `POST /api/v1/scans/batch`. reNgine scans each target in its own run. <span class="rn-ref" data-tab="curl" data-mark="launch">Shown in the pane</span>
 4. **Follow the runs.** The response lists one run for each target, with the status `pending`. Keep the run ids for [Follow a scan](get-scan.md).
