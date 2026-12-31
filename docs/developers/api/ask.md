@@ -12,6 +12,7 @@ sources:
   - api/app/services/ask/estate/scope.py
   - api/app/services/ask/estate/show.py
   - api/app/services/ask/estate/blocks.py
+  - api/app/services/ask/estate/starters.py
   - api/app/services/ask/estate/busy.py
   - shared/definitions/ask.py
   - shared/definitions/ai.py
@@ -20,10 +21,10 @@ sources:
   - shared/definitions/access_keys.py
   - api/app/api/features.py
   - shared/definitions/features.py
-revised: 2026-12-06
+revised: 2026-12-24
 ---
 
-The routes are under `/api/v1/ask`, and the question is written in plain words. Ask only reads the scan results. The model runs queries on the scope of the thread, and each block has its query and its count. Ask needs an AI provider, which is set up under [AI providers](../../pentesters/ai-providers.md). Opening a thread, asking, editing a block and deleting threads need the **AI** feature. See [Features](../../pentesters/users.md#features). Without it, these routes answer 403 with `AI is not granted to this account.` before any stream starts. Every route under `/api/v1/ask` needs a session. An access key gets 403 `Access keys cannot call this endpoint.`, as [Sign in to the API](authentication.md#refused) lists.
+The routes are under `/api/v1/ask`, and the question is written in plain words. Ask only reads the scan results. The model runs queries on the scope of the thread, and each block has its query and its count. To answer questions, Ask needs an [AI provider](../../pentesters/ai-providers.md). reNgine counts matches for suggested questions without calling the provider. Opening a thread, asking, editing a block and deleting threads need the **AI** feature. See [Features](../../pentesters/users.md#features). Without it, these routes answer 403 with `AI is not granted to this account.` before any stream starts. Every route under `/api/v1/ask` needs a session. An access key gets 403 `Access keys cannot call this endpoint.`, as [Sign in to the API](authentication.md#refused) lists.
 
 <div class="rn-split" markdown>
 <div class="rn-prose" markdown>
@@ -47,7 +48,7 @@ A thread is one conversation. The scope of the thread decides which results the 
 | `title` | body | string, at most 80 characters | No | The first question | Thread title |
 | `text` | body | string, 1 to 4,000 characters | Yes | | The question. reNgine removes control characters. |
 | `about` | body | string or null, at most 500 characters | No | `null` | A block id such as `B2`, or a row as `dimension:value`, that the question is about |
-| `intelligent` | body | boolean | No | `false` | Gives the model more tool rounds, 12 instead of 8, and lets the model write the follow-ups |
+| `intelligent` | body | boolean | No | `false` | `false` selects **Quick answer** (8 tool rounds). `true` selects **Cross-check** (12 tool rounds and a model call for follow-up questions). |
 | `pinned` | body | object or null | No | `null` | A block to show before the model answers. It has `dimension`, `query` (at most 2,000 characters) and `title`. |
 
 A body cannot have a field that is not in its schema.
@@ -181,7 +182,7 @@ for block_id, data in blocks.items():
 | Operation | Takes | Returns |
 |---|---|---|
 | `GET /status` | | `EstateStatus`: `available`, `off_reason`, `off_code`, `provider`, `model` |
-| `GET /starters` | `project_id`, and `target_id` (repeatable), `organization_id`, `tag_id`, `scan_id` | `EstateStarters`: up to 6 starter questions for the scope, each with a count, with `filtered`, `scope_values` and an `example` |
+| `GET /starters` | `project_id`, and `target_id` (repeatable), `organization_id`, `tag_id`, `scan_id` | `EstateStarters` with `targets`, `filtered`, `scope_values`, `example` and up to 6 [suggested questions](../../pentesters/ask.md#suggested-questions) in `starters[]` |
 | `GET /scans` | `project_id`, `search` (at most 100 characters), `target_id`, `organization_id`, `tag_id` | Up to 40 runs as `EstateScanOption`: `id`, `target`, `engine`, `status`, `scope`, `at`, newest first. These are the runs that a thread about one run can use. |
 | `GET /threads` | `project_id` | The caller's threads with at least one message, newest first, at most 60 |
 | `POST /threads` | `project_id`, `EstateThreadCreate` | 201, `EstateThreadRead` |
@@ -191,6 +192,8 @@ for block_id, data in blocks.items():
 | `GET /threads/{thread_id}/blocks` | | `BlockData` for every block of the thread, with its current rows |
 | `GET /threads/{thread_id}/blocks/{block_id}` | `offset`, 0 to 100,000 | One `rows` block, 8 rows from `offset` |
 | `PUT /threads/{thread_id}/blocks/{block_id}/query` | `BlockQueryEdit`: `query`, 1 to 2,000 characters | The block, run with the new query and saved with `edited` `true` |
+
+For `GET /starters`, `targets` counts all targets in scope. Each entry in `starters[]` has a `count` of matching rows. If `capped` is `true`, the count is a lower bound. The `covered` field counts targets with a scan for that result type. A value of `null` means coverage is unknown. For example, `count: 7` and `covered: 235` mean 7 rows matched across 235 checked targets.
 
 A thread belongs to the user who opened it. A request for another user's thread gets `Thread not found.` reNgine removes a thread with no message 15 minutes after it was opened, the next time the user opens a thread.
 
@@ -235,7 +238,7 @@ The model adds blocks with three tools: `show_rows`, `show_groups` and `show_cve
 | `rows[]` | For `rows`, 8 rows, or `top` rows, in the form that the search of the dimension returns. A row of a ranked block has the ranking value in `_ranked`. |
 | `ranked` | For a ranked block, `label`, `kind` (`number`, `date`, `bytes` or `percent`), `order` and `fixed`. `fixed` is true for a ranking that has one direction. |
 | `groups[]` | For `groups`, up to 12 `BlockGroup`: `value`, `label`, `count`, `query` |
-| `covered` | For `groups`, rows that have a value for the group key |
+| `covered` | For `rows` and `groups`, the number of targets with a scan for this result type, or `null` if unknown |
 | `record` | For `cve`, the CVE record |
 | `scope_values` | The targets, organization or tag that the thread is limited to |
 | `error` | reNgine could not parse the query, or the database refused it |
